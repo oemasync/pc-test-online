@@ -2,11 +2,13 @@ import { test, expect } from '@playwright/test';
 
 test('display module', async ({ page }) => {
     const consoleErrors: string[] = [];
-    page.on('console', message => {
+    page.on('console', (message) => {
         if (message.type() === 'error') consoleErrors.push(message.text());
     });
-    page.on('pageerror', error => consoleErrors.push(error.message));
+    page.on('pageerror', (error) => consoleErrors.push(error.message));
 
+    // Headless Chromium refuses the real fullscreen request; record the call
+    // so the spec can still prove the runner asks for it.
     await page.addInitScript(() => {
         (window as { __fullscreenRequested?: boolean }).__fullscreenRequested = false;
         Element.prototype.requestFullscreen = async function () {
@@ -16,29 +18,68 @@ test('display module', async ({ page }) => {
 
     await page.goto('/test/display');
 
-    await expect(page.getByText('Current color: black')).toBeVisible();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByText('Current color: white')).toBeVisible();
+    // The photosensitivity warning gates the first fullscreen run. It is held
+    // in memory (never persisted), so a reload asks again.
+    await expect(page.getByTestId('photosensitivity-warning')).toBeVisible();
+    await page.getByTestId('ack-warning').click();
+    await expect(page.getByTestId('photosensitivity-warning')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Start fullscreen cycle' }).click();
+    // Six sub-tests, each with a preview and a start button.
+    await expect(page.getByRole('tab')).toHaveCount(6);
+    await expect(page.getByTestId('display-refresh-chip')).toBeVisible();
+
+    // Dead pixels: the fullscreen runner starts, steps and marks a defect.
+    await page.getByTestId('runner-start').click();
     expect(
         await page.evaluate(
-            () => (window as { __fullscreenRequested?: boolean }).__fullscreenRequested
-        )
+            () => (window as { __fullscreenRequested?: boolean }).__fullscreenRequested,
+        ),
     ).toBe(true);
+    const stage = page.getByTestId('runner-stage');
+    await expect(stage).toBeVisible();
+    await expect(page.getByTestId('runner-progress')).toContainText('1 / 9');
+    await stage.click();
+    await expect(page.getByTestId('runner-progress')).toContainText('2 / 9');
+    await page.keyboard.press('d');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dead-pixel-defects')).not.toHaveText('0');
 
-    await page.getByRole('button', { name: 'Measure refresh rate' }).click();
-    const estimated = page
-        .locator('dt', { hasText: 'Estimated rate' })
-        .locator('xpath=following-sibling::dd[1]');
-    await expect(estimated).not.toHaveText('—', { timeout: 10000 });
-    const estimatedText = (await estimated.textContent()) ?? '0';
-    expect(Number(estimatedText)).toBeGreaterThan(0);
+    // A marked defect is reported as a fail suggestion, never auto-concluded.
+    await expect(page.locator('.tl__suggestion--fail')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Pass' }).click();
+    // Start over so the clean-run path can be measured.
+    await page.reload();
+    await expect(page.getByTestId('photosensitivity-warning')).toBeVisible();
+    await page.getByTestId('ack-warning').click();
+
+    // A clean refresh measurement alone is not evidence: the pass suggestion
+    // also needs dead pixels, uniformity and gradients each run in fullscreen.
+    await page.getByRole('tab', { name: /refresh/i }).click();
+    await page.getByTestId('refresh-start').click();
+    await expect(page.locator('.tl__suggestion--pass')).toHaveCount(0);
+
+    for (const name of [/dead pixels/i, /uniformity/i, /gradients/i]) {
+        await page.getByRole('tab', { name }).click();
+        await page.getByTestId('runner-start').click();
+    }
+
+    // Refresh rate: a real rAF measurement lands within the 5 s window.
+    await page.getByRole('tab', { name: /refresh/i }).click();
+    await page.getByTestId('refresh-start').click();
+    await expect(page.getByTestId('refresh-start')).toHaveText(/measuring/i);
+    const rate = page.locator('.tl__reading', { hasText: /refresh rate/i });
+    await expect(rate).not.toContainText('—', { timeout: 15000 });
+
+    // Metrics are reported through the Readings panel.
+    await expect(page.locator('.tl__readings-list .tl__reading')).toHaveCount(10);
+
+    // A pass suggestion is offered once the panel is measured and clean.
+    await expect(page.locator('.tl__suggestion--pass')).toBeVisible({ timeout: 15000 });
+
+    await page.getByTestId('pass-button').click();
     await expect(page.locator('[data-testid="status-light-display"]')).toHaveAttribute(
         'data-status',
-        'passed'
+        'passed',
     );
 
     expect(consoleErrors).toEqual([]);

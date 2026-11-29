@@ -1,86 +1,152 @@
 import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
-import PixelCyclePanel from '../PixelCyclePanel.vue'
-import RefreshRatePanel from '../RefreshRatePanel.vue'
+import DeadPixelsPanel from '../DeadPixelsPanel.vue'
 import UniformityPanel from '../UniformityPanel.vue'
+import GradientPanel from '../GradientPanel.vue'
+import RefreshRatePanel from '../RefreshRatePanel.vue'
+import FullscreenRunner from '../FullscreenRunner.vue'
 
-describe('PixelCyclePanel', () => {
-  it('cycles colors with a click', async () => {
-    const wrapper = mountWithPlugins(PixelCyclePanel)
-    await wrapper.find('.pixel-cycle__stage').trigger('click')
-    expect(wrapper.text()).toContain('white')
-  })
+afterEach(() => {
+    vi.restoreAllMocks()
+})
 
-  it('shows a fullscreen-unavailable message when fullscreen is unsupported', async () => {
-    const wrapper = mountWithPlugins(PixelCyclePanel)
-    const stage = wrapper.find('.pixel-cycle__stage').element as HTMLElement
-    Object.defineProperty(stage, 'requestFullscreen', {
-      configurable: true,
-      value: undefined,
+describe('FullscreenRunner', () => {
+    it('steps forward and wraps with the arrow keys', async () => {
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'black', value: '#000000' }, { name: 'white', value: '#ffffff' }] },
+        })
+        const stage = wrapper.find('[data-testid="runner-stage"]')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('1 / 2')
+
+        await stage.trigger('click')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('2 / 2')
+
+        await stage.trigger('click')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('1 / 2')
+        wrapper.unmount()
     })
 
-    await wrapper.find('button').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.text()).toContain('Fullscreen is unavailable in this browser')
-    wrapper.unmount()
-  })
-
-  it('does not intercept Space on a focused button', () => {
-    const wrapper = mountWithPlugins(PixelCyclePanel)
-    const btn = wrapper.find('button').element as HTMLElement
-    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
-    btn.dispatchEvent(event)
-    expect(event.defaultPrevented).toBe(false)
-    wrapper.unmount()
-  })
-    it('exits fullscreen on unmount', async () => {
-    const wrapper = mountWithPlugins(PixelCyclePanel)
-    const stage = (wrapper.vm as { stageRef: { value: HTMLElement | null } }).stageRef.value as HTMLElement
-    Object.defineProperty(document, 'fullscreenElement', {
-      configurable: true,
-      value: stage,
-    })
-    const exitFullscreen = vi.fn()
-    Object.defineProperty(document, 'exitFullscreen', {
-      configurable: true,
-      value: exitFullscreen,
+    it('marks the current screen as a defect', async () => {
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'black', value: '#000000' }] },
+        })
+        await wrapper.find('[data-testid="runner-mark"]').trigger('click')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('1 / 1')
+        expect(wrapper.emitted('defect')).toBeTruthy()
+        wrapper.unmount()
     })
 
-    wrapper.unmount()
-    await flushPromises()
+    it('switches to fullscreen when started and reports when it is unavailable', async () => {
+        const element = document.createElement('div')
+        Object.defineProperty(element, 'requestFullscreen', {
+            configurable: true,
+            value: vi.fn().mockRejectedValue(new Error('nope')),
+        })
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'black', value: '#000000' }] },
+            attachTo: element,
+        })
+        const runner = wrapper.vm as unknown as { start: () => Promise<void> }
+        await runner.start()
+        await flushPromises()
+        expect(wrapper.find('[data-testid="runner-unavailable"]').exists()).toBe(true)
+        wrapper.unmount()
+    })
+})
 
-    expect(exitFullscreen).toHaveBeenCalled()
-  })
+describe('DeadPixelsPanel', () => {
+    it('emits the number of marked defect screens', async () => {
+        const wrapper = mountWithPlugins(DeadPixelsPanel)
+        const runner = wrapper.findComponent(FullscreenRunner)
+        ;(runner.vm as unknown as { mark: () => void }).mark()
+        await flushPromises()
+        expect(wrapper.emitted('update:defects')?.[0]).toEqual([1])
+        wrapper.unmount()
+    })
 })
 
 describe('UniformityPanel', () => {
-  it('shows a fullscreen-unavailable message when fullscreen is unsupported', async () => {
-    const wrapper = mountWithPlugins(UniformityPanel)
-    const stage = wrapper.find('.uniformity-panel__stage').element as HTMLElement
-    Object.defineProperty(stage, 'requestFullscreen', {
-      configurable: true,
-      value: undefined,
+    it('toggles the zone grid', async () => {
+        const wrapper = mountWithPlugins(UniformityPanel)
+        await wrapper.find('[role="switch"]').trigger('click')
+        expect(wrapper.findComponent(FullscreenRunner).props('grid')).toBe(true)
+        wrapper.unmount()
+    })
+})
+
+describe('GradientPanel', () => {
+    it('emits banding when the runner marks a defect', async () => {
+        const wrapper = mountWithPlugins(GradientPanel)
+        const runner = wrapper.findComponent(FullscreenRunner)
+        ;(runner.vm as unknown as { mark: () => void }).mark()
+        await flushPromises()
+        expect(wrapper.emitted('update:banding')?.[0]).toEqual([true])
+        wrapper.unmount()
     })
 
-    await wrapper.find('button').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.text()).toContain('Fullscreen is unavailable in this browser')
-    wrapper.unmount()
-  })
+    it('renders the stepped ramp alongside the smooth ones', () => {
+        const wrapper = mountWithPlugins(GradientPanel)
+        expect(wrapper.findAll('.ramps__item')).toHaveLength(5)
+        wrapper.unmount()
+    })
 })
 
 describe('RefreshRatePanel', () => {
-  it('cancels the animation frame on unmount', async () => {
-    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
-    const wrapper = mountWithPlugins(RefreshRatePanel)
-    await wrapper.find('button').trigger('click')
-    await flushPromises()
-    wrapper.unmount()
-    await flushPromises()
-    expect(cancelSpy).toHaveBeenCalled()
-    cancelSpy.mockRestore()
-  })
+    it('measures with requestAnimationFrame and emits an estimate', async () => {
+        // Drive the rAF queue by hand: happy-dom's clock does not advance the
+        // 5 s measurement window, so a wall-clock wait would never finish.
+        let pending: FrameRequestCallback | null = null
+        const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            pending = cb
+            return 1
+        })
+        const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
+        const wrapper = mountWithPlugins(RefreshRatePanel)
+        await wrapper.find('[data-testid="refresh-start"]').trigger('click')
+
+        let t = 0
+        for (let i = 0; i < 400 && pending; i += 1) {
+            const cb = pending as unknown as FrameRequestCallback
+            pending = null
+            t += 16.7
+            cb(t)
+            await Promise.resolve()
+        }
+
+        const refresh = wrapper.emitted('update:refresh')
+        expect(refresh).toBeTruthy()
+        expect(wrapper.emitted('update:jitter')).toBeTruthy()
+        expect(cancel).toHaveBeenCalled()
+        raf.mockRestore()
+        wrapper.unmount()
+    })
+
+    it('cancels the animation frame on unmount', async () => {
+        const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+        vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(7)
+        const wrapper = mountWithPlugins(RefreshRatePanel)
+        await wrapper.find('[data-testid="refresh-start"]').trigger('click')
+        wrapper.unmount()
+        expect(cancelSpy).toHaveBeenCalled()
+    })
+
+    it('hides the motion test when reduced motion is on', () => {
+        const original = window.matchMedia
+        window.matchMedia = ((query: string) => ({
+            matches: query.includes('prefers-reduced-motion'),
+            media: query,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+        })) as unknown as typeof window.matchMedia
+        try {
+            const wrapper = mountWithPlugins(RefreshRatePanel)
+            expect(wrapper.find('[data-testid="motion-hidden"]').exists()).toBe(true)
+            expect(wrapper.find('[data-testid="motion-test"]').exists()).toBe(false)
+            wrapper.unmount()
+        } finally {
+            window.matchMedia = original
+        }
+    })
 })
