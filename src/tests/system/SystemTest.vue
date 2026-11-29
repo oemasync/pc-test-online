@@ -36,6 +36,10 @@
               <div class="hero__cell">
                 <span class="hero__label">{{ t('tests.system.deviceMemoryLabel') }}</span>
                 <span class="hero__value">{{ deviceMemoryText }}</span>
+                <span
+                  v-if="deviceMemory !== null && deviceMemory >= 8"
+                  class="hero__hint"
+                >{{ t('tests.system.deviceMemoryHint') }}</span>
               </div>
               <div class="hero__cell hero__cell--wide">
                 <span class="hero__label">{{ t('tests.system.gpuRendererLabel') }}</span>
@@ -63,7 +67,7 @@
               </template>
               <dl class="rows">
                 <div
-                  v-for="row in group.rows"
+                  v-for="row in group.rows.filter((r) => !isEmptyValue(r.value))"
                   :key="row.label"
                   class="rows__row"
                 >
@@ -176,6 +180,12 @@ interface NavigatorWithHints {
 const { t } = useI18n();
 
 const na = () => t('tests.system.notAvailable');
+
+// A row whose value is empty, the unknown placeholder or the not-available
+// placeholder carries no information, so the group hides it.
+function isEmptyValue(value: string): boolean {
+  return value === '' || value === t('tests.system.unknown') || value === na();
+}
 
 const ready = ref(false);
 const cores = ref<number>(navigator.hardwareConcurrency ?? 0);
@@ -311,7 +321,7 @@ const groups = computed<Group[]>(() => [
   },
   {
     id: 'network',
-    title: t('tests.system.connectionTypeLabel'),
+    title: t('tests.system.sectionNetwork'),
     rows: [
       { label: t('tests.system.connectionTypeLabel'), value: connectionType.value },
       { label: t('tests.system.downlinkLabel'), value: downlink.value },
@@ -330,8 +340,7 @@ const metrics = computed<Metric[]>(() => [
   {
     key: 'memoryGb',
     labelKey: 'tests.system.metrics.memoryGb',
-    value: deviceMemory.value ?? null,
-    unit: deviceMemory.value === null ? undefined : 'GB',
+    value: deviceMemory.value === null ? null : deviceMemoryText.value,
     tone: deviceMemory.value === null ? 'neutral' : 'info',
   },
   {
@@ -587,6 +596,10 @@ onUnmounted(() => {
 }
 .hero__label {
   font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
+.hero__hint {
+  font-size: var(--fs-2xs);
   color: var(--color-text-3);
 }
 .hero__value {

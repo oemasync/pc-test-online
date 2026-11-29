@@ -107,64 +107,28 @@
         <div class="battery__side">
           <KitSparkline
             :values="sparkValues"
-            :width="220"
-            :height="46"
+            :width="360"
+            :height="96"
             :tone="sparkTone"
             fill
             :min="0"
             :max="1"
             :label="t('tests.battery.sparklineLabel')"
           />
-          <span class="battery__samples">
-            {{ t('tests.battery.samplesLabel') }}: {{ samples.length }}
-          </span>
+          <span class="battery__caption">{{ levelCaption }}</span>
+          <span
+            v-if="rate === null"
+            class="battery__hint"
+          >{{ t('tests.battery.measuring') }}</span>
+          <p
+            v-if="hasReading && !stableEnough"
+            class="battery__settling"
+            data-testid="battery-settling"
+          >
+            {{ t('tests.battery.settling') }}
+          </p>
         </div>
       </div>
-    </template>
-
-    <template #aside>
-      <KitCard
-        v-if="hasReading"
-        padding="sm"
-      >
-        <dl class="readouts">
-          <div class="readouts__row">
-            <dt>{{ t('tests.battery.statusLabel') }}</dt>
-            <dd>
-              <KitBadge
-                :tone="charging ? 'success' : 'neutral'"
-                size="sm"
-              >
-                {{ charging ? t('tests.battery.charging') : t('tests.battery.notCharging') }}
-              </KitBadge>
-            </dd>
-          </div>
-          <div class="readouts__row">
-            <dt>{{ t('tests.battery.chargingTimeLabel') }}</dt>
-            <dd>{{ chargingTimeText }}</dd>
-          </div>
-          <div class="readouts__row">
-            <dt>{{ t('tests.battery.dischargingTimeLabel') }}</dt>
-            <dd>{{ dischargingTimeText }}</dd>
-          </div>
-          <div class="readouts__row">
-            <dt>{{ t('tests.battery.rateLabel') }}</dt>
-            <dd>{{ rateText }}</dd>
-          </div>
-          <div class="readouts__row">
-            <dt>{{ t('tests.battery.etaLabel') }}</dt>
-            <dd>{{ etaText }}</dd>
-          </div>
-        </dl>
-      </KitCard>
-
-      <KitCallout
-        v-if="hasReading && rate === null"
-        tone="info"
-        :title="t('tests.battery.rateLabel')"
-      >
-        {{ t('tests.battery.measuring') }}
-      </KitCallout>
     </template>
   </TestLayout>
 </template>
@@ -175,7 +139,6 @@ import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
 import KitBadge from '@/ui/kit/KitBadge.vue';
 import KitCallout from '@/ui/kit/KitCallout.vue';
-import KitCard from '@/ui/kit/KitCard.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import KitSparkline from '@/ui/kit/KitSparkline.vue';
 import { BatteryMedium } from 'lucide-vue-next';
@@ -265,8 +228,8 @@ const rateText = computed(() => {
   const n = new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(pctHour);
   return `${sign}${n} %/h`;
 });
-const etaText = computed(
-  () => formatDuration(eta.value, locale.value) ?? t('tests.battery.measuring'),
+const levelCaption = computed(() =>
+  t('tests.battery.levelCaption', { minutes: Math.max(1, Math.round(WINDOW_MS / 60_000)) }),
 );
 
 const batteryAria = computed(
@@ -388,12 +351,12 @@ const stableEnough = computed(
 watch(
   [hasReading, stableEnough, rate],
   () => {
-    if (!hasReading.value) {
-      suggest('battery', null);
-    } else if (stableEnough.value) {
+    if (stableEnough.value) {
       suggest('battery', { verdict: 'pass', reasonKey: 'tests.battery.suggestOk' });
     } else {
-      suggest('battery', { verdict: 'pass', reasonKey: 'tests.battery.suggestUnstable' });
+      // No suggestion while the readings are still settling: a suggestion is
+      // an offer to conclude, and there is no verdict to conclude yet.
+      suggest('battery', null);
     }
   },
   { immediate: true },
@@ -481,11 +444,22 @@ watch(
   flex-direction: column;
   gap: var(--sp-2);
   min-width: 0;
+  width: 100%;
+  max-width: 360px;
 }
-.battery__samples {
+.battery__caption {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   color: var(--color-text-3);
+}
+.battery__hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
+.battery__settling {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--color-text-2);
 }
 
 .readouts {

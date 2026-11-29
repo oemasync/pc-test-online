@@ -25,8 +25,8 @@
         </div>
 
         <div
-          v-else
           class="stage__grid"
+          :class="{ 'stage__grid--dimmed': summary === 'none-detected' }"
         >
           <figure class="device">
             <div
@@ -525,10 +525,10 @@ function sensorName(key: string): string {
   const map: Record<string, string> = {
     deviceOrientation: t('tests.sensors.metricOrientation'),
     deviceMotion: t('tests.sensors.metricMotion'),
-    accelerometer: 'Accelerometer',
-    gyroscope: 'Gyroscope',
-    magnetometer: 'Magnetometer',
-    ambientLight: t('tests.sensors.ambientLight'),
+    accelerometer: t('tests.sensors.sensorAccelerometer'),
+    gyroscope: t('tests.sensors.sensorGyroscope'),
+    magnetometer: t('tests.sensors.sensorMagnetometer'),
+    ambientLight: t('tests.sensors.sensorAmbientLight'),
   };
   return map[key] ?? key;
 }
@@ -646,6 +646,10 @@ onUnmounted(() => {
   gap: var(--sp-6);
   align-items: center;
   justify-items: center;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.stage__grid--dimmed {
+  opacity: 0.4;
 }
 
 /* ---------- CSS 3D device ---------- */

@@ -93,6 +93,16 @@ describe('BatteryTest', () => {
         expect(results.getStatus('battery')).toBe('skipped');
     });
 
+    it('offers no suggestion while the readings are still settling', async () => {
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const wrapper = mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        // The 10 s stability window has not elapsed, so there is no verdict
+        // to conclude and the suggestion must stay empty.
+        expect(getResult('battery')?.suggestion).toBeUndefined();
+        expect(wrapper.find('[data-testid="battery-settling"]').exists()).toBe(true);
+    });
+
     it('removes listeners on unmount', async () => {
         const BatteryTest = (await import('../BatteryTest.vue')).default;
         const wrapper = mountWithPlugins(BatteryTest);

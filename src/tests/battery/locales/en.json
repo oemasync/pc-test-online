@@ -21,7 +21,8 @@
   "levelZoneWarn": "Low",
   "levelZoneCrit": "Critical",
   "sparklineLabel": "Level over time",
-  "samplesLabel": "Samples",
+  "levelCaption": "Level, last {minutes} min",
+  "settling": "Readings are still settling…",
   "metrics": {
     "level": "Level",
     "charging": "Charging",
