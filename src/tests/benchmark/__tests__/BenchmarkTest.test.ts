@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
+import { getResult, reset } from '@/core/results'
 import BenchmarkTest from '../BenchmarkTest.vue'
+import type { BenchmarkResultData } from '../worker'
 
 class FakeWorker {
   onmessage: ((ev: MessageEvent) => void) | null = null
@@ -14,8 +16,30 @@ class FakeWorker {
 
 const instances: FakeWorker[] = []
 
+function resultFixture(over: Partial<BenchmarkResultData> = {}): BenchmarkResultData {
+  return {
+    runs: 2,
+    singleThreadMedianMs: 120,
+    singleThreadScore: 412_000,
+    multiThreadThroughput: 18_200_000,
+    scalingEfficiency: 0.82,
+    workers: 8,
+    memoryBandwidthMiBps: 18_636,
+    memoryChecksum: 16_777_222,
+    memoryVerified: true,
+    gpuFillRateMPixelsPerSec: 3_100,
+    allChecksumsVerified: true,
+    singleChecksums: { intHash: 610629728, primeSieve: 454396537, matrix: 66903.63766940826 },
+    phaseSpread: { cpuSingle: 1.2, cpuMulti: 2.4, memory: 1.8, gpu: 3.1 },
+    phaseMs: { cpuSingle: 400, cpuMulti: 500, memory: 300, gpu: 200 },
+    ...over,
+  }
+}
+
 beforeEach(() => {
   instances.length = 0
+  reset()
+  localStorage.clear()
   // @ts-expect-error test override
   globalThis.Worker = FakeWorker
 })
@@ -24,6 +48,18 @@ afterEach(() => {
   // @ts-expect-error cleanup
   delete globalThis.Worker
 })
+
+async function runToCompletion(
+  wrapper: ReturnType<typeof mountWithPlugins>,
+  data: BenchmarkResultData = resultFixture(),
+) {
+  await wrapper.find('[data-testid="run-button"]').trigger('click')
+  await wrapper.vm.$nextTick()
+  const w = instances[0]!
+  w.onmessage?.({ data: { type: 'result', data } } as MessageEvent)
+  w.onmessage?.({ data: { type: 'done' } } as MessageEvent)
+  await wrapper.vm.$nextTick()
+}
 
 describe('BenchmarkTest', () => {
   it('terminates worker on unmount', async () => {
@@ -41,5 +77,149 @@ describe('BenchmarkTest', () => {
     await wrapper.vm.$nextTick()
     await wrapper.find('[data-testid="abort-button"]').trigger('click')
     expect(instances[0]!.terminate).toHaveBeenCalled()
+  })
+
+  it('posts the quick config with the documented run count', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.find('[data-testid="run-button"]').trigger('click')
+    const posted = instances[0]!.postMessage.mock.calls[0]![0] as {
+      type: string
+      config: { mode: string; runs: number; targetMs: number }
+    }
+    expect(posted.type).toBe('run')
+    expect(posted.config.mode).toBe('quick')
+    expect(posted.config.runs).toBeGreaterThan(0)
+    expect(posted.config.targetMs).toBeGreaterThan(0)
+  })
+
+  it('shows the mode segmented control with three modes before a run', () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    // one segmented control (rendered once; the toolbar re-uses the same state)
+    const groups = wrapper.findAll('[role="radiogroup"]')
+    expect(groups.length).toBeGreaterThanOrEqual(1)
+    expect(groups[0]!.findAll('[role="radio"]')).toHaveLength(3)
+  })
+
+  it('renders four gauges and a phase list while running', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.find('[data-testid="run-button"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="bench-gauges"]').findAll('.bench__gauge')).toHaveLength(4)
+    expect(wrapper.findAll('.bench__phase')).toHaveLength(4)
+    expect(wrapper.find('[data-testid="abort-button"]').exists()).toBe(true)
+  })
+
+  it('reports metrics and a suggestion after a completed run', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const r = getResult('benchmark')
+    const keys = (r?.metrics ?? []).map(m => m.key)
+    expect(keys).toEqual([
+      'overallScore',
+      'tier',
+      'cpuSingle',
+      'cpuMulti',
+      'memoryBandwidth',
+      'gpuFill',
+      'stability',
+      'mode',
+    ])
+    const overall = r!.metrics!.find(m => m.key === 'overallScore')!
+    expect(typeof overall.value === 'number' ? overall.value : 0).toBeGreaterThan(0)
+    expect(r!.suggestion?.verdict).toBe('pass')
+  })
+
+  it('labels the overall score with a tier', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const text = wrapper.text()
+    expect(/Entry|Mainstream|Performance|Enthusiast/.test(text)).toBe(true)
+  })
+
+  it('suggests pass with "Benchmark completed" for a stable run', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const s = getResult('benchmark')?.suggestion
+    expect(s?.reasonKey).toBe('tests.benchmark.suggestionPass')
+  })
+
+  it('does not suggest a pass when the run is unstable', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(
+      wrapper,
+      resultFixture({ phaseSpread: { cpuSingle: 22, cpuMulti: 3, memory: 2, gpu: 1 } }),
+    )
+    const s = getResult('benchmark')?.suggestion
+    expect(s?.reasonKey).toBe('tests.benchmark.suggestionUnstable')
+  })
+
+  it('suggests a fail when a checksum mismatches', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper, resultFixture({ allChecksumsVerified: false }))
+    const s = getResult('benchmark')?.suggestion
+    expect(s?.verdict).toBe('fail')
+    expect(wrapper.text()).toMatch(/checksum/i)
+  })
+
+  it('shows "Not available" for the GPU when WebGL2 is missing and scores the rest', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper, resultFixture({ gpuFillRateMPixelsPerSec: null }))
+    const text = wrapper.text()
+    expect(text).toMatch(/Not available/i)
+    const r = getResult('benchmark')
+    const gpu = r!.metrics!.find(m => m.key === 'gpuFill')!
+    expect(gpu.value).toBeNull()
+    const overall = r!.metrics!.find(m => m.key === 'overallScore')!
+    expect(typeof overall.value === 'number' ? overall.value : 0).toBeGreaterThan(0)
+    expect(text).toMatch(/CPU and memory only/i)
+  })
+
+  it('stores the run in history and renders the table', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const raw = localStorage.getItem('pc-test-online:bench-history')
+    expect(raw).toBeTruthy()
+    expect(JSON.parse(raw!)).toHaveLength(1)
+    expect(wrapper.findAll('.bench__table tbody tr')).toHaveLength(1)
+  })
+
+  it('caps history at five entries', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    for (let i = 0; i < 7; i += 1) {
+      await runToCompletion(wrapper, resultFixture({ singleThreadScore: 400_000 + i }))
+    }
+    const raw = localStorage.getItem('pc-test-online:bench-history')
+    expect(JSON.parse(raw!)).toHaveLength(5)
+    expect(wrapper.findAll('.bench__table tbody tr')).toHaveLength(5)
+  })
+
+  it('shows a per-sub-score delta against the previous run', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    await runToCompletion(wrapper, resultFixture({ singleThreadScore: 500_000 }))
+    await wrapper.vm.$nextTick()
+    const compare = wrapper.findAll('.bench__compare-item')
+    expect(compare.length).toBeGreaterThanOrEqual(4)
+    expect(wrapper.find('.bench__compare').exists()).toBe(true)
+  })
+
+  it('never suggests anything for an aborted run', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.find('[data-testid="run-button"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    await wrapper.find('[data-testid="abort-button"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(getResult('benchmark')?.suggestion).toBeUndefined()
+  })
+
+  it('surfaces a worker error without nonsense values', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.find('[data-testid="run-button"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    instances[0]!.onerror?.({ message: 'boom' } as ErrorEvent)
+    await wrapper.vm.$nextTick()
+    const text = wrapper.text()
+    expect(text).toMatch(/could not run/i)
+    expect(text).not.toMatch(/NaN|undefined|-Infinity/)
   })
 })

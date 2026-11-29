@@ -207,3 +207,275 @@ export function finalSummary(state: SchedulerState): RunSummary | null {
   }
   return summarizeRuns(state.completed, state.status !== 'completed');
 }
+
+/* ------------------------------------------------------------------ *
+ * Benchmark scoring: normalised sub-scores, tiers, reference points.
+ * Everything here is pure and unit-tested (see __tests__/logic.test.ts).
+ * ------------------------------------------------------------------ */
+
+export type BenchMode = 'quick' | 'standard' | 'extended';
+
+/** Wall-clock budget the UI promises for each mode, in seconds. */
+export const MODE_SECONDS: Record<BenchMode, number> = {
+  quick: 15,
+  standard: 45,
+  extended: 90,
+};
+
+/** Scheduler iterations per mode. More iterations = tighter stability figure. */
+export const MODE_RUNS: Record<BenchMode, number> = {
+  quick: 2,
+  standard: 3,
+  extended: 5,
+};
+
+/** Timed length of one workload repetition, in ms. */
+export const MODE_TARGET_MS: Record<BenchMode, number> = {
+  quick: 60,
+  standard: 200,
+  extended: 400,
+};
+
+export interface BenchSubScores {
+  cpuSingle: number;
+  cpuMulti: number;
+  memory: number;
+  gpu: number | null;
+}
+
+/**
+ * Reference machine each sub-score is normalised against. These are rough
+ * guides only — a "reference desktop" is a mid-range 2023 desktop and a
+ * "reference laptop" a mid-range 2023 ultraportable. They are NOT measured
+ * on this device and must always be labelled approximate in the UI.
+ */
+export const REFERENCE_POINTS = {
+  laptop: { cpuSingle: 900, cpuMulti: 6_000, memory: 12_000, gpu: 400 },
+  desktop: { cpuSingle: 2_200, cpuMulti: 24_000, memory: 40_000, gpu: 2_400 },
+} as const;
+
+/**
+ * Normalise a raw measurement to 0..100 on a log scale between the laptop and
+ * desktop reference points: 0 at the laptop guide, 100 at the desktop guide.
+ * Values outside the range clamp, so a very fast machine reads 100 rather than
+ * >100.
+ */
+export function normaliseScore(
+  value: number,
+  laptopRef: number,
+  desktopRef: number,
+): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  if (!(desktopRef > 0) || !(laptopRef > 0)) return 0;
+  const lo = Math.log(laptopRef);
+  const hi = Math.log(desktopRef);
+  if (hi === lo) return 0;
+  const pos = (Math.log(value) - lo) / (hi - lo);
+  return clamp(pos * 100, 0, 100);
+}
+
+/**
+ * Overall score = weighted geometric mean of the available normalised
+ * sub-scores. The geometric mean is used so a single weak area (e.g. no GPU)
+ * cannot be masked by a strong one, which is what a balanced "is this PC
+ * healthy" number should do.
+ *
+ *   overall = exp( Σ wᵢ·ln(sᵢ) / Σ wᵢ )
+ *
+ * Weights: CPU single 0.35, CPU multi 0.30, memory 0.20, GPU 0.15. A missing
+ * sub-score (no WebGL2) is dropped and its weight is removed from the
+ * denominator, so the score is computed from the remaining three.
+ */
+export const SCORE_WEIGHTS: Readonly<Record<keyof BenchSubScores, number>> = {
+  cpuSingle: 0.35,
+  cpuMulti: 0.3,
+  memory: 0.2,
+  gpu: 0.15,
+};
+
+export function overallScore(scores: BenchSubScores): number | null {
+  const m = weightedMean(scores);
+  // clamp: exp() of a log-mean can land a hair above 100 on floating point
+  return m === null ? null : clamp(m, 0, 100);
+}
+
+/**
+ * Unclamped weighted geometric mean. Exported so tests can compare weight
+ * effects at the top of the scale, where `overallScore` saturates at 100.
+ */
+export function weightedMean(scores: BenchSubScores): number | null {
+  let weighted = 0;
+  let totalWeight = 0;
+  for (const key of Object.keys(SCORE_WEIGHTS) as (keyof BenchSubScores)[]) {
+    const s = scores[key];
+    if (s === null || !Number.isFinite(s) || s <= 0) continue;
+    const w = SCORE_WEIGHTS[key]!;
+    weighted += w * Math.log(s);
+    totalWeight += w;
+  }
+  if (totalWeight === 0) return null;
+  return Math.exp(weighted / totalWeight);
+}
+
+export type BenchTier = 'entry' | 'mainstream' | 'performance' | 'enthusiast';
+
+/**
+ * Tiers on the 0..100 overall scale. Rough guides, not a certification:
+ * entry = older or low-power hardware, enthusiast = high-end desktop.
+ */
+export const TIER_THRESHOLDS: ReadonlyArray<{ tier: BenchTier; min: number }> = [
+  { tier: 'enthusiast', min: 75 },
+  { tier: 'performance', min: 55 },
+  { tier: 'mainstream', min: 30 },
+  { tier: 'entry', min: 0 },
+];
+
+export function tierFor(score: number): BenchTier {
+  for (const t of TIER_THRESHOLDS) {
+    if (score >= t.min) return t.tier;
+  }
+  return 'entry';
+}
+
+/**
+ * Stability of a run: the worst ±% spread across the phases that reported one.
+ * null when nothing was measurable (e.g. every phase ran a single iteration).
+ */
+export function stabilityPercent(
+  spread: Partial<Record<string, number | null>>,
+): number | null {
+  let worst: number | null = null;
+  for (const v of Object.values(spread)) {
+    if (v === null || v === undefined || !Number.isFinite(v)) continue;
+    if (worst === null || v > worst) worst = v;
+  }
+  return worst;
+}
+
+/** A run is "stable" when its worst phase spread is within this percentage. */
+export const STABILITY_LIMIT_PERCENT = 10;
+
+export function isStable(spread: number | null): boolean {
+  return spread !== null && Number.isFinite(spread) && spread <= STABILITY_LIMIT_PERCENT;
+}
+
+/* ----------------------------- history ----------------------------- */
+
+export const HISTORY_KEY = 'pc-test-online:bench-history';
+export const HISTORY_LIMIT = 5;
+
+export interface BenchHistoryEntry {
+  at: number;
+  mode: BenchMode;
+  overall: number;
+  cpuSingle: number;
+  cpuMulti: number;
+  memory: number;
+  gpu: number | null;
+  stability: number | null;
+}
+
+/** Parse untrusted localStorage JSON into a bounded, sanitised history list. */
+export function parseHistory(raw: string | null): BenchHistoryEntry[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const out: BenchHistoryEntry[] = [];
+  for (const item of parsed) {
+    if (typeof item !== 'object' || item === null) continue;
+    const e = item as Record<string, unknown>;
+    const mode = e.mode;
+    if (mode !== 'quick' && mode !== 'standard' && mode !== 'extended') continue;
+    if (typeof e.at !== 'number' || !Number.isFinite(e.at)) continue;
+    if (typeof e.overall !== 'number' || !Number.isFinite(e.overall)) continue;
+    out.push({
+      at: e.at,
+      mode,
+      overall: e.overall,
+      cpuSingle: num(e.cpuSingle),
+      cpuMulti: num(e.cpuMulti),
+      memory: num(e.memory),
+      gpu: typeof e.gpu === 'number' && Number.isFinite(e.gpu) ? e.gpu : null,
+      stability:
+        typeof e.stability === 'number' && Number.isFinite(e.stability) ? e.stability : null,
+    });
+  }
+  return out.slice(0, HISTORY_LIMIT);
+}
+
+function num(v: unknown): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
+/** Prepend an entry, drop the oldest beyond the limit, and cap the total. */
+export function pushHistory(
+  history: readonly BenchHistoryEntry[],
+  entry: BenchHistoryEntry,
+): BenchHistoryEntry[] {
+  return [entry, ...history].slice(0, HISTORY_LIMIT);
+}
+
+/** Per-sub-score delta (current − previous) for the "compare" view. */
+export interface BenchDelta {
+  overall: number;
+  cpuSingle: number;
+  cpuMulti: number;
+  memory: number;
+  gpu: number | null;
+}
+
+export function compareWithPrevious(
+  current: BenchHistoryEntry,
+  previous: BenchHistoryEntry | undefined,
+): BenchDelta | null {
+  if (!previous) return null;
+  return {
+    overall: current.overall - previous.overall,
+    cpuSingle: current.cpuSingle - previous.cpuSingle,
+    cpuMulti: current.cpuMulti - previous.cpuMulti,
+    memory: current.memory - previous.memory,
+    gpu:
+      current.gpu === null || previous.gpu === null ? null : current.gpu - previous.gpu,
+  };
+}
+
+/* --------------------------- formatting ---------------------------- */
+
+/** Fixed-locale formatters: the app is not a per-user-locale product. */
+const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const oneFmt = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+export function formatInt(value: number): string {
+  if (!Number.isFinite(value)) return '—';
+  return intFmt.format(Math.round(value));
+}
+
+export function formatOne(value: number): string {
+  if (!Number.isFinite(value)) return '—';
+  return oneFmt.format(value);
+}
+
+/** Format a signed delta with a real minus sign and no "-0". */
+export function formatDelta(value: number, digits = 1): string {
+  if (!Number.isFinite(value)) return '—';
+  const rounded = Number(value.toFixed(digits));
+  if (rounded === 0) return `±${(0).toFixed(digits)}`;
+  const sign = rounded > 0 ? '+' : '−';
+  return `${sign}${Math.abs(rounded).toFixed(digits)}`;
+}
+
+/** mm:ss from a second count, clamped at zero. */
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, '0')}`;
+}

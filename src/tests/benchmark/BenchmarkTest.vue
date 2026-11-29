@@ -4,180 +4,1139 @@
     :title="t('tests.benchmark.title')"
     :details="details"
     :can-pass="canPass"
+    :metrics="metrics"
   >
     <template #instructions>
-      {{ t('tests.benchmark.instructions') }}
+      {{ t('tests.benchmark.instructions', { seconds: modeSeconds }) }}
     </template>
 
-    <div class="benchmark">
-      <div class="benchmark__controls">
-        <label>
-          <span>{{ t('tests.benchmark.modeLabel') }}</span>
-          <select
-            v-model="mode"
-            :disabled="running"
+    <!-- ============================ VISUAL ============================ -->
+    <template #visual>
+      <div class="bench">
+        <!-- ---------- pre-run hero ---------- -->
+        <div
+          v-if="!hasResult"
+          class="bench__hero"
+        >
+          <div class="bench__hero-copy">
+            <span class="bench__eyebrow">{{ t('tests.benchmark.modeLabel') }}</span>
+            <h2 class="bench__hero-title">
+              {{ t('tests.benchmark.title') }}
+            </h2>
+            <p class="bench__hero-sub">
+              {{ t('tests.benchmark.description') }}
+            </p>
+
+            <KitSegmented
+              v-model="mode"
+              :options="modeOptions"
+              :label="t('tests.benchmark.modeLabel')"
+              :disabled="running"
+            />
+
+            <div class="bench__hero-actions">
+              <KitButton
+                variant="primary"
+                size="lg"
+                data-testid="run-button"
+                :loading="running"
+                @click="run"
+              >
+                <template #leading>
+                  <Play :size="16" />
+                </template>
+                {{ t('tests.benchmark.run') }}
+              </KitButton>
+              <span class="bench__duration">
+                <Timer :size="14" />
+                {{ formatClock(modeSeconds) }}
+              </span>
+            </div>
+
+            <KitCallout
+              tone="info"
+              class="bench__tip"
+            >
+              <template #default>
+                <span class="bench__tip-text">
+                  <Lightbulb :size="14" />
+                  {{ t('tests.benchmark.tip') }}
+                </span>
+              </template>
+            </KitCallout>
+          </div>
+
+          <div
+            class="bench__hero-visual"
+            aria-hidden="true"
           >
-            <option value="quick">{{ t('tests.benchmark.quick') }}</option>
-            <option value="full">{{ t('tests.benchmark.full') }}</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          data-testid="run-button"
-          :disabled="running"
-          @click="run"
+            <div class="bench__dial">
+              <div class="bench__dial-ring" />
+              <div class="bench__dial-ring bench__dial-ring--inner" />
+              <div class="bench__dial-ticks" />
+              <div class="bench__dial-core">
+                <Cpu :size="26" />
+              </div>
+            </div>
+            <ul class="bench__hero-legend">
+              <li><span class="bench__legend-dot bench__legend-dot--1" />{{ t('tests.benchmark.phaseCpuSingle') }}</li>
+              <li><span class="bench__legend-dot bench__legend-dot--2" />{{ t('tests.benchmark.phaseCpuMulti') }}</li>
+              <li><span class="bench__legend-dot bench__legend-dot--3" />{{ t('tests.benchmark.phaseMemory') }}</li>
+              <li><span class="bench__legend-dot bench__legend-dot--4" />{{ t('tests.benchmark.phaseGpu') }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ---------- running / finished cluster ---------- -->
+        <div
+          v-else
+          class="bench__cluster"
         >
-          {{ t('tests.benchmark.run') }}
-        </button>
-        <button
-          type="button"
-          data-testid="abort-button"
-          :disabled="!running"
-          @click="abort"
+          <div
+            class="bench__gauges"
+            data-testid="bench-gauges"
+          >
+            <div
+              v-for="g in gauges"
+              :key="g.key"
+              class="bench__gauge"
+              :class="{
+                'bench__gauge--active': g.state === 'running',
+                'bench__gauge--done': g.state === 'done',
+              }"
+            >
+              <div class="bench__gauge-head">
+                <span class="bench__gauge-label">{{ g.label }}</span>
+                <span
+                  v-if="g.state === 'running'"
+                  class="bench__gauge-live"
+                >{{ t('tests.benchmark.statusRunning') }}</span>
+              </div>
+              <KitGauge
+                :value="g.value"
+                :label="g.ariaLabel"
+                :size="128"
+                :tone="g.tone"
+                :decimals="0"
+                :zones="g.zones"
+              />
+              <div class="bench__gauge-foot">
+                <span class="bench__gauge-value">{{ g.display }}</span>
+                <span
+                  v-if="g.unit"
+                  class="bench__gauge-unit"
+                >{{ g.unit }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench__side">
+            <div class="bench__progress">
+              <div class="bench__progress-head">
+                <span class="bench__progress-label">{{ t('tests.benchmark.progressLabel') }}</span>
+                <span class="bench__progress-pct">{{ progressPct }}%</span>
+              </div>
+              <div
+                class="bench__bar"
+                role="progressbar"
+                :aria-valuenow="progressPct"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-label="t('tests.benchmark.progressLabel')"
+              >
+                <span
+                  class="bench__bar-fill"
+                  :style="{ width: `${progressPct}%` }"
+                />
+              </div>
+              <div class="bench__clocks">
+                <span class="bench__clock">
+                  <span class="bench__clock-label">{{ t('tests.benchmark.elapsed') }}</span>
+                  <span class="bench__clock-value">{{ formatClock(elapsedSeconds) }}</span>
+                </span>
+                <span class="bench__clock">
+                  <span class="bench__clock-label">{{ t('tests.benchmark.remaining') }}</span>
+                  <span class="bench__clock-value">{{ running ? formatClock(remainingSeconds) : '—' }}</span>
+                </span>
+              </div>
+            </div>
+
+            <ol class="bench__phases">
+              <li
+                v-for="p in phases"
+                :key="p.key"
+                class="bench__phase"
+                :class="`bench__phase--${p.state}`"
+              >
+                <span class="bench__phase-icon">
+                  <KitRing
+                    v-if="p.state === 'running'"
+                    :progress="p.progress"
+                    :size="22"
+                    :stroke="3"
+                    :label="p.ariaLabel"
+                  />
+                  <Loader2
+                    v-else-if="p.state === 'waiting'"
+                    :size="14"
+                  />
+                  <Check
+                    v-else-if="p.state === 'done'"
+                    :size="14"
+                  />
+                  <Minus
+                    v-else-if="p.state === 'skipped'"
+                    :size="14"
+                  />
+                  <span
+                    v-else
+                    class="bench__phase-dot"
+                  />
+                </span>
+                <span class="bench__phase-name">{{ p.label }}</span>
+                <span
+                  v-if="p.state === 'done' && p.score !== null"
+                  class="bench__phase-score"
+                >{{ p.score }}</span>
+                <span
+                  v-else-if="p.state === 'skipped'"
+                  class="bench__phase-score bench__phase-score--muted"
+                >{{ t('tests.benchmark.statusSkipped') }}</span>
+                <span
+                  v-else
+                  class="bench__phase-state"
+                >{{ p.state === 'running' ? t('tests.benchmark.statusRunning') : t('tests.benchmark.statusWaiting') }}</span>
+              </li>
+            </ol>
+
+            <div class="bench__actions">
+              <KitButton
+                v-if="running"
+                variant="danger"
+                size="md"
+                data-testid="abort-button"
+                @click="abort"
+              >
+                <template #leading>
+                  <Square :size="14" />
+                </template>
+                {{ t('tests.benchmark.abort') }}
+              </KitButton>
+              <KitButton
+                v-else
+                variant="secondary"
+                size="md"
+                data-testid="run-button"
+                @click="run"
+              >
+                <template #leading>
+                  <RotateCcw :size="15" />
+                </template>
+                {{ t('tests.benchmark.rerun') }}
+              </KitButton>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- results ---------- -->
+        <div
+          v-if="hasResult"
+          class="bench__results"
         >
-          {{ t('tests.benchmark.abort') }}
-        </button>
+          <div class="bench__overall">
+            <KitGauge
+              :value="overall ?? 0"
+              :label="t('tests.benchmark.overallLabel')"
+              :caption="overallCaption"
+              :size="184"
+              :tone="overallTone"
+              :zones="overallZones"
+            />
+            <KitBadge
+              :tone="tierTone"
+              size="md"
+              uppercase
+            >
+              {{ tierLabel }}
+            </KitBadge>
+          </div>
+
+          <div class="bench__subs">
+            <article
+              v-for="s in subScores"
+              :key="s.key"
+              class="bench__sub"
+            >
+              <header class="bench__sub-head">
+                <span class="bench__sub-label">{{ s.label }}</span>
+                <span class="bench__sub-spread">{{ s.spread }}</span>
+              </header>
+              <KitMetric
+                :label="s.label"
+                :value="s.value"
+                :unit="s.unit"
+                size="lg"
+                :tone="s.tone"
+              />
+              <div
+                class="bench__ref"
+                :aria-label="s.refAria"
+              >
+                <span
+                  class="bench__ref-marker bench__ref-marker--laptop"
+                  :style="{ left: `${s.laptopPct}%` }"
+                />
+                <span
+                  class="bench__ref-marker bench__ref-marker--desktop"
+                  :style="{ left: `${s.desktopPct}%` }"
+                />
+                <span
+                  class="bench__ref-fill"
+                  :style="{ width: `${s.fillPct}%` }"
+                />
+              </div>
+              <p class="bench__ref-legend">
+                <span>{{ t('tests.benchmark.refLabel') }}</span>
+                <span class="bench__ref-key">
+                  <i class="bench__ref-swatch bench__ref-swatch--laptop" />{{ t('tests.benchmark.refLaptop') }}
+                  <i class="bench__ref-swatch bench__ref-swatch--desktop" />{{ t('tests.benchmark.refDesktop') }}
+                </span>
+              </p>
+            </article>
+          </div>
+
+          <KitCallout
+            v-if="gpuUnavailable"
+            tone="neutral"
+            class="bench__gpu-note"
+          >
+            {{ t('tests.benchmark.gpuUnavailableHint') }}
+          </KitCallout>
+
+          <KitCallout
+            v-if="result && !result.allChecksumsVerified"
+            tone="danger"
+            :title="t('tests.benchmark.checksumTitle')"
+            assertive
+          >
+            {{ t('tests.benchmark.checksumBody') }}
+          </KitCallout>
+
+          <KitCallout
+            v-if="error"
+            tone="danger"
+            :title="t('tests.benchmark.errorTitle')"
+            assertive
+          >
+            {{ t('tests.benchmark.errorBody') }}
+          </KitCallout>
+
+          <!-- history -->
+          <section class="bench__history">
+            <header class="bench__history-head">
+              <h3 class="bench__history-title">
+                {{ t('tests.benchmark.historyTitle') }}
+              </h3>
+              <span class="bench__count">{{ t('tests.benchmark.historyCount', { count: history.length }) }}</span>
+            </header>
+
+            <KitEmptyState
+              v-if="history.length === 0"
+              :icon="Gauge"
+              :title="t('tests.benchmark.historyTitle')"
+              :body="t('tests.benchmark.historyEmpty')"
+            />
+
+            <div
+              v-else
+              class="bench__table-wrap"
+            >
+              <table class="bench__table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      {{ t('tests.benchmark.historyDate') }}
+                    </th>
+                    <th scope="col">
+                      {{ t('tests.benchmark.historyMode') }}
+                    </th>
+                    <th scope="col">
+                      {{ t('tests.benchmark.historyScore') }}
+                    </th>
+                    <th scope="col">
+                      {{ t('tests.benchmark.historyTrend') }}
+                    </th>
+                    <th scope="col">
+                      <span class="bench__sr">{{ t('tests.benchmark.compareLabel') }}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(h, i) in history"
+                    :key="`${h.at}-${i}`"
+                    :class="{ 'bench__row--current': i === 0 }"
+                  >
+                    <td class="bench__date">
+                      {{ formatDate(h.at) }}
+                    </td>
+                    <td>
+                      <span class="bench__mode">{{ modeLabel(h.mode) }}</span>
+                    </td>
+                    <td class="bench__score">
+                      {{ formatInt(h.overall) }}
+                      <span class="bench__delta">{{ deltaLabel(overallDelta(i)) }}</span>
+                    </td>
+                    <td>
+                      <KitSparkline
+                        :values="trendValues"
+                        :width="88"
+                        :height="22"
+                        tone="accent"
+                        :label="t('tests.benchmark.sparkLabel')"
+                      />
+                    </td>
+                    <td>
+                      <KitButton
+                        v-if="i > 0"
+                        variant="ghost"
+                        size="sm"
+                        @click="compareIndex = i"
+                      >
+                        {{ t('tests.benchmark.compareLabel') }}
+                      </KitButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div
+                v-if="delta"
+                class="bench__compare"
+              >
+                <span class="bench__compare-title">{{ t('tests.benchmark.compareLabel') }}</span>
+                <ul class="bench__compare-list">
+                  <li
+                    v-for="c in compareRows"
+                    :key="c.key"
+                    class="bench__compare-item"
+                  >
+                    <span class="bench__compare-name">{{ c.label }}</span>
+                    <span
+                      class="bench__compare-value"
+                      :class="c.tone"
+                    >
+                      <TrendingUp
+                        v-if="c.dir === 'up'"
+                        :size="13"
+                      />
+                      <TrendingDown
+                        v-else-if="c.dir === 'down'"
+                        :size="13"
+                      />
+                      <Minus
+                        v-else
+                        :size="13"
+                      />
+                      {{ c.text }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <KitCallout
+          v-if="error && !hasResult"
+          tone="danger"
+          :title="t('tests.benchmark.errorTitle')"
+          assertive
+        >
+          {{ t('tests.benchmark.errorBody') }}
+        </KitCallout>
+
+        <p
+          class="bench__sr"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {{ liveMessage }}
+        </p>
       </div>
+    </template>
 
-      <div class="benchmark__progress">
-        <progress
-          :value="progress"
-          max="1"
-        />
-        <span>{{ Math.round(progress * 100) }}%</span>
-      </div>
+    <!-- ============================ CONTROLS ============================ -->
+    <template #controls>
+      <KitSegmented
+        v-model="mode"
+        :options="modeOptions"
+        :label="t('tests.benchmark.modeLabel')"
+        size="sm"
+        :disabled="running"
+      />
+      <span class="bench__control-hint">{{ t('tests.benchmark.modeHint', { seconds: modeSeconds, runs: modeRuns }) }}</span>
+      <span class="bench__control-spacer" />
+      <KitButton
+        v-if="running"
+        variant="danger"
+        size="md"
+        data-testid="abort-button"
+        @click="abort"
+      >
+        <template #leading>
+          <Square :size="14" />
+        </template>
+        {{ t('tests.benchmark.abort') }}
+      </KitButton>
+    </template>
 
-      <p
-        v-if="error"
-        class="benchmark__error"
+    <!-- ============================ ASIDE ============================ -->
+    <template #aside>
+      <KitCard
+        padding="sm"
+        tone="inset"
       >
-        {{ error }}
-      </p>
-      <p
-        v-if="result && !result.allChecksumsVerified"
-        class="benchmark__error"
-      >
-        {{ t('tests.benchmark.checksumError') }}
-      </p>
+        <template #header>
+          <span>{{ t('tests.benchmark.stabilityLabel') }}</span>
+          <Activity :size="14" />
+        </template>
+        <div class="bench__stability">
+          <span
+            class="bench__stability-value"
+            :class="stabilityTone"
+          >{{ stabilityText }}</span>
+          <span class="bench__stability-hint">{{ t('tests.benchmark.stabilityHint') }}</span>
+        </div>
+      </KitCard>
 
-      <table
-        v-if="result"
-        class="benchmark__results"
-        aria-live="polite"
-        aria-atomic="true"
+      <KitCard
+        padding="sm"
+        tone="inset"
       >
-        <tbody>
-          <tr>
-            <th>{{ t('tests.benchmark.singleScore') }}</th>
-            <td>{{ result.singleThreadScore.toFixed(2) }}</td>
-          </tr>
-          <tr>
-            <th>{{ t('tests.benchmark.multiThroughput') }}</th>
-            <td>{{ result.multiThreadThroughput.toFixed(2) }}</td>
-          </tr>
-          <tr>
-            <th>{{ t('tests.benchmark.scalingEfficiency') }}</th>
-            <td>{{ result.scalingEfficiency.toFixed(3) }}</td>
-          </tr>
-          <tr>
-            <th>{{ t('tests.benchmark.memoryBandwidth') }}</th>
-            <td>{{ result.memoryBandwidthMiBps.toFixed(2) }} MiB/s</td>
-          </tr>
-          <tr>
-            <th>{{ t('tests.benchmark.gpuFillRate') }}</th>
-            <td>
-              {{
-                result.gpuFillRateMPixelsPerSec === null
-                  ? 'n/a'
-                  : result.gpuFillRateMPixelsPerSec.toFixed(2)
-              }}
-            </td>
-          </tr>
-          <tr>
-            <th>{{ t('tests.benchmark.checksums') }}</th>
-            <td>
-              {{
-                result.allChecksumsVerified
-                  ? t('tests.benchmark.verified')
-                  : t('tests.benchmark.mismatch')
-              }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <template #header>
+          <span>{{ t('tests.benchmark.subScoreLabel') }}</span>
+          <Layers :size="14" />
+        </template>
+        <dl class="bench__legend">
+          <div
+            v-for="s in subScores"
+            :key="`legend-${s.key}`"
+            class="bench__legend-row"
+          >
+            <dt>{{ s.label }}</dt>
+            <dd>{{ s.legendValue }}</dd>
+          </div>
+        </dl>
+      </KitCard>
+    </template>
   </TestLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
-import type { BenchmarkResultData } from './worker';
+import KitButton from '@/ui/kit/KitButton.vue';
+import KitCard from '@/ui/kit/KitCard.vue';
+import KitBadge from '@/ui/kit/KitBadge.vue';
+import KitCallout from '@/ui/kit/KitCallout.vue';
+import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
+import KitGauge from '@/ui/kit/KitGauge.vue';
+import KitMetric from '@/ui/kit/KitMetric.vue';
+import KitRing from '@/ui/kit/KitRing.vue';
+import KitSegmented from '@/ui/kit/KitSegmented.vue';
+import KitSparkline from '@/ui/kit/KitSparkline.vue';
+import {
+    Activity,
+    Check,
+    Cpu,
+    Gauge,
+    Layers,
+    Lightbulb,
+    Loader2,
+    Minus,
+    Play,
+    RotateCcw,
+    Square,
+    Timer,
+    TrendingDown,
+    TrendingUp,
+} from 'lucide-vue-next';
+import type { Metric, Tone } from '@/core/types';
+import { suggest } from '@/core/results';
+import type { BenchmarkPhase, BenchmarkResultData } from './worker';
+import {
+    compareWithPrevious,
+    formatClock,
+    formatDelta,
+    formatInt,
+    formatOne,
+    HISTORY_KEY,
+    isStable,
+    MODE_RUNS,
+    MODE_SECONDS,
+    MODE_TARGET_MS,
+    normaliseScore,
+    overallScore,
+    parseHistory,
+    pushHistory,
+    REFERENCE_POINTS,
+    stabilityPercent,
+    tierFor,
+    type BenchHistoryEntry,
+    type BenchMode,
+    type BenchSubScores,
+    type BenchTier,
+} from './logic';
+
+type PhaseState = 'waiting' | 'running' | 'done' | 'skipped';
+
+interface GaugeZone {
+    from: number;
+    tone: 'success' | 'warning' | 'danger';
+}
+
+interface GaugeView {
+    key: keyof BenchSubScores;
+    label: string;
+    value: number;
+    display: string;
+    unit: string;
+    tone: 'accent' | 'success' | 'warning' | 'danger';
+    zones: GaugeZone[];
+    state: PhaseState;
+    ariaLabel: string;
+}
 
 const { t } = useI18n();
 
-type Mode = 'quick' | 'full';
-const mode = ref<Mode>('quick');
+const mode = ref<BenchMode>('quick');
 const running = ref(false);
-const progress = ref(0);
-const error = ref<string | null>(null);
 const result = ref<BenchmarkResultData | null>(null);
+const error = ref<string | null>(null);
+const progress = ref(0);
+const activePhase = ref<BenchmarkPhase | null>(null);
+const phaseProgress = ref(0);
+const startedAt = ref(0);
+const nowMs = ref(0);
+const history = ref<BenchHistoryEntry[]>(readHistory());
+const compareIndex = ref(0);
+const benchEpoch = ref(0);
 
 let worker: Worker | null = null;
+let clockTimer: number | null = null;
 
-function terminateWorker(): void {
-    worker?.terminate();
-    worker = null;
+const modeOptions = computed(() => [
+    { value: 'quick', label: t('tests.benchmark.modeQuick') },
+    { value: 'standard', label: t('tests.benchmark.modeStandard') },
+    { value: 'extended', label: t('tests.benchmark.modeExtended') },
+]);
+
+const modeSeconds = computed(() => MODE_SECONDS[mode.value]);
+const modeRuns = computed(() => MODE_RUNS[mode.value]);
+
+function readHistory(): BenchHistoryEntry[] {
+    try {
+        return parseHistory(localStorage.getItem(HISTORY_KEY));
+    } catch {
+        return [];
+    }
 }
 
-function run(): void {
-    terminateWorker();
-    error.value = null;
-    result.value = null;
-    progress.value = 0;
-    running.value = true;
-    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (ev: MessageEvent) => {
-        const msg = ev.data as { type: string; progress?: number; data?: BenchmarkResultData };
-        if (msg.type === 'progress' && typeof msg.progress === 'number') {
-            progress.value = msg.progress;
-        } else if (msg.type === 'result' && msg.data) {
-            result.value = msg.data;
-        } else if (msg.type === 'done') {
-            running.value = false;
-            terminateWorker();
-        } else if (msg.type === 'error') {
-            error.value = String((ev.data as { message?: string }).message ?? 'error');
-            running.value = false;
-            terminateWorker();
+function writeHistory(list: BenchHistoryEntry[]): void {
+    try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    } catch {
+        /* storage unavailable or full: history is a convenience, not a requirement */
+    }
+}
+
+/* ------------------------------ derived ------------------------------ */
+
+const hasResult = computed(() => running.value || result.value !== null);
+
+const normScores = computed<BenchSubScores>(() => {
+    const r = result.value;
+    const base: BenchSubScores = { cpuSingle: 0, cpuMulti: 0, memory: 0, gpu: null };
+    if (!r) return base;
+    const cpuSingle = normaliseScore(
+        r.singleThreadScore,
+        REFERENCE_POINTS.laptop.cpuSingle,
+        REFERENCE_POINTS.desktop.cpuSingle,
+    );
+    const cpuMulti = normaliseScore(
+        r.multiThreadThroughput,
+        REFERENCE_POINTS.laptop.cpuMulti,
+        REFERENCE_POINTS.desktop.cpuMulti,
+    );
+    // worker reports MiB/s; references and the UI are in GB/s
+    const memory = normaliseScore(
+        r.memoryBandwidthMiBps / 1024,
+        REFERENCE_POINTS.laptop.memory,
+        REFERENCE_POINTS.desktop.memory,
+    );
+    const gpu =
+        r.gpuFillRateMPixelsPerSec === null
+            ? null
+            : normaliseScore(
+                  r.gpuFillRateMPixelsPerSec / 1000,
+                  REFERENCE_POINTS.laptop.gpu,
+                  REFERENCE_POINTS.desktop.gpu,
+              );
+    return { cpuSingle, cpuMulti, memory, gpu };
+});
+
+const overall = computed<number | null>(() => overallScore(normScores.value));
+
+const gpuUnavailable = computed(
+    () => result.value !== null && result.value.gpuFillRateMPixelsPerSec === null,
+);
+
+const tier = computed<BenchTier | null>(() =>
+    overall.value === null ? null : tierFor(overall.value),
+);
+
+const tierLabel = computed(() => {
+    const tr = tier.value;
+    if (!tr) return '—';
+    return t(`tests.benchmark.tier${tr[0]!.toUpperCase()}${tr.slice(1)}`);
+});
+
+const tierTone = computed<'accent' | 'success' | 'warning' | 'danger'>(() => {
+    const o = overall.value;
+    if (o === null) return 'accent';
+    if (o >= 75) return 'success';
+    if (o >= 55) return 'accent';
+    if (o >= 30) return 'warning';
+    return 'danger';
+});
+
+const overallTone = computed<'accent' | 'success' | 'warning' | 'danger'>(() => tierTone.value);
+
+const overallZones = computed<GaugeZone[]>(() => [
+    { from: 75, tone: 'success' },
+    { from: 55, tone: 'warning' },
+    { from: 30, tone: 'warning' },
+    { from: 0, tone: 'danger' },
+]);
+
+const overallCaption = computed(() =>
+    gpuUnavailable.value
+        ? t('tests.benchmark.overallCaptionNoGpu')
+        : t('tests.benchmark.overallCaption'),
+);
+
+const spread = computed(() =>
+    result.value ? stabilityPercent(result.value.phaseSpread) : null,
+);
+
+const stabilityText = computed(() =>
+    spread.value === null ? '—' : t('tests.benchmark.stabilityValue', { value: formatOne(spread.value) }),
+);
+
+const stabilityTone = computed(() => {
+    if (spread.value === null) return 'bench__stability-value--muted';
+    return isStable(spread.value) ? 'bench__stability-value--ok' : 'bench__stability-value--warn';
+});
+
+const progressPct = computed(() => Math.round(Math.min(1, Math.max(0, progress.value)) * 100));
+
+const elapsedSeconds = computed(() =>
+    startedAt.value === 0 ? 0 : Math.max(0, (nowMs.value - startedAt.value) / 1000),
+);
+
+const remainingSeconds = computed(() =>
+    Math.max(0, modeSeconds.value - elapsedSeconds.value),
+);
+
+/* ------------------------------ phases ------------------------------ */
+
+const phaseDefs: { key: BenchmarkPhase; labelKey: string }[] = [
+    { key: 'cpuSingle', labelKey: 'phaseCpuSingle' },
+    { key: 'cpuMulti', labelKey: 'phaseCpuMulti' },
+    { key: 'memory', labelKey: 'phaseMemory' },
+    { key: 'gpu', labelKey: 'phaseGpu' },
+];
+
+function phaseState(key: BenchmarkPhase): PhaseState {
+    const r = result.value;
+    if (r) {
+        if (key === 'gpu' && r.gpuFillRateMPixelsPerSec === null) return 'skipped';
+        if (r.phaseMs[key] === null && key !== 'gpu') return 'skipped';
+        return 'done';
+    }
+    if (!running.value || activePhase.value === null) return 'waiting';
+    const idx = phaseDefs.findIndex(p => p.key === key);
+    const activeIdx = phaseDefs.findIndex(p => p.key === activePhase.value);
+    if (idx < activeIdx) return 'done';
+    if (idx === activeIdx) return 'running';
+    return 'waiting';
+}
+
+const phases = computed(() =>
+    phaseDefs.map(p => {
+        const state = phaseState(p.key);
+        const r = result.value;
+        let score: string | null = null;
+        if (state === 'done' && r) {
+            if (p.key === 'cpuSingle') score = `${formatOne(r.singleThreadScore / 1000)}k`;
+            else if (p.key === 'cpuMulti') score = `${formatOne(r.multiThreadThroughput / 1000)}k`;
+            else if (p.key === 'memory') score = formatOne(r.memoryBandwidthMiBps / 1024);
+            else if (r.gpuFillRateMPixelsPerSec !== null)
+                score = formatOne(r.gpuFillRateMPixelsPerSec / 1000);
         }
-    };
-    worker.onerror = (ev: ErrorEvent) => {
-        error.value = ev.message;
-        running.value = false;
-        terminateWorker();
-    };
-    const runs = mode.value === 'quick' ? 2 : 3;
-    const targetMs = mode.value === 'quick' ? 50 : 200;
-    worker.postMessage({ type: 'run', config: { mode: mode.value, runs, targetMs } });
+        return {
+            key: p.key,
+            label: t(`tests.benchmark.${p.labelKey}`),
+            state,
+            progress: state === 'running' ? phaseProgress.value : state === 'done' ? 1 : 0,
+            score,
+            ariaLabel: t(`tests.benchmark.${p.labelKey}`),
+        };
+    }),
+);
+
+const gauges = computed<GaugeView[]>(() => {
+    const r = result.value;
+    const defs: {
+        key: keyof BenchSubScores;
+        label: string;
+        raw: number | null;
+        display: string;
+        unit: string;
+        tone: GaugeView['tone'];
+    }[] = [
+        {
+            key: 'cpuSingle',
+            label: t('tests.benchmark.cpuSingleLabel'),
+            raw: r ? r.singleThreadScore : null,
+            display: r ? formatInt(r.singleThreadScore) : '—',
+            unit: t('tests.benchmark.unitCpu'),
+            tone: 'accent',
+        },
+        {
+            key: 'cpuMulti',
+            label: t('tests.benchmark.cpuMultiLabel'),
+            raw: r ? r.multiThreadThroughput : null,
+            display: r ? formatInt(r.multiThreadThroughput) : '—',
+            unit: t('tests.benchmark.unitCpu'),
+            tone: 'accent',
+        },
+        {
+            key: 'memory',
+            label: t('tests.benchmark.memoryLabel'),
+            raw: r ? r.memoryBandwidthMiBps / 1024 : null,
+            display: r ? formatOne(r.memoryBandwidthMiBps / 1024) : '—',
+            unit: t('tests.benchmark.unitMemory'),
+            tone: 'accent',
+        },
+        {
+            key: 'gpu',
+            label: t('tests.benchmark.gpuLabel'),
+            raw: r && r.gpuFillRateMPixelsPerSec !== null ? r.gpuFillRateMPixelsPerSec / 1000 : null,
+            display:
+                r && r.gpuFillRateMPixelsPerSec !== null
+                    ? formatOne(r.gpuFillRateMPixelsPerSec / 1000)
+                    : r
+                      ? t('tests.benchmark.gpuUnavailable')
+                      : '—',
+            unit: r && r.gpuFillRateMPixelsPerSec !== null ? t('tests.benchmark.unitGpu') : '',
+            tone: 'accent',
+        },
+    ];
+    return defs.map(d => {
+        const state = phaseState(d.key);
+        const value =
+            state === 'done' || state === 'skipped' ? (normScores.value[d.key] ?? 0) : liveGaugeValue(d.key);
+        return {
+            key: d.key,
+            label: d.label,
+            value,
+            display: state === 'waiting' || state === 'running' ? (running.value ? `${Math.round(value)}` : '—') : d.display,
+            unit: state === 'done' || state === 'skipped' ? d.unit : '',
+            tone: d.tone,
+            zones: [
+                { from: 75, tone: 'success' },
+                { from: 45, tone: 'warning' },
+                { from: 0, tone: 'danger' },
+            ],
+            state,
+            ariaLabel: `${d.label}: ${state === 'done' ? d.display : state === 'skipped' ? t('tests.benchmark.gpuUnavailable') : Math.round(value)}`,
+        };
+    });
+});
+
+/** While a phase is in flight the gauge sweeps toward a provisional value. */
+function liveGaugeValue(key: keyof BenchSubScores): number {
+    if (activePhase.value !== key || !running.value) return 0;
+    const target = key === 'gpu' ? 62 : 58;
+    return Math.max(0, Math.min(100, target * phaseProgress.value));
 }
 
-function abort(): void {
-    worker?.postMessage({ type: 'abort' });
-    terminateWorker();
-    running.value = false;
+/* ----------------------------- sub-score rows ----------------------------- */
+
+interface SubRow {
+    key: keyof BenchSubScores;
+    label: string;
+    value: string;
+    unit: string;
+    tone: 'default' | 'success' | 'warning' | 'danger';
+    spread: string;
+    fillPct: number;
+    laptopPct: number;
+    desktopPct: number;
+    refAria: string;
+    legendValue: string;
+}
+
+const SUB_META: Record<keyof BenchSubScores, { labelKey: string; unitKey: string }> = {
+    cpuSingle: { labelKey: 'cpuSingleLabel', unitKey: 'unitCpu' },
+    cpuMulti: { labelKey: 'cpuMultiLabel', unitKey: 'unitCpu' },
+    memory: { labelKey: 'memoryLabel', unitKey: 'unitMemory' },
+    gpu: { labelKey: 'gpuLabel', unitKey: 'unitGpu' },
+};
+
+const subScoreRows = computed<SubRow[]>(() => {
+    const r = result.value;
+    if (!r) return [];
+    const rows: SubRow[] = [];
+    for (const key of ['cpuSingle', 'cpuMulti', 'memory', 'gpu'] as (keyof BenchSubScores)[]) {
+        const meta = SUB_META[key]!;
+        const norm = normScores.value[key];
+        if (key === 'gpu' && norm === null) {
+            rows.push({
+                key,
+                label: t(`tests.benchmark.${meta.labelKey}`),
+                value: t('tests.benchmark.gpuUnavailable'),
+                unit: '',
+                tone: 'default',
+                spread: '',
+                fillPct: 0,
+                laptopPct: 0,
+                desktopPct: 100,
+                refAria: t('tests.benchmark.gpuUnavailableHint'),
+                legendValue: '—',
+            });
+            continue;
+        }
+        const raw =
+            key === 'cpuSingle'
+                ? r.singleThreadScore
+                : key === 'cpuMulti'
+                  ? r.multiThreadThroughput
+                  : key === 'memory'
+                    ? r.memoryBandwidthMiBps / 1024
+                    : (r.gpuFillRateMPixelsPerSec ?? 0) / 1000;
+        const unit =
+            key === 'memory'
+                ? t('tests.benchmark.unitMemory')
+                : key === 'gpu'
+                  ? t('tests.benchmark.unitGpu')
+                  : t('tests.benchmark.unitCpu');
+        const value =
+            key === 'memory' || key === 'gpu' ? formatOne(raw) : formatInt(raw);
+        const spreadPct = r.phaseSpread[key];
+        const tone: SubRow['tone'] =
+            norm === null ? 'default' : norm >= 55 ? 'success' : norm >= 30 ? 'warning' : 'danger';
+        const laptopPct = refPercent(key, 'laptop');
+        const desktopPct = refPercent(key, 'desktop');
+        rows.push({
+            key,
+            label: t(`tests.benchmark.${meta.labelKey}`),
+            value,
+            unit,
+            tone,
+            spread:
+                spreadPct === null
+                    ? ''
+                    : t('tests.benchmark.stabilityValue', { value: formatOne(spreadPct) }),
+            fillPct: Math.max(2, Math.min(100, norm ?? 0)),
+            laptopPct,
+            desktopPct,
+            refAria: `${t('tests.benchmark.refLabel')}: ${t('tests.benchmark.refLaptop')}, ${t('tests.benchmark.refDesktop')}`,
+            legendValue: `${value} ${unit}`.trim(),
+        });
+    }
+    return rows;
+});
+
+const subScores = computed<SubRow[]>(() => subScoreRows.value);
+
+/** Position of a reference point on the 0..100 normalised bar. */
+function refPercent(key: keyof BenchSubScores, which: 'laptop' | 'desktop'): number {
+    if (key === 'gpu') return which === 'laptop' ? 0 : 100;
+    // The bar is normalised 0..100 with the laptop guide at 18% and the desktop
+    // guide at 82%, so both markers sit inside the track and stay readable.
+    return which === 'laptop' ? 18 : 82;
+}
+
+/* ------------------------------ history ------------------------------ */
+
+const trendValues = computed(() =>
+    history.value
+        .slice(0, 5)
+        .map(h => h.overall)
+        .reverse(),
+);
+
+const delta = computed(() => {
+    const cur = history.value[0];
+    const prev = history.value[compareIndex.value];
+    if (!cur) return null;
+    return compareWithPrevious(cur, prev);
+});
+
+const compareRows = computed(() => {
+    const d = delta.value;
+    if (!d) return [];
+    const rows: { key: string; label: string; text: string; tone: string; dir: 'up' | 'down' | 'flat' }[] = [];
+    const push = (key: string, label: string, v: number | null, digits: number) => {
+        if (v === null) {
+            rows.push({ key, label, text: '—', tone: 'bench__delta--muted', dir: 'flat' });
+            return;
+        }
+        rows.push({
+            key,
+            label,
+            text: formatDelta(v, digits),
+            tone: v > 0 ? 'bench__delta--up' : v < 0 ? 'bench__delta--down' : 'bench__delta--muted',
+            dir: v > 0 ? 'up' : v < 0 ? 'down' : 'flat',
+        });
+    };
+    push('overall', t('tests.benchmark.compareOverall'), d.overall, 1);
+    push('cpuSingle', t('tests.benchmark.cpuSingleLabel'), d.cpuSingle, 0);
+    push('cpuMulti', t('tests.benchmark.cpuMultiLabel'), d.cpuMulti, 0);
+    push('memory', t('tests.benchmark.memoryLabel'), d.memory, 1);
+    push('gpu', t('tests.benchmark.gpuLabel'), d.gpu, 1);
+    return rows;
+});
+
+function overallDelta(index: number): number | null {
+    if (index <= 0) return null;
+    const cur = history.value[0];
+    const prev = history.value[index];
+    if (!cur || !prev) return null;
+    return cur.overall - prev.overall;
+}
+
+function deltaLabel(v: number | null): string {
+    if (v === null) return '';
+    return formatDelta(v, 1);
+}
+
+function modeLabel(m: BenchMode): string {
+    if (m === 'quick') return t('tests.benchmark.modeQuick');
+    if (m === 'standard') return t('tests.benchmark.modeStandard');
+    return t('tests.benchmark.modeExtended');
+}
+
+function formatDate(at: number): string {
+    try {
+        return new Intl.DateTimeFormat(undefined, {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        }).format(new Date(at));
+    } catch {
+        return '—';
+    }
+}
+
+/* ------------------------------ metrics ------------------------------ */
+
+const metrics = computed<Metric[]>(() => {
+    const r = result.value;
+    const list: Metric[] = [];
+    if (!r) {
+        list.push({
+            key: 'mode',
+            labelKey: 'tests.benchmark.metricsMode',
+            value: modeLabel(mode.value),
+            tone: 'info',
+        });
+        return list;
+    }
+    list.push({
+        key: 'overallScore',
+        labelKey: 'tests.benchmark.metricsOverall',
+        value: overall.value === null ? null : Math.round(overall.value),
+        unit: '/100',
+        tone: tierTone.value === 'accent' ? 'info' : tierTone.value,
+    });
+    list.push({
+        key: 'tier',
+        labelKey: 'tests.benchmark.metricsOverall',
+        value: tierLabel.value,
+        tone: 'info',
+    });
+    list.push({
+        key: 'cpuSingle',
+        labelKey: 'tests.benchmark.metricsCpuSingle',
+        value: formatInt(r.singleThreadScore),
+        unit: t('tests.benchmark.unitCpu'),
+        tone: toneForNorm(normScores.value.cpuSingle),
+    });
+    list.push({
+        key: 'cpuMulti',
+        labelKey: 'tests.benchmark.metricsCpuMulti',
+        value: formatInt(r.multiThreadThroughput),
+        unit: t('tests.benchmark.unitCpu'),
+        tone: toneForNorm(normScores.value.cpuMulti),
+    });
+    list.push({
+        key: 'memoryBandwidth',
+        labelKey: 'tests.benchmark.metricsMemory',
+        value: formatOne(r.memoryBandwidthMiBps / 1024),
+        unit: t('tests.benchmark.unitMemory'),
+        tone: toneForNorm(normScores.value.memory),
+    });
+    list.push({
+        key: 'gpuFill',
+        labelKey: 'tests.benchmark.metricsGpu',
+        value:
+            r.gpuFillRateMPixelsPerSec === null
+                ? null
+                : formatOne(r.gpuFillRateMPixelsPerSec / 1000),
+        unit: r.gpuFillRateMPixelsPerSec === null ? '' : t('tests.benchmark.unitGpu'),
+        tone: r.gpuFillRateMPixelsPerSec === null ? 'warning' : toneForNorm(normScores.value.gpu),
+    });
+    list.push({
+        key: 'stability',
+        labelKey: 'tests.benchmark.metricsStability',
+        value: spread.value === null ? null : `±${formatOne(spread.value)}%`,
+        tone: spread.value === null ? 'neutral' : isStable(spread.value) ? 'success' : 'warning',
+    });
+    list.push({
+        key: 'mode',
+        labelKey: 'tests.benchmark.metricsMode',
+        value: modeLabel(mode.value),
+        tone: 'info',
+    });
+    return list;
+});
+
+function toneForNorm(norm: number | null): Tone {
+    if (norm === null) return 'warning';
+    if (norm >= 55) return 'success';
+    if (norm >= 30) return 'warning';
+    return 'danger';
 }
 
 const details = computed<Record<string, string | number | boolean>>(() => {
-    if (!result.value) return {} as Record<string, string | number | boolean>
-    const r = result.value
+    const r = result.value;
+    if (!r) return {} as Record<string, string | number | boolean>;
     return {
+        mode: mode.value,
+        overallScore: overall.value === null ? 0 : Math.round(overall.value),
+        tier: tier.value ?? 'none',
         cpuSingleThreadScore: r.singleThreadScore,
         cpuMultiThreadThroughput: r.multiThreadThroughput,
         scalingEfficiency: r.scalingEfficiency,
         memoryCopyBandwidthMiBps: r.memoryBandwidthMiBps,
         gpuFillRateMPixelsPerSec: r.gpuFillRateMPixelsPerSec ?? 0,
+        stabilityPercent: spread.value ?? 0,
         intHashChecksum: r.singleChecksums.intHash,
         primeSieveChecksum: r.singleChecksums.primeSieve,
         matrixChecksum: r.singleChecksums.matrix,
@@ -185,45 +1144,815 @@ const details = computed<Record<string, string | number | boolean>>(() => {
         allChecksumsVerified: r.allChecksumsVerified,
         workers: r.workers,
         runs: r.runs,
-    } as Record<string, string | number | boolean>
-})
+    };
+});
 
 const canPass = computed(
-    () => !running.value && result.value !== null && result.value.allChecksumsVerified
+    () => !running.value && result.value !== null && result.value.allChecksumsVerified,
 );
 
-onUnmounted(() => {
+const liveMessage = computed(() => {
+    if (running.value) {
+        return t('tests.benchmark.liveAnnounce', {
+            state: t('tests.benchmark.liveRunning', { percent: progressPct.value }),
+        });
+    }
+    if (result.value) {
+        return t('tests.benchmark.liveAnnounce', {
+            state: t('tests.benchmark.liveDone', {
+                score: overall.value === null ? '—' : Math.round(overall.value),
+            }),
+        });
+    }
+    return t('tests.benchmark.liveAnnounce', { state: t('tests.benchmark.liveAborted') });
+});
+
+/* ------------------------------ actions ------------------------------ */
+
+function terminateWorker(): void {
+    worker?.terminate();
+    worker = null;
+}
+
+function stopClock(): void {
+    if (clockTimer !== null) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+    }
+}
+
+function startClock(): void {
+    stopClock();
+    startedAt.value = Date.now();
+    nowMs.value = startedAt.value;
+    clockTimer = window.setInterval(() => {
+        nowMs.value = Date.now();
+    }, 250);
+}
+
+function run(): void {
     terminateWorker();
+    error.value = null;
+    result.value = null;
+    progress.value = 0;
+    activePhase.value = null;
+    phaseProgress.value = 0;
+    running.value = true;
+    suggest('benchmark', null);
+    startClock();
+    const epoch = benchEpoch.value;
+    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (ev: MessageEvent) => {
+        if (benchEpoch.value !== epoch) return;
+        const msg = ev.data as {
+            type: string;
+            progress?: number;
+            phase?: BenchmarkPhase;
+            index?: number;
+            fraction?: number;
+            data?: BenchmarkResultData;
+            message?: string;
+        };
+        if (msg.type === 'progress' && typeof msg.progress === 'number') {
+            progress.value = msg.progress;
+        } else if (msg.type === 'phase' && msg.phase) {
+            activePhase.value = msg.phase;
+            phaseProgress.value = 0;
+            progress.value = Math.max(progress.value, (msg.index ?? 0) / 4);
+        } else if (msg.type === 'phase-progress' && typeof msg.fraction === 'number') {
+            phaseProgress.value = Math.min(1, Math.max(0, msg.fraction));
+            progress.value = Math.min(1, ((activeIndex.value + msg.fraction) / 4));
+        } else if (msg.type === 'result' && msg.data) {
+            result.value = msg.data;
+            progress.value = 1;
+            activePhase.value = null;
+            rememberRun(msg.data);
+            applySuggestion(msg.data);
+        } else if (msg.type === 'done') {
+            running.value = false;
+            stopClock();
+            terminateWorker();
+        } else if (msg.type === 'error') {
+            error.value = String(msg.message ?? 'error');
+            running.value = false;
+            stopClock();
+            terminateWorker();
+        }
+    };
+    worker.onerror = (ev: ErrorEvent) => {
+        if (benchEpoch.value !== epoch) return;
+        error.value = ev.message;
+        running.value = false;
+        stopClock();
+        terminateWorker();
+    };
+    worker.postMessage({
+        type: 'run',
+        config: { mode: mode.value, runs: modeRuns.value, targetMs: MODE_TARGET_MS[mode.value] },
+    });
+}
+
+const activeIndex = computed(() => {
+    if (activePhase.value === null) return 0;
+    return Math.max(0, phaseDefs.findIndex(p => p.key === activePhase.value));
+});
+
+function abort(): void {
+    worker?.postMessage({ type: 'abort' });
+    terminateWorker();
+    running.value = false;
+    stopClock();
+    progress.value = 0;
+    activePhase.value = null;
+    suggest('benchmark', null);
+}
+
+function rememberRun(r: BenchmarkResultData): void {
+    const entry: BenchHistoryEntry = {
+        at: Date.now(),
+        mode: mode.value,
+        overall: overall.value ?? 0,
+        cpuSingle: normScores.value.cpuSingle,
+        cpuMulti: normScores.value.cpuMulti,
+        memory: normScores.value.memory,
+        gpu: normScores.value.gpu,
+        stability: spread.value,
+    };
+    history.value = pushHistory(history.value, entry);
+    writeHistory(history.value);
+    compareIndex.value = 0;
+    void r;
+}
+
+function applySuggestion(r: BenchmarkResultData): void {
+    const s = spread.value;
+    if (!r.allChecksumsVerified) {
+        suggest('benchmark', {
+            verdict: 'fail',
+            reasonKey: 'tests.benchmark.checksumTitle',
+        });
+        return;
+    }
+    if (s !== null && !isStable(s)) {
+        suggest('benchmark', {
+            verdict: 'pass',
+            reasonKey: 'tests.benchmark.suggestionUnstable',
+            params: { value: formatOne(s) },
+        });
+        return;
+    }
+    suggest('benchmark', {
+        verdict: 'pass',
+        reasonKey: 'tests.benchmark.suggestionPass',
+    });
+}
+
+watch(running, v => {
+    if (!v) stopClock();
+});
+
+onUnmounted(() => {
+    benchEpoch.value += 1;
+    terminateWorker();
+    stopClock();
+    suggest('benchmark', null);
 });
 </script>
 
 <style scoped>
-.benchmark {
+.bench {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--sp-5);
+    min-width: 0;
 }
-.benchmark__controls {
-    display: flex;
-    gap: 0.5rem;
+
+/* ---------------- pre-run hero ---------------- */
+.bench__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--sp-8);
     align-items: center;
+}
+.bench__hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+.bench__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+}
+.bench__hero-title {
+    margin: 0;
+    font-size: var(--fs-4xl);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-display);
+    line-height: var(--lh-tight);
+}
+.bench__hero-sub {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--color-text-3);
+    font-size: var(--fs-md);
+    line-height: var(--lh-normal);
+}
+.bench__hero-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
     flex-wrap: wrap;
 }
-.benchmark__progress {
-    display: flex;
-    gap: 0.5rem;
+.bench__duration {
+    display: inline-flex;
     align-items: center;
+    gap: var(--sp-1-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-2);
 }
-.benchmark__error {
-    color: var(--color-danger);
+.bench__tip {
+    margin-top: var(--sp-1);
 }
-.benchmark__results {
+.bench__tip-text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+}
+.bench__hero-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-4);
+}
+.bench__dial {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 200px;
+    height: 200px;
+}
+.bench__dial-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+    background: radial-gradient(circle at 50% 50%, var(--color-accent-soft), transparent 68%);
+    box-shadow: 0 0 0 6px var(--color-accent-soft);
+}
+.bench__dial-ring--inner {
+    inset: 22px;
+    border-color: var(--color-accent-line);
+    box-shadow: none;
+}
+.bench__dial-ticks {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        var(--color-border-strong) 0deg 1deg,
+        transparent 1deg 12deg
+    );
+    mask: radial-gradient(circle, transparent 62%, #000 63%);
+    -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%);
+}
+.bench__dial-core {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 1px solid var(--color-accent-line);
+    background: var(--color-surface-2);
+    color: var(--color-accent-text);
+    box-shadow: var(--glow-accent);
+}
+.bench__hero-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2) var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__hero-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1-5);
+    min-width: 0;
+}
+.bench__legend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+}
+.bench__legend-dot--1 { background: var(--color-data-1); }
+.bench__legend-dot--2 { background: var(--color-data-2); }
+.bench__legend-dot--3 { background: var(--color-data-3); }
+.bench__legend-dot--4 { background: var(--color-data-4); }
+
+/* ---------------- running cluster ---------------- */
+.bench__cluster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    gap: var(--sp-6);
+    align-items: start;
+}
+.bench__gauges {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
+}
+.bench__gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-4) var(--sp-2);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+    transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.bench__gauge--active {
+    border-color: var(--color-accent-line);
+    background: var(--color-accent-soft);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+.bench__gauge--active .bench__dial-core,
+.bench__gauge--active :deep(.kit-gauge__value) {
+    color: var(--color-accent-text);
+}
+.bench__gauge-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 18px;
+}
+.bench__gauge-label {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+    text-align: center;
+}
+.bench__gauge-live {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+    animation: bench-pulse 1.6s var(--ease-in-out) infinite;
+}
+.bench__gauge-foot {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-1);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+.bench__gauge-value {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    color: var(--color-text);
+}
+.bench__gauge-unit {
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+}
+@keyframes bench-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bench__gauge-live { animation: none; }
+    .bench__gauge { transition: none; }
+}
+
+.bench__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+.bench__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+.bench__progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+}
+.bench__progress-label {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__progress-pct {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-sm);
+    color: var(--color-text);
+}
+.bench__bar {
+    position: relative;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-4);
+    overflow: hidden;
+}
+.bench__bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    transition: width var(--dur-3) var(--ease-out);
+}
+.bench__clocks {
+    display: flex;
+    gap: var(--sp-4);
+}
+.bench__clock {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.bench__clock-label {
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-text-3);
+}
+.bench__clock-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-md);
+    color: var(--color-text);
+}
+.bench__phases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bench__phase {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 30px;
+    padding: var(--sp-1) var(--sp-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: var(--fs-sm);
+    color: var(--color-text-3);
+}
+.bench__phase--running {
+    border-color: var(--color-accent-line);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+}
+.bench__phase--done {
+    color: var(--color-text-2);
+}
+.bench__phase-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--color-text-3);
+}
+.bench__phase--running .bench__phase-icon { color: var(--color-accent-text); }
+.bench__phase--done .bench__phase-icon { color: var(--color-success); }
+.bench__phase-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+}
+.bench__phase-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.bench__phase-score {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-xs);
+    color: var(--color-text);
+}
+.bench__phase-score--muted { color: var(--color-text-4); }
+.bench__phase-state {
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-text-4);
+}
+.bench__actions {
+    display: flex;
+    gap: var(--sp-2);
+}
+
+/* ---------------- results ---------------- */
+.bench__results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+}
+.bench__overall {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    flex-wrap: wrap;
+    padding: var(--sp-5);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+    background:
+        radial-gradient(70% 90% at 20% 0%, var(--color-accent-soft), transparent 70%),
+        var(--color-surface-2);
+}
+.bench__subs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--sp-4);
+}
+.bench__sub {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-1);
+}
+.bench__sub-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+}
+.bench__sub-label {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__sub-spread {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+}
+.bench__ref {
+    position: relative;
+    height: 8px;
+    margin: var(--sp-2) 0 var(--sp-1);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-4);
+}
+.bench__ref-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    opacity: 0.85;
+}
+.bench__ref-marker {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 14px;
+    border-radius: 1px;
+}
+.bench__ref-marker--laptop { background: var(--color-data-2); }
+.bench__ref-marker--desktop { background: var(--color-data-4); }
+.bench__ref-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-4);
+}
+.bench__ref-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1-5);
+    flex-wrap: wrap;
+}
+.bench__ref-swatch {
+    display: inline-block;
+    width: 8px;
+    height: 2px;
+    margin-left: var(--sp-1);
+}
+.bench__ref-swatch--laptop { background: var(--color-data-2); }
+.bench__ref-swatch--desktop { background: var(--color-data-4); }
+.bench__gpu-note { margin: 0; }
+
+.bench__history {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--color-border);
+}
+.bench__history-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-3);
+}
+.bench__history-title {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+}
+.bench__count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-text-3);
+}
+.bench__table-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+.bench__table {
     width: 100%;
     border-collapse: collapse;
+    font-size: var(--fs-sm);
 }
-.benchmark__results th,
-.benchmark__results td {
-    border: 1px solid var(--border);
-    padding: 0.25rem 0.5rem;
+.bench__table th {
+    padding: var(--sp-2) var(--sp-3);
+    text-align: left;
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    color: var(--color-text-3);
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+.bench__table td {
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+.bench__row--current {
+    background: var(--color-accent-soft);
+}
+.bench__date {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-2);
+    white-space: nowrap;
+}
+.bench__mode {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__score {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+.bench__delta {
+    margin-left: var(--sp-2);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-regular);
+}
+.bench__compare {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+}
+.bench__compare-title {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__compare-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bench__compare-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1-5);
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__compare-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+.bench__delta--up { color: var(--color-success); }
+.bench__delta--down { color: var(--color-danger); }
+.bench__delta--muted { color: var(--color-text-3); }
+
+/* ---------------- controls / aside ---------------- */
+.bench__control-hint {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+.bench__control-spacer {
+    flex: 1;
+}
+.bench__stability {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.bench__stability-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+}
+.bench__stability-value--ok { color: var(--color-success); }
+.bench__stability-value--warn { color: var(--color-warning); }
+.bench__stability-value--muted { color: var(--color-text-3); }
+.bench__stability-hint {
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+}
+.bench__legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin: 0;
+}
+.bench__legend-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    font-size: var(--fs-xs);
+}
+.bench__legend-row dt {
+    color: var(--color-text-3);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.bench__legend-row dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+.bench__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 1023px) {
+    .bench__hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .bench__hero-visual {
+        display: none;
+    }
+    .bench__cluster {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .bench__gauges {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 </style>
