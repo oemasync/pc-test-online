@@ -1,78 +1,139 @@
 <template>
-  <section class="capability-panel">
-    <h3>{{ t('tests.display.capability.title') }}</h3>
-    <dl class="capability-panel__list">
-      <div>
-        <dt>{{ t('tests.display.capability.dynamicRange') }}</dt>
-        <dd aria-live="polite">
-          {{ dynamicRangeLabel }}
-        </dd>
+  <div class="panel">
+    <div class="badges">
+      <KitBadge
+        :tone="hdr ? 'accent' : 'neutral'"
+        dot
+      >{{ hdr ? t('tests.display.colour.hdrHigh') : t('tests.display.colour.hdrStandard') }}</KitBadge>
+      <KitBadge
+        v-for="b in queryBadges"
+        :key="b.key"
+        :tone="b.on ? 'success' : 'neutral'"
+      >{{ b.label }}</KitBadge>
+      <KitBadge tone="neutral">{{ resolution }}</KitBadge>
+    </div>
+
+    <div class="swatches">
+      <div class="swatches__item">
+        <div
+          class="swatches__square swatches__square--p3"
+          role="img"
+          :aria-label="t('tests.display.colour.p3Swatch')"
+        />
+        <span class="swatches__label">{{ t('tests.display.colour.p3Swatch') }}</span>
       </div>
-      <div>
-        <dt>{{ t('tests.display.capability.colorGamut') }}</dt>
-        <dd aria-live="polite">
-          {{ colorGamutLabel }}
-        </dd>
+      <div class="swatches__item">
+        <div
+          class="swatches__square swatches__square--srgb"
+          role="img"
+          :aria-label="t('tests.display.colour.srgbSwatch')"
+        />
+        <span class="swatches__label">{{ t('tests.display.colour.srgbSwatch') }}</span>
       </div>
-    </dl>
-  </section>
+    </div>
+
+    <p class="panel__hint">
+      {{ t('tests.display.colour.explain') }}
+    </p>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { displayCapabilityFromMediaQueries } from './logic';
-import type { DisplayCapability } from './logic';
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { KitBadge } from '@/ui/kit'
+import { displayCapabilityFromMediaQueries, formatResolution, normalizeDevicePixelRatio } from './logic'
+import type { DisplayCapability } from './logic'
 
-const { t } = useI18n();
-const capability = ref<DisplayCapability | null>(null);
+const emit = defineEmits<{ (e: 'update:capability', value: DisplayCapability): void }>()
 
-const dynamicRangeLabel = computed(() => {
-    if (!capability.value) return '';
-    return capability.value.dynamicRange === 'high'
-        ? t('tests.display.capability.high')
-        : t('tests.display.capability.standard');
-});
+const { t } = useI18n()
+const capability = ref<DisplayCapability | null>(null)
+const dpr = ref(normalizeDevicePixelRatio(window.devicePixelRatio || 1))
+const screen = ref({ width: window.screen.width, height: window.screen.height })
+const contrast = ref(false)
+const inverted = ref(false)
 
-const colorGamutLabel = computed(() => {
-    if (!capability.value) return '';
-    const key = capability.value.colorGamut;
-    return t(`tests.display.capability.${key}`);
-});
+const hdr = computed(() => capability.value?.dynamicRange === 'high')
+const resolution = computed(() =>
+    formatResolution(screen.value.width, screen.value.height, dpr.value),
+)
 
-onMounted(() => {
-    const dynamicRangeHigh = window.matchMedia?.('(dynamic-range: high)').matches ?? false;
-    const colorGamutP3 = window.matchMedia?.('(color-gamut: p3)').matches ?? false;
-    const colorGamutRec2020 = window.matchMedia?.('(color-gamut: rec2020)').matches ?? false;
+const queryBadges = computed(() => [
+    { key: 'contrast', label: t('tests.display.colour.prefersContrast'), on: contrast.value },
+    { key: 'inverted', label: t('tests.display.colour.invertedColors'), on: inverted.value },
+    { key: 'p3', label: t('tests.display.colour.p3'), on: capability.value?.colorGamut !== 'srgb' },
+])
+
+function read(): void {
+    const dynamicRangeHigh = window.matchMedia?.('(dynamic-range: high)').matches ?? false
+    const colorGamutP3 = window.matchMedia?.('(color-gamut: p3)').matches ?? false
+    const colorGamutRec2020 = window.matchMedia?.('(color-gamut: rec2020)').matches ?? false
     capability.value = displayCapabilityFromMediaQueries({
         dynamicRangeHigh,
         colorGamutP3,
         colorGamutRec2020,
-    });
-});
+    })
+    contrast.value = window.matchMedia?.('(prefers-contrast: more)').matches ?? false
+    inverted.value = window.matchMedia?.('(inverted-colors: inverted)').matches ?? false
+    dpr.value = normalizeDevicePixelRatio(window.devicePixelRatio || 1)
+    screen.value = { width: window.screen.width, height: window.screen.height }
+    if (capability.value) emit('update:capability', capability.value)
+}
 
-defineExpose({ capability });
+onMounted(read)
+
+defineExpose({ capability })
 </script>
 
 <style scoped>
-.capability-panel__list {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0.5rem 0;
-}
-
-.capability-panel__list div {
+.panel {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+    flex-direction: column;
+    gap: var(--sp-3);
 }
 
-.capability-panel__list dt {
-    color: var(--text-secondary);
+.badges {
+    display: flex;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+    align-items: center;
 }
 
-.capability-panel__list dd {
-    margin: 0;
-    font-weight: 600;
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--sp-3);
+}
+
+.swatches__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+}
+
+.swatches__square {
+    height: 5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.swatches__square--p3 {
+    background: color(display-p3 1 0 0);
+}
+
+.swatches__square--srgb {
+    background: rgb(255 0 0);
+}
+
+.swatches__label {
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+    font-family: var(--font-mono);
+}
+
+.panel__hint {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
 }
 </style>
