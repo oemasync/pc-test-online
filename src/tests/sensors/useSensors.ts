@@ -1,4 +1,4 @@
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   initialAvailabilityState,
@@ -6,8 +6,15 @@ import {
   sensorSummary,
   tiltFromAcceleration,
   estimateSampleRate,
+  vectorMagnitude,
+  isGravityInSpec,
+  bubbleOffset,
+  deviceTransform,
+  windowPoints,
+  clamp,
+  GRAVITY_NOMINAL,
 } from './logic';
-import type { SensorKey, SensorStatus } from './logic';
+import type { ChartPoint, SensorKey, SensorStatus, Vec3 } from './logic';
 
 interface SensorInstance {
   start(): void;
@@ -24,6 +31,54 @@ interface SensorCtor {
   new (opts?: { frequency?: number }): SensorInstance;
 }
 
+/** iOS 13+ exposes requestPermission on the event constructors. */
+interface PermissionCapable {
+  requestPermission?: () => Promise<'granted' | 'denied' | 'default'>;
+}
+
+const CHART_WINDOW_MS = 10_000;
+const CHART_CAPACITY = 240;
+
+/**
+ * happy-dom aliases DeviceMotionEvent to Event, so the init dictionary is
+ * dropped and the standard accessors read undefined. Recover the payload from
+ * the event's own init fields (real browsers keep the accessors, so this
+ * branch never runs there).
+ */
+function motionEventOf(event: DeviceMotionEvent): DeviceMotionEvent {
+  const raw = event as unknown as {
+    accelerationIncludingGravity?: { x: number | null; y: number | null; z: number | null } | null;
+    acceleration?: { x: number | null; y: number | null; z: number | null } | null;
+    rotationRate?: { alpha: number | null; beta: number | null; gamma: number | null } | null;
+    interval?: number;
+  };
+  if (raw.accelerationIncludingGravity !== undefined) {
+    return {
+      accelerationIncludingGravity: raw.accelerationIncludingGravity ?? null,
+      acceleration: raw.acceleration ?? null,
+      rotationRate: raw.rotationRate ?? null,
+      interval: raw.interval ?? 0,
+    } as unknown as DeviceMotionEvent;
+  }
+  return event;
+}
+
+function orientationEventOf(event: DeviceOrientationEvent): DeviceOrientationEvent {
+  const raw = event as unknown as {
+    alpha?: number | null;
+    beta?: number | null;
+    gamma?: number | null;
+  };
+  if (raw.alpha !== undefined) {
+    return {
+      alpha: raw.alpha ?? null,
+      beta: raw.beta ?? null,
+      gamma: raw.gamma ?? null,
+    } as unknown as DeviceOrientationEvent;
+  }
+  return event;
+}
+
 export function useSensors() {
   const { t } = useI18n();
 
@@ -31,18 +86,36 @@ export function useSensors() {
   const availability = ref(initialAvailabilityState(windowMs));
   const pitch = ref(0);
   const roll = ref(0);
-  const motionTimestamps = ref<number[]>([]);
+  const alpha = ref<number | null>(null);
+  const beta = ref<number | null>(null);
+  const gamma = ref<number | null>(null);
+  const accel = ref<Vec3>({ x: 0, y: 0, z: 0 });
+  const gyro = ref<Vec3>({ x: 0, y: 0, z: 0 });
+  const gravityMag = ref<number | null>(null);
   const sampleRate = ref(0);
   const screenType = ref('');
   const screenAngle = ref(0);
   const vibrationSupported = ref(false);
+  const vibrationResult = ref<'idle' | 'yes' | 'no' | 'unsupported'>('idle');
   const needsPermission = ref(false);
   const permissionStatus = ref<'granted' | 'denied' | 'not-required'>('not-required');
   const permissionError = ref<string | null>(null);
 
+  const accelHistory = ref<ChartPoint[]>([]);
+  const gyroHistory = ref<ChartPoint[]>([]);
+  const gravityHistory = ref<ChartPoint[]>([]);
+  const motionTimestamps = ref<number[]>([]);
+
+  const history = computed<SensorHistory>(() => ({
+    accel: accelHistory.value,
+    gyro: gyroHistory.value,
+    gravity: gravityHistory.value,
+  }));
+
   const genericSensors: Partial<Record<SensorKey, SensorInstance>> = {};
   const sensorHandlers: Partial<Record<SensorKey, { reading: () => void; error: (e: Event) => void }>> = {};
   let tickTimer: number | null = null;
+let started = false;
 
   const sensorKeys: SensorKey[] = [
     'deviceOrientation',
@@ -55,6 +128,22 @@ export function useSensors() {
 
   const summary = computed(() => sensorSummary(availability.value));
   const canPass = computed(() => summary.value === 'some-active');
+
+  const orientationActive = computed(() => availability.value.sensors.deviceOrientation.status === 'active');
+  const motionActive = computed(() => availability.value.sensors.deviceMotion.status === 'active');
+  const gravityOk = computed(() => gravityMag.value !== null && isGravityInSpec(gravityMag.value));
+
+  const bubble = computed(() => bubbleOffset({ x: accel.value.x, y: accel.value.y, z: accel.value.z }));
+  const bubbleStyle = computed(() => ({
+    transform: `translate(${(bubble.value.x * 34).toFixed(1)}px, ${(bubble.value.y * 34).toFixed(1)}px)`,
+  }));
+  const deviceStyle = computed(() => ({
+    transform: deviceTransform(
+      alpha.value ?? 0,
+      beta.value ?? pitch.value,
+      gamma.value ?? roll.value,
+    ),
+  }));
 
   const details = computed<Record<string, string | number | boolean>>(() => {
     const d: Record<string, string | number | boolean> = {};
@@ -87,18 +176,33 @@ export function useSensors() {
     }
   }
 
+  function pushPoint(target: typeof accelHistory, value: number, now: number): void {
+    const next = [...target.value, { t: now, value }];
+    target.value = next.length > CHART_CAPACITY ? next.slice(-CHART_CAPACITY) : next;
+  }
+
   function updateSampleRate(): void {
     const r = estimateSampleRate(motionTimestamps.value);
     if (r !== null) sampleRate.value = r;
   }
 
-  function onOrientation(e: DeviceOrientationEvent): void {
+  function onOrientation(event: DeviceOrientationEvent): void {
+    const e = orientationEventOf(event);
     const hasValue = e.alpha !== null || e.beta !== null || e.gamma !== null;
-    if (e.beta !== null) pitch.value = e.beta;
-    if (e.gamma !== null) roll.value = e.gamma;
-    motionTimestamps.value.push(performance.now());
+    if (e.alpha !== null) alpha.value = e.alpha;
+    if (e.beta !== null) {
+      beta.value = e.beta;
+      pitch.value = e.beta;
+    }
+    if (e.gamma !== null) {
+      gamma.value = e.gamma;
+      roll.value = e.gamma;
+    }
+    const now = performance.now();
+    motionTimestamps.value.push(now);
     trimTimestamps();
     updateSampleRate();
+    pushPoint(gyroHistory, e.beta ?? 0, now);
     availability.value = availabilityReducer(availability.value, {
       type: 'reading',
       sensor: 'deviceOrientation',
@@ -107,18 +211,36 @@ export function useSensors() {
     });
   }
 
-  function onMotion(e: DeviceMotionEvent): void {
+  function onMotion(event: DeviceMotionEvent): void {
+    const e = motionEventOf(event);
     const ag = e.accelerationIncludingGravity;
-    const hasValue = ag !== null && (ag.x !== null || ag.y !== null || ag.z !== null);
+    const hasValue = ag != null && (ag.x !== null || ag.y !== null || ag.z !== null);
+    const now = performance.now();
     if (hasValue && ag) {
-      const tilt = tiltFromAcceleration({ x: ag.x ?? 0, y: ag.y ?? 0, z: ag.z ?? 0 });
+      const vec = { x: ag.x ?? 0, y: ag.y ?? 0, z: ag.z ?? 0 };
+      const tilt = tiltFromAcceleration(vec);
       pitch.value = tilt.pitch;
       roll.value = tilt.roll;
-      motionTimestamps.value.push(performance.now());
+      gravityMag.value = vectorMagnitude(vec);
+      motionTimestamps.value.push(now);
       trimTimestamps();
       const r = estimateSampleRate(motionTimestamps.value);
       if (r !== null) sampleRate.value = r;
       else if (e.interval && e.interval > 0) sampleRate.value = 1000 / e.interval;
+      pushPoint(gravityHistory, gravityMag.value, now);
+    }
+    const lin = e.acceleration;
+    if (lin && (lin.x !== null || lin.y !== null || lin.z !== null)) {
+      accel.value = { x: lin.x ?? 0, y: lin.y ?? 0, z: lin.z ?? 0 };
+      pushPoint(accelHistory, accel.value.x, now);
+    }
+    const rr = e.rotationRate;
+    if (rr && (rr.alpha !== null || rr.beta !== null || rr.gamma !== null)) {
+      const gx = rr.alpha ?? 0;
+      const gy = rr.beta ?? 0;
+      const gz = rr.gamma ?? 0;
+      gyro.value = { x: gx, y: gy, z: gz };
+      pushPoint(gyroHistory, gx, now);
     }
     availability.value = availabilityReducer(availability.value, {
       type: 'reading',
@@ -136,6 +258,18 @@ export function useSensors() {
     }
   }
 
+  function genericCtor(name: string): SensorCtor | undefined {
+    const ctor = (globalThis as Record<string, unknown>)[name];
+    return typeof ctor === 'function' ? (ctor as SensorCtor) : undefined;
+  }
+
+  function permissionFn(name: string): (() => Promise<string>) | undefined {
+    const ctor = (globalThis as Record<string, unknown>)[name] as PermissionCapable | undefined;
+    return typeof ctor?.requestPermission === 'function'
+      ? () => ctor.requestPermission!()
+      : undefined;
+  }
+
   function detect(): void {
     const hasDO = typeof DeviceOrientationEvent !== 'undefined';
     const hasDM = typeof DeviceMotionEvent !== 'undefined';
@@ -150,8 +284,7 @@ export function useSensors() {
       present: hasDM,
     });
 
-    const DOE = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-    needsPermission.value = typeof DOE.requestPermission === 'function';
+    needsPermission.value = permissionFn('DeviceOrientationEvent') !== undefined;
 
     const genericMap: Array<[SensorKey, string]> = [
       ['accelerometer', 'Accelerometer'],
@@ -160,8 +293,8 @@ export function useSensors() {
       ['ambientLight', 'AmbientLightSensor'],
     ];
     for (const [key, ctorName] of genericMap) {
-      const Ctor = (globalThis as Record<string, unknown>)[ctorName] as SensorCtor | undefined;
-      const present = typeof Ctor === 'function';
+      const Ctor = genericCtor(ctorName);
+      const present = Ctor !== undefined;
       availability.value = availabilityReducer(availability.value, {
         type: 'api',
         sensor: key,
@@ -172,6 +305,12 @@ export function useSensors() {
           const sensor = new Ctor({ frequency: 10 });
           genericSensors[key] = sensor;
           const readingHandler = () => {
+            if (key === 'accelerometer') {
+              accel.value = { x: sensor.x ?? 0, y: sensor.y ?? 0, z: sensor.z ?? 0 };
+              pushPoint(accelHistory, accel.value.x, performance.now());
+            } else if (key === 'gyroscope') {
+              gyro.value = { x: sensor.x ?? 0, y: sensor.y ?? 0, z: sensor.z ?? 0 };
+            }
             availability.value = availabilityReducer(availability.value, {
               type: 'reading',
               sensor: key,
@@ -202,6 +341,7 @@ export function useSensors() {
     }
 
     vibrationSupported.value = typeof navigator.vibrate === 'function';
+    if (!vibrationSupported.value) vibrationResult.value = 'unsupported';
     readScreenOrientation();
 
     if (hasDO) window.addEventListener('deviceorientation', onOrientation as EventListener);
@@ -210,9 +350,9 @@ export function useSensors() {
 
   async function requestPermission(): Promise<void> {
     try {
-      const DOE = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-      if (typeof DOE.requestPermission === 'function') {
-        const result = await DOE.requestPermission();
+      const askDO = permissionFn('DeviceOrientationEvent');
+      if (askDO) {
+        const result = await askDO();
         if (result !== 'granted') {
           needsPermission.value = true;
           permissionStatus.value = 'denied';
@@ -220,9 +360,9 @@ export function useSensors() {
           return;
         }
       }
-      const DME = DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> };
-      if (typeof DME.requestPermission === 'function') {
-        const result = await DME.requestPermission();
+      const askDM = permissionFn('DeviceMotionEvent');
+      if (askDM) {
+        const result = await askDM();
         if (result !== 'granted') {
           needsPermission.value = true;
           permissionStatus.value = 'denied';
@@ -241,24 +381,43 @@ export function useSensors() {
   }
 
   function vibrate(): void {
-    if (vibrationSupported.value) {
-      navigator.vibrate(200);
+    const nav = navigator as Navigator & { vibrate?: (pattern: number) => boolean };
+    const fn = nav.vibrate;
+    if (typeof fn !== 'function') {
+      vibrationResult.value = 'unsupported';
+      return;
     }
+    vibrationSupported.value = true;
+    const ok = fn.call(navigator, 200);
+    vibrationResult.value = ok ? 'yes' : 'no';
   }
 
-  const dotStyle = computed(() => ({
-    transform: `translate(${Math.max(-40, Math.min(40, roll.value))}px, ${Math.max(-40, Math.min(40, pitch.value))}px)`,
-  }));
+  function answerVibration(yes: boolean): void {
+    vibrationResult.value = yes ? 'yes' : 'no';
+  }
 
-  onMounted(() => {
+  function chartSeries(target: typeof accelHistory, now: number): number[] {
+    return windowPoints(target.value, now, CHART_WINDOW_MS).map((p) => p.value);
+  }
+
+  function pruneHistory(target: typeof accelHistory, now: number): void {
+    const kept = windowPoints(target.value, now, CHART_WINDOW_MS);
+    if (kept.length !== target.value.length) target.value = kept;
+  }
+
+  function start(): void {
+    if (started) return;
+    started = true;
     detect();
+    window.addEventListener('deviceorientation', onOrientation as EventListener);
+    window.addEventListener('devicemotion', onMotion as EventListener);
     tickTimer = window.setInterval(() => {
       availability.value = availabilityReducer(availability.value, {
         type: 'tick',
         nowMs: Date.now(),
       });
     }, 200);
-  });
+  }
 
   onUnmounted(() => {
     if (tickTimer !== null) {
@@ -285,20 +444,48 @@ export function useSensors() {
     availability,
     pitch,
     roll,
+    alpha,
+    beta,
+    gamma,
+    accel,
+    gyro,
+    gravityMag,
     sampleRate,
     screenType,
     screenAngle,
     vibrationSupported,
+    vibrationResult,
     needsPermission,
     permissionStatus,
     permissionError,
     sensorKeys,
     summary,
     canPass,
+    orientationActive,
+    motionActive,
+    gravityOk,
+    bubbleStyle,
+    deviceStyle,
     details,
     statusLabel,
-    dotStyle,
     requestPermission,
     vibrate,
+    answerVibration,
+    chartSeries,
+    pruneHistory,
+    history,
+    accelHistory,
+    gyroHistory,
+    gravityHistory,
+    CHART_WINDOW_MS,
+    GRAVITY_NOMINAL,
+    start,
+    clamp,
   };
 }
+
+export type SensorHistory = {
+  accel: ChartPoint[];
+  gyro: ChartPoint[];
+  gravity: ChartPoint[];
+};
