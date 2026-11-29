@@ -28,57 +28,15 @@ function base64UrlDecode(str: string): Uint8Array {
   return bytes
 }
 
-function concatChunks(chunks: Uint8Array[]): Uint8Array {
-  const total = chunks.reduce((n, c) => n + c.length, 0)
-  const out = new Uint8Array(total)
-  let off = 0
-  for (const c of chunks) {
-    out.set(c, off)
-    off += c.length
-  }
-  return out
-}
-
 async function gzipString(input: string): Promise<string> {
   return 'u.' + base64UrlEncode(new TextEncoder().encode(input))
 }
 
 async function gunzipString(payload: string): Promise<string> {
-  try {
-    if (payload.startsWith('u.')) {
-      return new TextDecoder().decode(base64UrlDecode(payload.slice(2)))
-    }
-    if (typeof DecompressionStream === 'undefined') {
-      throw new Error('no decompression')
-    }
-    const ds = new DecompressionStream('gzip')
-    const writer = ds.writable.getWriter()
-    const reader = ds.readable.getReader()
-    const chunks: Uint8Array[] = []
-    let readError: unknown = null
-    const reading = (async () => {
-      try {
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          if (value) chunks.push(value)
-        }
-      } catch (e) {
-        readError = e
-      }
-    })()
-    try {
-      await writer.write(base64UrlDecode(payload) as BufferSource)
-      await writer.close()
-    } catch {
-      throw new Error('bad')
-    }
-    await reading
-    if (readError) throw new Error('bad')
-    return new TextDecoder().decode(concatChunks(chunks))
-  } catch {
-    throw new Error('bad')
+  if (payload.startsWith('u.')) {
+    return new TextDecoder().decode(base64UrlDecode(payload.slice(2)))
   }
+  throw new Error('bad')
 }
 
 function stripEnv(env: unknown): unknown {
