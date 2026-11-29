@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
+import { useModuleStates } from '@/ui/shell/useModuleStates';
+import { getTestModules } from '@/core/registry';
+import { pass, reset, skip, fail } from '@/core/results';
+import type { TestModule } from '@/core/types';
+
+const modules = getTestModules();
+
+function mod(id: string): TestModule {
+    const m = modules.find(x => x.id === id);
+    if (!m) throw new Error(`no module ${id}`);
+    return m;
+}
+
+describe('useModuleStates', () => {
+    beforeEach(() => {
+        reset();
+    });
+
+    it('stateOf returns available when there is no capability or support gate', () => {
+        const { stateOf } = useModuleStates();
+        expect(stateOf(mod('keyboard'))).toBe('available');
+    });
+
+    it('stateOf reports unsupported when isSupported is false', () => {
+        const m: TestModule = { ...mod('keyboard'), id: 'keyboard', isSupported: () => false };
+        const { stateOf } = useModuleStates();
+        expect(stateOf(m)).toBe('unsupported');
+    });
+
+    it('isUsable is false for unsupported modules and true for available ones', () => {
+        const { isUsable } = useModuleStates();
+        expect(isUsable(mod('keyboard'))).toBe(true);
+        expect(isUsable({ ...mod('keyboard'), isSupported: () => false })).toBe(false);
+    });
+
+    it('counts tallies passed, failed, skipped and left', async () => {
+        pass('keyboard');
+        fail('mouse');
+        skip('webcam');
+        const { counts } = useModuleStates();
+        await nextTick();
+        expect(counts.value.passed).toBe(1);
+        expect(counts.value.failed).toBe(1);
+        expect(counts.value.skipped).toBe(1);
+        expect(counts.value.done).toBe(3);
+        expect(counts.value.left).toBe(counts.value.total - 3);
+    });
+
+    it('nextUp skips unusable modules and concluded ones', () => {
+        // Make every module before "touch" unusable, then check nextUp lands on a usable one.
+        const ordered = modules;
+        const firstUsable = ordered.find(m => m.id === 'keyboard');
+        expect(firstUsable).toBeDefined();
+        pass('keyboard');
+        const { nextUp } = useModuleStates();
+        const next = nextUp();
+        expect(next?.id).not.toBe('keyboard');
+        // The returned module must be usable.
+        const { isUsable } = useModuleStates();
+        expect(next ? isUsable(next) : false).toBe(true);
+    });
+
+    it('nextUp excludes the given id', () => {
+        const { nextUp } = useModuleStates();
+        const first = nextUp();
+        const after = nextUp(first?.id);
+        expect(after?.id).not.toBe(first?.id);
+    });
+
+    it('nextUp returns undefined when everything is concluded', () => {
+        for (const m of modules) pass(m.id);
+        const { nextUp } = useModuleStates();
+        expect(nextUp()).toBeUndefined();
+    });
+
+    it('groups cover the category order and drop empty categories', () => {
+        const { groups } = useModuleStates();
+        const categories = groups.value.map(g => g.category);
+        expect(categories).toContain('input');
+        expect(new Set(categories).size).toBe(categories.length);
+        for (const g of groups.value) expect(g.modules.length).toBeGreaterThan(0);
+    });
+
+    it('prog reflects concluded modules', async () => {
+        pass('keyboard');
+        const { prog } = useModuleStates();
+        await nextTick();
+        expect(prog.value.done).toBe(1);
+        expect(prog.value.total).toBe(modules.length);
+        expect(prog.value.ratio).toBeCloseTo(1 / modules.length, 5);
+    });
+});

@@ -1,54 +1,78 @@
 <template>
   <div class="report-page">
     <header class="report-page__header">
-      <p class="report-page__eyebrow">
-        {{ t('report.eyebrow') }}
-      </p>
-      <h1 tabindex="-1">
-        {{ t('report.title') }}
-      </h1>
-      <p
-        v-if="currentReport"
-        class="report-page__date"
-      >
-        {{ formatDate(currentReport.createdAt) }}
-      </p>
+      <div class="report-page__head-text">
+        <h1
+          tabindex="-1"
+          class="report-page__title"
+        >
+          {{ t('report.title') }}
+        </h1>
+        <p
+          v-if="currentReport"
+          class="report-page__date"
+        >
+          {{ formatDate(currentReport.createdAt) }}
+        </p>
+      </div>
       <div class="report-page__actions">
         <KitButton
           variant="primary"
+          data-testid="report-download"
           @click="downloadReport"
         >
-          <FileDown :size="16" /> {{ t('report.download') }}
+          <template #leading>
+            <FileDown :size="15" />
+          </template>
+          {{ t('report.download') }}
         </KitButton>
         <KitButton
           variant="secondary"
+          data-testid="report-share"
           @click="shareLink"
         >
-          <Link2 :size="16" /> {{ t('report.share') }}
+          <template #leading>
+            <Link2 :size="15" />
+          </template>
+          {{ t('report.share') }}
         </KitButton>
         <KitButton
           variant="secondary"
+          data-testid="report-export"
           @click="exportJson"
         >
-          <Braces :size="16" /> {{ t('report.exportJson') }}
+          <template #leading>
+            <Braces :size="15" />
+          </template>
+          {{ t('report.exportJson') }}
         </KitButton>
         <KitButton
           variant="ghost"
           @click="printReport"
         >
-          <Printer :size="16" /> {{ t('report.print') }}
+          <template #leading>
+            <Printer :size="15" />
+          </template>
+          {{ t('report.print') }}
         </KitButton>
         <KitButton
           variant="ghost"
           @click="saveHistory"
         >
-          <History :size="16" /> {{ t('report.saveHistory') }}
+          <template #leading>
+            <History :size="15" />
+          </template>
+          {{ t('report.saveHistory') }}
         </KitButton>
         <KitButton
-          variant="danger"
+          variant="ghost"
+          class="report-page__danger"
           @click="openResetDialog"
         >
-          <RotateCcw :size="16" /> {{ t('home.startOver') }}
+          <template #leading>
+            <RotateCcw :size="15" />
+          </template>
+          {{ t('home.startOver') }}
         </KitButton>
       </div>
       <div
@@ -92,200 +116,248 @@
 
     <section
       v-if="currentReport"
-      class="report-page__score"
+      class="report-page__score surface"
     >
-      <KitCard
-        tone="raised"
-        padding="lg"
-      >
-        <div class="score-hero">
-          <KitGauge
-            :value="currentReport.score.score ?? 0"
-            :min="0"
-            :max="100"
-            :size="220"
-            :label="t('score.title')"
-            :zones="scoreZones"
-          />
-          <div class="score-hero__text">
-            <p
-              v-if="currentReport.score.score === null"
-              class="score-hero__nodata"
-            >
-              {{ t('score.noData') }}
-              <KitButton
-                variant="primary"
-                to="/"
-              >
-                {{ t('home.startFull') }}
-              </KitButton>
-            </p>
-            <template v-else>
-              <div class="score-hero__grade">
-                {{ currentReport.score.grade }}
-              </div>
-              <p class="score-hero__summary">
-                {{ t('score.summary', {
-                  passed: currentReport.score.passed,
-                  failed: currentReport.score.failed,
-                  skipped: currentReport.score.skipped,
-                  untested: currentReport.score.untested,
-                }) }}
-              </p>
-            </template>
+      <KitGauge
+        :value="currentReport.score.score ?? 0"
+        :min="0"
+        :max="100"
+        :size="200"
+        :label="t('score.title')"
+        :zones="scoreZones"
+      />
+      <div class="score-hero__text">
+        <p
+          v-if="currentReport.score.score === null"
+          class="score-hero__nodata"
+        >
+          {{ t('score.noData') }}
+          <KitButton
+            variant="primary"
+            to="/"
+          >
+            {{ t('home.startFull') }}
+          </KitButton>
+        </p>
+        <template v-else>
+          <div
+            class="score-hero__grade"
+            :class="{ 'text-gradient': currentReport.score.grade === 'A' }"
+            :style="gradeStyle"
+          >
+            {{ currentReport.score.grade }}
           </div>
-        </div>
-      </KitCard>
+          <p class="score-hero__summary">
+            {{ t('score.summary', {
+              passed: currentReport.score.passed,
+              failed: currentReport.score.failed,
+              skipped: currentReport.score.skipped,
+              untested: currentReport.score.untested,
+            }) }}
+          </p>
+          <div class="counter-strip">
+            <div
+              v-for="cell in counterCells"
+              :key="cell.label"
+              class="counter-strip__cell"
+            >
+              <span
+                class="counter-strip__num"
+                :style="{ color: cell.color }"
+              >{{ cell.value }}</span>
+              <span class="counter-strip__label">{{ cell.label }}</span>
+            </div>
+          </div>
+        </template>
+      </div>
     </section>
 
     <section
       v-if="currentReport"
       class="report-page__results"
     >
-      <p
+      <div
         v-if="concludedResults.length === 0"
-        class="report-page__empty"
+        class="report-page__empty surface"
       >
         {{ t('summary.empty') }}
-      </p>
+      </div>
       <div class="results-grid">
-        <KitCard
+        <article
           v-for="r in concludedResults"
           :key="r.id"
-          padding="md"
+          class="surface worker"
         >
-          <div class="result-card">
-            <div class="result-card__top">
-              <span class="result-card__icon-tile">
-                <component
-                  :is="moduleIcon(r.id)"
-                  :size="20"
-                />
-              </span>
-              <div class="result-card__title">
-                <h3>{{ t(r.titleKey) }}</h3>
-                <KitStatusBadge :status="r.status" />
-              </div>
-              <span class="result-card__time">{{ formatMs(r.activeMs ?? r.durationMs ?? 0) }}</span>
-            </div>
-            <KitStatGrid
+          <header class="worker__head">
+            <span class="worker__icon">
+              <component
+                :is="moduleIcon(r.id)"
+                :size="13"
+                aria-hidden="true"
+              />
+            </span>
+            <h3 class="worker__title">
+              {{ t(r.titleKey) }}
+            </h3>
+            <KitStatusBadge :status="r.status" />
+            <span class="worker__time">{{ formatMs(r.activeMs ?? r.durationMs ?? 0) }}</span>
+          </header>
+          <div class="worker__body">
+            <dl
               v-if="r.metrics && r.metrics.length"
-              :min-width="120"
+              class="readings"
             >
-              <KitMetric
+              <div
                 v-for="m in r.metrics"
                 :key="m.key"
-                :label="t(m.labelKey)"
-                :value="typeof m.value === 'boolean' ? String(m.value) : (m.value as string | number | null)"
-                :unit="m.unit"
-                :tone="metricTone(m.tone)"
-                size="sm"
-              />
-            </KitStatGrid>
+                class="readings__row"
+              >
+                <dt class="readings__label">
+                  {{ t(m.labelKey) }}
+                </dt>
+                <dd
+                  class="readings__value"
+                  :style="{ color: toneColor(m.tone) }"
+                >
+                  {{ metricText(m) }}<span
+                    v-if="m.unit"
+                    class="readings__unit"
+                  >{{ m.unit }}</span>
+                </dd>
+              </div>
+            </dl>
             <KitCallout
               v-if="r.note"
               tone="danger"
             >
               {{ r.note }}
             </KitCallout>
-            <div class="result-card__actions">
-              <router-link
-                :to="`/test/${r.id}`"
-                class="result-card__open"
-              >
-                {{ t('report.openTest') }}
-              </router-link>
-            </div>
           </div>
-        </KitCard>
-      </div>
+          <footer class="worker__foot">
+            <router-link
+              :to="`/test/${r.id}`"
+              class="worker__open"
+            >
+              {{ t('report.openTest') }} →
+            </router-link>
+          </footer>
+        </article>
 
-      <KitCard
-        v-if="pendingModules.length"
-        padding="md"
-        class="pending-card"
-      >
-        <h3>{{ t('report.notRun') }}</h3>
-        <ul class="pending-list">
-          <li
-            v-for="m in pendingModules"
-            :key="m.id"
-          >
-            <router-link :to="`/test/${m.id}`">{{ t(m.titleKey) }}</router-link>
-          </li>
-        </ul>
-      </KitCard>
+        <article
+          v-if="pendingModules.length"
+          class="surface worker worker--pending"
+        >
+          <header class="worker__head">
+            <span class="worker__icon">
+              <Circle
+                :size="13"
+                aria-hidden="true"
+              />
+            </span>
+            <h3 class="worker__title">
+              {{ t('report.notRun') }}
+            </h3>
+            <span class="count">{{ pendingModules.length }}</span>
+          </header>
+          <div class="worker__body">
+            <ul class="pending-list">
+              <li
+                v-for="m in pendingModules"
+                :key="m.id"
+              >
+                <router-link
+                  :to="`/test/${m.id}`"
+                  class="chip"
+                >
+                  {{ t(m.titleKey) }}
+                </router-link>
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section
       v-if="currentReport && deltas.length"
       class="report-page__compare"
     >
-      <KitCard padding="md">
-        <h3>{{ t('report.compare') }}</h3>
-        <ul class="delta-list">
-          <li
-            v-for="d in deltas"
-            :key="d.id + d.key"
-            class="delta-list__item"
+      <div class="section-head">
+        <h2 class="section-title">
+          {{ t('report.compare') }}
+        </h2>
+        <span class="count">{{ deltas.length }}</span>
+      </div>
+      <div class="surface table">
+        <div
+          v-for="d in deltas"
+          :key="d.id + d.key"
+          class="table__row"
+        >
+          <span class="table__label">{{ moduleTitle(d.id) }} · {{ metricLabel(d.id, d.key) }}</span>
+          <span class="table__value">{{ d.previous }} → {{ d.current }}</span>
+          <span
+            class="table__delta"
+            :style="{ color: d.current > d.previous ? 'var(--color-success)' : 'var(--color-danger)' }"
           >
-            <span>{{ moduleTitle(d.id) }} · {{ metricLabel(d.id, d.key) }}</span>
-            <span class="delta-list__values">
-              <TrendingDown
-                v-if="d.current < d.previous"
-                :size="14"
-                class="tone-danger"
-              />
-              <TrendingUp
-                v-else
-                :size="14"
-                class="tone-success"
-              />
-              {{ d.previous }} → {{ d.current }}
-            </span>
-          </li>
-        </ul>
-      </KitCard>
+            <TrendingDown
+              v-if="d.current < d.previous"
+              :size="14"
+              aria-hidden="true"
+            />
+            <TrendingUp
+              v-else
+              :size="14"
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+      </div>
     </section>
 
     <section class="report-page__history">
-      <KitCard padding="md">
-        <div class="history-header">
-          <h3>{{ t('report.history') }}</h3>
-          <KitButton
-            variant="ghost"
-            size="sm"
-            @click="clearHistory"
+      <div class="section-head">
+        <h2 class="section-title">
+          {{ t('report.history') }}
+        </h2>
+        <span class="count">{{ historyEntries.length }}</span>
+        <KitButton
+          variant="ghost"
+          size="sm"
+          @click="clearHistory"
+        >
+          {{ t('report.clearHistory') }}
+        </KitButton>
+      </div>
+      <div class="surface table">
+        <div
+          v-for="e in historyEntries"
+          :key="e.id"
+          class="table__row table__row--history"
+        >
+          <span class="table__label">{{ formatDate(e.savedAt) }}</span>
+          <span class="table__value">{{ scoreLabel(e.score.score) }}</span>
+          <span class="table__meta">{{ e.environment?.browser.name }} · {{ e.environment?.os.name }}</span>
+          <span
+            class="table__delta table__grade"
+            :style="{ color: gradeColor(e.score.grade) }"
+          >{{ e.score.grade ?? '—' }}</span>
+          <button
+            type="button"
+            class="table__remove"
+            :aria-label="t('report.removeHistory')"
+            @click="removeHistory(e.id)"
           >
-            {{ t('report.clearHistory') }}
-          </KitButton>
+            <X :size="14" />
+          </button>
         </div>
-        <ul class="history-list">
-          <li
-            v-for="e in historyEntries"
-            :key="e.id"
-            class="history-list__item"
-          >
-            <span>{{ formatDate(e.savedAt) }}</span>
-            <span class="history-score">{{ scoreLabel(e.score.score) }}</span>
-            <span>{{ e.environment?.browser.name }} · {{ e.environment?.os.name }}</span>
-            <button
-              type="button"
-              class="history-list__remove"
-              aria-label="Remove"
-              @click="removeHistory(e.id)"
-            >
-              <X :size="14" />
-            </button>
-          </li>
-        </ul>
         <p
           v-if="historyEntries.length === 0"
           class="history-empty"
         >
           {{ t('report.noHistory') }}
         </p>
-      </KitCard>
+      </div>
     </section>
 
     <div
@@ -295,28 +367,31 @@
     />
     <div
       v-if="resetDialogOpen"
-      class="reset-dialog"
+      class="reset-dialog surface"
       role="dialog"
       aria-modal="true"
+      :aria-label="t('home.startOverConfirmTitle')"
     >
-      <KitCard padding="lg">
-        <h2>{{ t('home.startOverConfirmTitle') }}</h2>
-        <p>{{ t('home.startOverConfirmBody') }}</p>
-        <div class="reset-dialog__actions">
-          <KitButton
-            variant="danger"
-            @click="confirmReset"
-          >
-            {{ t('home.startOver') }}
-          </KitButton>
-          <KitButton
-            variant="ghost"
-            @click="resetDialogOpen = false"
-          >
-            {{ t('buttons.cancel') }}
-          </KitButton>
-        </div>
-      </KitCard>
+      <h2 class="reset-dialog__title">
+        {{ t('home.startOverConfirmTitle') }}
+      </h2>
+      <p class="reset-dialog__copy">
+        {{ t('home.startOverConfirmBody') }}
+      </p>
+      <div class="reset-dialog__actions">
+        <KitButton
+          variant="danger"
+          @click="confirmReset"
+        >
+          {{ t('home.startOver') }}
+        </KitButton>
+        <KitButton
+          variant="ghost"
+          @click="resetDialogOpen = false"
+        >
+          {{ t('buttons.cancel') }}
+        </KitButton>
+      </div>
     </div>
   </div>
 </template>
@@ -330,14 +405,22 @@ import type { ReportV2 } from '@/core/report'
 import type { HistoryEntry } from '@/core/history'
 import type { Metric } from '@/core/types'
 import KitButton from '@/ui/kit/KitButton.vue'
-import KitCard from '@/ui/kit/KitCard.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitGauge from '@/ui/kit/KitGauge.vue'
-import KitMetric from '@/ui/kit/KitMetric.vue'
-import KitStatGrid from '@/ui/kit/KitStatGrid.vue'
 import type { Component } from 'vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
-import { FileDown, Link2, Braces, Printer, History, RotateCcw, X, TrendingUp, TrendingDown } from 'lucide-vue-next'
+import {
+  FileDown,
+  Link2,
+  Braces,
+  Printer,
+  History,
+  RotateCcw,
+  X,
+  TrendingUp,
+  TrendingDown,
+  Circle,
+} from 'lucide-vue-next'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -373,6 +456,58 @@ const scoreZones = [
   { from: 90, to: 100, tone: 'success' as const },
 ]
 
+const counterCells = computed(() => {
+  const s = currentReport.value?.score
+  if (!s) return []
+  return [
+    { label: t('shell.passed'), value: s.passed, color: 'var(--color-success)' },
+    { label: t('shell.failed'), value: s.failed, color: 'var(--color-danger)' },
+    { label: t('status.skipped'), value: s.skipped, color: 'var(--color-warning)' },
+    { label: t('report.notRun'), value: s.untested, color: 'var(--color-text-3)' },
+  ]
+})
+
+const gradeStyle = computed(() => {
+  const grade = currentReport.value?.score.grade
+  if (!grade || grade === 'A') return {}
+  if (grade === 'B') return { color: 'var(--color-info)' }
+  if (grade === 'C') return { color: 'var(--color-warning)' }
+  return { color: 'var(--color-danger)' }
+})
+
+function gradeColor(grade: string | null): string {
+  if (!grade) return 'var(--color-text-3)'
+  if (grade.startsWith('A')) return 'var(--color-success)'
+  if (grade.startsWith('B')) return 'var(--color-info)'
+  if (grade.startsWith('C')) return 'var(--color-warning)'
+  return 'var(--color-danger)'
+}
+
+function toneColor(tone?: Metric['tone']): string {
+  switch (tone) {
+    case 'success':
+      return 'var(--color-success)'
+    case 'warning':
+      return 'var(--color-warning)'
+    case 'danger':
+      return 'var(--color-danger)'
+    case 'info':
+      return 'var(--color-info)'
+    default:
+      return 'var(--color-text)'
+  }
+}
+
+function metricText(m: Metric): string {
+  if (typeof m.value === 'number') {
+    const digits = Math.abs(m.value) < 10 ? 2 : 1
+    return new Intl.NumberFormat(locale.value, { maximumFractionDigits: digits }).format(m.value)
+  }
+  if (typeof m.value === 'boolean') return m.value ? t('testLayout.yes') : t('testLayout.no')
+  if (m.value === null) return '—'
+  return m.value
+}
+
 function moduleIcon(id: string): Component | null {
   return modules.find((m) => m.id === id)?.icon ?? null
 }
@@ -384,16 +519,6 @@ function metricLabel(id: string, key: string): string {
   const r = currentReport.value?.results.find((x) => x.id === id)
   const m = r?.metrics?.find((x) => x.key === key)
   return m ? t(m.labelKey) : key
-}
-
-function metricTone(tone?: Metric['tone']): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
-  switch (tone) {
-    case 'success': return 'success'
-    case 'warning': return 'warning'
-    case 'danger': return 'danger'
-    case 'info': return 'accent'
-    default: return 'default'
-  }
 }
 
 function formatMs(ms: number): string {
@@ -532,65 +657,438 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.report-page { display: flex; flex-direction: column; gap: var(--sp-6); width: 100%; }
-.report-page__header { display: flex; flex-direction: column; gap: var(--sp-3); }
-.report-page__eyebrow { font-size: var(--fs-sm); color: var(--color-text-3); text-transform: uppercase; letter-spacing: var(--ls-wide); margin: 0; }
-.report-page__header h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 700; }
-.report-page__date { color: var(--color-text-3); font-size: var(--fs-sm); margin: 0; }
-.report-page__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-.report-page__share-url { display: flex; gap: var(--sp-2); }
-.report-page__share-url input { flex: 1; padding: var(--sp-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text); font-family: var(--font-mono); font-size: var(--fs-sm); }
-
-.score-hero { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); }
-@media (min-width: 700px) { .score-hero { flex-direction: row; } }
-.score-hero__text { flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); align-items: center; }
-@media (min-width: 700px) { .score-hero__text { align-items: flex-start; } }
-.score-hero__grade { font-family: var(--font-display); font-size: var(--fs-4xl); font-weight: 700; color: var(--color-accent-text); }
-.score-hero__summary { color: var(--color-text-2); margin: 0; }
-.score-hero__nodata { display: flex; flex-direction: column; gap: var(--sp-3); color: var(--color-text-2); }
-
-.results-grid {
-  display: grid; grid-template-columns: 1fr; gap: var(--sp-4);
+.report-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  width: 100%;
 }
-@media (min-width: 1100px) { .results-grid { grid-template-columns: 1fr 1fr; } }
 
-.result-card { display: flex; flex-direction: column; gap: var(--sp-3); }
-.result-card__top { display: flex; align-items: center; gap: var(--sp-3); }
-.result-card__icon-tile {
-  width: 40px; height: 40px; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--color-accent-soft); color: var(--color-accent-text);
+/* ---------- header ---------- */
+.report-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+.report-page__head-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.report-page__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+.report-page__date {
+  color: var(--color-text-3);
+  font-size: var(--fs-sm);
+  font-family: var(--font-mono);
+  margin: 0;
+}
+.report-page__actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.report-page__danger {
+  color: var(--color-danger);
+}
+.report-page__share-url {
+  display: flex;
+  gap: var(--sp-2);
+}
+.report-page__share-url input {
+  flex: 1;
+  padding: var(--sp-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  text-decoration: none;
+}
+a.chip:hover {
+  text-decoration: none;
+  color: var(--color-accent-text);
+  border-color: var(--color-accent-line);
+}
+
+/* ---------- section heads ---------- */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+.count {
+  padding: 0 var(--sp-1-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-3);
+}
+
+/* ---------- score hero ---------- */
+.report-page__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-6);
+  background: var(--aurora), var(--color-surface-1);
+}
+.score-hero__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: center;
+  min-width: 0;
+}
+.score-hero__grade {
+  font-family: var(--font-display);
+  font-size: var(--fs-5xl);
+  font-weight: var(--fw-black);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+  color: var(--color-accent-text);
+}
+.score-hero__summary {
+  color: var(--color-text-2);
+  margin: 0;
+}
+.score-hero__nodata {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  color: var(--color-text-2);
+}
+.counter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  overflow: hidden;
 }
-.result-card__title { flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); }
-.result-card__title h3 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
-.result-card__time { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--color-text-3); }
-.result-card__actions { display: flex; justify-content: flex-end; }
-.result-card__open { color: var(--color-accent-text); text-decoration: none; font-size: var(--fs-sm); }
+.counter-strip__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-5);
+  border-right: 1px solid var(--color-border);
+  min-width: 84px;
+}
+.counter-strip__cell:last-child {
+  border-right: 0;
+}
+.counter-strip__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.counter-strip__label {
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+}
+@media (min-width: 700px) {
+  .report-page__score {
+    flex-direction: row;
+  }
+  .score-hero__text {
+    align-items: flex-start;
+  }
+}
 
-.pending-card { margin-top: var(--sp-4); }
-.pending-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.pending-list a { color: var(--color-accent-text); text-decoration: none; font-size: var(--fs-sm); }
+/* ---------- worker cards ---------- */
+.results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+.worker {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.worker__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.worker__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+}
+.worker__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.worker__time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.worker__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  flex: 1;
+}
+.worker__foot {
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--color-border);
+}
+.worker__open {
+  font-size: var(--fs-sm);
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+.worker__open:hover {
+  text-decoration: underline;
+}
 
-.delta-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.delta-list__item { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-sm); }
-.delta-list__values { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--font-mono); }
-.tone-success { color: var(--color-success); }
-.tone-danger { color: var(--color-danger); }
+/* ---------- readings ---------- */
+.readings {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.readings__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1-5) 0;
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
+}
+.readings__label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.readings__value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.readings__unit {
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+  margin-left: var(--sp-1);
+  font-family: var(--font-body);
+  font-weight: var(--fw-regular);
+}
+.pending-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
 
-.history-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
-.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.history-list__item { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); flex-wrap: wrap; }
-.history-list__remove { border: none; background: transparent; color: var(--color-text-3); cursor: pointer; }
-.history-empty { color: var(--color-text-3); font-size: var(--fs-sm); margin: 0; }
-.history-score { font-family: var(--font-mono); }
+/* ---------- tables ---------- */
+.table {
+  overflow: hidden;
+}
+.table__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2-5) var(--sp-4);
+  font-size: var(--fs-sm);
+}
+.table__row + .table__row {
+  border-top: 1px solid var(--color-border);
+}
+.table__label {
+  color: var(--color-text-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.table__delta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 24px;
+  color: var(--color-text-3);
+}
+.table__grade {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.table__meta {
+  color: var(--color-text-3);
+  font-size: var(--fs-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-3);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.table__remove:hover {
+  color: var(--color-danger);
+}
+.history-empty {
+  color: var(--color-text-3);
+  font-size: var(--fs-sm);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+}
 
-.reset-dialog-overlay { position: fixed; inset: 0; background: var(--color-overlay); z-index: var(--z-overlay); }
-.reset-dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: var(--z-toast); width: min(90vw, 420px); }
-.reset-dialog__actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
+/* ---------- reset dialog ---------- */
+.reset-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  z-index: var(--z-overlay);
+}
+.reset-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-toast);
+  width: min(90vw, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-3);
+}
+.reset-dialog__title {
+  margin: 0;
+}
+.reset-dialog__copy {
+  color: var(--color-text-2);
+  max-width: 46ch;
+  margin: 0;
+}
+.reset-dialog__actions {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+  margin-top: var(--sp-2);
+}
+
+@media (min-width: 1100px) {
+  .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .readings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-page__title {
+    font-size: var(--fs-2xl);
+  }
+  .table__row--history {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .table__meta {
+    display: none;
+  }
+}
 
 @media print {
-  .topbar, .rail, .drawer, .drawer-overlay, .toast-host, .report-page__actions, .reset-dialog, .reset-dialog-overlay { display: none !important; }
-  .report-page { background: #fff; color: #000; }
+  .topbar,
+  .rail,
+  .drawer,
+  .drawer-overlay,
+  .toast-host,
+  .report-page__actions,
+  .reset-dialog,
+  .reset-dialog-overlay,
+  .worker__open,
+  .table__remove {
+    display: none !important;
+  }
+  .report-page {
+    background: var(--color-surface-1);
+    color: var(--color-text);
+  }
 }
 </style>

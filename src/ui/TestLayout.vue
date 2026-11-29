@@ -1,181 +1,250 @@
 <template>
-  <section
-    class="test-layout"
-    :aria-label="title"
+  <div
+    class="tl"
+    :class="{ 'tl--wide': hasAside }"
   >
-    <KitCallout
-      v-if="$slots.instructions"
-      tone="neutral"
-      :icon="Info"
-    >
-      <slot name="instructions" />
-    </KitCallout>
-
-    <div
-      v-if="$slots.visual"
-      class="test-layout__visual"
-    >
-      <KitCard
-        tone="inset"
-        padding="lg"
+    <div class="tl__main">
+      <div
+        v-if="$slots.instructions"
+        class="tl__instructions"
       >
-        <slot name="visual" />
-      </KitCard>
-    </div>
-
-    <div
-      v-if="$slots.controls"
-      class="test-layout__controls"
-    >
-      <slot name="controls" />
-    </div>
-
-    <div class="test-layout__body">
-      <slot />
-    </div>
-
-    <div
-      v-if="$slots.metrics || (metrics && metrics.length)"
-      class="test-layout__metrics"
-    >
-      <KitStatGrid>
-        <slot name="metrics" />
-        <KitMetric
-          v-for="m in (metrics ?? [])"
-          :key="m.key"
-          :label="t(m.labelKey)"
-          :value="typeof m.value === 'boolean' ? String(m.value) : (m.value as string | number | null)"
-          :unit="m.unit"
-          :tone="metricTone(m.tone)"
-          size="sm"
+        <Info
+          :size="15"
+          aria-hidden="true"
+          class="tl__instructions-icon"
         />
-      </KitStatGrid>
+        <span class="tl__instructions-text">
+          <slot name="instructions" />
+        </span>
+      </div>
+
+      <div
+        v-if="$slots.visual"
+        class="tl__stage"
+      >
+        <div class="tl__stage-head">
+          <span class="tl__live">
+            <span
+              class="tl__live-dot"
+              aria-hidden="true"
+            />
+            {{ t('testLayout.live') }}
+          </span>
+          <span class="tl__stage-title">{{ title }}</span>
+        </div>
+        <div class="tl__stage-body">
+          <slot name="visual" />
+        </div>
+      </div>
+
+      <div
+        v-if="$slots.controls"
+        class="tl__toolbar"
+      >
+        <slot name="controls" />
+      </div>
+
+      <div class="tl__body">
+        <slot />
+      </div>
+
+      <div
+        v-if="$slots.metrics || (metrics && metrics.length)"
+        class="tl__metrics"
+      >
+        <KitStatGrid>
+          <slot name="metrics" />
+          <KitMetric
+            v-for="m in (metrics ?? [])"
+            :key="m.key"
+            :label="t(m.labelKey)"
+            :value="typeof m.value === 'boolean' ? String(m.value) : (m.value as string | number | null)"
+            :unit="m.unit"
+            :tone="metricTone(m.tone)"
+            size="sm"
+          />
+        </KitStatGrid>
+      </div>
     </div>
 
     <aside
-      v-if="$slots.aside"
-      class="test-layout__aside"
+      v-if="hasAside"
+      class="tl__aside"
     >
+      <section
+        v-if="metrics && metrics.length"
+        class="surface tl__readings"
+      >
+        <div class="tl__readings-head">
+          <span class="tl__readings-title">{{ t('testLayout.readings') }}</span>
+          <span class="tl__live">
+            <span
+              class="tl__live-dot"
+              aria-hidden="true"
+            />
+            {{ t('testLayout.live') }}
+          </span>
+        </div>
+        <dl class="tl__readings-list">
+          <div
+            v-for="m in metrics"
+            :key="m.key"
+            class="tl__reading"
+          >
+            <dt class="tl__reading-label">
+              {{ t(m.labelKey) }}
+            </dt>
+            <dd
+              class="tl__reading-value"
+              :style="{ color: toneColor(m.tone) }"
+            >
+              {{ formatValue(m.value) }}<span
+                v-if="m.unit"
+                class="tl__reading-unit"
+              >{{ m.unit }}</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       <slot name="aside" />
     </aside>
 
     <div
       v-if="failing"
-      class="test-layout__fail-panel"
+      class="surface tl__fail"
     >
-      <label for="fail-note">{{ t('buttons.failNote') }}</label>
+      <label
+        class="tl__fail-label"
+        for="tl-fail-note"
+      >{{ t('testLayout.failQuestion') }}</label>
       <textarea
-        id="fail-note"
+        id="tl-fail-note"
         ref="noteRef"
         v-model="note"
+        class="tl__fail-input"
+        rows="3"
+        :placeholder="t('testLayout.failPlaceholder')"
       />
-      <div class="test-layout__fail-actions">
-        <KitButton
-          variant="danger"
-          data-testid="fail-confirm-button"
-          @click="confirmFail"
-        >
-          {{ t('buttons.confirm') }}
-        </KitButton>
+      <div class="tl__fail-actions">
         <KitButton
           variant="ghost"
+          size="sm"
           @click="cancelFail"
         >
           {{ t('buttons.cancel') }}
         </KitButton>
+        <KitButton
+          variant="danger"
+          size="sm"
+          data-testid="fail-confirm-button"
+          @click="confirmFail"
+        >
+          {{ t('testLayout.markFailed') }}
+        </KitButton>
       </div>
     </div>
 
-    <div
-      class="verdict-bar"
-      role="toolbar"
-      :aria-label="title"
-    >
-      <div class="verdict-bar__left">
-        <template v-if="suggestion">
-          <KitBadge
-            :tone="suggestion.verdict === 'pass' ? 'success' : 'danger'"
-            uppercase
-          >
-            {{ t(suggestion.reasonKey, (suggestion.params ?? {}) as Record<string, unknown>) }}
-          </KitBadge>
+    <div class="tl__dock-wrap">
+      <div
+        class="tl__dock"
+        role="toolbar"
+        :aria-label="title"
+      >
+        <div class="tl__dock-left">
+          <template v-if="suggestion">
+            <span
+              class="tl__suggestion"
+              :class="`tl__suggestion--${suggestion.verdict}`"
+            >
+              <Sparkles
+                :size="13"
+                aria-hidden="true"
+              />
+              <span class="tl__suggestion-text">
+                {{ t(suggestion.reasonKey, (suggestion.params ?? {}) as Record<string, unknown>) }}
+              </span>
+            </span>
+            <KitButton
+              variant="secondary"
+              size="sm"
+              @click="acceptSuggestion"
+            >
+              {{ t('buttons.accept') }}
+            </KitButton>
+          </template>
+          <template v-else>
+            <StatusLight :status="status" />
+            <span
+              class="tl__status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {{ t(`status.${status}`) }}
+            </span>
+          </template>
+        </div>
+
+        <div class="tl__dock-actions">
           <KitButton
-            size="sm"
-            variant="secondary"
-            @click="acceptSuggestion"
+            variant="ghost"
+            size="md"
+            data-testid="retest-button"
+            @click="onRetest"
           >
-            {{ t('buttons.accept') }}
+            <RotateCcw :size="15" />
+            <span class="tl__dock-label">{{ t('buttons.retry') }}</span>
           </KitButton>
-        </template>
-        <span
-          v-else
-          class="test-layout__status-live"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {{ t(`status.${status}`) }}
-        </span>
-      </div>
-      <div class="verdict-bar__right">
-        <KitButton
-          variant="ghost"
-          size="sm"
-          data-testid="retest-button"
-          @click="onRetest"
-        >
-          <RotateCcw :size="14" />
-          {{ t('buttons.retry') }}
-        </KitButton>
-        <KitButton
-          variant="ghost"
-          size="sm"
-          data-testid="skip-button"
-          @click="onSkip"
-        >
-          <SkipForward :size="14" />
-          {{ t('buttons.skip') }}
-        </KitButton>
-        <KitButton
-          ref="failBtnRef"
-          variant="danger"
-          size="sm"
-          data-testid="fail-button"
-          @click="onFail"
-        >
-          <X :size="14" />
-          {{ t('buttons.fail') }}
-        </KitButton>
-        <KitButton
-          variant="primary"
-          size="sm"
-          data-testid="pass-button"
-          :disabled="!canPass"
-          @click="onPass"
-        >
-          <Check :size="14" />
-          {{ t('buttons.pass') }}
-        </KitButton>
+          <KitButton
+            variant="ghost"
+            size="md"
+            data-testid="skip-button"
+            @click="onSkip"
+          >
+            <SkipForward :size="15" />
+            <span class="tl__dock-label">{{ t('buttons.skip') }}</span>
+          </KitButton>
+          <KitButton
+            ref="failBtnRef"
+            variant="danger"
+            size="md"
+            data-testid="fail-button"
+            @click="onFail"
+          >
+            <X :size="16" />
+            {{ t('buttons.fail') }}
+          </KitButton>
+          <KitButton
+            variant="ghost"
+            size="md"
+            class="tl__pass"
+            data-testid="pass-button"
+            :disabled="!canPass"
+            @click="onPass"
+          >
+            <Check :size="16" />
+            {{ t('buttons.pass') }}
+          </KitButton>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import type { Metric } from '@/core/types'
+import type { Metric, Suggestion } from '@/core/types'
 import { pass, fail, skip, start, getStatus, getResult, setMetrics, suggest } from '@/core/results'
-import { getTestModules } from '@/core/registry'
 import { useGuided } from '@/ui/shell/useGuided'
+import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { showToast } from '@/ui/toast'
+import StatusLight from '@/ui/StatusLight.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
-import KitCard from '@/ui/kit/KitCard.vue'
-import KitBadge from '@/ui/kit/KitBadge.vue'
-import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitMetric from '@/ui/kit/KitMetric.vue'
 import KitStatGrid from '@/ui/kit/KitStatGrid.vue'
-import { Info, Check, X, SkipForward, RotateCcw } from 'lucide-vue-next'
+import { Info, Check, X, SkipForward, RotateCcw, Sparkles } from 'lucide-vue-next'
 
 const props = withDefaults(
   defineProps<{
@@ -192,55 +261,100 @@ const props = withDefaults(
   },
 )
 
-const { t } = useI18n()
+const slots = useSlots()
+const { t, locale } = useI18n()
 const router = useRouter()
 const guided = useGuided()
+const { nextUp } = useModuleStates()
 
 const failing = ref(false)
 const note = ref('')
 const noteRef = ref<HTMLTextAreaElement | null>(null)
+const failBtnRef = ref<{ focus: () => void } | null>(null)
 
+const metrics = computed<Metric[]>(() => props.metrics ?? [])
+const hasAside = computed(() => Boolean(slots.aside) || metrics.value.length > 0)
 
 const status = computed(() => getStatus(props.testId))
-const suggestion = computed(() => getResult(props.testId)?.suggestion ?? null)
+const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
 
 function metricTone(tone?: Metric['tone']): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
   switch (tone) {
-    case 'success': return 'success'
-    case 'warning': return 'warning'
-    case 'danger': return 'danger'
-    case 'info': return 'accent'
-    default: return 'default'
+    case 'success':
+      return 'success'
+    case 'warning':
+      return 'warning'
+    case 'danger':
+      return 'danger'
+    case 'info':
+      return 'accent'
+    default:
+      return 'default'
   }
 }
 
+function toneColor(tone?: Metric['tone']): string {
+  switch (tone) {
+    case 'success':
+      return 'var(--color-success)'
+    case 'warning':
+      return 'var(--color-warning)'
+    case 'danger':
+      return 'var(--color-danger)'
+    case 'info':
+      return 'var(--color-info)'
+    default:
+      return 'var(--color-text)'
+  }
+}
+
+function formatValue(value: Metric['value']): string {
+  if (value === null || value === undefined) return '—'
+  if (typeof value === 'boolean') return value ? t('testLayout.yes') : t('testLayout.no')
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return '—'
+    const digits = Math.abs(value) < 10 ? 2 : 1
+    return new Intl.NumberFormat(locale.value, { maximumFractionDigits: digits }).format(value)
+  }
+  return value
+}
+
 function onPass(): void {
-  pass(props.testId, props.details ?? {}, props.metrics ? { metrics: props.metrics } : undefined)
+  if (!props.canPass) return
+  pass(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
   showToast(t('toast.passed', { name: props.title }))
   scheduleAdvance()
 }
 
 function onFail(): void {
   failing.value = true
-  nextTick(() => { noteRef.value?.focus() })
+  void nextTick(() => noteRef.value?.focus())
+}
+
+function cancelFail(): void {
+  failing.value = false
+  note.value = ''
+  void nextTick(() => {
+    const el = document.querySelector<HTMLElement>('[data-testid="fail-button"]')
+    ;(failBtnRef.value ?? el)?.focus()
+  })
 }
 
 function confirmFail(): void {
-  fail(props.testId, props.details ?? {}, note.value, props.metrics ? { metrics: props.metrics } : undefined)
+  fail(
+    props.testId,
+    props.details,
+    note.value.trim(),
+    metrics.value.length ? { metrics: metrics.value } : undefined,
+  )
   failing.value = false
   note.value = ''
   showToast(t('toast.failed', { name: props.title }))
   scheduleAdvance()
 }
 
-function cancelFail(): void {
-  failing.value = false
-  note.value = ''
-  nextTick(() => { (document.querySelector('[data-testid="fail-button"]') as HTMLElement | null)?.focus() })
-}
-
 function onSkip(): void {
-  skip(props.testId, props.details ?? {}, props.metrics ? { metrics: props.metrics } : undefined)
+  skip(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
   showToast(t('toast.skipped', { name: props.title }))
   scheduleAdvance()
 }
@@ -252,8 +366,16 @@ function onRetest(): void {
 function acceptSuggestion(): void {
   const s = suggestion.value
   if (!s) return
-  if (s.verdict === 'pass') pass(props.testId, props.details ?? {})
-  else fail(props.testId, props.details ?? {})
+  if (s.verdict === 'pass') {
+    pass(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
+  } else {
+    fail(
+      props.testId,
+      props.details,
+      '',
+      metrics.value.length ? { metrics: metrics.value } : undefined,
+    )
+  }
   suggest(props.testId, null)
   showToast(t('toast.accepted', { name: props.title }))
   scheduleAdvance()
@@ -262,13 +384,8 @@ function acceptSuggestion(): void {
 function scheduleAdvance(): void {
   if (!guided.guided.value) return
   window.setTimeout(() => {
-    const modules = getTestModules()
-    const next = modules.find((m) => {
-      const s = getStatus(m.id)
-      return m.id !== props.testId && s !== 'passed' && s !== 'failed' && s !== 'skipped'
-    })
-    if (next) router.push(`/test/${next.id}`)
-    else router.push('/report')
+    const next = nextUp(props.testId)
+    void router.push(next ? `/test/${next.id}` : '/report')
   }, 700)
 }
 
@@ -279,90 +396,313 @@ watch(
   },
   { deep: true, immediate: true },
 )
+
+defineExpose({ note, failing, confirmFail, cancelFail, status })
 </script>
 
 <style scoped>
-.test-layout {
+.tl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+.tl--wide {
+  grid-template-columns: minmax(0, 1fr) var(--aside-w);
+}
+
+.tl__main {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+  min-width: 0;
 }
-.test-layout__visual {
-  width: 100%;
-}
-.test-layout__controls {
+
+/* instructions bar */
+.tl__instructions {
   display: flex;
+  align-items: flex-start;
   gap: var(--sp-2);
-  flex-wrap: wrap;
-}
-.test-layout__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-.test-layout__metrics {
-  width: 100%;
-}
-.test-layout__aside {
-  width: 100%;
-}
-.test-layout__fail-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-4);
+  padding: var(--sp-2-5) var(--sp-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-2);
+  font-size: var(--fs-sm);
+  color: var(--color-text-2);
+  line-height: var(--lh-snug);
 }
-.test-layout__fail-panel textarea {
-  width: 100%;
-  min-height: 5rem;
-  resize: vertical;
-  padding: var(--sp-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-1);
-  color: var(--color-text);
-  font: inherit;
+.tl__instructions-icon {
+  flex-shrink: 0;
+  color: var(--color-accent-text);
 }
-.test-layout__fail-actions {
-  display: flex;
-  gap: var(--sp-2);
-}
-.test-layout__status-live {
-  position: absolute;
-  width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+.tl__instructions-text {
+  min-width: 0;
 }
 
-.verdict-bar {
+/* instrument stage */
+.tl__stage {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2), var(--inner-highlight);
+  background:
+    radial-gradient(80% 60% at 50% 0%, var(--color-accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    var(--color-surface-1);
+  background-size:
+    auto,
+    32px 32px,
+    32px 32px,
+    auto;
+  overflow: hidden;
+}
+.tl__stage-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.tl__live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  color: var(--color-success);
+  white-space: nowrap;
+}
+.tl__live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-success-soft);
+  animation: tl-blink 2s var(--ease-in-out) infinite;
+}
+@keyframes tl-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl__live-dot {
+    animation: none;
+  }
+}
+.tl__stage-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-3);
+  color: var(--color-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl__stage-body {
+  padding: var(--sp-6);
+  min-width: 0;
+}
+
+/* controls toolbar */
+.tl__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+}
+
+/* aside */
+.tl__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
   position: sticky;
-  bottom: 0;
+  top: calc(var(--topbar-h) + var(--sp-4));
+  min-width: 0;
+}
+.tl__readings {
+  overflow: hidden;
+}
+.tl__readings-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  background: color-mix(in srgb, var(--color-surface-1) 92%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: var(--sp-2-5) var(--sp-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.tl__readings-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+.tl__readings-list {
+  margin: 0;
+}
+.tl__reading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+}
+.tl__reading + .tl__reading {
   border-top: 1px solid var(--color-border);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.tl__reading-label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl__reading-value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.tl__reading-unit {
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+  margin-left: var(--sp-1);
+  font-family: var(--font-body);
+  font-weight: var(--fw-regular);
+}
+
+/* fail panel */
+.tl__fail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-3);
+}
+.tl__fail-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+.tl__fail-input {
+  width: 100%;
+  resize: vertical;
+}
+
+/* verdict dock */
+.tl__dock-wrap {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: var(--sp-4);
   z-index: var(--z-sticky);
-  flex-wrap: wrap;
+  padding-bottom: var(--sp-4);
 }
-.verdict-bar__left, .verdict-bar__right {
-  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+.tl__dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  box-shadow: var(--shadow-3);
 }
-.verdict-bar__right { margin-left: auto; }
+.tl__dock-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.tl__status {
+  font-size: var(--fs-sm);
+  color: var(--color-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl__suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: var(--fs-sm);
+}
+.tl__suggestion--pass {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-line);
+  color: var(--color-success);
+}
+.tl__suggestion--fail {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-line);
+  color: var(--color-danger);
+}
+.tl__suggestion-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl__dock-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+.tl__pass,
+.tl__pass:hover:not(:disabled) {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-on-success);
+  min-width: 104px;
+}
+.tl__pass:hover:not(:disabled) {
+  box-shadow: 0 8px 24px -8px var(--color-success);
+}
+
+@media (max-width: 1179px) {
+  .tl--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl__aside {
+    position: static;
+  }
+}
 
 @media (max-width: 639px) {
-  .verdict-bar__right {
-    display: grid; grid-template-columns: repeat(4, 1fr); width: 100%;
-    margin-left: 0;
+  .tl__stage-body {
+    padding: var(--sp-3);
   }
-  .verdict-bar__right .kit-button { width: 100%; }
+  .tl__dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+  }
+  .tl__dock-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tl__dock-label {
+    display: none;
+  }
 }
 </style>
-EOF

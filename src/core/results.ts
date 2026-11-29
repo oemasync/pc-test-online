@@ -303,6 +303,8 @@ export function progress(moduleIds: string[]): { done: number; total: number; ra
   return { done, total, ratio }
 }
 
-export function useResults(): ReturnType<typeof readonly<ReturnType<typeof computed<Record<string, TestResult>>>>> {
-  return readonly(computed(() => results.value))
+export function useResults(): { readonly value: Record<string, TestResult> } {
+  return readonly(computed(() => results.value)) as unknown as {
+    readonly value: Record<string, TestResult>
+  }
 }

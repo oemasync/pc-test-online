@@ -5,7 +5,9 @@
   },
   "nav": {
     "overview": "Resumen general",
-    "summary": "Resumen"
+    "summary": "Resumen",
+    "tests": "Pruebas",
+    "report": "Informe"
   },
   "header": {
     "source": "Código fuente",
@@ -57,7 +59,8 @@
   },
   "notFound": {
     "title": "Esta página no existe",
-    "message": "Página no encontrada."
+    "message": "Página no encontrada.",
+    "body": "Puede que el enlace esté roto o que la página se haya movido."
   },
   "mediaErrors": {
     "denied": "Permiso denegado. Permite el acceso en la configuración del navegador.",
@@ -139,7 +142,9 @@
     "saved": "Guardado en el historial",
     "sharedBanner": "Estás viendo un informe compartido",
     "sharedInvalid": "Este enlace no es válido o está incompleto.",
-    "runOwn": "Ejecutar tu propia revisión"
+    "runOwn": "Ejecutar tu propia revisión",
+    "results": "Resultados",
+    "removeHistory": "Quitar"
   },
   "categories": {
     "input": "Entrada",
@@ -149,9 +154,9 @@
     "performance": "Rendimiento"
   },
   "home": {
-    "eyebrow": "Gratis · Privado · Sin instalación",
+    "eyebrow": "Se ejecuta en local · No se sube nada",
     "title": "Prueba cada parte de tu PC en minutos.",
-    "lead": "Teclado, ratón, cámara, micrófono, altavoces, pantalla, mandos y más — verificados directamente en tu navegador. Nada se sube.",
+    "lead": "Teclado, ratón, cámara, micrófono, altavoces, pantalla, mandos y más — comprobados directamente en tu navegador, con un informe de salud para compartir al final.",
     "startFull": "Iniciar revisión completa",
     "chooseTest": "Elegir una prueba",
     "startOver": "Empezar de nuevo",
@@ -172,7 +177,15 @@
       "cores": "Hilos de CPU",
       "memory": "Memoria",
       "touch": "Puntos táctiles",
-      "notReported": "No informado"
+      "notReported": "No informado",
+      "detecting": "Detectando…",
+      "threadsShort": "hilos",
+      "platform": "Plataforma",
+      "secure": "Conexión segura",
+      "timezone": "Zona horaria",
+      "yes": "Sí",
+      "no": "No",
+      "note": "Leído de tu navegador; nada sale de esta página."
     },
     "footer": {
       "tagline": "Hecho para comprobar hardware, no para recoger datos.",
@@ -180,14 +193,41 @@
     },
     "startOverConfirmTitle": "¿Empezar de nuevo?",
     "startOverConfirmBody": "Esto borra tus resultados actuales.",
-    "goHome": "Ir a todas las pruebas"
+    "goHome": "Ir a todas las pruebas",
+    "titleA": "Todo tu PC,",
+    "titleB": "probado en minutos.",
+    "facts": {
+      "time": "{count} pruebas · ~{minutes} min"
+    },
+    "stats": {
+      "label": "Tu progreso",
+      "tested": "Pruebas completadas",
+      "testedSub": "{passed} aprobadas · {failed} fallidas · {skipped} omitidas",
+      "scoreSub": "Basado en pruebas aprobadas frente a fallidas",
+      "time": "Tiempo invertido",
+      "timeSub": "Una revisión completa lleva unos {minutes} min",
+      "device": "Este dispositivo"
+    },
+    "httpsTitle": "La cámara y el micrófono necesitan HTTPS",
+    "resetTitle": "¿Empezar de nuevo?",
+    "resetBody": "Esto borra todos los resultados de esta sesión. El historial guardado se conserva.",
+    "map": {
+      "health": "Salud",
+      "tested": "Probadas"
+    }
   },
   "test": {
     "eyebrow": "{category} · Prueba {current} de {total}",
-    "backToAll": "Volver a todas las pruebas"
+    "backToAll": "Volver a todas las pruebas",
+    "position": "Prueba {current} de {total}",
+    "navLabel": "Navegación de pruebas",
+    "prevLabel": "Prueba anterior: {name}",
+    "nextLabel": "Prueba siguiente: {name}",
+    "skipThis": "Saltar esta prueba",
+    "httpsHint": "Abre esta página por HTTPS para ejecutarla:"
   },
   "guided": {
-    "step": "Revisión guiada · Paso {current} de {total}",
+    "step": "Revisión guiada · {current}/{total}",
     "stop": "Detener revisión guiada"
   },
   "toast": {
@@ -198,5 +238,34 @@
   },
   "deviceSelect": {
     "label": "Dispositivo"
+  },
+  "shell": {
+    "openMenu": "Abrir el menú de pruebas",
+    "closeMenu": "Cerrar el menú",
+    "primaryNav": "Principal",
+    "progressGroup": "Progreso de las pruebas",
+    "passed": "Aprobadas",
+    "failed": "Fallidas",
+    "left": "Restantes",
+    "themeLabel": "Tema: {mode}. Actívalo para cambiarlo.",
+    "theme": {
+      "system": "Sistema",
+      "dark": "Oscuro",
+      "light": "Claro"
+    },
+    "github": "Código fuente en GitHub",
+    "progressLabel": "Progreso general",
+    "doneOf": "{done} de {total} completadas",
+    "passedFailed": "{passed} aprobadas · {failed} fallidas"
+  },
+  "testLayout": {
+    "live": "En vivo",
+    "readings": "Lecturas",
+    "failQuestion": "¿Qué salió mal? (opcional)",
+    "failPlaceholder": "p. ej. el altavoz izquierdo crepita",
+    "markFailed": "Marcar como fallida",
+    "verdict": "Veredicto",
+    "yes": "Sí",
+    "no": "No"
   }
 }

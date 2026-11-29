@@ -5,7 +5,9 @@
   },
   "nav": {
     "overview": "Overview",
-    "summary": "Summary"
+    "summary": "Summary",
+    "tests": "Tests",
+    "report": "Report"
   },
   "header": {
     "source": "Source",
@@ -57,7 +59,8 @@
   },
   "notFound": {
     "title": "This page doesn't exist",
-    "message": "Page not found."
+    "message": "Page not found.",
+    "body": "The link may be broken or the page was moved."
   },
   "mediaErrors": {
     "denied": "Permission denied. Allow access in browser settings.",
@@ -139,7 +142,9 @@
     "saved": "Saved to history",
     "sharedBanner": "You are viewing a shared report",
     "sharedInvalid": "This link is invalid or incomplete.",
-    "runOwn": "Run your own check"
+    "runOwn": "Run your own check",
+    "results": "Results",
+    "removeHistory": "Remove"
   },
   "categories": {
     "input": "Input",
@@ -149,9 +154,9 @@
     "performance": "Performance"
   },
   "home": {
-    "eyebrow": "Free · Private · No install",
+    "eyebrow": "Runs locally · Nothing is uploaded",
     "title": "Test every part of your PC in minutes.",
-    "lead": "Keyboard, mouse, camera, microphone, speakers, display, controllers and more — checked right in your browser. Nothing is uploaded.",
+    "lead": "Keyboard, mouse, camera, microphone, speakers, display, controllers and more — checked right in your browser, with a shareable health report at the end.",
     "startFull": "Start full check",
     "chooseTest": "Choose a test",
     "startOver": "Start over",
@@ -172,7 +177,15 @@
       "cores": "CPU threads",
       "memory": "Memory",
       "touch": "Touch points",
-      "notReported": "Not reported"
+      "notReported": "Not reported",
+      "detecting": "Detecting…",
+      "threadsShort": "threads",
+      "platform": "Platform",
+      "secure": "Secure connection",
+      "timezone": "Time zone",
+      "yes": "Yes",
+      "no": "No",
+      "note": "Read from your browser; nothing leaves this page."
     },
     "footer": {
       "tagline": "Made for checking hardware, not collecting data.",
@@ -180,14 +193,41 @@
     },
     "startOverConfirmTitle": "Start over?",
     "startOverConfirmBody": "This clears your current results.",
-    "goHome": "Go to all tests"
+    "goHome": "Go to all tests",
+    "titleA": "Your whole PC,",
+    "titleB": "tested in minutes.",
+    "facts": {
+      "time": "{count} tests · ~{minutes} min"
+    },
+    "stats": {
+      "label": "Your progress",
+      "tested": "Tests completed",
+      "testedSub": "{passed} passed · {failed} failed · {skipped} skipped",
+      "scoreSub": "Based on passed vs. failed tests",
+      "time": "Time spent",
+      "timeSub": "A full check takes about {minutes} min",
+      "device": "This device"
+    },
+    "httpsTitle": "Camera and microphone need HTTPS",
+    "resetTitle": "Start over?",
+    "resetBody": "This clears every result from this session. Saved history is kept.",
+    "map": {
+      "health": "Health",
+      "tested": "Tested"
+    }
   },
   "test": {
     "eyebrow": "{category} · Test {current} of {total}",
-    "backToAll": "Back to all tests"
+    "backToAll": "Back to all tests",
+    "position": "Test {current} of {total}",
+    "navLabel": "Test navigation",
+    "prevLabel": "Previous test: {name}",
+    "nextLabel": "Next test: {name}",
+    "skipThis": "Skip this test",
+    "httpsHint": "Open this page over HTTPS to run it:"
   },
   "guided": {
-    "step": "Guided check · Step {current} of {total}",
+    "step": "Guided check · {current}/{total}",
     "stop": "Stop guided check"
   },
   "toast": {
@@ -198,5 +238,34 @@
   },
   "deviceSelect": {
     "label": "Device"
+  },
+  "shell": {
+    "openMenu": "Open test menu",
+    "closeMenu": "Close menu",
+    "primaryNav": "Main",
+    "progressGroup": "Test progress",
+    "passed": "Passed",
+    "failed": "Failed",
+    "left": "Left",
+    "themeLabel": "Theme: {mode}. Activate to change.",
+    "theme": {
+      "system": "System",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "github": "Source code on GitHub",
+    "progressLabel": "Overall progress",
+    "doneOf": "{done} of {total} done",
+    "passedFailed": "{passed} passed · {failed} failed"
+  },
+  "testLayout": {
+    "live": "Live",
+    "readings": "Readings",
+    "failQuestion": "What went wrong? (optional)",
+    "failPlaceholder": "e.g. the left speaker crackles",
+    "markFailed": "Mark as failed",
+    "verdict": "Verdict",
+    "yes": "Yes",
+    "no": "No"
   }
 }
