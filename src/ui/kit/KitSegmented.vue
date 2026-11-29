@@ -1,7 +1,10 @@
 <template>
   <div
     class="kit-segmented"
-    :class="`kit-segmented--${size}`"
+    :class="[
+      `kit-segmented--${size}`,
+      { 'kit-segmented--block': block },
+    ]"
     role="radiogroup"
     :aria-label="label"
   >
@@ -51,9 +54,11 @@ const props = withDefaults(
     options: Option[]
     label: string
     size?: 'sm' | 'md'
+    block?: boolean
   }>(),
   {
     size: 'md',
+    block: false,
   },
 )
 
@@ -98,15 +103,19 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
 <style scoped>
 .kit-segmented {
   position: relative;
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   background: var(--color-surface-2);
   padding: 2px;
   gap: 2px;
   overflow: hidden;
+}
+.kit-segmented--block {
+  display: flex;
+  width: 100%;
 }
 .kit-segmented--sm {
   height: 32px;
@@ -129,6 +138,7 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   position: relative;
   z-index: 1;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: var(--sp-1-5);

@@ -74,6 +74,9 @@
     "swatches": "Tokens de color",
     "typeScale": "Escala tipográfica",
     "liveSignal": "Señal en vivo",
+    "emptyTitle": "No hay mando conectado",
+    "emptyBody": "Conecta un dispositivo para comenzar.",
+    "activeTab": "Pestaña activa: {active}",
     "sections": {
       "buttons": "Botones",
       "cards": "Tarjetas",

@@ -10,6 +10,21 @@ test('kit page', async ({ page }) => {
   await page.goto('/kit')
   await expect(page.getByRole('heading', { level: 1, name: 'UI kit' })).toBeVisible()
 
+  // token sanity
+  const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim())
+  expect(accent).toBe('#c6f432')
+
+  // primary button fill
+  const primaryBg = await page.locator('.kit-button--primary').first().evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(primaryBg).toBe('rgb(198, 244, 50)')
+
+  // meter fill non-zero
+  const meterFill = page.locator('.kit-meter__fill').first()
+  const fillWidth = await meterFill.evaluate((el) => el.getBoundingClientRect().width)
+  const fillBg = await meterFill.evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(fillWidth).toBeGreaterThan(0)
+  expect(fillBg).not.toBe('rgba(0, 0, 0, 0)')
+
   // KitSegmented changes on ArrowRight
   const seg = page.getByRole('radiogroup', { name: 'Range' })
   const mid = seg.getByRole('radio', { name: 'Mid' })

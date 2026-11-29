@@ -559,7 +559,7 @@ onUnmounted(() => {
 }
 .kit-page__swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: var(--sp-2);
 }
 .kit-page__swatch {
@@ -578,9 +578,11 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 .kit-page__swatch-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
 }
 .kit-page__type {
   display: flex;
@@ -644,5 +646,4 @@ onUnmounted(() => {
   color: var(--color-text);
 }
 </style>
-EOF
-echo done
+

@@ -42,7 +42,7 @@ let lastDrawTime = 0;
 function draw(now?: number): void {
     const time = now ?? performance.now();
     if (reduced.value && time - lastDrawTime < 250) {
-        rafId = requestAnimationFrame(draw);
+        rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : 0;
         return;
     }
     if (reduced.value) lastDrawTime = time;
@@ -50,13 +50,13 @@ function draw(now?: number): void {
     const wave = waveCanvas.value;
     const freq = freqCanvas.value;
     if (!analyser || !wave || !freq) {
-        rafId = requestAnimationFrame(draw);
+        rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : 0;
         return;
     }
     const wctx = wave.getContext('2d');
     const fctx = freq.getContext('2d');
     if (!wctx || !fctx) {
-        rafId = requestAnimationFrame(draw);
+        rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : 0;
         return;
     }
 
@@ -91,15 +91,15 @@ function draw(now?: number): void {
         fctx.fillRect(i * barWidth, freq.height - h, barWidth - 1, h);
     }
 
-    rafId = requestAnimationFrame(draw);
+    rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : 0;
 }
 
 onMounted(() => {
-    rafId = requestAnimationFrame(draw);
+    rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : 0;
 });
 
 onBeforeUnmount(() => {
-    if (rafId) cancelAnimationFrame(rafId);
+    if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
 });
 </script>
 

@@ -74,6 +74,9 @@
     "swatches": "Colour tokens",
     "typeScale": "Type scale",
     "liveSignal": "Live signal",
+    "emptyTitle": "No gamepad connected",
+    "emptyBody": "Connect a device to begin.",
+    "activeTab": "Active tab: {active}",
     "sections": {
       "buttons": "Buttons",
       "cards": "Cards",
