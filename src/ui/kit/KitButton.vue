@@ -162,6 +162,9 @@ defineExpose({ onClick })
 }
 .kit-button:active:not(:disabled) { transform: translateY(1px); }
 .kit-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.kit-button svg {
+  display: block;
+}
 .kit-button__leading,
 .kit-button__trailing,
 .kit-button__spinner { display: inline-flex; flex-shrink: 0; }

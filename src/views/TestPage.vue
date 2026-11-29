@@ -213,12 +213,15 @@ watch(
   { immediate: true },
 )
 
-/* Active-time bookkeeping. */
+/* Active-time bookkeeping. A module that is not usable (no camera, no gamepad…)
+   must stay "not started" until the tester skips it, so `enter` only fires for
+   modules that can actually run. */
 watch(
-  () => route.params.id,
-  (id, prevId) => {
+  [() => route.params.id, usable],
+  ([id, ok], prev) => {
+    const prevId = Array.isArray(prev) ? prev[0] : undefined
     if (prevId) leave(String(prevId))
-    if (id) enter(String(id))
+    if (id && ok) enter(String(id))
   },
   { immediate: true },
 )

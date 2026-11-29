@@ -202,11 +202,11 @@
             <KitStatusBadge :status="r.status" />
             <span class="worker__time">{{ formatMs(r.activeMs ?? r.durationMs ?? 0) }}</span>
           </header>
-          <div class="worker__body">
-            <dl
-              v-if="r.metrics && r.metrics.length"
-              class="readings"
-            >
+          <div
+            v-if="r.metrics && r.metrics.length"
+            class="worker__body"
+          >
+            <dl class="readings">
               <div
                 v-for="m in r.metrics"
                 :key="m.key"
@@ -662,6 +662,9 @@ onMounted(async () => {
   flex-direction: column;
   gap: var(--sp-6);
   width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-6) var(--sp-12);
 }
 
 /* ---------- header ---------- */

@@ -93,6 +93,7 @@
         cy="200"
         r="62"
         :stroke-dasharray="`${arcLen} ${CIRC}`"
+        :stroke-opacity="arcLen === 0 ? 0 : 1"
         transform="rotate(-90 200 200)"
       />
     </svg>

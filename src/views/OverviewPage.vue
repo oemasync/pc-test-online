@@ -473,7 +473,6 @@ onMounted(async () => {
 .hero {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-border);
 }
 .hero__bg {
   position: absolute;

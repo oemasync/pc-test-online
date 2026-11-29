@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { i18n } from '@/i18n'
 import TestPage from './TestPage.vue'
+import { enter, leave } from '@/core/results'
 
 const deferreds: Record<string, { resolve: (value: unknown) => void }> = {}
 
@@ -23,6 +24,14 @@ const modules = [
     component: () => new Promise((resolve) => { deferreds.b = { resolve } }),
     isSupported: () => true,
   },
+  {
+    id: 'c',
+    order: 3,
+    titleKey: 'tests.c.title',
+    descriptionKey: 'tests.c.description',
+    component: () => new Promise((resolve) => { deferreds.c = { resolve } }),
+    isSupported: () => false,
+  },
 ]
 
 vi.mock('@/core/registry', () => ({
@@ -41,6 +50,8 @@ vi.mock('@/core/results', () => ({
 describe('TestPage', () => {
   beforeEach(() => {
     for (const k of Object.keys(deferreds)) delete deferreds[k]
+    vi.mocked(enter).mockClear()
+    vi.mocked(leave).mockClear()
   })
 
   it('ignores a stale module load that resolves out of order', async () => {
@@ -69,5 +80,32 @@ describe('TestPage', () => {
 
     expect(wrapper.find('[data-testid="mod-b"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="mod-a"]').exists()).toBe(false)
+  })
+
+  it('does not mark a blocked module as started when it is visited', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/test/:id', component: TestPage }],
+    })
+    await router.push('/test/c')
+    await router.isReady()
+    mount(TestPage, { global: { plugins: [i18n, router] } })
+    await flushPromises()
+
+    expect(enter).not.toHaveBeenCalled()
+    expect(leave).not.toHaveBeenCalled()
+  })
+
+  it('marks a usable module as started when it is visited', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/test/:id', component: TestPage }],
+    })
+    await router.push('/test/a')
+    await router.isReady()
+    mount(TestPage, { global: { plugins: [i18n, router] } })
+    await flushPromises()
+
+    expect(enter).toHaveBeenCalledWith('a')
   })
 })

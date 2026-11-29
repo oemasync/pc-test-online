@@ -18,8 +18,8 @@
   --color-text-3: #a1a1aa;
   --color-text-4: #71717a;         /* decorative only (icons, rules), never body text */
   /* brand */
-  --color-accent: #6366f1;          /* solid fills: primary buttons, active pills, meters */
-  --color-accent-hover: #7477f5;
+  --color-accent: #5b5fe8;          /* solid fills: primary buttons, active pills, meters */
+  --color-accent-hover: #5f63ea;
   --color-on-accent: #ffffff;
   --color-accent-text: #a5b4fc;     /* accent used as text/links/icons on dark */
   --color-accent-soft: rgba(99, 102, 241, 0.14);
@@ -72,7 +72,7 @@
   --color-border-strong: #d4d4d8;
   --color-text: #09090b;
   --color-text-2: #27272a;
-  --color-text-3: #5f5f69;
+  --color-text-3: #67676f;
   --color-text-4: #a1a1aa;
   --color-accent: #4f46e5;
   --color-accent-hover: #4338ca;
@@ -90,8 +90,8 @@
   --color-data-3: #9333ea;
   --color-data-4: #db2777;
   --color-success: #047857;
-  --color-warning: #b45309;
-  --color-danger: #dc2626;
+  --color-warning: #a34708;
+  --color-danger: #cf2222;
   --color-info: #0369a1;
   --color-success-soft: rgba(16, 185, 129, 0.10);
   --color-warning-soft: rgba(245, 158, 11, 0.12);
@@ -99,7 +99,7 @@
   --color-info-soft: rgba(14, 165, 233, 0.10);
   --color-success-line: rgba(4, 120, 87, 0.28);
   --color-warning-line: rgba(180, 83, 9, 0.28);
-  --color-danger-line: rgba(220, 38, 38, 0.28);
+  --color-danger-line: rgba(207, 34, 34, 0.28);
   --color-info-line: rgba(3, 105, 161, 0.28);
   --color-on-success: #ffffff;
   --color-on-warning: #ffffff;

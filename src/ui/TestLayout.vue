@@ -186,7 +186,9 @@
             data-testid="retest-button"
             @click="onRetest"
           >
-            <RotateCcw :size="15" />
+            <template #leading>
+              <RotateCcw :size="15" />
+            </template>
             <span class="tl__dock-label">{{ t('buttons.retry') }}</span>
           </KitButton>
           <KitButton
@@ -195,7 +197,9 @@
             data-testid="skip-button"
             @click="onSkip"
           >
-            <SkipForward :size="15" />
+            <template #leading>
+              <SkipForward :size="15" />
+            </template>
             <span class="tl__dock-label">{{ t('buttons.skip') }}</span>
           </KitButton>
           <KitButton
@@ -205,7 +209,9 @@
             data-testid="fail-button"
             @click="onFail"
           >
-            <X :size="16" />
+            <template #leading>
+              <X :size="16" />
+            </template>
             {{ t('buttons.fail') }}
           </KitButton>
           <KitButton
@@ -216,7 +222,9 @@
             :disabled="!canPass"
             @click="onPass"
           >
-            <Check :size="16" />
+            <template #leading>
+              <Check :size="16" />
+            </template>
             {{ t('buttons.pass') }}
           </KitButton>
         </div>

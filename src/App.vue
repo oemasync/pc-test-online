@@ -22,7 +22,6 @@
         <router-link
           to="/"
           class="brand"
-          :aria-label="t('app.name')"
         >
           <BrandMark />
         </router-link>

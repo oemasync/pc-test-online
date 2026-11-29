@@ -12,11 +12,11 @@ test('kit page', async ({ page }) => {
 
   // token sanity
   const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim())
-  expect(accent).toBe('#c6f432')
+  expect(accent).toBe('#5b5fe8')
 
   // primary button fill
   const primaryBg = await page.locator('.kit-button--primary').first().evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(primaryBg).toBe('rgb(198, 244, 50)')
+  expect(primaryBg).toBe('rgb(91, 95, 232)')
 
   // meter fill non-zero
   const meterFill = page.locator('.kit-meter__fill').first()

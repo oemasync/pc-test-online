@@ -17,7 +17,8 @@ test('shell flow', async ({ page }) => {
   await expect(page.locator('.rail .status-light--passed')).toBeVisible()
 
   await page.goto('/report')
-  await expect(page.locator('main').getByText('Passed', { exact: true })).toBeVisible()
+  // the report shows a Passed counter cell and per-test Passed badges
+  await expect(page.locator('main .counter-strip__label', { hasText: 'Passed' })).toBeVisible()
 
   await page.goto('/')
   const startOver = page.getByRole('button', { name: 'Start over' })
