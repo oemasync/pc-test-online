@@ -1,3 +1,6 @@
+// Framework-free logic for the gamepad test module.
+// No Vue imports, no src/core imports.
+
 export interface StickPoint {
     readonly x: number;
     readonly y: number;
@@ -15,6 +18,7 @@ export interface CircularityResult {
     readonly coverage: number;
     readonly coveredSectors: number;
     readonly totalSectors: number;
+    readonly radii: readonly number[];
 }
 
 export interface AxisChange {
@@ -37,12 +41,26 @@ export interface TriggerRange {
     readonly fullRange: boolean;
 }
 
-const CIRCULARITY_SECTORS = 36;
+/** Standard-mapping button count (Xbox-style layout). */
+export const STANDARD_BUTTON_COUNT = 17;
+
+/** Sectors used for the recorded rotation path and circularity error. */
+export const CIRCULARITY_SECTORS = 36;
+
+/** Deadzone presets offered by the segmented control, as fractions. */
+export const DEADZONE_PRESETS = [0, 0.05, 0.1, 0.15] as const;
+
+export type DriftTone = 'neutral' | 'success' | 'warning' | 'danger';
 
 function clampUnit(value: number): number {
+    if (!Number.isFinite(value)) return 0;
     if (value < -1) return -1;
     if (value > 1) return 1;
     return value;
+}
+
+function finite(value: number, fallback = 0): number {
+    return Number.isFinite(value) ? value : fallback;
 }
 
 export function applyDeadzone(value: number, deadzone = 0): number {
@@ -54,7 +72,7 @@ export function applyDeadzone(value: number, deadzone = 0): number {
 }
 
 export function stickOffset(x: number, y: number): number {
-    return Math.hypot(x, y);
+    return Math.hypot(finite(x), finite(y));
 }
 
 export function detectStickDrift(
@@ -95,6 +113,18 @@ export function detectStickDrift(
         noise,
         drifting: meanOffset > deadzone,
     };
+}
+
+/** Drift as a percentage of full stick travel (1.0 = 100%). */
+export function driftPercent(meanOffset: number): number {
+    return finite(meanOffset) * 100;
+}
+
+export function driftTone(percent: number): DriftTone {
+    if (!Number.isFinite(percent) || percent <= 0) return 'neutral';
+    if (percent > 10) return 'danger';
+    if (percent > 5) return 'warning';
+    return 'success';
 }
 
 export function circularityError(
@@ -143,7 +173,38 @@ export function circularityError(
         coverage,
         coveredSectors,
         totalSectors,
+        radii: maxRadius,
     };
+}
+
+/** Outer polygon of the recorded rotation, one point per sector (null when unsampled). */
+export function rotationPolygon(
+    result: CircularityResult,
+    hasSample: readonly boolean[]
+): ReadonlyArray<StickPoint | null> {
+    return result.radii.map((radius, index) =>
+        hasSample[index] ? { x: radius, y: radius } : null
+    );
+}
+
+/** Which sectors of the rotation have been sampled at least once. */
+export function sampledSectors(
+    samples: readonly StickPoint[],
+    sectors = CIRCULARITY_SECTORS
+): boolean[] {
+    const totalSectors = Math.max(1, Math.trunc(sectors));
+    const seen = new Array<boolean>(totalSectors).fill(false);
+    for (const sample of samples) {
+        const x = clampUnit(sample.x);
+        const y = clampUnit(sample.y);
+        const angle = Math.atan2(y, x);
+        const sector = Math.min(
+            totalSectors - 1,
+            Math.max(0, Math.floor(((angle + Math.PI) / (Math.PI * 2)) * totalSectors))
+        );
+        seen[sector] = true;
+    }
+    return seen;
 }
 
 export function createCoverage(count: number): boolean[] {
@@ -188,8 +249,9 @@ export function triggerRangeReducer(
     value: number,
     tolerance = 0.05
 ): TriggerRange {
-    const min = Math.min(state.min, value);
-    const max = Math.max(state.max, value);
+    const safe = finite(value, 0);
+    const min = Math.min(state.min, safe);
+    const max = Math.max(state.max, safe);
     const fullRange = min <= tolerance && max >= 1 - tolerance;
 
     return {
@@ -197,6 +259,12 @@ export function triggerRangeReducer(
         max,
         fullRange,
     };
+}
+
+/** Human label for a trigger's reached span, e.g. "0–100%". */
+export function triggerSpanLabel(state: TriggerRange): string {
+    if (state.max === 0 && state.min === 1) return '—';
+    return `${Math.round(state.min * 100)}–${Math.round(state.max * 100)}%`;
 }
 
 export function diffAxisSnapshots(
@@ -223,4 +291,87 @@ export function diffAxisSnapshots(
     }
 
     return changes;
+}
+
+export interface PollingEstimate {
+    readonly hz: number;
+    readonly samples: number;
+}
+
+/**
+ * Estimate the pad's report rate from `Gamepad.timestamp` changes.
+ * `timestamps` are the raw millisecond values observed in arrival order.
+ */
+export function estimatePollingHz(timestamps: readonly number[]): PollingEstimate {
+    const clean = timestamps.filter(value => Number.isFinite(value) && value >= 0);
+    if (clean.length < 2) return { hz: 0, samples: clean.length };
+
+    const deltas: number[] = [];
+    for (let i = 1; i < clean.length; i += 1) {
+        const delta = clean[i]! - clean[i - 1]!;
+        if (delta > 0) deltas.push(delta);
+    }
+    if (deltas.length === 0) return { hz: 0, samples: clean.length };
+
+    const mean = deltas.reduce((sum, d) => sum + d, 0) / deltas.length;
+    if (mean <= 0) return { hz: 0, samples: clean.length };
+
+    const hz = 1000 / mean;
+    if (!Number.isFinite(hz) || hz > 1000) return { hz: 0, samples: clean.length };
+    return { hz: Math.round(hz * 10) / 10, samples: clean.length };
+}
+
+export interface VerdictInput {
+    readonly hasPad: boolean;
+    readonly testedCount: number;
+    readonly buttonTotal: number;
+    readonly leftDriftPercent: number;
+    readonly rightDriftPercent: number;
+    readonly leftCircularity: number;
+    readonly rightCircularity: number;
+    readonly leftTrigger: TriggerRange;
+    readonly rightTrigger: TriggerRange;
+}
+
+export type VerdictKind = 'pass' | 'fail';
+
+export interface Verdict {
+    readonly kind: VerdictKind;
+    readonly reasonKey: string;
+    readonly params: Record<string, string | number>;
+}
+
+/**
+ * Decide which suggestion the dock should offer. Never concludes the test by itself:
+ * the verdict is only a one-click proposal the tester can accept.
+ */
+export function evaluateVerdict(input: VerdictInput): Verdict | null {
+    if (!input.hasPad) return null;
+
+    const drift = Math.max(input.leftDriftPercent, input.rightDriftPercent);
+    if (drift > 10) {
+        return {
+            kind: 'fail',
+            reasonKey: 'tests.gamepad.verdict.drift',
+            params: { percent: Math.round(drift) },
+        };
+    }
+
+    const buttonsDone = input.buttonTotal > 0 && input.testedCount >= input.buttonTotal;
+    const sticksDone =
+        input.leftCircularity >= 0.9 &&
+        input.rightCircularity >= 0.9 &&
+        input.leftCircularity > 0 &&
+        input.rightCircularity > 0;
+    const triggersDone = input.leftTrigger.fullRange && input.rightTrigger.fullRange;
+
+    if (buttonsDone && sticksDone && triggersDone && drift < 5) {
+        return {
+            kind: 'pass',
+            reasonKey: 'tests.gamepad.verdict.pass',
+            params: {},
+        };
+    }
+
+    return null;
 }
