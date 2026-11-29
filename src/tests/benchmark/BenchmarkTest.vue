@@ -240,7 +240,7 @@
 
         <!-- ---------- results ---------- -->
         <div
-          v-if="hasResult"
+          v-if="result"
           class="bench__results"
         >
           <div class="bench__overall">
@@ -477,18 +477,10 @@
       />
       <span class="bench__control-hint">{{ t('tests.benchmark.modeHint', { seconds: modeSeconds, runs: modeRuns }) }}</span>
       <span class="bench__control-spacer" />
-      <KitButton
+      <span
         v-if="running"
-        variant="danger"
-        size="md"
-        data-testid="abort-button"
-        @click="abort"
-      >
-        <template #leading>
-          <Square :size="14" />
-        </template>
-        {{ t('tests.benchmark.abort') }}
-      </KitButton>
+        class="bench__control-hint"
+      >{{ t('tests.benchmark.statusRunning') }}</span>
     </template>
 
     <!-- ============================ ASIDE ============================ -->
@@ -582,6 +574,7 @@ import {
     parseHistory,
     pushHistory,
     REFERENCE_POINTS,
+    referencePercent,
     stabilityPercent,
     tierFor,
     type BenchHistoryEntry,
@@ -662,18 +655,18 @@ const normScores = computed<BenchSubScores>(() => {
     if (!r) return base;
     const cpuSingle = normaliseScore(
         r.singleThreadScore,
-        REFERENCE_POINTS.laptop.cpuSingle,
+        REFERENCE_POINTS.floor.cpuSingle,
         REFERENCE_POINTS.desktop.cpuSingle,
     );
     const cpuMulti = normaliseScore(
         r.multiThreadThroughput,
-        REFERENCE_POINTS.laptop.cpuMulti,
+        REFERENCE_POINTS.floor.cpuMulti,
         REFERENCE_POINTS.desktop.cpuMulti,
     );
     // worker reports MiB/s; references and the UI are in GB/s
     const memory = normaliseScore(
         r.memoryBandwidthMiBps / 1024,
-        REFERENCE_POINTS.laptop.memory,
+        REFERENCE_POINTS.floor.memory,
         REFERENCE_POINTS.desktop.memory,
     );
     const gpu =
@@ -681,7 +674,7 @@ const normScores = computed<BenchSubScores>(() => {
             ? null
             : normaliseScore(
                   r.gpuFillRateMPixelsPerSec / 1000,
-                  REFERENCE_POINTS.laptop.gpu,
+                  REFERENCE_POINTS.floor.gpu,
                   REFERENCE_POINTS.desktop.gpu,
               );
     return { cpuSingle, cpuMulti, memory, gpu };
@@ -964,12 +957,7 @@ const subScoreRows = computed<SubRow[]>(() => {
 const subScores = computed<SubRow[]>(() => subScoreRows.value);
 
 /** Position of a reference point on the 0..100 normalised bar. */
-function refPercent(key: keyof BenchSubScores, which: 'laptop' | 'desktop'): number {
-    if (key === 'gpu') return which === 'laptop' ? 0 : 100;
-    // The bar is normalised 0..100 with the laptop guide at 18% and the desktop
-    // guide at 82%, so both markers sit inside the track and stay readable.
-    return which === 'laptop' ? 18 : 82;
-}
+const refPercent = referencePercent;
 
 /* ------------------------------ history ------------------------------ */
 
@@ -1654,12 +1642,12 @@ onUnmounted(() => {
     font-size: var(--fs-xs);
     color: var(--color-text);
 }
-.bench__phase-score--muted { color: var(--color-text-4); }
+.bench__phase-score--muted { color: var(--color-text-3); }
 .bench__phase-state {
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
-    color: var(--color-text-4);
+    color: var(--color-text-3);
 }
 .bench__actions {
     display: flex;
@@ -1743,7 +1731,7 @@ onUnmounted(() => {
     gap: 2px;
     margin: 0;
     font-size: var(--fs-2xs);
-    color: var(--color-text-4);
+    color: var(--color-text-3);
 }
 .bench__ref-key {
     display: inline-flex;
@@ -1789,9 +1777,13 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
 }
 .bench__table {
     width: 100%;
+    min-width: 320px;
     border-collapse: collapse;
     font-size: var(--fs-sm);
 }
@@ -1939,6 +1931,19 @@ onUnmounted(() => {
     clip: rect(0 0 0 0);
     white-space: nowrap;
     border: 0;
+}
+
+@media (max-width: 639px) {
+    .bench__table th,
+    .bench__table td {
+        padding: var(--sp-2) var(--sp-2);
+    }
+    .bench__date {
+        white-space: normal;
+    }
+    .bench__overall {
+        padding: var(--sp-4);
+    }
 }
 
 @media (max-width: 1023px) {

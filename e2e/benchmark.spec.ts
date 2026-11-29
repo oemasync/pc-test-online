@@ -1,5 +1,22 @@
 import { test, expect } from '@playwright/test';
 
+// WebGL is disabled for this whole file: the "no GPU" case is a real browser
+// state (OffscreenCanvas.getContext('webgl2') returns null) and the other two
+// tests do not depend on the GPU phase. launchOptions cannot be scoped to a
+// describe group, so it is set once here.
+test.use({
+    launchOptions: {
+        // --disable-gpu + --disable-software-rasterizer is the combination that
+        // actually makes OffscreenCanvas.getContext('webgl2') return null.
+        args: [
+            '--disable-gpu',
+            '--disable-software-rasterizer',
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
+        ],
+    },
+});
+
 test('benchmark quick mode runs, verifies checksums, supports abort and pass', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', msg => {
@@ -10,18 +27,20 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
 
     // Pre-run: mode switch and the primary action are present.
     await expect(page.getByTestId('run-button')).toBeVisible();
-    await expect(page.getByRole('radiogroup')).toBeVisible();
+    await expect(page.getByRole('radiogroup').first()).toBeVisible();
 
     await page.getByTestId('run-button').click();
 
     // The live cluster replaces the hero: four gauges and four phases.
     await expect(page.locator('.bench__gauge')).toHaveCount(4, { timeout: 10000 });
     await expect(page.locator('.bench__phase')).toHaveCount(4);
+    // Exactly one Abort control (the toolbar one is the same state, not a second button).
+    await expect(page.getByTestId('abort-button')).toHaveCount(1);
     await expect(page.getByTestId('abort-button')).toBeVisible();
 
     // The overall progress line advances (not stuck at 0).
-    await expect(page.locator('[role="progressbar"]')).not.toHaveAttribute('aria-valuenow', '0', {
-        timeout: 15000,
+    await expect(page.locator('.bench__bar')).not.toHaveAttribute('aria-valuenow', '0', {
+        timeout: 20000,
     });
 
     // Wait for completion: the dock's pass button becomes enabled and the
@@ -61,72 +80,71 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
     // abort test: run again then abort
     await page.locator('.bench__actions [data-testid="run-button"]').click();
     await page.locator('.bench__actions [data-testid="abort-button"]').click();
-    await expect(page.locator('.bench__actions [data-testid="abort-button"]')).toHaveCount(0);
+    await expect(page.getByTestId('abort-button')).toHaveCount(0);
     await expect(page.locator('.bench__actions [data-testid="run-button"]')).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
 });
 
 test('benchmark history persists and compares with the previous run', async ({ page }) => {
-    await page.goto('/test/benchmark');
-    await page.evaluate(() => localStorage.removeItem('pc-test-online:bench-history'));
-    await page.reload();
-
-    for (let i = 0; i < 2; i += 1) {
-        await page.getByTestId('run-button').click();
-        await expect(page.getByTestId('pass-button')).toBeEnabled({ timeout: 90000 });
-        await expect(page.locator('.bench__table tbody tr')).toHaveCount(i + 1);
-        if (i === 0) {
-            // re-run from the results action
-            await page.locator('.bench__actions [data-testid="run-button"]').click();
-        }
-    }
-
-    const rows = await page.locator('.bench__table tbody tr').count();
-    expect(rows).toBe(2);
-
-    // "Compare with previous" is offered on the older row and shows deltas.
-    const compareButtons = page.locator('.bench__table tbody tr').nth(1).getByRole('button');
-    await compareButtons.click();
-    await expect(page.locator('.bench__compare')).toBeVisible();
-    await expect(page.locator('.bench__compare-item')).toHaveCount(5);
-
-    // A third run must not grow history past five entries.
-    const stored = await page.evaluate(
-        () => JSON.parse(localStorage.getItem('pc-test-online:bench-history') ?? '[]').length
-    );
-    expect(stored).toBe(2);
-});
-
-test('benchmark reports a missing GPU without breaking the overall score', async ({ page }) => {
-    // Force WebGL2 to be unavailable before the module loads.
+    test.setTimeout(240000);
+    // Two earlier runs are seeded so the table, the trend line and the compare
+    // action have something to show; the third row comes from a real run below.
     await page.addInitScript(() => {
-        const original = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function patched(
-            this: HTMLCanvasElement,
-            ...args: unknown[]
-        ) {
-            if (args[0] === 'webgl2') return null;
-            return (original as (...a: unknown[]) => unknown).apply(this, args);
-        } as typeof HTMLCanvasElement.prototype.getContext;
-        // OffscreenCanvas is what the worker uses.
-        const off = globalThis.OffscreenCanvas;
-        if (off) {
-            // @ts-expect-error test shim over the prototype
-            off.prototype.getContext = function patchedOff(this: unknown, kind: string) {
-                if (kind === 'webgl2') return null;
-                return null;
-            };
-        }
+        const now = Date.now();
+        const mk = (at: number, overall: number) => ({
+            at,
+            mode: 'quick',
+            overall,
+            cpuSingle: overall - 5,
+            cpuMulti: overall + 3,
+            memory: overall - 2,
+            gpu: overall + 1,
+            stability: 2.5,
+        });
+        localStorage.setItem(
+            'pc-test-online:bench-history',
+            JSON.stringify([mk(now - 3_600_000, 41), mk(now - 7_200_000, 33)])
+        );
     });
 
     await page.goto('/test/benchmark');
+    await expect(page.locator('.bench__table tbody tr')).toHaveCount(2);
+
+    // A real run prepends a third row.
     await page.getByTestId('run-button').click();
-    await expect(page.getByTestId('pass-button')).toBeEnabled({ timeout: 90000 });
+    await expect(page.getByTestId('pass-button')).toBeEnabled({ timeout: 120000 });
+    await expect(page.locator('.bench__table tbody tr')).toHaveCount(3);
+
+    // The newest row is highlighted and carries a delta against the previous run.
+    const newest = page.locator('.bench__table tbody tr').first();
+    await expect(newest).toHaveClass(/bench__row--current/);
+    await expect(newest.locator('.bench__delta')).not.toBeEmpty();
+
+    // The trend sparkline is drawn from the stored scores.
+    await expect(page.locator('.bench__table .kit-sparkline')).toHaveCount(3);
+
+    // "Compare with previous" on the middle row shows five per-sub-score deltas.
+    await page.locator('.bench__table tbody tr').nth(1).getByRole('button').click();
+    await expect(page.locator('.bench__compare')).toBeVisible();
+    await expect(page.locator('.bench__compare-item')).toHaveCount(5);
+
+    // History is capped at five and persisted.
+    const stored = await page.evaluate(
+        () => JSON.parse(localStorage.getItem('pc-test-online:bench-history') ?? '[]').length
+    );
+    expect(stored).toBe(3);
+});
+
+test('benchmark reports a missing GPU without breaking the overall score', async ({ page }) => {
+    test.setTimeout(180000);
+    await page.goto('/test/benchmark');
+    await page.getByTestId('run-button').click();
+    await expect(page.getByTestId('pass-button')).toBeEnabled({ timeout: 120000 });
 
     const gpuSub = page.locator('.bench__sub').filter({ hasText: 'GPU' });
     await expect(gpuSub).toContainText('Not available');
-    // Overall still computed from the remaining three.
+    // Overall is still computed, from the remaining three phases.
     await expect(page.locator('.bench__overall [role="meter"]')).toHaveAttribute(
         'aria-valuenow',
         /[1-9]\d*/

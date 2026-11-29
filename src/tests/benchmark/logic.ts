@@ -244,34 +244,59 @@ export interface BenchSubScores {
 }
 
 /**
- * Reference machine each sub-score is normalised against. These are rough
- * guides only — a "reference desktop" is a mid-range 2023 desktop and a
- * "reference laptop" a mid-range 2023 ultraportable. They are NOT measured
- * on this device and must always be labelled approximate in the UI.
+ * Reference machines each sub-score is normalised against. These are rough
+ * guides only — NOT measured on this device — and must always be labelled
+ * approximate in the UI.
+ *
+ * The scale is logarithmic from `floor` (0) to `desktop` (100), so a slow but
+ * working machine lands in the Entry band instead of reading a flat zero:
+ * a zero means "no data", never "slow".
+ *
+ *   floor   ≈ very old or heavily throttled hardware (e.g. a shared VM)
+ *   laptop  ≈ mid-range 2023 ultraportable
+ *   desktop ≈ mid-range 2023 desktop
+ *
+ * Units: cpuSingle/cpuMulti in work-units/s, memory in GB/s, gpu in Gpx/s.
  */
 export const REFERENCE_POINTS = {
-  laptop: { cpuSingle: 900, cpuMulti: 6_000, memory: 12_000, gpu: 400 },
-  desktop: { cpuSingle: 2_200, cpuMulti: 24_000, memory: 40_000, gpu: 2_400 },
+  floor: { cpuSingle: 100, cpuMulti: 250, memory: 0.5, gpu: 1 },
+  laptop: { cpuSingle: 900, cpuMulti: 6_000, memory: 12, gpu: 400 },
+  desktop: { cpuSingle: 2_200, cpuMulti: 24_000, memory: 40, gpu: 2_400 },
 } as const;
 
 /**
- * Normalise a raw measurement to 0..100 on a log scale between the laptop and
- * desktop reference points: 0 at the laptop guide, 100 at the desktop guide.
- * Values outside the range clamp, so a very fast machine reads 100 rather than
- * >100.
+ * Normalise a raw measurement to 0..100 on a log scale between the floor and
+ * desktop reference points: 0 at the floor guide, 100 at the desktop guide.
+ * Values outside the range clamp, so a very fast machine reads 100 rather
+ * than >100, and a non-positive or non-finite value reads 0.
  */
 export function normaliseScore(
   value: number,
-  laptopRef: number,
+  floorRef: number,
   desktopRef: number,
 ): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
-  if (!(desktopRef > 0) || !(laptopRef > 0)) return 0;
-  const lo = Math.log(laptopRef);
+  if (!(desktopRef > 0) || !(floorRef > 0)) return 0;
+  const lo = Math.log(floorRef);
   const hi = Math.log(desktopRef);
   if (hi === lo) return 0;
   const pos = (Math.log(value) - lo) / (hi - lo);
   return clamp(pos * 100, 0, 100);
+}
+
+/**
+ * Where a reference point sits on the 0..100 scale, as a percentage. Used to
+ * place the "typical laptop" / "typical desktop" markers on the comparison bar
+ * so the markers and the fill share one scale. The desktop guide is the top of
+ * the scale, so its marker is pulled in slightly to stay inside the track.
+ */
+export function referencePercent(
+  key: keyof BenchSubScores,
+  which: 'laptop' | 'desktop',
+): number {
+  const p = REFERENCE_POINTS[which][key];
+  if (which === 'desktop') return 97;
+  return normaliseScore(p, REFERENCE_POINTS.floor[key], REFERENCE_POINTS.desktop[key]);
 }
 
 /**

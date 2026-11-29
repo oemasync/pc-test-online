@@ -2,7 +2,8 @@ import {
     intHashLoop,
     primeSieve,
     floatMatrixMultiply,
-    typedArrayCopyWorkload,
+    prepareCopyBuffers,
+    copyBuffers,
     BENCHMARK_PARAMS,
     verifyChecksum,
     } from './workloads';
@@ -129,13 +130,13 @@ function runMemory(
     repeats: number,
     onTick?: (fraction: number) => void
 ): { durationMs: number; checksum: number } {
+    // Allocate and fill outside the timed region: page faults on a fresh 64 MiB
+    // buffer would otherwise dominate the bandwidth figure.
+    const { src, dst } = prepareCopyBuffers(BENCHMARK_PARAMS.memoryElementCount);
     const t0 = now();
     let checksum = 0;
     for (let i = 0; i < repeats; i += 1) {
-        checksum = typedArrayCopyWorkload(
-            BENCHMARK_PARAMS.memoryElementCount,
-            BENCHMARK_PARAMS.memoryIterations
-        );
+        checksum = copyBuffers(src, dst, BENCHMARK_PARAMS.memoryIterations);
         if (onTick) onTick((i + 1) / repeats);
     }
     const durationMs = now() - t0;
@@ -251,11 +252,9 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
     }, targetMs);
     // use the max repeat count for single-thread combined run
     const singleRepeats = Math.max(hashRep, primeRep, matrixRep);
+    const memProbe = prepareCopyBuffers(BENCHMARK_PARAMS.memoryElementCount);
     const memoryRepeats = calibrateTo(() => {
-        typedArrayCopyWorkload(
-            BENCHMARK_PARAMS.memoryElementCount,
-            BENCHMARK_PARAMS.memoryIterations
-        );
+        copyBuffers(memProbe.src, memProbe.dst, BENCHMARK_PARAMS.memoryIterations);
     }, targetMs);
 
     for (let r = 0; r < runs; r += 1) {
