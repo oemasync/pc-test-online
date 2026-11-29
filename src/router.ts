@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import OverviewPage from './views/OverviewPage.vue'
 
 const CHUNK_RELOAD_KEY = 'pc-test-online:chunk-reload'
 
@@ -32,9 +31,10 @@ export function handleRouterError(err: unknown, to: { fullPath: string }): boole
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'overview', component: OverviewPage },
+    { path: '/', name: 'overview', component: () => import('./views/OverviewPage.vue') },
     { path: '/test/:id', name: 'test', component: () => import('./views/TestPage.vue') },
-    { path: '/summary', name: 'summary', component: () => import('./views/SummaryPage.vue') },
+    { path: '/report', name: 'report', component: () => import('./views/ReportPage.vue') },
+    { path: '/summary', name: 'summary', redirect: '/report' },
     { path: '/kit', name: 'kit', component: () => import('./views/KitPage.vue') },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundPage.vue') },
   ],
