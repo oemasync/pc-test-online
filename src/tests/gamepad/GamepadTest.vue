@@ -86,32 +86,32 @@
         <KitMetric
           :label="t('tests.gamepad.metrics.buttonsTested')"
           :value="buttonSummary.testedCount + ' / ' + buttonSummary.total"
-          :tone="buttonSummary.ratio >= 1 ? 'success' : 'default'"
+          :tone="kitTone(buttonSummary.ratio >= 1 ? 'success' : 'neutral')"
         />
         <KitMetric
           :label="t('tests.gamepad.metrics.leftDrift')"
           :value="leftDriftText"
-          :tone="leftDriftTone"
+          :tone="kitTone(leftDriftTone)"
         />
         <KitMetric
           :label="t('tests.gamepad.metrics.rightDrift')"
           :value="rightDriftText"
-          :tone="rightDriftTone"
+          :tone="kitTone(rightDriftTone)"
         />
         <KitMetric
           :label="t('tests.gamepad.metrics.leftCircularity')"
           :value="leftCircularityText"
-          :tone="circularityTone(leftCircularity.coverage)"
+          :tone="kitTone(circularityTone(leftCircularity.coverage))"
         />
         <KitMetric
           :label="t('tests.gamepad.metrics.rightCircularity')"
           :value="rightCircularityText"
-          :tone="circularityTone(rightCircularity.coverage)"
+          :tone="kitTone(circularityTone(rightCircularity.coverage))"
         />
         <KitMetric
           :label="t('tests.gamepad.metrics.triggerRange')"
           :value="triggerRangeText"
-          :tone="triggersFull ? 'success' : 'default'"
+          :tone="kitTone(triggersFull ? 'success' : 'neutral')"
         />
         <KitMetric
           :label="t('tests.gamepad.metrics.pollingHz')"
@@ -121,7 +121,6 @@
         <KitMetric
           :label="t('tests.gamepad.metrics.vibration')"
           :value="vibrationText"
-          :tone="vibrationSupported ? 'default' : 'default'"
         />
       </KitStatGrid>
     </template>
@@ -255,6 +254,7 @@ import KitBadge from '@/ui/kit/KitBadge.vue';
 import KitCallout from '@/ui/kit/KitCallout.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import { setMetrics, suggest } from '@/core/results';
+import type { Metric, Tone } from '@/core/types';
 import ControllerVisual from './ControllerVisual.vue';
 import StickPanel from './StickPanel.vue';
 import TriggerPanel from './TriggerPanel.vue';
@@ -265,9 +265,7 @@ import {
     STANDARD_BUTTON_COUNT,
     applyDeadzone,
     buttonCoverage,
-    buttonCoverageReducer,
     circularityError,
-    createCoverage,
     createTriggerRange,
     detectStickDrift,
     driftPercent,
@@ -378,15 +376,22 @@ const rightDriftText = computed(() =>
     rightRestCount.value === 0 ? '—' : format(rightDriftPct.value, 1, '%'),
 );
 
-const leftDriftTone = computed(() =>
-    leftRestCount.value === 0 ? 'default' : driftTone(leftDriftPct.value),
+type MetricTone = Tone;
+
+/** KitMetric's own tone scale differs from the core Tone scale. */
+function kitTone(tone: MetricTone): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
+    return tone === 'info' ? 'accent' : tone === 'neutral' ? 'default' : tone;
+}
+
+const leftDriftTone = computed<MetricTone>(() =>
+    leftRestCount.value === 0 ? 'neutral' : driftTone(leftDriftPct.value),
 );
-const rightDriftTone = computed(() =>
-    rightRestCount.value === 0 ? 'default' : driftTone(rightDriftPct.value),
+const rightDriftTone = computed<MetricTone>(() =>
+    rightRestCount.value === 0 ? 'neutral' : driftTone(rightDriftPct.value),
 );
 
-function circularityTone(coverage: number): 'default' | 'success' | 'warning' {
-    if (coverage <= 0) return 'default';
+function circularityTone(coverage: number): MetricTone {
+    if (coverage <= 0) return 'neutral';
     if (coverage >= 0.9) return 'success';
     return 'warning';
 }
@@ -459,8 +464,8 @@ const details = computed<Record<string, string | number | boolean>>(() => ({
     pollingHz: pollingHz.value,
 }));
 
-const metrics = computed(() => {
-    const list = [
+const metrics = computed<Metric[]>(() => {
+    const list: Metric[] = [
         {
             key: 'buttonsTested',
             labelKey: 'tests.gamepad.metrics.buttonsTested',
@@ -559,8 +564,23 @@ function resetPadState(): void {
 
 function readPads(): void {
     if (!supported) return;
-    const list = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-    const connected = list.filter((pad): pad is PadLike => Boolean(pad && pad.connected));
+    const raw: readonly (Gamepad | null)[] = navigator.getGamepads
+        ? Array.from(navigator.getGamepads())
+        : [];
+    const connected: PadLike[] = [];
+    for (const pad of raw) {
+        if (pad && pad.connected) {
+            connected.push({
+                index: pad.index,
+                id: pad.id,
+                mapping: pad.mapping,
+                axes: pad.axes,
+                buttons: pad.buttons,
+                timestamp: pad.timestamp,
+                connected: pad.connected,
+            });
+        }
+    }
     pads.value = connected;
     if (connected.length === 0) {
         if (selectedIndex.value !== null) {
@@ -569,7 +589,10 @@ function readPads(): void {
         }
         return;
     }
-    if (selectedIndex.value === null || !connected.some(p => p.index === selectedIndex.value)) {
+    if (
+        selectedIndex.value === null ||
+        !connected.some(pad => pad !== null && pad.index === selectedIndex.value)
+    ) {
         selectedIndex.value = connected[0]!.index;
         resetPadState();
     }

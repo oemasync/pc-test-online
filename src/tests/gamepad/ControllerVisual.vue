@@ -312,7 +312,7 @@
         :aria-label="t('tests.gamepad.axes')"
       >
         <div
-          v-for="(value, index) in axes"
+          v-for="(axisValue, index) in axes"
           :key="`a${index}`"
           class="cv__axis"
         >
@@ -324,10 +324,10 @@
             />
             <span
               class="cv__axis-fill"
-              :style="axisStyle(value)"
+              :style="axisStyle(axisValue)"
             />
           </span>
-          <span class="cv__axis-value">{{ formatAxis(value) }}</span>
+          <span class="cv__axis-value">{{ formatAxis(axisValue) }}</span>
         </div>
       </div>
     </div>

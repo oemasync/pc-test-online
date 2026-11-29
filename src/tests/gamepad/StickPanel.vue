@@ -230,6 +230,7 @@ function frame(now: number): void {
     if (document.hidden) return;
     // Decorative redraws are capped; reduced motion redraws only on change.
     const interval = reduced.value ? 1000 : 32;
+    if (!dirty && now - lastDraw < interval) return;
     if (now - lastDraw < interval) return;
     lastDraw = now;
     draw();

@@ -59,23 +59,23 @@
         <KitMetric
           :label="t('tests.touch.metrics.coverage')"
           :value="coverageText"
-          :tone="coverageTone"
+          :tone="kitTone(coverageTone)"
         />
         <KitMetric
           :label="t('tests.touch.metrics.deadZones')"
           :value="String(summary.deadZones)"
-          :tone="summary.deadZones === 0 && summary.covered > 0 ? 'success' : 'default'"
+          :tone="kitTone(summary.deadZones === 0 && summary.covered > 0 ? 'success' : 'neutral')"
         />
         <KitMetric
           :label="t('tests.touch.metrics.maxTouches')"
           :value="String(maxSeen)"
-          :tone="maxSeen >= 2 ? 'success' : 'default'"
+          :tone="kitTone(maxSeen >= 2 ? 'success' : 'neutral')"
         />
         <KitMetric
           :label="t('tests.touch.metrics.precisionPx')"
           :value="precisionText"
           :unit="precisionText === '—' ? '' : t('tests.touch.pxUnit')"
-          :tone="precisionTone"
+          :tone="kitTone(precisionTone)"
         />
         <KitMetric
           :label="t('tests.touch.metrics.penPressure')"
@@ -133,6 +133,7 @@ import KitButton from '@/ui/kit/KitButton.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import TouchSurface from './TouchSurface.vue';
 import { setMetrics, suggest } from '@/core/results';
+import type { Metric, Tone } from '@/core/types';
 import {
     GRID_COLUMNS,
     GRID_ROWS,
@@ -209,11 +210,18 @@ const coverageText = computed(() =>
     summary.value.covered === 0 ? '—' : format(summary.value.ratio * 100, 0, '%'),
 );
 
-const coverageTone = computed<'default' | 'success' | 'warning'>(() => {
-    if (summary.value.covered === 0) return 'default';
+type MetricTone = Tone;
+
+/** KitMetric's own tone scale differs from the core Tone scale. */
+function kitTone(tone: MetricTone): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
+    return tone === 'info' ? 'accent' : tone === 'neutral' ? 'default' : tone;
+}
+
+const coverageTone = computed<MetricTone>(() => {
+    if (summary.value.covered === 0) return 'neutral';
     if (summary.value.deadZones === 0) return 'success';
     if (summary.value.ratio >= 0.8) return 'warning';
-    return 'default';
+    return 'neutral';
 });
 
 const precisionText = computed(() =>
@@ -222,8 +230,8 @@ const precisionText = computed(() =>
         : '—',
 );
 
-const precisionTone = computed<'default' | 'success' | 'warning'>(() => {
-    if (!Number.isFinite(precision.value.averageOffset)) return 'default';
+const precisionTone = computed<MetricTone>(() => {
+    if (!Number.isFinite(precision.value.averageOffset)) return 'neutral';
     return precision.value.averageOffset <= 12 ? 'success' : 'warning';
 });
 
@@ -244,7 +252,7 @@ const details = computed<Record<string, string | number | boolean>>(() => ({
     coverageMarkedDone: doneMarked.value,
 }));
 
-const metrics = computed(() => [
+const metrics = computed<Metric[]>(() => [
     {
         key: 'coverage',
         labelKey: 'tests.touch.metrics.coverage',

@@ -27,12 +27,10 @@ export interface CoverageState {
     readonly last: ReadonlyMap<number, { row: number; col: number }>;
 }
 
-export interface PointerSample {
+export interface PointerSample extends NormalizedPoint {
     readonly pointerId: number;
-    readonly x: number;
-    readonly y: number;
-    readonly pointerType: string;
-    readonly timestamp: number;
+    readonly pointerType?: string;
+    readonly timestamp?: number;
 }
 
 export interface PointerTrackerState {
@@ -42,7 +40,7 @@ export interface PointerTrackerState {
 
 export type CoverageAction =
     | { readonly type: 'reset'; readonly rows: number; readonly cols: number }
-    | { readonly type: 'markPath'; readonly samples: readonly NormalizedPoint[] }
+    | { readonly type: 'markPath'; readonly samples: readonly PointerSample[] }
     | { readonly type: 'end'; readonly pointerId: number };
 
 export type PointerAction =

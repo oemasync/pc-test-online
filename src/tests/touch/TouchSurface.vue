@@ -86,8 +86,9 @@
             :value="penPressure * 100"
             :min="0"
             :max="100"
+            label=""
             :show-value="false"
-            :height="8"
+            height="sm"
           />
         </span>
         <span class="ts__pen-row">
@@ -115,7 +116,7 @@ import KitButton from '@/ui/kit/KitButton.vue';
 import KitMeter from '@/ui/kit/KitMeter.vue';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import type { NormalizedPoint } from './logic';
-import { GRID_COLS, pointerColour } from './logic';
+import { GRID_COLUMNS, GRID_ROWS, pointerColour } from './logic';
 
 interface TrailPoint {
     readonly x: number;
@@ -381,14 +382,14 @@ function draw(): void {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(dpr, dpr);
 
-    const cellW = width / GRID_COLS;
+    const cellW = width / GRID_COLUMNS;
     const cellH = height / GRID_ROWS;
     const radius = Math.min(cellW, cellH) * 0.32;
 
     // coverage cells
     for (let i = 0; i < props.covered.length; i += 1) {
-        const row = Math.floor(i / GRID_COLS);
-        const column = i % GRID_COLS;
+        const row = Math.floor(i / GRID_COLUMNS);
+        const column = i % GRID_COLUMNS;
         const x = column * cellW;
         const y = row * cellH;
         if (props.covered[i]) {
@@ -446,6 +447,7 @@ function frame(now: number): void {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
     const interval = reduced.value ? 400 : 32;
+    if (!dirty && now - lastDraw < interval) return;
     if (now - lastDraw < interval) return;
     lastDraw = now;
     draw();

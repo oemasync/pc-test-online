@@ -10,7 +10,7 @@
         :min="0"
         :max="100"
         :label="side.label"
-        :height="10"
+        height="sm"
         :zones="zones"
         :show-value="false"
       />
@@ -44,9 +44,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
-const zones = [
-    { from: 0, to: 100, tone: 'neutral' as const },
-];
+const zones = [{ from: 0, tone: 'danger' as const }];
 
 const sides = computed(() => [
     { key: 'left', label: t('tests.gamepad.triggerLeft'), range: props.left, span: span(props.left) },
