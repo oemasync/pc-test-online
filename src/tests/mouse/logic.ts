@@ -103,8 +103,9 @@ export function pushSample(
     const dt = kept[i]! - kept[i - 1]!
     if (dt > 0) intervals.push(dt)
   }
-  // Ignore the interval that spans an idle gap: it is not a poll rate.
-  const usable = intervals.filter((d) => d < 100)
+  // Ignore the interval that spans an idle gap (a human pause, not a poll rate).
+  // A 1000 Hz mouse polls every 1 ms, so anything over 50 ms is a gap.
+  const usable = intervals.filter((d) => d < 50)
   const medMs = median(usable)
   const hz = medMs && medMs > 0 ? 1000 / medMs : null
   return {
