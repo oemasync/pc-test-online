@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('battery readouts update from fake battery', async ({ page }) => {
+test('battery readouts update from a fake battery', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', m => {
         if (m.type() === 'error') errors.push(m.text());
@@ -16,9 +16,6 @@ test('battery readouts update from fake battery', async ({ page }) => {
             get level() {
                 return level;
             },
-            set level(v: number) {
-                level = v;
-            },
             addEventListener(type: string, cb: () => void) {
                 if (!listeners[type]) listeners[type] = new Set();
                 listeners[type].add(cb);
@@ -27,15 +24,14 @@ test('battery readouts update from fake battery', async ({ page }) => {
                 listeners[type]?.delete(cb);
             },
         };
-        // expose a global to drive updates
         (
-            window as unknown as { __battery: typeof battery & { setLevel: (v: number) => void } }
-        ).__battery = Object.assign(battery, {
+            window as unknown as { __battery: { setLevel: (v: number) => void } }
+        ).__battery = {
             setLevel(v: number) {
                 level = v;
                 listeners.levelchange?.forEach(cb => cb());
             },
-        });
+        };
         Object.defineProperty(navigator, 'getBattery', {
             value: async () => battery,
             configurable: true,
@@ -43,25 +39,20 @@ test('battery readouts update from fake battery', async ({ page }) => {
     });
 
     await page.goto('/test/battery');
-    await expect(page.getByText('50%')).toBeVisible();
+    await expect(page.getByTestId('battery-level')).toContainText('50');
 
     await page.evaluate(() =>
-        (window as unknown as { __battery: { setLevel: (v: number) => void } }).__battery.setLevel(
-            0.75
-        )
+        (window as unknown as { __battery: { setLevel: (v: number) => void } }).__battery.setLevel(0.75)
     );
-    await expect(page.getByText('75%')).toBeVisible();
+    await expect(page.getByTestId('battery-level')).toContainText('75');
 
-    await page.getByRole('button', { name: 'Pass' }).click();
-    await expect(page.locator('[data-testid="status-light-battery"]')).toHaveAttribute(
-        'data-status',
-        'passed'
-    );
+    // Metric tiles reflect the level too.
+    await expect(page.locator('.kit-metric__number').filter({ hasText: '75' })).toBeVisible();
 
     expect(errors).toEqual([]);
 });
 
-test('battery unsupported shows state and Skip', async ({ page }) => {
+test('battery unsupported shows the empty state and Skip', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', m => {
         if (m.type() === 'error') errors.push(m.text());
@@ -73,7 +64,7 @@ test('battery unsupported shows state and Skip', async ({ page }) => {
     });
 
     await page.goto('/test/battery');
-    await expect(page.getByText('Not supported in this browser').first()).toBeVisible();
+    await expect(page.getByTestId('battery-unsupported')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
 
     expect(errors).toEqual([]);

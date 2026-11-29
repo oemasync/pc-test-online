@@ -9,6 +9,10 @@ import {
     durationParts,
     reduceBatteryPhase,
     toNullableSeconds,
+    levelTone,
+    formatDuration,
+    ratePercentPerHour,
+    fillHeight,
 } from '../logic';
 
 describe('battery logic', () => {
@@ -103,5 +107,41 @@ describe('battery logic', () => {
         expect(reduceBatteryPhase({ type: 'ready', charging: true })).toBe('charging');
         expect(reduceBatteryPhase({ type: 'chargingchange', charging: false })).toBe('discharging');
         expect(() => reduceBatteryPhase({ type: 'bogus' } as never)).toThrow();
+    });
+});
+
+describe('battery logic: wave 3 presentation helpers', () => {
+    it('levelTone maps charge to a colour zone', () => {
+        expect(levelTone(100)).toBe('success');
+        expect(levelTone(41)).toBe('success');
+        expect(levelTone(40)).toBe('warning');
+        expect(levelTone(21)).toBe('warning');
+        expect(levelTone(20)).toBe('danger');
+        expect(levelTone(0)).toBe('danger');
+    });
+
+    it('formatDuration renders "2 h 14 min" and trims zero units', () => {
+        expect(formatDuration(2 * 3600 + 14 * 60, 'en')).toBe('2 h 14 min');
+        expect(formatDuration(14 * 60, 'en')).toBe('14 min');
+        expect(formatDuration(2 * 3600, 'en')).toBe('2 h');
+        expect(formatDuration(0, 'en')).toBe('0 min');
+        expect(formatDuration(null, 'en')).toBeNull();
+    });
+
+    it('formatDuration localises minutes in Spanish', () => {
+        expect(formatDuration(14 * 60, 'es')).toBe('14 min');
+    });
+
+    it('ratePercentPerHour converts a per-second slope', () => {
+        expect(ratePercentPerHour(-0.001)).toBeCloseTo(-360, 6);
+        expect(ratePercentPerHour(0)).toBe(0);
+        expect(ratePercentPerHour(null)).toBeNull();
+    });
+
+    it('fillHeight clamps the level to the pixel height', () => {
+        expect(fillHeight(0.5, 100)).toBe(50);
+        expect(fillHeight(2, 100)).toBe(100);
+        expect(fillHeight(-1, 100)).toBe(0);
+        expect(fillHeight(Number.NaN, 100)).toBe(0);
     });
 });
