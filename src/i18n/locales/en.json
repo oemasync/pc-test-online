@@ -86,8 +86,12 @@
       "not-detected": "No device detected"
     },
     "help": {
+      "available": "This capability is ready to use.",
       "needs-permission": "Your browser will ask for permission when the test starts.",
-      "insecure-context": "Your browser only allows this over HTTPS or on localhost. Open the site with https:// to run this test."
+      "denied": "Allow access in your browser's site settings, then reload.",
+      "unsupported": "This browser does not support the required API.",
+      "insecure-context": "Your browser only allows this over HTTPS or on localhost. Open the site with https:// to run this test.",
+      "not-detected": "No compatible device was detected."
     }
   },
   "score": {

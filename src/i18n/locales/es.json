@@ -86,8 +86,12 @@
       "not-detected": "No se detectó dispositivo"
     },
     "help": {
+      "available": "Esta función está lista para usar.",
       "needs-permission": "El navegador pedirá permiso al iniciar la prueba.",
-      "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba."
+      "denied": "Permite el acceso en la configuración del sitio de tu navegador y vuelve a cargar la página.",
+      "unsupported": "Este navegador no admite la API necesaria.",
+      "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
+      "not-detected": "No se detectó ningún dispositivo compatible."
     }
   },
   "score": {

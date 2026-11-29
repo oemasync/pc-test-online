@@ -27,10 +27,10 @@ function placeholders(text: string): string[] {
   return [...text.matchAll(/\{\s*(\w+)\s*\}/g)].map((m) => m[1]!)
 }
 
-describe('shell locale parity (en / es)', () => {
-  const enFlat = flatten(enTree)
-  const esFlat = flatten(esTree)
+const enFlat = flatten(enTree)
+const esFlat = flatten(esTree)
 
+describe('shell locale parity (en / es)', () => {
   it('has the identical set of keys in both locales', () => {
     const missingInEs = Object.keys(enFlat).filter((k) => !(k in esFlat))
     const missingInEn = Object.keys(esFlat).filter((k) => !(k in enFlat))
@@ -63,4 +63,29 @@ describe('shell locale parity (en / es)', () => {
     expect(Object.keys(enFlat).length).toBeGreaterThan(50)
     expect(Object.keys(esFlat).length).toBe(Object.keys(enFlat).length)
   })
+})
+
+/**
+ * These key families are built at runtime (`t(`capability.help.${state}`)`), so a
+ * missing member is invisible to a grep for the literal string and renders the raw
+ * key in the UI. Pin every member of every dynamic family in both locales.
+ */
+const DYNAMIC_FAMILIES: Record<string, readonly string[]> = {
+  'capability.state': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
+  'capability.help': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
+  status: ['pending', 'running', 'passed', 'failed', 'skipped'],
+  mediaErrors: ['denied', 'not-found', 'in-use', 'overconstrained', 'insecure-context', 'unsupported', 'unknown'],
+  'shell.theme': ['system', 'dark', 'light'],
+}
+
+describe('dynamic key families', () => {
+  for (const [family, members] of Object.entries(DYNAMIC_FAMILIES)) {
+    it(`${family}.* resolves for every member in both locales`, () => {
+      for (const member of members) {
+        const key = `${family}.${member}`
+        expect(enFlat[key], `en is missing ${key}`).toBeTruthy()
+        expect(esFlat[key], `es is missing ${key}`).toBeTruthy()
+      }
+    })
+  }
 })
