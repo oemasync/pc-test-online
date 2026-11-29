@@ -39,7 +39,8 @@
   border-radius: var(--radius-sm);
   background: var(--gradient-brand-fill);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px -4px rgba(99, 102, 241, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55);
 }
 .brand-mark__word {
   font-size: var(--fs-md);
