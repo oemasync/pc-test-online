@@ -29,14 +29,30 @@ function base64UrlDecode(str: string): Uint8Array {
 }
 
 async function gzipString(input: string): Promise<string> {
-  return 'u.' + base64UrlEncode(new TextEncoder().encode(input))
+  if (typeof CompressionStream === 'undefined') {
+    return 'u.' + base64UrlEncode(new TextEncoder().encode(input))
+  }
+  const bytes = new TextEncoder().encode(input)
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))
+  const buf = await new Response(stream).arrayBuffer()
+  return base64UrlEncode(new Uint8Array(buf))
 }
 
 async function gunzipString(payload: string): Promise<string> {
   if (payload.startsWith('u.')) {
     return new TextDecoder().decode(base64UrlDecode(payload.slice(2)))
   }
-  throw new Error('bad')
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('bad')
+  }
+  try {
+    const bytes = new Uint8Array(base64UrlDecode(payload))
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+    const buf = await new Response(stream).arrayBuffer()
+    return new TextDecoder().decode(buf)
+  } catch {
+    throw new Error('bad')
+  }
 }
 
 function stripEnv(env: unknown): unknown {
