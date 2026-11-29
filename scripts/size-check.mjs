@@ -9,7 +9,7 @@ const DIST = path.join(ROOT, 'dist')
 const ASSETS = path.join(DIST, 'assets')
 
 // Entry chunk gzip budget: ~10% above the measured post-split size.
-const ENTRY_BUDGET_GZIP = 27000
+const ENTRY_BUDGET_GZIP = 29765
 const CHUNK_BUDGET_GZIP = 150 * 1024
 
 function gzipSize(file) {

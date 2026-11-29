@@ -353,6 +353,67 @@ describe('results new behaviour', () => {
     }
   })
 
+  it('leave inactive and attach non-browser', () => {
+    // leave inactive
+    enter('z')
+    leave('z')
+    leave('z') // since undefined
+    // attach in non-browser
+    vi.stubGlobal('document', undefined)
+    const cleanup = attachVisibilityTracking()
+    expect(typeof cleanup).toBe('function')
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('setMetrics prod dedupe', () => {
+    // force prod mode
+    const env = import.meta.env as { DEV: boolean }
+    const prev = env.DEV
+    env.DEV = false
+    setMetrics('p', [{ key: 'x', labelKey: 'l', value: 1 }, { key: 'x', labelKey: 'l2', value: 2 }])
+    expect(getResult('p')?.metrics).toHaveLength(1)
+    env.DEV = prev
+  })
+
+  it('persisted invalid value types', async () => {
+    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
+      a: { id: 'a', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: { bad: 1 } }] },
+      b: { id: 'b', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: 1, tone: 'nope' }] },
+      c: { id: 'c', status: 'passed', durationMs: 0, details: {}, startedAt: 'x' },
+      d: { id: 'd', status: 'passed', durationMs: 0, details: {}, finishedAt: 'x' },
+      e: { id: 'e', status: 'passed', durationMs: 0, details: {}, suggestion: { verdict: 'pass', reasonKey: 'r' } },
+    }))
+    vi.resetModules()
+    const mod = await import('@/core/results')
+    expect(mod.getResult('a')).toBeUndefined()
+    expect(mod.getResult('b')).toBeUndefined()
+    expect(mod.getResult('c')).toBeUndefined()
+    expect(mod.getResult('d')).toBeUndefined()
+    // e valid (no params) should load
+    expect(mod.getResult('e')?.suggestion).toBeDefined()
+  })
+
+  it('persisted invalid details value', async () => {
+    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
+      a: { id: 'a', status: 'passed', durationMs: 0, details: { x: { bad: 1 } } },
+    }))
+    vi.resetModules()
+    const mod = await import('@/core/results')
+    expect(mod.getResult('a')).toBeUndefined()
+  })
+
+  it('visibilitychange re-enter', () => {
+    enter('z')
+    const cleanup = attachVisibilityTracking()
+    // simulate hidden then visible
+    Object.defineProperty(document, 'hidden', { value: true, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'hidden', { value: false, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    cleanup()
+  })
+
   it('attachVisibilityTracking installs and cleans up', () => {
     const cleanup = attachVisibilityTracking()
     expect(typeof cleanup).toBe('function')

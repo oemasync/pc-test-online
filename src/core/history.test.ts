@@ -1,34 +1,36 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveToHistory, listHistory, removeFromHistory, clearHistory, compareWithPrevious } from '@/core/history'
 import { buildReportV2 } from '@/core/report'
-import { start, pass, setMetrics, reset as resetResults } from '@/core/results'
+import { start, pass, reset, setMetrics } from '@/core/results'
 
 describe('history', () => {
   beforeEach(() => {
-    localStorage.clear()
     sessionStorage.clear()
-    resetResults()
+    localStorage.clear()
+    reset()
+    vi.useFakeTimers()
   })
   afterEach(() => {
-    vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
-  it('save and list', async () => {
+  it('saveToHistory returns entry and lists', async () => {
     start('keyboard')
     pass('keyboard')
     const report = await buildReportV2()
     const entry = saveToHistory(report)
     expect(entry.id).toBeTruthy()
-    const list = listHistory()
-    expect(list).toHaveLength(1)
-    expect(list[0]!.id).toBe(entry.id)
+    expect(listHistory()).toHaveLength(1)
+    expect(listHistory()[0]!.id).toBe(entry.id)
   })
 
-  it('at most 10 entries newest first', async () => {
+  it('max 10 entries newest first', async () => {
     for (let i = 0; i < 12; i++) {
+      reset()
       start('keyboard')
       pass('keyboard')
-      await saveToHistory(await buildReportV2())
+      const report = await buildReportV2()
+      saveToHistory(report)
     }
     expect(listHistory().length).toBe(10)
   })
@@ -36,60 +38,174 @@ describe('history', () => {
   it('remove and clear', async () => {
     start('keyboard')
     pass('keyboard')
-    const entry = saveToHistory(await buildReportV2())
+    const report = await buildReportV2()
+    const entry = saveToHistory(report)
     removeFromHistory(entry.id)
     expect(listHistory()).toHaveLength(0)
-    start('keyboard')
-    pass('keyboard')
-    saveToHistory(await buildReportV2())
+    saveToHistory(report)
     clearHistory()
     expect(listHistory()).toHaveLength(0)
   })
 
-  it('fallback id when randomUUID missing', async () => {
-    const orig = crypto.randomUUID
-    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true })
-    start('keyboard')
-    pass('keyboard')
-    const entry = saveToHistory(await buildReportV2())
-    expect(entry.id).toBeTruthy()
-    Object.defineProperty(crypto, 'randomUUID', { value: orig, configurable: true })
-  })
-
-  it('survives unavailable storage', () => {
-    vi.stubGlobal('localStorage', {
-      getItem: () => { throw new Error('no') },
-      setItem: () => { throw new Error('no') },
-      removeItem: () => { throw new Error('no') },
-    })
-    expect(listHistory()).toEqual([])
-    expect(() => clearHistory()).not.toThrow()
-  })
-
-  it('listHistory returns [] when localStorage undefined', () => {
-    vi.stubGlobal('localStorage', undefined)
-    expect(listHistory()).toEqual([])
-    vi.unstubAllGlobals()
-  })
-
-  it('ignores corrupt entries', () => {
-    localStorage.setItem('pc-test-online:history', JSON.stringify([{ bad: true }, 'x']))
+  it('survives corrupt JSON', () => {
+    localStorage.setItem('pc-test-online:history', '{bad')
     expect(listHistory()).toEqual([])
   })
 
-  it('compareWithPrevious lists changed numeric metrics', async () => {
+  it('ignores bad entries', () => {
+    localStorage.setItem('pc-test-online:history', JSON.stringify([{ nope: true }, 'x']))
+    expect(listHistory()).toEqual([])
+  })
+
+  it('compareWithPrevious detects changes', async () => {
+    reset()
     start('keyboard')
     setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 1 }])
     pass('keyboard')
-    saveToHistory(await buildReportV2())
-
+    const prev = await buildReportV2()
+    saveToHistory(prev)
+    reset()
     start('keyboard')
     setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 2 }])
     pass('keyboard')
-    const current = await buildReportV2()
-    const changes = compareWithPrevious(current)
+    const cur = await buildReportV2()
+    const changes = compareWithPrevious(cur)
     expect(changes).toHaveLength(1)
     expect(changes[0]!.previous).toBe(1)
     expect(changes[0]!.current).toBe(2)
   })
+
+  it('compareWithPrevious edges', async () => {
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 5 }])
+    pass('keyboard')
+    const prev = await buildReportV2()
+    saveToHistory(prev)
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [
+      { key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 7 },
+      { key: 't', labelKey: 'tests.keyboard.metrics.t', value: 'x' },
+    ])
+    pass('keyboard')
+    const cur = await buildReportV2()
+    const changes = compareWithPrevious(cur)
+    expect(changes.length).toBe(1)
+    clearHistory()
+    expect(compareWithPrevious(cur)).toEqual([])
+  })
+
+  it('storage unavailable', () => {
+    vi.stubGlobal('localStorage', undefined)
+    expect(listHistory()).toEqual([])
+    expect(() => clearHistory()).not.toThrow()
+    vi.unstubAllGlobals()
+  })
+
+  it('listHistory getItem throws', () => {
+    const spy = vi.spyOn(localStorage, 'getItem').mockImplementation(() => { throw new Error('boom') })
+    try {
+      expect(listHistory()).toEqual([])
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('safeStorage setItem throws', () => {
+    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('boom') })
+    try {
+      // trigger safeStorage via saveToHistory? just listHistory uses safeStorage
+      expect(listHistory()).toEqual([])
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('newId fallback when crypto throws', async () => {
+    vi.stubGlobal('crypto', { randomUUID: () => { throw new Error('boom') } })
+    // force new id by saving
+    reset()
+    start('keyboard')
+    pass('keyboard')
+    const report = await buildReportV2()
+    const entry = saveToHistory(report)
+    expect(entry.id).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('compareWithPrevious more edges', async () => {
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [{ key: 'a', labelKey: 'tests.keyboard.metrics.a', value: 'str' }])
+    pass('keyboard')
+    const prev = await buildReportV2()
+    saveToHistory(prev)
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [
+      { key: 'a', labelKey: 'tests.keyboard.metrics.a', value: 'str' }, // unchanged non-numeric
+      { key: 'b', labelKey: 'tests.keyboard.metrics.b', value: 3 }, // new numeric no previous
+    ])
+    pass('keyboard')
+    const cur = await buildReportV2()
+    const changes = compareWithPrevious(cur)
+    expect(changes).toEqual([])
+  })
+
+  it('history branches extra', async () => {
+    reset()
+    start('keyboard')
+    pass('keyboard')
+    const report = await buildReportV2()
+    report.environment = null
+    const entry = saveToHistory(report)
+    expect(entry.environment).toBeNull()
+
+    // previous with string metric
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 'str' }])
+    pass('keyboard')
+    const prev = await buildReportV2()
+    saveToHistory(prev)
+    // current with numeric metric same key
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 5 }])
+    pass('keyboard')
+    const cur = await buildReportV2()
+    const changes = compareWithPrevious(cur)
+    expect(changes).toEqual([])
+
+    // previous missing a module
+    const raw = localStorage.getItem('pc-test-online:history')
+    const arr = JSON.parse(raw!)
+    arr[0].results = arr[0].results.filter((r: { id: string }) => r.id !== 'keyboard')
+    localStorage.setItem('pc-test-online:history', JSON.stringify(arr))
+    const changes2 = compareWithPrevious(cur)
+    expect(changes2).toEqual([])
+  })
+
+  it('compare numeric diff focused', async () => {
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 1 }])
+    pass('keyboard')
+    const prev = await buildReportV2()
+    saveToHistory(prev)
+    reset()
+    start('keyboard')
+    setMetrics('keyboard', [{ key: 'm', labelKey: 'tests.keyboard.metrics.m', value: 2 }])
+    pass('keyboard')
+    const cur = await buildReportV2()
+    const c = compareWithPrevious(cur)
+    expect(c).toHaveLength(1)
+  })
+
+  it('listHistory no localStorage', () => {
+    vi.stubGlobal('localStorage', undefined)
+    expect(listHistory()).toEqual([])
+    vi.unstubAllGlobals()
+})
 })

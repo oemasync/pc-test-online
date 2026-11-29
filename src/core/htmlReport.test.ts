@@ -85,3 +85,19 @@ describe('htmlReport', () => {
     createSpy.mockRestore()
   })
 })
+describe('htmlReport extra2', () => {
+  it('undefined times', async () => {
+    const { start, pass } = await import('@/core/results')
+    const { buildReportV2 } = await import('@/core/report')
+    const { renderHtmlReport } = await import('@/core/htmlReport')
+    start('keyboard')
+    pass('keyboard')
+    const report = await buildReportV2()
+    const r = report.results[0] as { activeMs?: number; durationMs?: number }
+    delete r.activeMs
+    delete r.durationMs
+    const t = (k: string) => k
+    const html = renderHtmlReport(report, t, 'en')
+    expect(html).toContain('<!doctype html>')
+  })
+})

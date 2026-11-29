@@ -160,11 +160,10 @@ export async function getEnvironment(): Promise<EnvironmentInfo> {
 }
 
 export async function detectCapability(id: CapabilityId): Promise<CapabilityState> {
-  try {
-    if (typeof window === 'undefined') return 'unsupported'
-    const secure = Boolean(window.isSecureContext)
+  if (typeof window === 'undefined') return 'unsupported'
+  const secure = Boolean(window.isSecureContext)
 
-    switch (id) {
+  switch (id) {
       case 'camera':
       case 'microphone': {
         if (!secure) return 'insecure-context'
@@ -239,9 +238,6 @@ export async function detectCapability(id: CapabilityId): Promise<CapabilityStat
       default:
         return 'unsupported'
     }
-  } catch {
-    return 'unsupported'
-  }
 }
 
 export async function detectCapabilities(

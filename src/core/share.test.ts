@@ -143,6 +143,23 @@ describe('share', () => {
     expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: 'x' }] }))).toBeNull()
   })
 
+  it('share more invalid branches', async () => {
+    const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }
+    // score null
+    expect(await decodeShare(mk({ ...base, score: null }))).toBeNull()
+    // env array
+    expect(await decodeShare(mk({ ...base, environment: [] }))).toBeNull()
+    // metric not array
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: { x: 1 } }] }))).toBeNull()
+    // metric val invalid
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: [['k', { x: 1 }]] }] }))).toBeNull()
+    // parsed not object
+    expect(await decodeShare(mk([1, 2]))).toBeNull()
+    // result s missing
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', a: 1 }] }))).toBeNull()
+  })
+
   it('shareUrl example', () => {
     expect(shareUrl('abc', 'https://example.com')).toBe('https://example.com/report#r=abc')
   })
@@ -152,7 +169,7 @@ describe('share', () => {
   })
 
   it('decodeShare invalid fields', async () => {
-    const mk = (obj) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+    const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
     expect(await decodeShare('u.!!!')).toBeNull()
     const bad = 'u.' + btoa('{}').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
     expect(await decodeShare(bad)).toBeNull()
