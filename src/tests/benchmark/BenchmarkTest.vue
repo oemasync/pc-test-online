@@ -101,7 +101,11 @@
               }"
             >
               <div class="bench__gauge-ring">
+                <!-- KitGauge keeps its aria-label on the <svg role="meter">, so the
+                     visible centre is replaced (not removed) here: the ring shows
+                     only the sub-score number. -->
                 <KitGauge
+                  class="bench__gauge-kit"
                   :value="g.value"
                   :label="g.ariaLabel"
                   :size="gaugeSize"
@@ -109,6 +113,7 @@
                   :decimals="0"
                   :zones="g.zones"
                 />
+                <span class="bench__gauge-ring-text">{{ g.ringText }}</span>
                 <span
                   v-if="g.state === 'running'"
                   class="bench__gauge-live"
@@ -557,6 +562,8 @@ interface GaugeView {
     tone: 'accent' | 'success' | 'warning' | 'danger';
     zones: GaugeZone[];
     state: PhaseState;
+    /** Text inside the ring: the sub-score number, or a dash before data. */
+    ringText: string;
     ariaLabel: string;
 }
 
@@ -825,8 +832,14 @@ const gauges = computed<GaugeView[]>(() => {
             key: d.key,
             label: d.label,
             value,
-            display: state === 'waiting' || state === 'running' ? (running.value ? `${Math.round(value)}` : '—') : d.display,
-            unit: state === 'done' || state === 'skipped' ? d.unit : '',
+            // Below the ring: the raw measurement and its unit, always. The ring
+            // carries the sub-score number only.
+            display: d.display,
+            unit: d.unit,
+            // Inside the ring: the sub-score, or a dash until there is one. A 0
+            // before the first phase reports reads as a broken measurement.
+            // No GPU: a dash, never a 0 that reads as a broken measurement.
+            ringText: d.key === 'gpu' && r && r.gpuFillRateMPixelsPerSec === null ? '—' : ringTextFor(state, value),
             tone: d.tone,
             zones: [
                 { from: 75, tone: 'success' },
@@ -834,10 +847,23 @@ const gauges = computed<GaugeView[]>(() => {
                 { from: 0, tone: 'danger' },
             ],
             state,
-            ariaLabel: `${d.label}: ${state === 'done' ? d.display : state === 'skipped' ? t('tests.benchmark.gpuUnavailable') : Math.round(value)}`,
+            ariaLabel: `${d.label}: ${
+                state === 'done' || state === 'skipped'
+                    ? d.display
+                    : ringTextFor(state, value)
+            }`,
         };
     });
 });
+
+/** Ring text: a dash until the phase is under way, then the sub-score number.
+ *  A 0 before a phase reports reads as a broken measurement, not a slow one. */
+function ringTextFor(state: string, value: number): string {
+    // Waiting, or running but not yet reporting: a dash. 0 would read as a
+    // broken measurement rather than one that has not started.
+    if (state === 'waiting' || !(value > 0)) return '—';
+    return `${Math.round(value)}`;
+}
 
 /** While a phase is in flight the gauge sweeps toward a provisional value. */
 function liveGaugeValue(key: keyof BenchSubScores): number {
@@ -1508,6 +1534,23 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+/* The ring carries the sub-score number only; the label and the raw value live
+   in the foot below, so the kit's own centre block is hidden (its aria-label
+   stays on the svg). */
+.bench__gauge-kit :deep(.kit-gauge__center) {
+    display: none;
+}
+.bench__gauge-ring-text {
+    position: absolute;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    pointer-events: none;
+}
+.bench__gauge--active .bench__gauge-ring-text {
+    color: var(--color-accent-text);
 }
 .bench__gauge-live {
     position: absolute;

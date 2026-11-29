@@ -1,4 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+// This file mounts the real component and drives a fake worker through a whole
+// run. On a 1-core CI box a single test can exceed the 5s default, so give the
+// file room; the assertions are unchanged.
+vi.setConfig({ testTimeout: 30_000 })
 import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
 import BenchmarkTest from '../BenchmarkTest.vue'
@@ -235,6 +240,7 @@ describe('BenchmarkTest', () => {
     expect(JSON.parse(raw!)).toHaveLength(5)
   })
 
+  // Two complete runs through the fake worker.
   it('shows a per-sub-score delta against the previous run', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
@@ -250,7 +256,7 @@ describe('BenchmarkTest', () => {
     const compare = wrapper.findAll('.bench__compare-item')
     expect(compare.length).toBeGreaterThanOrEqual(4)
     expect(wrapper.find('.bench__compare').exists()).toBe(true)
-  })
+  }, 60_000)
 
   it('never suggests anything for an aborted run', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
