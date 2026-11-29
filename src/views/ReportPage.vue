@@ -226,10 +226,13 @@
                 </dd>
               </div>
             </dl>
-            <KitCallout
-              v-if="r.note"
-              tone="danger"
-            >
+          </div>
+          <!-- The failure note stands alone: a failed test may have no metrics at all. -->
+          <div
+            v-if="r.note"
+            class="worker__note"
+          >
+            <KitCallout tone="danger">
               {{ r.note }}
             </KitCallout>
           </div>
@@ -285,8 +288,8 @@
       <div class="section-head">
         <h2 class="section-title">
           {{ t('report.compare') }}
+          <span class="count">{{ deltas.length }}</span>
         </h2>
-        <span class="count">{{ deltas.length }}</span>
       </div>
       <div class="surface table">
         <div
@@ -319,11 +322,12 @@
       <div class="section-head">
         <h2 class="section-title">
           {{ t('report.history') }}
+          <span class="count">{{ historyEntries.length }}</span>
         </h2>
-        <span class="count">{{ historyEntries.length }}</span>
         <KitButton
           variant="ghost"
           size="sm"
+          class="section-head__action"
           @click="clearHistory"
         >
           {{ t('report.clearHistory') }}
@@ -754,6 +758,9 @@ a.chip:hover {
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
 }
+.section-head__action {
+  margin-left: auto;
+}
 .count {
   padding: 0 var(--sp-1-5);
   border: 1px solid var(--color-border);
@@ -891,6 +898,9 @@ a.chip:hover {
   gap: var(--sp-3);
   padding: var(--sp-4);
   flex: 1;
+}
+.worker__note {
+  padding: 0 var(--sp-4) var(--sp-4);
 }
 .worker__foot {
   padding: var(--sp-2) var(--sp-4);

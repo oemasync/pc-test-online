@@ -1,27 +1,13 @@
 import './styles/index.css'
 import { createApp } from 'vue'
 import { router } from './router'
-
-/**
- * Resolve the theme before the first render. App.vue owns the theme afterwards, but
- * setting the attribute only after mount makes every colour transition animate from
- * the OS default on first paint (a visible flash, and a mid-transition frame that
- * fails contrast checks).
- */
-function applyInitialTheme(): void {
-  let mode: string | null = null
-  try {
-    mode = localStorage.getItem('pc-test-online:theme')
-  } catch {
-    /* storage unavailable */
-  }
-  if (mode !== 'system' && mode !== 'dark' && mode !== 'light') mode = null
-  const resolved =
-    mode ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-  document.documentElement.setAttribute('data-theme', resolved)
-}
+import { applyInitialTheme } from './ui/shell/theme'
 
 async function bootstrap() {
+  // Resolve the theme before the first render: App.vue owns the theme afterwards, but
+  // setting the attribute only after mount makes every colour transition animate from
+  // the OS default on first paint (a visible flash, and a mid-transition frame that
+  // fails contrast checks).
   applyInitialTheme()
   // App pulls in the i18n bundle and the test-module registry, so it stays out of
   // the entry chunk to keep the entry within ENTRY_BUDGET_GZIP.

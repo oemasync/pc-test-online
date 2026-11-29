@@ -203,12 +203,11 @@ import { attachVisibilityTracking } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import BrandMark from '@/ui/shell/BrandMark.vue'
 import TestRail from '@/ui/shell/TestRail.vue'
+import { readStoredThemeMode, THEME_KEY, type ThemeMode } from '@/ui/shell/theme'
 import ToastHost from '@/ui/shell/ToastHost.vue'
 import {
   FileBarChart, Github, Globe, LayoutGrid, ListChecks, Menu, Monitor as MonitorIcon, Moon, Sun, X,
 } from 'lucide-vue-next'
-
-type ThemeMode = 'system' | 'dark' | 'light'
 
 const { t, locale } = useI18n()
 const locales = ['en', 'es'] as const
@@ -229,19 +228,9 @@ function noop(): void {
 }
 
 /* ---------- theme ---------- */
-const THEME_KEY = 'pc-test-online:theme'
 const theme = ref<ThemeMode>('system')
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
-function readStoredTheme(): ThemeMode {
-  try {
-    const stored = localStorage.getItem(THEME_KEY)
-    if (stored === 'system' || stored === 'dark' || stored === 'light') return stored
-  } catch {
-    /* storage unavailable */
-  }
-  return 'system'
-}
 function applyTheme(): void {
   const resolved = theme.value === 'system' ? (darkQuery.matches ? 'dark' : 'light') : theme.value
   document.documentElement.setAttribute('data-theme', resolved)
@@ -338,7 +327,7 @@ function onWindowFocus(): void {
 }
 
 onMounted(() => {
-  theme.value = readStoredTheme()
+  theme.value = readStoredThemeMode() ?? 'system'
   applyTheme()
   darkQuery.addEventListener('change', onSchemeChange)
   window.addEventListener('resize', onResize)

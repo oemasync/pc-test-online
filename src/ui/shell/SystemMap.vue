@@ -17,11 +17,11 @@
         >
           <stop
             offset="0%"
-            style="stop-color: var(--color-accent); stop-opacity: 0.45"
+            class="system-map__glow-stop system-map__glow-stop--inner"
           />
           <stop
             offset="100%"
-            style="stop-color: var(--color-accent); stop-opacity: 0"
+            class="system-map__glow-stop system-map__glow-stop--outer"
           />
         </radialGradient>
         <linearGradient
@@ -33,15 +33,15 @@
         >
           <stop
             offset="0%"
-            style="stop-color: var(--color-data-1)"
+            class="system-map__arc-stop system-map__arc-stop--1"
           />
           <stop
             offset="55%"
-            style="stop-color: var(--color-data-3)"
+            class="system-map__arc-stop system-map__arc-stop--3"
           />
           <stop
             offset="100%"
-            style="stop-color: var(--color-data-4)"
+            class="system-map__arc-stop system-map__arc-stop--4"
           />
         </linearGradient>
       </defs>
@@ -212,6 +212,11 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
 .system-map__link--running {
   stroke: var(--color-info-line);
 }
+.system-map__glow-stop--inner { stop-color: var(--color-accent); stop-opacity: 0.45; }
+.system-map__glow-stop--outer { stop-color: var(--color-accent); stop-opacity: 0; }
+.system-map__arc-stop--1 { stop-color: var(--color-data-1); }
+.system-map__arc-stop--3 { stop-color: var(--color-data-3); }
+.system-map__arc-stop--4 { stop-color: var(--color-data-4); }
 .system-map__core-track {
   fill: var(--color-surface-1);
   stroke: var(--color-surface-4);
