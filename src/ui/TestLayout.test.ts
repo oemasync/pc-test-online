@@ -53,6 +53,43 @@ describe('TestLayout', () => {
     expect(getStatus('keyboard')).toBe('skipped')
   })
 
+  it('renders the #metrics slot once and never a second metric grid from the prop', async () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: {
+        testId: 'keyboard',
+        title: 'Keyboard',
+        metrics: [
+          { key: 'a', labelKey: 'tests.keyboard.title', value: 1 },
+          { key: 'b', labelKey: 'tests.keyboard.title', value: true },
+        ],
+      },
+      slots: { metrics: '<div class="probe-metrics">readings</div>' },
+      global: { plugins: [i18n] },
+    })
+    // the main column shows the slot only
+    expect(wrapper.findAll('.tl__metrics')).toHaveLength(1)
+    expect(wrapper.findAll('.probe-metrics')).toHaveLength(1)
+    // no KitMetric tiles are generated from the prop (they printed raw true/false)
+    expect(wrapper.findAll('.kit-metric')).toHaveLength(0)
+    // the Readings panel still renders every metric
+    expect(wrapper.findAll('.tl__reading')).toHaveLength(2)
+  })
+
+  it('omits the main-column metrics panel when there is no #metrics slot', async () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: {
+        testId: 'keyboard',
+        title: 'Keyboard',
+        metrics: [{ key: 'a', labelKey: 'tests.keyboard.title', value: 1 }],
+      },
+      global: { plugins: [i18n] },
+    })
+    expect(wrapper.find('.tl__metrics').exists()).toBe(false)
+    expect(wrapper.findAll('.tl__reading')).toHaveLength(1)
+  })
+
   it('Retest calls start', async () => {
     reset()
     const wrapper = mount(TestLayout, {

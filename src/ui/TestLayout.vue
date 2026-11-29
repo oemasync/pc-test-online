@@ -1,7 +1,7 @@
 <template>
   <div
     class="tl"
-    :class="{ 'tl--wide': hasAside }"
+    :class="{ 'tl--wide': hasAside, 'tl--with-aside': hasAside }"
   >
     <div class="tl__main">
       <div
@@ -43,20 +43,11 @@
       </div>
 
       <div
-        v-if="$slots.metrics || (metrics && metrics.length)"
+        v-if="$slots.metrics"
         class="tl__metrics"
       >
         <KitStatGrid>
           <slot name="metrics" />
-          <KitMetric
-            v-for="m in (metrics ?? [])"
-            :key="m.key"
-            :label="t(m.labelKey)"
-            :value="typeof m.value === 'boolean' ? String(m.value) : (m.value as string | number | null)"
-            :unit="m.unit"
-            :tone="metricTone(m.tone)"
-            size="sm"
-          />
         </KitStatGrid>
       </div>
     </div>
@@ -244,7 +235,6 @@ import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { showToast } from '@/ui/toast'
 import StatusLight from '@/ui/StatusLight.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
-import KitMetric from '@/ui/kit/KitMetric.vue'
 import KitStatGrid from '@/ui/kit/KitStatGrid.vue'
 import { Info, Check, X, SkipForward, RotateCcw, Sparkles } from 'lucide-vue-next'
 
@@ -279,21 +269,6 @@ const hasAside = computed(() => Boolean(slots.aside) || metrics.value.length > 0
 
 const status = computed(() => getStatus(props.testId))
 const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
-
-function metricTone(tone?: Metric['tone']): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
-  switch (tone) {
-    case 'success':
-      return 'success'
-    case 'warning':
-      return 'warning'
-    case 'danger':
-      return 'danger'
-    case 'info':
-      return 'accent'
-    default:
-      return 'default'
-  }
-}
 
 function toneColor(tone?: Metric['tone']): string {
   switch (tone) {
@@ -531,6 +506,9 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   gap: var(--sp-4);
   position: sticky;
   top: calc(var(--topbar-h) + var(--sp-4));
+  /* the sticky column must not slide under the verdict dock */
+  max-height: calc(100vh - var(--topbar-h) - 120px);
+  overflow-y: auto;
   min-width: 0;
 }
 .tl__readings {
@@ -556,7 +534,8 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-3);
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
   padding: var(--sp-2) var(--sp-3);
 }
 .tl__reading + .tl__reading {
@@ -565,6 +544,8 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
 .tl__reading-label {
   font-size: var(--fs-xs);
   color: var(--color-text-3);
+  flex-shrink: 0;
+  max-width: 45%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -577,7 +558,8 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .tl__reading-unit {
   font-size: var(--fs-2xs);
@@ -686,7 +668,15 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   }
   .tl__aside {
     position: static;
+    max-height: none;
+    overflow-y: visible;
   }
+}
+
+/* with an aside the dock belongs to the main column only, so it ends at the
+   stage's right edge instead of running under the Readings column */
+.tl--with-aside .tl__dock-wrap {
+  grid-column: 1;
 }
 
 @media (max-width: 639px) {

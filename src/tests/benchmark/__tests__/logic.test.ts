@@ -231,24 +231,24 @@ describe('mode budgets', () => {
 
 describe('normaliseScore', () => {
   it('is 0 at and below the floor reference', () => {
-    expect(normaliseScore(100, 100, 2200)).toBeCloseTo(0, 6);
-    expect(normaliseScore(10, 100, 2200)).toBe(0);
+    expect(normaliseScore(1, 1, 2200)).toBeCloseTo(0, 6);
+    expect(normaliseScore(0.5, 1, 2200)).toBe(0);
   });
 
   it('is 100 at and above the desktop reference', () => {
-    expect(normaliseScore(2200, 100, 2200)).toBeCloseTo(100, 6);
-    expect(normaliseScore(99999, 100, 2200)).toBe(100);
+    expect(normaliseScore(2200, 1, 2200)).toBeCloseTo(100, 6);
+    expect(normaliseScore(99999, 1, 2200)).toBe(100);
   });
 
   it('is the log midpoint at the geometric mean of the references', () => {
-    const mid = Math.sqrt(100 * 2200);
-    expect(normaliseScore(mid, 100, 2200)).toBeCloseTo(50, 6);
+    const mid = Math.sqrt(1 * 2200);
+    expect(normaliseScore(mid, 1, 2200)).toBeCloseTo(50, 6);
   });
 
   it('clamps junk input to 0', () => {
-    expect(normaliseScore(Number.NaN, 100, 2200)).toBe(0);
-    expect(normaliseScore(-5, 100, 2200)).toBe(0);
-    expect(normaliseScore(Infinity, 100, 2200)).toBe(0);
+    expect(normaliseScore(Number.NaN, 1, 2200)).toBe(0);
+    expect(normaliseScore(-5, 1, 2200)).toBe(0);
+    expect(normaliseScore(Infinity, 1, 2200)).toBe(0);
   });
 
   it('returns 0 for a degenerate reference range', () => {
@@ -259,21 +259,44 @@ describe('normaliseScore', () => {
   it('is monotonic in the raw value', () => {
     let prev = -1;
     for (const v of [200, 400, 800, 1600, 3200]) {
-      const n = normaliseScore(v, 100, 2200);
+      const n = normaliseScore(v, 1, 2200);
       expect(n).toBeGreaterThanOrEqual(prev);
       prev = n;
     }
   });
 
-  it('keeps a slow but working machine off zero', () => {
-    // The whole point of the floor tier: an entry-class result is a low score,
-    // never a flat zero that would collapse the geometric mean.
-    const cpu = normaliseScore(
-      REFERENCE_POINTS.floor.cpuSingle,
+  it('maps each reference point to its documented score', () => {
+    for (const k of ['cpuSingle', 'cpuMulti', 'memory', 'gpu'] as const) {
+      // floor -> 0, desktop -> 100, and the laptop guide strictly between.
+      expect(normaliseScore(REFERENCE_POINTS.floor[k], REFERENCE_POINTS.floor[k], REFERENCE_POINTS.desktop[k])).toBeCloseTo(0, 6);
+      expect(normaliseScore(REFERENCE_POINTS.desktop[k], REFERENCE_POINTS.floor[k], REFERENCE_POINTS.desktop[k])).toBeCloseTo(100, 6);
+      const laptop = normaliseScore(REFERENCE_POINTS.laptop[k], REFERENCE_POINTS.floor[k], REFERENCE_POINTS.desktop[k]);
+      expect(laptop).toBeGreaterThan(0);
+      expect(laptop).toBeLessThan(100);
+    }
+  });
+
+  it('gives a 1-core multi-thread result a non-zero score', () => {
+    // A single-threaded container measures multi-thread ~= single-thread. That
+    // is a working measurement and must not read 0.
+    const single = 352;
+    const multi1Core = 193;
+    const multiScore = normaliseScore(
+      multi1Core,
+      REFERENCE_POINTS.floor.cpuMulti,
+      REFERENCE_POINTS.desktop.cpuMulti,
+    );
+    expect(multiScore).toBeGreaterThan(0);
+    // And it is in the same ballpark as the single-thread score, not a zero.
+    const singleScore = normaliseScore(
+      single,
       REFERENCE_POINTS.floor.cpuSingle,
       REFERENCE_POINTS.desktop.cpuSingle,
     );
-    expect(cpu).toBe(0);
+    expect(multiScore).toBeGreaterThan(singleScore * 0.3);
+  });
+
+  it('keeps a slow but working machine off zero', () => {
     const above = normaliseScore(
       REFERENCE_POINTS.floor.cpuSingle * 4,
       REFERENCE_POINTS.floor.cpuSingle,

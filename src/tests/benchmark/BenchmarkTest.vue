@@ -19,12 +19,9 @@
           class="bench__hero"
         >
           <div class="bench__hero-copy">
-            <span class="bench__eyebrow">{{ t('tests.benchmark.modeLabel') }}</span>
-            <h2 class="bench__hero-title">
-              {{ t('tests.benchmark.title') }}
-            </h2>
+            <span class="bench__eyebrow">{{ t('tests.benchmark.ready') }}</span>
             <p class="bench__hero-sub">
-              {{ t('tests.benchmark.description') }}
+              {{ t('tests.benchmark.heroLine') }}
             </p>
 
             <KitSegmented
@@ -58,10 +55,7 @@
               class="bench__tip"
             >
               <template #default>
-                <span class="bench__tip-text">
-                  <Lightbulb :size="14" />
-                  {{ t('tests.benchmark.tip') }}
-                </span>
+                <span class="bench__tip-text">{{ t('tests.benchmark.tip') }}</span>
               </template>
             </KitCallout>
           </div>
@@ -93,6 +87,7 @@
           class="bench__cluster"
         >
           <div
+            ref="gaugeGrid"
             class="bench__gauges"
             data-testid="bench-gauges"
           >
@@ -105,27 +100,28 @@
                 'bench__gauge--done': g.state === 'done',
               }"
             >
-              <div class="bench__gauge-head">
-                <span class="bench__gauge-label">{{ g.label }}</span>
+              <div class="bench__gauge-ring">
+                <KitGauge
+                  :value="g.value"
+                  :label="g.ariaLabel"
+                  :size="gaugeSize"
+                  :tone="g.tone"
+                  :decimals="0"
+                  :zones="g.zones"
+                />
                 <span
                   v-if="g.state === 'running'"
                   class="bench__gauge-live"
                 >{{ t('tests.benchmark.statusRunning') }}</span>
               </div>
-              <KitGauge
-                :value="g.value"
-                :label="g.ariaLabel"
-                :size="128"
-                :tone="g.tone"
-                :decimals="0"
-                :zones="g.zones"
-              />
               <div class="bench__gauge-foot">
-                <span class="bench__gauge-value">{{ g.display }}</span>
-                <span
-                  v-if="g.unit"
-                  class="bench__gauge-unit"
-                >{{ g.unit }}</span>
+                <span class="bench__gauge-label">{{ g.label }}</span>
+                <span class="bench__gauge-value">
+                  {{ g.display }}<span
+                    v-if="g.unit"
+                    class="bench__gauge-unit"
+                  >{{ g.unit }}</span>
+                </span>
               </div>
             </div>
           </div>
@@ -195,17 +191,21 @@
                 </span>
                 <span class="bench__phase-name">{{ p.label }}</span>
                 <span
-                  v-if="p.state === 'done' && p.score !== null"
+                  v-if="p.state === 'done'"
                   class="bench__phase-score"
-                >{{ p.score }}</span>
+                >{{ p.score ?? '—' }}</span>
                 <span
                   v-else-if="p.state === 'skipped'"
                   class="bench__phase-score bench__phase-score--muted"
                 >{{ t('tests.benchmark.statusSkipped') }}</span>
                 <span
-                  v-else
+                  v-else-if="p.state === 'running'"
                   class="bench__phase-state"
-                >{{ p.state === 'running' ? t('tests.benchmark.statusRunning') : t('tests.benchmark.statusWaiting') }}</span>
+                >{{ t('tests.benchmark.statusRunning') }} {{ Math.round(p.progress * 100) }}%</span>
+                <span
+                  v-else
+                  class="bench__phase-state bench__phase-state--muted"
+                >{{ t('tests.benchmark.statusQueued') }}</span>
               </li>
             </ol>
 
@@ -271,13 +271,18 @@
                 <span class="bench__sub-label">{{ s.label }}</span>
                 <span class="bench__sub-spread">{{ s.spread }}</span>
               </header>
-              <KitMetric
-                :label="s.label"
-                :value="s.value"
-                :unit="s.unit"
-                size="lg"
-                :tone="s.tone"
-              />
+              <!-- One title line (label + ±%) above; the value line carries no
+                   second copy of the label. -->
+              <p
+                class="bench__sub-value"
+                :class="`bench__sub-value--${s.tone}`"
+              >
+                <span class="bench__sub-number">{{ s.value }}</span>
+                <span
+                  v-if="s.unit"
+                  class="bench__sub-unit"
+                >{{ s.unit }}</span>
+              </p>
               <div
                 class="bench__ref"
                 :aria-label="s.refAria"
@@ -473,13 +478,6 @@
 
     <!-- ============================ CONTROLS ============================ -->
     <template #controls>
-      <KitSegmented
-        v-model="mode"
-        :options="modeOptions"
-        :label="t('tests.benchmark.modeLabel')"
-        size="sm"
-        :disabled="running"
-      />
       <span class="bench__control-hint">{{ t('tests.benchmark.modeHint', { seconds: modeSeconds, runs: modeRuns }) }}</span>
       <span class="bench__control-spacer" />
       <span
@@ -487,70 +485,25 @@
         class="bench__control-hint"
       >{{ t('tests.benchmark.statusRunning') }}</span>
     </template>
-
-    <!-- ============================ ASIDE ============================ -->
-    <template #aside>
-      <KitCard
-        padding="sm"
-        tone="inset"
-      >
-        <template #header>
-          <span>{{ t('tests.benchmark.stabilityLabel') }}</span>
-          <Activity :size="14" />
-        </template>
-        <div class="bench__stability">
-          <span
-            class="bench__stability-value"
-            :class="stabilityTone"
-          >{{ stabilityText }}</span>
-          <span class="bench__stability-hint">{{ t('tests.benchmark.stabilityHint') }}</span>
-        </div>
-      </KitCard>
-
-      <KitCard
-        padding="sm"
-        tone="inset"
-      >
-        <template #header>
-          <span>{{ t('tests.benchmark.subScoreLabel') }}</span>
-          <Layers :size="14" />
-        </template>
-        <dl class="bench__legend">
-          <div
-            v-for="s in subScores"
-            :key="`legend-${s.key}`"
-            class="bench__legend-row"
-          >
-            <dt>{{ s.label }}</dt>
-            <dd>{{ s.legendValue }}</dd>
-          </div>
-        </dl>
-      </KitCard>
-    </template>
   </TestLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
 import KitButton from '@/ui/kit/KitButton.vue';
-import KitCard from '@/ui/kit/KitCard.vue';
 import KitBadge from '@/ui/kit/KitBadge.vue';
 import KitCallout from '@/ui/kit/KitCallout.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import KitGauge from '@/ui/kit/KitGauge.vue';
-import KitMetric from '@/ui/kit/KitMetric.vue';
 import KitRing from '@/ui/kit/KitRing.vue';
 import KitSegmented from '@/ui/kit/KitSegmented.vue';
 import KitSparkline from '@/ui/kit/KitSparkline.vue';
 import {
-    Activity,
     Check,
     Cpu,
     Gauge,
-    Layers,
-    Lightbulb,
     Loader2,
     Minus,
     Play,
@@ -615,11 +568,30 @@ const result = ref<BenchmarkResultData | null>(null);
 const error = ref<string | null>(null);
 const progress = ref(0);
 const activePhase = ref<BenchmarkPhase | null>(null);
+// Value a phase reports in the list: CPU in k-scalar/s, memory in GB/s, GPU in
+// Gpx/s. The units match the gauges so the two read the same way.
+function formatPhaseValue(key: BenchmarkPhase, value: number): string {
+    if (key === 'memory') return `${formatOne(value / 1024)} GB/s`;
+    if (key === 'gpu') return `${formatOne(value / 1000)} Gpx/s`;
+    return `${formatOne(value / 1000)}k`;
+}
+
+/** The median figure a finished run reports for one phase. */
+function phaseResultValue(key: BenchmarkPhase, r: BenchmarkResultData): number {
+    if (key === 'cpuSingle') return r.singleThreadScore;
+    if (key === 'cpuMulti') return r.multiThreadThroughput;
+    if (key === 'memory') return r.memoryBandwidthMiBps;
+    return r.gpuFillRateMPixelsPerSec ?? 0;
+}
+
 const phaseProgress = ref(0);
+// Per-phase measured value, filled as each phase reports `phase-done`.
+const phaseDone = ref<Partial<Record<BenchmarkPhase, number>>>({});
 const startedAt = ref(0);
 const nowMs = ref(0);
 const history = ref<BenchHistoryEntry[]>(readHistory());
 const compareIndex = ref(0);
+const narrowViewport = ref(false);
 const benchEpoch = ref(0);
 
 let worker: Worker | null = null;
@@ -729,14 +701,6 @@ const spread = computed(() =>
     result.value ? stabilityPercent(result.value.phaseSpread) : null,
 );
 
-const stabilityText = computed(() =>
-    spread.value === null ? '—' : t('tests.benchmark.stabilityValue', { value: formatOne(spread.value) }),
-);
-
-const stabilityTone = computed(() => {
-    if (spread.value === null) return 'bench__stability-value--muted';
-    return isStable(spread.value) ? 'bench__stability-value--ok' : 'bench__stability-value--warn';
-});
 
 const progressPct = computed(() => Math.round(Math.min(1, Math.max(0, progress.value)) * 100));
 
@@ -775,14 +739,14 @@ function phaseState(key: BenchmarkPhase): PhaseState {
 const phases = computed(() =>
     phaseDefs.map(p => {
         const state = phaseState(p.key);
-        const r = result.value;
+        // Live: the value the worker reported when this phase finished. After the
+        // run: the median from the final result.
         let score: string | null = null;
-        if (state === 'done' && r) {
-            if (p.key === 'cpuSingle') score = `${formatOne(r.singleThreadScore / 1000)}k`;
-            else if (p.key === 'cpuMulti') score = `${formatOne(r.multiThreadThroughput / 1000)}k`;
-            else if (p.key === 'memory') score = formatOne(r.memoryBandwidthMiBps / 1024);
-            else if (r.gpuFillRateMPixelsPerSec !== null)
-                score = formatOne(r.gpuFillRateMPixelsPerSec / 1000);
+        const live = phaseDone.value[p.key];
+        const r = result.value;
+        if (state === 'done') {
+            if (typeof live === 'number') score = formatPhaseValue(p.key, live);
+            else if (r) score = formatPhaseValue(p.key, phaseResultValue(p.key, r));
         }
         return {
             key: p.key,
@@ -794,6 +758,16 @@ const phases = computed(() =>
         };
     }),
 );
+
+// Gauge diameter. 132 on a desktop and 112 on a phone are the caps; the ring
+// also shrinks to fit its grid column so four cards never overlap.
+const GAUGE_MAX = 132;
+const GAUGE_MAX_NARROW = 112;
+const gaugeSize = computed(() => {
+    const cap = narrowViewport.value ? GAUGE_MAX_NARROW : GAUGE_MAX;
+    return Math.max(64, Math.min(cap, gaugeColumnWidth.value - 8));
+});
+const gaugeColumnWidth = ref(GAUGE_MAX);
 
 const gauges = computed<GaugeView[]>(() => {
     const r = result.value;
@@ -1197,6 +1171,7 @@ function run(): void {
     progress.value = 0;
     activePhase.value = null;
     phaseProgress.value = 0;
+    phaseDone.value = {};
     running.value = true;
     suggest('benchmark', null);
     startClock();
@@ -1210,6 +1185,7 @@ function run(): void {
             phase?: BenchmarkPhase;
             index?: number;
             fraction?: number;
+            value?: number;
             data?: BenchmarkResultData;
             message?: string;
         };
@@ -1219,6 +1195,9 @@ function run(): void {
             activePhase.value = msg.phase;
             phaseProgress.value = 0;
             progress.value = Math.max(progress.value, (msg.index ?? 0) / 4);
+        } else if (msg.type === 'phase-done' && msg.phase && typeof msg.value === 'number') {
+            // A finished phase shows its own measured value, not the placeholder.
+            phaseDone.value[msg.phase] = msg.value;
         } else if (msg.type === 'phase-progress' && typeof msg.fraction === 'number') {
             phaseProgress.value = Math.min(1, Math.max(0, msg.fraction));
             progress.value = Math.min(1, ((activeIndex.value + msg.fraction) / 4));
@@ -1310,7 +1289,37 @@ watch(running, v => {
     if (!v) stopClock();
 });
 
+// The gauge diameter follows the viewport: 132 desktop, 112 on a phone.
+const narrowQuery = window.matchMedia('(max-width: 639px)');
+let gaugeObserver: ResizeObserver | null = null;
+const gaugeGrid = ref<HTMLElement | null>(null);
+const measureGaugeColumn = (): void => {
+    const el = gaugeGrid.value;
+    if (!el) return;
+    const cols = getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length || 4;
+    const gap = parseFloat(getComputedStyle(el).columnGap || '0') || 0;
+    const width = (el.clientWidth - gap * (cols - 1)) / cols;
+    if (width > 0) gaugeColumnWidth.value = width;
+};
+// The grid only exists once a run starts, so the observer is (re)attached
+// whenever the element appears or disappears.
+watch(gaugeGrid, el => {
+    gaugeObserver?.disconnect();
+    gaugeObserver = null;
+    if (!el) return;
+    gaugeObserver = new ResizeObserver(measureGaugeColumn);
+    gaugeObserver.observe(el);
+    measureGaugeColumn();
+});
+narrowViewport.value = narrowQuery.matches;
+const onNarrowChange = (e: MediaQueryListEvent): void => {
+    narrowViewport.value = e.matches;
+};
+onMounted(() => narrowQuery.addEventListener('change', onNarrowChange));
+
 onUnmounted(() => {
+    gaugeObserver?.disconnect();
+    narrowQuery.removeEventListener('change', onNarrowChange);
     benchEpoch.value += 1;
     terminateWorker();
     stopClock();
@@ -1468,17 +1477,22 @@ onUnmounted(() => {
 }
 .bench__gauges {
     display: grid;
+    /* Four across, 2x2 under 900px: each ring keeps its own column and the
+       cards never overlap. */
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--sp-4);
+    gap: var(--sp-3);
 }
 .bench__gauge {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--sp-2);
-    padding: var(--sp-4) var(--sp-2);
+    /* The active frame is the same card shape for whichever gauge is running,
+       so switching the highlight never shifts the layout. */
+    padding: var(--sp-3) var(--sp-2);
     border-radius: var(--radius-lg);
-    border: 1px solid transparent;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-1);
     transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
 }
 .bench__gauge--active {
@@ -1486,43 +1500,56 @@ onUnmounted(() => {
     background: var(--color-accent-soft);
     box-shadow: 0 0 0 4px var(--color-accent-soft);
 }
-.bench__gauge--active .bench__dial-core,
 .bench__gauge--active :deep(.kit-gauge__value) {
     color: var(--color-accent-text);
 }
-.bench__gauge-head {
+.bench__gauge-ring {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--sp-2);
-    min-height: 18px;
-}
-.bench__gauge-label {
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
-    text-align: center;
+    justify-content: center;
 }
 .bench__gauge-live {
-    font-family: var(--font-mono);
+    position: absolute;
+    right: -2px;
+    bottom: 2px;
+    padding: 0 var(--sp-1);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     font-size: var(--fs-2xs);
+    font-weight: var(--fw-medium);
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
-    color: var(--color-accent-text);
     animation: bench-pulse 1.6s var(--ease-in-out) infinite;
 }
 .bench__gauge-foot {
     display: flex;
-    align-items: baseline;
-    gap: var(--sp-1);
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    text-align: center;
+}
+.bench__gauge-label {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 .bench__gauge-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--fs-md);
     font-weight: var(--fw-semibold);
     color: var(--color-text);
 }
 .bench__gauge-unit {
+    margin-left: 2px;
     font-size: var(--fs-2xs);
+    font-weight: var(--fw-regular);
     color: var(--color-text-3);
 }
 @keyframes bench-pulse {
@@ -1965,6 +1992,16 @@ onUnmounted(() => {
     }
 }
 
+@media (max-width: 1599px) {
+    /* Four 132px rings need ~570px; beside a 320px phase list the visual column
+       is only ~410px, so the rings would have to shrink. Stack the cluster
+        (gauges full width, phase list underneath) until the stage is wide
+       enough for both at full size. */
+    .bench__cluster {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 1023px) {
     .bench__hero {
         grid-template-columns: minmax(0, 1fr);
@@ -1972,9 +2009,10 @@ onUnmounted(() => {
     .bench__hero-visual {
         display: none;
     }
-    .bench__cluster {
-        grid-template-columns: minmax(0, 1fr);
-    }
+}
+
+@media (max-width: 899px) {
+    /* 2x2 under 900px, as the brief asks. */
     .bench__gauges {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }

@@ -266,6 +266,11 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
         const single = timeCpu(singleRepeats, f =>
             post({ type: 'phase-progress', fraction: f })
         );
+        post({
+            type: 'phase-done',
+            phase: 'cpuSingle',
+            value: singleThreadScore(singleRepeats * 3, single.durationMs),
+        });
         singleDurations.push(single.durationMs);
         singleChecksums = single.checksums;
         phaseMs.cpuSingle = (phaseMs.cpuSingle ?? 0) + (now() - phaseStart);
@@ -280,6 +285,7 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
         );
         phaseMs.cpuMulti = (phaseMs.cpuMulti ?? 0) + (now() - phaseStartMulti);
         const tp = multiThreadThroughput(singleRepeats * hw, multi.durationMs);
+        post({ type: 'phase-done', phase: 'cpuMulti', value: tp });
         multiThroughputs.push(tp);
 
         if (aborted) break;
@@ -299,6 +305,7 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
             (1024 * 1024) /
             (mem.durationMs / 1000);
         memoryBws.push(bw);
+        post({ type: 'phase-done', phase: 'memory', value: bw });
         memoryChecksum = mem.checksum;
 
         if (aborted) break;
@@ -310,7 +317,10 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
             post({ type: 'phase-progress', fraction: f })
         );
         phaseMs.gpu = (phaseMs.gpu ?? 0) + (now() - phaseStartGpu);
-        if (gpu !== null) gpuRates.push(gpu);
+        if (gpu !== null) {
+            post({ type: 'phase-done', phase: 'gpu', value: gpu });
+            gpuRates.push(gpu);
+        }
 
         post({ type: 'progress', progress: (r + 1) / runs });
     }

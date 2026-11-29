@@ -252,14 +252,19 @@ export interface BenchSubScores {
  * working machine lands in the Entry band instead of reading a flat zero:
  * a zero means "no data", never "slow".
  *
- *   floor   ≈ very old or heavily throttled hardware (e.g. a shared VM)
+ *   floor   = 1 (any working measurement scores above zero)
  *   laptop  ≈ mid-range 2023 ultraportable
  *   desktop ≈ mid-range 2023 desktop
+ *
+ * The floor is 1 rather than a hardware class: a floor above the slowest real
+ * measurement (a throttled single-core VM measures ~190 MOps/s multi-thread)
+ * clamps that machine to 0, and a 0 score for a working measurement reads as
+ * broken. 0 is reserved for "no data".
  *
  * Units: cpuSingle/cpuMulti in work-units/s, memory in GB/s, gpu in Gpx/s.
  */
 export const REFERENCE_POINTS = {
-  floor: { cpuSingle: 100, cpuMulti: 250, memory: 0.5, gpu: 1 },
+  floor: { cpuSingle: 1, cpuMulti: 1, memory: 0.01, gpu: 0.01 },
   laptop: { cpuSingle: 900, cpuMulti: 6_000, memory: 12, gpu: 400 },
   desktop: { cpuSingle: 2_200, cpuMulti: 24_000, memory: 40, gpu: 2_400 },
 } as const;
