@@ -1,422 +1,232 @@
-// Framework-free logic for the mouse test module.
-// No Vue imports and no imports from src/core.
+// Framework-free measurement helpers for the mouse test module.
+// Pure functions only: no Vue, no imports from src/core.
 
-export const MOUSE_BUTTONS = [0, 1, 2, 3, 4] as const;
+export const CHATTER_THRESHOLD_MS = 30
+export const DOUBLE_CLICK_MAX_MS = 500
 
-export type MouseButton = (typeof MOUSE_BUTTONS)[number];
+export const BUTTON_COUNT = 5
+export const BUTTON_LEFT = 0
+export const BUTTON_MIDDLE = 1
+export const BUTTON_RIGHT = 2
+export const BUTTON_BACK = 3
+export const BUTTON_FORWARD = 4
+export const WHEEL_DIRECTIONS = 4
 
-export const MOUSE_BUTTON_NAMES = ['left', 'middle', 'right', 'back', 'forward'] as const;
-
-export type MouseButtonType = (typeof MOUSE_BUTTON_NAMES)[number];
-
-export function isMouseButton(button: number): button is MouseButton {
-  return button >= 0 && button <= 4;
+export interface ClickRecord {
+  button: number
+  /** performance.now() of the mousedown. */
+  timestamp: number
 }
 
-// ---------- Button state reducer ----------
-
-export interface ButtonTestState {
-  readonly pressed: readonly boolean[];
-  readonly tested: readonly boolean[];
+export interface ChatterEvent {
+  button: number
+  /** Interval to the previous click of the same button, ms. */
+  intervalMs: number
+  timestamp: number
 }
 
-export type ButtonAction =
-  | { readonly type: 'mousedown'; readonly button: number }
-  | { readonly type: 'mouseup'; readonly button: number }
-  | { readonly type: 'reset' };
-
-export function initialButtonState(): ButtonTestState {
-  return {
-    pressed: [false, false, false, false, false],
-    tested: [false, false, false, false, false],
-  };
+export interface WheelRecord {
+  direction: 'up' | 'down' | 'left' | 'right'
+  deltaMode: number
+  timestamp: number
 }
 
-export function buttonReducer(state: ButtonTestState, action: ButtonAction): ButtonTestState {
-  switch (action.type) {
-    case 'reset':
-      return initialButtonState();
-    case 'mousedown': {
-      if (!isMouseButton(action.button)) {
-        return state;
-      }
-      const pressed = state.pressed.slice();
-      const tested = state.tested.slice();
-      pressed[action.button] = true;
-      tested[action.button] = true;
-      return { pressed, tested };
-    }
-    case 'mouseup': {
-      if (!isMouseButton(action.button)) {
-        return state;
-      }
-      const pressed = state.pressed.slice();
-      pressed[action.button] = false;
-      return { pressed, tested: state.tested.slice() };
-    }
-    default: {
-      const exhaustive: never = action;
-      throw new Error(`Unhandled button action: ${String(exhaustive)}`);
-    }
-  }
+export type DeltaMode = 0 | 1 | 2
+
+/** Classify a wheel event into a direction, or null for a zero delta. */
+export function wheelDirection(deltaX: number, deltaY: number): WheelRecord['direction'] | null {
+  if (deltaY === 0 && deltaX === 0) return null
+  if (Math.abs(deltaY) >= Math.abs(deltaX)) return deltaY < 0 ? 'up' : 'down'
+  return deltaX < 0 ? 'left' : 'right'
 }
 
-export function isButtonPressed(state: ButtonTestState, button: number): boolean {
-  if (!isMouseButton(button)) {
-    return false;
-  }
-  return Boolean(state.pressed[button]);
+export function normalizeDeltaMode(mode: number): DeltaMode {
+  if (mode === 1 || mode === 2) return mode
+  return 0
 }
 
-export function isButtonTested(state: ButtonTestState, button: number): boolean {
-  if (!isMouseButton(button)) {
-    return false;
-  }
-  return Boolean(state.tested[button]);
-}
-
-export function testedButtonCount(state: ButtonTestState): number {
-  return state.tested.reduce((count, value) => (value ? count + 1 : count), 0);
-}
-
-export function allButtonsTested(state: ButtonTestState): boolean {
-  return state.tested.every((value) => value);
-}
-
-// ---------- Double-click / click interval ----------
-
-export const MAX_CLICK_INTERVALS = 20;
-
-export interface ClickTrackerState {
-  readonly clickCount: number;
-  readonly lastClickAt: number | null;
-  readonly lastIntervalMs: number | null;
-  readonly intervals: readonly number[];
-}
-
-export type ClickAction =
-  | { readonly type: 'click'; readonly timestamp: number }
-  | { readonly type: 'reset' };
-
-export function initialClickTrackerState(): ClickTrackerState {
-  return {
-    clickCount: 0,
-    lastClickAt: null,
-    lastIntervalMs: null,
-    intervals: [],
-  };
-}
-
-export function clickTrackerReducer(state: ClickTrackerState, action: ClickAction): ClickTrackerState {
-  switch (action.type) {
-    case 'reset':
-      return initialClickTrackerState();
-    case 'click': {
-      if (state.lastClickAt === null) {
-        return {
-          clickCount: state.clickCount + 1,
-          lastClickAt: action.timestamp,
-          lastIntervalMs: null,
-          intervals: state.intervals,
-        };
-      }
-      const delta = action.timestamp - state.lastClickAt;
-      const nextIntervals = [...state.intervals, delta].slice(-MAX_CLICK_INTERVALS);
-      return {
-        clickCount: state.clickCount + 1,
-        lastClickAt: action.timestamp,
-        lastIntervalMs: delta,
-        intervals: nextIntervals,
-      };
-    }
-    default: {
-      const exhaustive: never = action;
-      throw new Error(`Unhandled click action: ${String(exhaustive)}`);
-    }
-  }
-}
-
-function median(values: readonly number[]): number {
-  if (values.length === 0) {
-    return 0;
-  }
-  const sorted = [...values].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) {
-    return sorted[middle] as number;
-  }
-  return ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2;
-}
-
-// ---------- Wheel classification ----------
-
-export type WheelDirection = 'up' | 'down' | 'left' | 'right' | null;
-
-export type DeltaModeLabel = 'pixel' | 'line' | 'page' | 'unknown';
-
-export function classifyWheel(deltaX: number, deltaY: number): WheelDirection {
-  if (deltaX === 0 && deltaY === 0) {
-    return null;
-  }
-  if (Math.abs(deltaY) >= Math.abs(deltaX)) {
-    return deltaY < 0 ? 'up' : 'down';
-  }
-  return deltaX < 0 ? 'left' : 'right';
-}
-
-export function deltaModeLabel(mode: number): DeltaModeLabel {
+export function deltaModeLabel(mode: number): string {
   switch (mode) {
-    case 0:
-      return 'pixel';
     case 1:
-      return 'line';
+      return 'lines'
     case 2:
-      return 'page';
+      return 'pages'
     default:
-      return 'unknown';
+      return 'pixels'
   }
 }
 
-// ---------- Drag ----------
+/** Nearest standard polling rate, capped at 4000 Hz. */
+export const STANDARD_RATES = [125, 250, 500, 1000, 2000, 4000]
+
+export function nearestStandardRate(hz: number): number {
+  if (!Number.isFinite(hz) || hz <= 0) return 125
+  let best = STANDARD_RATES[0]!
+  let bestDist = Math.abs(hz - best)
+  for (const r of STANDARD_RATES) {
+    const d = Math.abs(hz - r)
+    if (d < bestDist) {
+      best = r
+      bestDist = d
+    }
+  }
+  return best
+}
+
+/** Median of a numeric list, or null when empty. */
+export function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  if (sorted.length % 2 === 1) return sorted[mid]!
+  return (sorted[mid - 1]! + sorted[mid]!) / 2
+}
+
+export interface PollingWindow {
+  /** Coalesced sample timestamps (ms), oldest first. */
+  samples: number[]
+  /** Inter-sample intervals (ms) derived from consecutive samples. */
+  intervals: number[]
+  medianHz: number | null
+  nearestRate: number | null
+}
+
+/** Keep only samples within the last `windowMs`; recompute the estimate. */
+export function pushSample(
+  samples: readonly number[],
+  timestamp: number,
+  windowMs = 5000,
+): PollingWindow {
+  const kept = [...samples, timestamp].filter((t) => timestamp - t <= windowMs)
+  const intervals: number[] = []
+  for (let i = 1; i < kept.length; i += 1) {
+    const dt = kept[i]! - kept[i - 1]!
+    if (dt > 0) intervals.push(dt)
+  }
+  // Ignore the interval that spans an idle gap: it is not a poll rate.
+  const usable = intervals.filter((d) => d < 100)
+  const medMs = median(usable)
+  const hz = medMs && medMs > 0 ? 1000 / medMs : null
+  return {
+    samples: kept,
+    intervals: usable,
+    medianHz: hz,
+    nearestRate: hz === null ? null : nearestStandardRate(hz),
+  }
+}
+
+export interface ClickTimeline {
+  /** Click intervals (ms) for the double-click target, newest last. */
+  intervals: number[]
+  /** Intervals below the chatter threshold. */
+  chatter: ChatterEvent[]
+  /** The most recent interval, or null. */
+  last: number | null
+  /** Smallest interval seen, or null. */
+  min: number | null
+  /** Timestamp of the most recent click, or null before the first. */
+  lastAt: number | null
+}
+
+export function createClickTimeline(): ClickTimeline {
+  return { intervals: [], chatter: [], last: null, min: null, lastAt: null }
+}
+
+export function pushClick(
+  timeline: ClickTimeline,
+  button: number,
+  timestamp: number,
+  threshold = CHATTER_THRESHOLD_MS,
+): ClickTimeline {
+  const last = timeline.lastAt
+  const interval = last === null ? null : timestamp - last
+  if (interval === null || interval < 0) {
+    return { ...timeline, lastAt: timestamp }
+  }
+  const chatter =
+    interval < threshold
+      ? [...timeline.chatter, { button, intervalMs: interval, timestamp }].slice(-50)
+      : timeline.chatter
+  return {
+    intervals: [...timeline.intervals, interval].slice(-50),
+    chatter,
+    last: interval,
+    min: timeline.min === null ? interval : Math.min(timeline.min, interval),
+    lastAt: timestamp,
+  }
+}
 
 export interface DragState {
-  readonly dragging: boolean;
-  readonly startX: number | null;
-  readonly startY: number | null;
-  readonly x: number | null;
-  readonly y: number | null;
-  readonly distance: number;
-  readonly completed: boolean;
+  /** Pointer position at drag start. */
+  startX: number
+  startY: number
+  /** Current pointer position. */
+  x: number
+  y: number
+  dragging: boolean
+  completed: boolean
+  distance: number
 }
 
-export type DragAction =
-  | { readonly type: 'start'; readonly x: number; readonly y: number }
-  | { readonly type: 'move'; readonly x: number; readonly y: number }
-  | { readonly type: 'end'; readonly x: number; readonly y: number }
-  | { readonly type: 'reset' };
+export function createDragState(): DragState {
+  return { startX: 0, startY: 0, x: 0, y: 0, dragging: false, completed: false, distance: 0 }
+}
 
-export function initialDragState(): DragState {
+export function beginDrag(state: DragState, x: number, y: number): DragState {
+  return { ...state, startX: x, startY: y, x, y, dragging: true, completed: false, distance: 0 }
+}
+
+export function moveDrag(state: DragState, x: number, y: number): DragState {
+  if (!state.dragging) return state
+  return { ...state, x, y, distance: Math.hypot(x - state.startX, y - state.startY) }
+}
+
+export function endDrag(state: DragState, threshold = 40): DragState {
+  if (!state.dragging) return state
+  return { ...state, dragging: false, completed: state.distance >= threshold }
+}
+
+export interface MouseMetrics {
+  buttonsTested: number
+  buttonsTotal: number
+  allButtons: boolean
+  wheelDirections: number
+  wheelTotal: number
+  pollingHz: number | null
+  nearestRate: number | null
+  chatterCount: number
+  minClickIntervalMs: number | null
+  dragOk: boolean
+  samples: number
+}
+
+export function computeMouseMetrics(input: {
+  testedButtons: ReadonlySet<number>
+  presentButtons: number
+  testedWheel: ReadonlySet<string>
+  polling: PollingWindow
+  chatterCount: number
+  minClickIntervalMs: number | null
+  dragOk: boolean
+}): MouseMetrics {
+  const buttonsTested = input.testedButtons.size
   return {
-    dragging: false,
-    startX: null,
-    startY: null,
-    x: null,
-    y: null,
-    distance: 0,
-    completed: false,
-  };
-}
-
-export function dragDistance(startX: number, startY: number, endX: number, endY: number): number {
-  const dx = endX - startX;
-  const dy = endY - startY;
-  return Math.hypot(dx, dy);
-}
-
-export function dragReducer(state: DragState, action: DragAction): DragState {
-  switch (action.type) {
-    case 'reset':
-      return initialDragState();
-    case 'start': {
-      return {
-        dragging: true,
-        startX: action.x,
-        startY: action.y,
-        x: action.x,
-        y: action.y,
-        distance: 0,
-        completed: false,
-      };
-    }
-    case 'move': {
-      if (!state.dragging || state.startX === null || state.startY === null) {
-        return state;
-      }
-      return {
-        dragging: true,
-        startX: state.startX,
-        startY: state.startY,
-        x: action.x,
-        y: action.y,
-        distance: dragDistance(state.startX, state.startY, action.x, action.y),
-        completed: false,
-      };
-    }
-    case 'end': {
-      if (state.startX === null || state.startY === null) {
-        return state;
-      }
-      const endX = action.x;
-      const endY = action.y;
-      return {
-        dragging: false,
-        startX: state.startX,
-        startY: state.startY,
-        x: endX,
-        y: endY,
-        distance: dragDistance(state.startX, state.startY, endX, endY),
-        completed: true,
-      };
-    }
-    default: {
-      const exhaustive: never = action;
-      throw new Error(`Unhandled drag action: ${String(exhaustive)}`);
-    }
+    buttonsTested,
+    buttonsTotal: input.presentButtons,
+    allButtons: buttonsTested >= input.presentButtons,
+    wheelDirections: input.testedWheel.size,
+    wheelTotal: WHEEL_DIRECTIONS,
+    pollingHz: input.polling.medianHz,
+    nearestRate: input.polling.nearestRate,
+    chatterCount: input.chatterCount,
+    minClickIntervalMs: input.minClickIntervalMs,
+    dragOk: input.dragOk,
+    samples: input.polling.samples.length,
   }
 }
 
-export function isDrag(distance: number, threshold: number = 5): boolean {
-  return distance >= threshold;
-}
-
-// ---------- Chatter detection ----------
-
-export const DEFAULT_CHATTER_THRESHOLD_MS = 30;
-
-export interface ChatterState {
-  readonly lastDownAt: readonly (number | null)[];
-  readonly chatterCount: number;
-  readonly lastIntervalMs: number | null;
-  readonly thresholdMs: number;
-}
-
-export type ChatterAction =
-  | { readonly type: 'mousedown'; readonly button: number; readonly timestamp: number }
-  | { readonly type: 'reset' };
-
-export function initialChatterState(thresholdMs: number = DEFAULT_CHATTER_THRESHOLD_MS): ChatterState {
-  return {
-    lastDownAt: [null, null, null, null, null],
-    chatterCount: 0,
-    lastIntervalMs: null,
-    thresholdMs,
-  };
-}
-
-export function isChatter(
-  previousDownMs: number | null,
-  currentDownMs: number,
-  thresholdMs: number = DEFAULT_CHATTER_THRESHOLD_MS,
-): boolean {
-  if (previousDownMs === null) {
-    return false;
-  }
-  const delta = currentDownMs - previousDownMs;
-  return delta < thresholdMs;
-}
-
-export function chatterReducer(state: ChatterState, action: ChatterAction): ChatterState {
-  switch (action.type) {
-    case 'reset':
-      return initialChatterState(state.thresholdMs);
-    case 'mousedown': {
-      if (!isMouseButton(action.button)) {
-        return state;
-      }
-      const previous = state.lastDownAt[action.button] ?? null;
-      const chatter = isChatter(previous, action.timestamp, state.thresholdMs);
-      const lastDownAt = state.lastDownAt.slice();
-      lastDownAt[action.button] = action.timestamp;
-      return {
-        lastDownAt,
-        chatterCount: chatter ? state.chatterCount + 1 : state.chatterCount,
-        lastIntervalMs: previous === null ? null : action.timestamp - previous,
-        thresholdMs: state.thresholdMs,
-      };
-    }
-    default: {
-      const exhaustive: never = action;
-      throw new Error(`Unhandled chatter action: ${String(exhaustive)}`);
-    }
-  }
-}
-
-// ---------- Polling rate ----------
-
-export const STANDARD_POLLING_RATES = [125, 250, 500, 1000, 2000, 4000, 8000] as const;
-
-export type StandardPollingRate = (typeof STANDARD_POLLING_RATES)[number];
-
-export interface PollingRateEstimate {
-  readonly sampleCount: number;
-  readonly acceptedCount: number;
-  readonly rejectedCount: number;
-  readonly medianIntervalMs: number | null;
-  readonly estimatedHz: number | null;
-  readonly nearestStandardHz: StandardPollingRate | null;
-}
-
-export function removeOutlierIntervals(intervals: readonly number[]): number[] {
-  const valid = intervals.filter((value) => value > 0);
-  if (valid.length < 3) {
-    return [...valid];
-  }
-  const center = median(valid);
-  const deviations = valid.map((value) => Math.abs(value - center)).sort((left, right) => left - right);
-  const mad = median(deviations);
-  let accepted: number[];
-  if (mad > 0) {
-    const threshold = (3.5 * mad) / 0.6745;
-    accepted = valid.filter((value) => Math.abs(value - center) <= threshold);
-  } else {
-    const tolerance = Math.max(center * 0.1, 1);
-    accepted = valid.filter((value) => Math.abs(value - center) <= tolerance);
-  }
-  return accepted.length > 0 ? accepted : [...valid];
-}
-
-export function intervalsFromTimestamps(timestamps: readonly number[]): number[] {
-  const intervals: number[] = [];
-  for (let i = 1; i < timestamps.length; i += 1) {
-    const prev = timestamps[i - 1];
-    const cur = timestamps[i];
-    if (prev === undefined || cur === undefined) {
-      continue;
-    }
-    const delta = cur - prev;
-    if (delta > 0) {
-      intervals.push(delta);
-    }
-  }
-  return intervals;
-}
-
-export function estimatePollingRate(timestamps: readonly number[]): PollingRateEstimate {
-  const intervals = intervalsFromTimestamps(timestamps);
-  const valid = intervals.filter((value) => value > 0);
-  const accepted = removeOutlierIntervals(valid);
-  const medianIntervalMs = accepted.length > 0 ? median(accepted) : null;
-  const estimatedHz =
-    medianIntervalMs !== null && medianIntervalMs > 0 ? 1000 / medianIntervalMs : null;
-  return {
-    sampleCount: valid.length,
-    acceptedCount: accepted.length,
-    rejectedCount: valid.length - accepted.length,
-    medianIntervalMs,
-    estimatedHz,
-    nearestStandardHz:
-      estimatedHz === null ? null : nearestStandardPollingRate(estimatedHz),
-  };
-}
-
-export function nearestStandardPollingRate(hz: number): StandardPollingRate | null {
-  if (hz <= 0) {
-    return null;
-  }
-  // Timestamp resolution in browsers (~100 us in Chrome) cannot reliably
-  // distinguish 4000 vs 8000 Hz, so cap the reported rate at 4000 Hz.
-  const cappedHz = Math.min(hz, 4000);
-  let nearest: StandardPollingRate = STANDARD_POLLING_RATES[0];
-  let bestDistance = Math.abs(cappedHz - nearest);
-  for (const rate of STANDARD_POLLING_RATES) {
-    if (rate > 4000) {
-      continue;
-    }
-    const distance = Math.abs(cappedHz - rate);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      nearest = rate;
-    }
-  }
-  return nearest;
+/** Format a number for display: em dash when unknown, clamped locale string. */
+export function formatNumber(value: number | null | undefined, locale = 'en-US'): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)
 }
