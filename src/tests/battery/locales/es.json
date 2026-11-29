@@ -22,7 +22,6 @@
   "levelZoneCrit": "Crítico",
   "sparklineLabel": "Nivel a lo largo del tiempo",
   "levelCaption": "Nivel, últimos {minutes} min",
-  "settling": "Las lecturas aún se están estabilizando…",
   "metrics": {
     "level": "Nivel",
     "charging": "Cargando",

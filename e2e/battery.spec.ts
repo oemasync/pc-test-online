@@ -46,8 +46,9 @@ test('battery readouts update from a fake battery', async ({ page }) => {
     );
     await expect(page.getByTestId('battery-level')).toContainText('75');
 
-    // Metric tiles reflect the level too.
-    await expect(page.locator('.kit-metric__number').filter({ hasText: '75' })).toBeVisible();
+    // The Readings panel reflects the level too (main removed the duplicate
+    // metric grid under each page, so Readings is the single source).
+    await expect(page.locator('.tl__reading-value').filter({ hasText: '75' })).toBeVisible();
 
     expect(errors).toEqual([]);
 });

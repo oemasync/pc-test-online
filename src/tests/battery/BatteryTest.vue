@@ -106,27 +106,44 @@
 
         <div class="battery__side">
           <KitSparkline
+            v-if="sparkValues.length >= 2"
             :values="sparkValues"
             :width="360"
             :height="96"
-            :tone="sparkTone"
+            tone="data-1"
             fill
             :min="0"
             :max="1"
             :label="t('tests.battery.sparklineLabel')"
+            data-testid="battery-sparkline"
           />
+          <!-- Fewer than two samples: a dashed flat line at the current level
+               so the area is never blank while the rate settles. -->
+          <svg
+            v-else-if="hasReading"
+            class="battery__baseline"
+            :viewBox="`0 0 360 96`"
+            width="360"
+            height="96"
+            role="img"
+            :aria-label="t('tests.battery.sparklineLabel')"
+            data-testid="battery-baseline"
+          >
+            <line
+              x1="0"
+              :y1="baselineY"
+              x2="360"
+              :y2="baselineY"
+              stroke="var(--color-data-1)"
+              stroke-width="1.5"
+              stroke-dasharray="4 4"
+            />
+          </svg>
           <span class="battery__caption">{{ levelCaption }}</span>
           <span
             v-if="rate === null"
             class="battery__hint"
           >{{ t('tests.battery.measuring') }}</span>
-          <p
-            v-if="hasReading && !stableEnough"
-            class="battery__settling"
-            data-testid="battery-settling"
-          >
-            {{ t('tests.battery.settling') }}
-          </p>
         </div>
       </div>
     </template>
@@ -211,9 +228,10 @@ const fillH = computed(() => fillHeight(level.value, BATTERY_H - FILL_INSET * 2)
 const fillY = computed(() => BATTERY_H - FILL_INSET - fillH.value);
 
 const sparkValues = computed(() => samples.value.map((s) => s.level));
-const sparkTone = computed(() =>
-  tone.value === 'danger' ? 'danger' : tone.value === 'warning' ? 'warning' : 'success',
-);
+
+// The dashed baseline sits at the current level, on the same 0..1 domain the
+// sparkline uses, so the chart area is never blank before two samples exist.
+const baselineY = computed(() => 96 - levelPercent.value * 0.96);
 
 const chargingTimeText = computed(
   () => formatDuration(chargingTime.value, locale.value) ?? t('tests.battery.unknown'),
@@ -456,12 +474,6 @@ watch(
   font-size: var(--fs-xs);
   color: var(--color-text-3);
 }
-.battery__settling {
-  margin: 0;
-  font-size: var(--fs-xs);
-  color: var(--color-text-2);
-}
-
 .readouts {
   display: flex;
   flex-direction: column;

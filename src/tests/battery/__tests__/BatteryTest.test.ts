@@ -95,12 +95,28 @@ describe('BatteryTest', () => {
 
     it('offers no suggestion while the readings are still settling', async () => {
         const BatteryTest = (await import('../BatteryTest.vue')).default;
-        const wrapper = mountWithPlugins(BatteryTest);
+        mountWithPlugins(BatteryTest);
         await new Promise(r => setTimeout(r, 0));
         // The 10 s stability window has not elapsed, so there is no verdict
         // to conclude and the suggestion must stay empty.
         expect(getResult('battery')?.suggestion).toBeUndefined();
-        expect(wrapper.find('[data-testid="battery-settling"]').exists()).toBe(true);
+    });
+
+    it('draws the sparkline polyline once there are two samples', async () => {
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const wrapper = mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        // One reading is not enough for a line: the dashed baseline stands in.
+        expect(wrapper.find('[data-testid="battery-sparkline"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="battery-baseline"]').exists()).toBe(true);
+        // A second levelchange gives two samples.
+        fakeBattery.level = 0.7;
+        listeners.levelchange?.forEach(cb => cb());
+        await wrapper.vm.$nextTick();
+        const spark = wrapper.find('[data-testid="battery-sparkline"]');
+        expect(spark.exists()).toBe(true);
+        expect(spark.find('polyline').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="battery-baseline"]').exists()).toBe(false);
     });
 
     it('omits the unit from the level metric when there is no reading', async () => {
