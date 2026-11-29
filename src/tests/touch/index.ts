@@ -1,9 +1,10 @@
 import type { TestModule } from '@/core/types'
+import { Hand } from 'lucide-vue-next'
 
 const module: TestModule = {
   id: 'touch',
   order: 20,
-  icon: '👆',
+  icon: Hand,
   titleKey: 'tests.touch.title',
   descriptionKey: 'tests.touch.description',
   isSupported: () => navigator.maxTouchPoints > 0,

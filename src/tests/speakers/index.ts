@@ -1,9 +1,10 @@
 import type { TestModule } from '@/core/types';
+import { Volume2 } from 'lucide-vue-next';
 
 const module: TestModule = {
     id: 'speakers',
     order: 20,
-    icon: '🔊',
+    icon: Volume2,
     titleKey: 'tests.speakers.title',
     descriptionKey: 'tests.speakers.description',
     component: () => import('./SpeakersTest.vue'),

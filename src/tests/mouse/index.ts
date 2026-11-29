@@ -1,9 +1,10 @@
 import type { TestModule } from '@/core/types'
+import { Mouse } from 'lucide-vue-next'
 
 const module: TestModule = {
   id: 'mouse',
   order: 20,
-  icon: '🖱️',
+  icon: Mouse,
   titleKey: 'tests.mouse.title',
   descriptionKey: 'tests.mouse.description',
   component: () => import('./MouseTest.vue'),

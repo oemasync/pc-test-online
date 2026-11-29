@@ -65,8 +65,8 @@ export interface TestResult {
 export interface TestModule {
   id: string
   order: number
-  // A single emoji (or short text) rendered as-is in the overview grid card.
-  icon: string
+  // A lucide-vue-next component rendered as the module glyph.
+  icon: Component
   titleKey: string
   descriptionKey: string
   component: () => Promise<Component | { default: Component }>

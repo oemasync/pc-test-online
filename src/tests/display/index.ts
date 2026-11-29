@@ -1,9 +1,10 @@
 import type { TestModule } from '@/core/types';
+import { Monitor } from 'lucide-vue-next';
 
 const module: TestModule = {
     id: 'display',
     order: 20,
-    icon: '🖥️',
+    icon: Monitor,
     titleKey: 'tests.display.title',
     descriptionKey: 'tests.display.description',
     component: () => import('./DisplayTest.vue'),

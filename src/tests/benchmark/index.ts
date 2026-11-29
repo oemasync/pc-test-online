@@ -1,9 +1,10 @@
 import type { TestModule } from '@/core/types';
+import { Gauge } from 'lucide-vue-next';
 
 const module: TestModule = {
     id: 'benchmark',
     order: 70,
-    icon: '📊',
+    icon: Gauge,
     titleKey: 'tests.benchmark.title',
     descriptionKey: 'tests.benchmark.description',
     component: () => import('./BenchmarkTest.vue'),

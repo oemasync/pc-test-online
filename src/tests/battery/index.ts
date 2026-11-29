@@ -1,9 +1,10 @@
 import type { TestModule } from '@/core/types';
+import { BatteryMedium } from 'lucide-vue-next';
 
 const module: TestModule = {
     id: 'battery',
     order: 20,
-    icon: '🔋',
+    icon: BatteryMedium,
     titleKey: 'tests.battery.title',
     descriptionKey: 'tests.battery.description',
     component: () => import('./BatteryTest.vue'),
