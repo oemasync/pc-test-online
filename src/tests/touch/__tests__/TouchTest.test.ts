@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mountWithPlugins } from '@/test-utils/mount';
 import TouchTest from '../TouchTest.vue';
+import { GRID_CELLS } from '../logic';
 
 function setMaxTouchPoints(value: number): void {
     Object.defineProperty(navigator, 'maxTouchPoints', {
@@ -98,6 +99,27 @@ describe('TouchTest component', () => {
 
         expect(wrapper.find('.ts__pen').exists()).toBe(true);
         expect(wrapper.text()).toContain('Pen pressure');
+        wrapper.unmount();
+    });
+
+    it('paints a covered cell and leaves its neighbour neutral', async () => {
+        setMaxTouchPoints(5);
+        const wrapper = mountWithPlugins(TouchTest);
+        await flushPromises();
+        const surface = wrapper.find('.ts__surface');
+
+        // One pointer crossing the surface marks a handful of cells.
+        pointerEvent(surface.element, 'pointerdown', 1, 10, 10);
+        pointerEvent(surface.element, 'pointermove', 1, 120, 200);
+        pointerEvent(surface.element, 'pointerup', 1, 120, 200);
+        await flushPromises();
+
+        const painted = wrapper.findAll('.ts__cell--painted');
+        expect(painted.length).toBeGreaterThan(0);
+        expect(painted.length).toBeLessThan(GRID_CELLS);
+        // The unpainted remainder keeps the plain cell class only.
+        expect(wrapper.findAll('.ts__cell').length - painted.length).toBeGreaterThan(0);
+        expect(wrapper.find('.ts__cell:not(.ts__cell--painted)').exists()).toBe(true);
         wrapper.unmount();
     });
 

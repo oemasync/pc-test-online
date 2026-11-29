@@ -104,15 +104,21 @@ export const FACE_CENTRES: Readonly<Record<FacePosition, FaceCentre>> = {
 export const CONTROLLER_LAYOUT = {
     leftStick: { cx: 196, cy: 124, r: 44 },
     dpad: { x: 152, y: 220, size: 116 },
-    rightStick: { cx: 404, cy: 268, r: 44 },
+    rightStick: { cx: 404, cy: 256, r: 44 },
     face: { cx: 512, cy: 148, r: 22 },
     view: { x: 286, y: 126, w: 24, h: 16 },
     menu: { x: 330, y: 126, w: 24, h: 16 },
     guide: { cx: 320, cy: 168, r: 13 },
+    /* Right stick click (button 17): inside the shell, 13px clear of the
+       well (404+44=448 ends the well; 474-13=461 starts the click). */
+    stickR: { cx: 474, cy: 256, r: 13 },
     leftBumper: { x: 150, y: 40, w: 120, h: 18 },
     rightBumper: { x: 370, y: 40, w: 120, h: 18 },
-    leftTrigger: { x: 60, y: 70, w: 16, h: 120 },
-    rightTrigger: { x: 564, y: 70, w: 16, h: 120 },
+    /* Analog triggers are bars above the face cluster. At x 564 the right
+       bar's measured span (564..580) ran into B's circle (490..534); the
+       bars now sit over the shoulders, clear of every face button. */
+    leftTrigger: { x: 92, y: 70, w: 40, h: 18 },
+    rightTrigger: { x: 508, y: 70, w: 40, h: 18 },
 } as const;
 
 export type DriftTone = 'neutral' | 'success' | 'warning' | 'danger';
@@ -330,6 +336,22 @@ export function triggerRangeReducer(
 export function triggerSpanLabel(state: TriggerRange): string {
     if (state.max === 0 && state.min === 1) return '—';
     return `${Math.round(state.min * 100)}–${Math.round(state.max * 100)}%`;
+}
+
+/** Highest value the trigger has reported, as a whole percentage. */
+export function triggerPeak(state: TriggerRange): number | null {
+    if (state.max === 0 && state.min === 1) return null;
+    return Math.round(state.max * 100);
+}
+
+/** Mean reach of the recorded rotation as a percentage of the rim, or null
+ *  when no sector has been sampled yet. */
+export function circularityReach(result: CircularityResult): number | null {
+    if (result.coveredSectors === 0) return null;
+    const radii = result.radii.filter(radius => radius > 0);
+    if (radii.length === 0) return null;
+    const mean = radii.reduce((sum, radius) => sum + radius, 0) / radii.length;
+    return Math.round(mean * 100);
 }
 
 export function diffAxisSnapshots(

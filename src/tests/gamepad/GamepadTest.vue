@@ -242,8 +242,8 @@ import {
     estimatePollingHz,
     evaluateVerdict,
     sampledSectors,
+    triggerPeak,
     triggerRangeReducer,
-    triggerSpanLabel,
 } from './logic';
 import type { StickPoint, TriggerRange } from './logic';
 
@@ -378,10 +378,14 @@ const triggersFull = computed(
 );
 
 const triggerRangeText = computed(() => {
-    const left = triggerSpanLabel(leftTrigger.value);
-    const right = triggerSpanLabel(rightTrigger.value);
-    if (left === '—' && right === '—') return '—';
-    return `${left} / ${right}`;
+    // The peak is the number that matters; a bare "62–62% / 38–38%" pair read
+    // as two unexplained ranges, so each side is named.
+    const left = triggerPeak(leftTrigger.value);
+    const right = triggerPeak(rightTrigger.value);
+    if (left === null && right === null) return '—';
+    const leftText = left === null ? '—' : format(left, 0, '%');
+    const rightText = right === null ? '—' : format(right, 0, '%');
+    return `LT ${leftText} · RT ${rightText}`;
 });
 
 const buttonsTestedText = computed(() =>

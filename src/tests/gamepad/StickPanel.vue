@@ -20,6 +20,10 @@
         <span class="sp__legend-label">{{ t('tests.gamepad.circularity') }}</span>
         <span class="sp__legend-value">{{ circularityText }}</span>
       </span>
+      <span class="sp__legend-item">
+        <span class="sp__legend-label">{{ t('tests.gamepad.reach') }}</span>
+        <span class="sp__legend-value">{{ reachText }}</span>
+      </span>
     </div>
   </div>
 </template>
@@ -29,7 +33,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import type { CircularityResult, StickDriftResult, StickPoint } from './logic';
-import { driftPercent, driftTone } from './logic';
+import { circularityReach, driftPercent, driftTone } from './logic';
 
 const props = defineProps<{
     title: string;
@@ -95,7 +99,15 @@ const driftText = computed(() =>
 const circularityText = computed(() => {
     const c = props.circularity;
     if (c.coveredSectors === 0) return '—';
-    return `${format(c.coverage * 100, 0)}% · ${format(c.error * 100, 1)}%`;
+    return `${Math.round(c.coverage * 100)}%`;
+});
+
+/* Reach is the mean radius the stick actually reached, as a percentage of the
+   rim. Every number on screen carries its own label; a bare "8% · 36.0%"
+   left the second value unexplained. */
+const reachText = computed(() => {
+    const reach = circularityReach(props.circularity);
+    return reach === null ? '—' : `${reach}%`;
 });
 
 const ariaLabel = computed(() =>

@@ -57,6 +57,21 @@
         :aria-label="ariaLabel"
       />
 
+      <!-- The painted state also lives in the DOM, as a class on each cell,
+           so it is assertable and never only a canvas pixel. -->
+      <div
+        class="ts__cells"
+        :style="cellGridStyle"
+        aria-hidden="true"
+      >
+        <span
+          v-for="(painted, index) in covered"
+          :key="index"
+          class="ts__cell"
+          :class="{ 'ts__cell--painted': painted }"
+        />
+      </div>
+
       <div
         v-if="tab === 'precision'"
         class="ts__targets"
@@ -204,6 +219,11 @@ function format(value: number, digits: number): string {
     });
 }
 
+const cellGridStyle = {
+    gridTemplateColumns: `repeat(${GRID_COLUMNS}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
+};
+
 const ariaLabel = computed(() =>
     t('tests.touch.a11ySurface', {
         covered: props.covered.filter(Boolean).length,
@@ -334,7 +354,7 @@ function onFullscreenChange(): void {
 interface Palette {
     line: string;
     grid: string;
-    accentSoft: string;
+    painted: string;
     surface: string;
     text: string;
 }
@@ -346,7 +366,9 @@ function readPalette(): Palette {
     return {
         line: get('--color-border', '#3f3f46'),
         grid: get('--color-border-soft', '#27272a'),
-        accentSoft: get('--color-accent-soft', 'rgba(255, 255, 255, 0.07)'),
+        // A painted cell must read as painted: a solid success tone, not a
+        // 7%-opacity accent wash that looks exactly like an unpainted cell.
+        painted: get('--touch-cell-painted', 'color-mix(in srgb, var(--color-success) 35%, transparent)'),
         surface: get('--color-surface-1', '#18181b'),
         text: get('--color-text', '#fafafa'),
     };
@@ -399,7 +421,9 @@ function draw(): void {
         const x = column * cellW;
         const y = row * cellH;
         if (props.covered[i]) {
-            ctx.fillStyle = palette.accentSoft;
+            // A painted cell is a solid tone block: a hairline wash of the
+            // accent was indistinguishable from an unpainted cell.
+            ctx.fillStyle = palette.painted;
             ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
         } else {
             ctx.strokeStyle = palette.grid;
@@ -551,6 +575,25 @@ onUnmounted(() => {
     width: 100%;
     height: 100%;
     display: block;
+}
+.ts__cells {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+}
+.ts__cell {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    margin: 1px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: 3px;
+}
+/* Painted is unmistakable: a solid success tone against the neutral cell. */
+.ts__cell--painted {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 .ts__targets {
     position: absolute;

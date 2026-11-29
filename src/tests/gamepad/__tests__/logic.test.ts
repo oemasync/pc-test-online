@@ -9,6 +9,7 @@ import {
     buttonCoverage,
     buttonCoverageReducer,
     circularityError,
+    circularityReach,
     createCoverage,
     createTriggerRange,
     detectStickDrift,
@@ -21,6 +22,7 @@ import {
     rotationPolygon,
     sampledSectors,
     stickOffset,
+    triggerPeak,
     triggerRangeReducer,
     triggerSpanLabel,
 } from '../logic';
@@ -211,6 +213,33 @@ describe('trigger range', () => {
         state = triggerRangeReducer(state, 1);
         expect(triggerSpanLabel(state)).toBe('0–100%');
     });
+
+    it('reports the peak of an untouched trigger as null', () => {
+        expect(triggerPeak(createTriggerRange())).toBeNull();
+    });
+
+    it('reports the highest value seen as a whole percentage', () => {
+        let state = triggerRangeReducer(createTriggerRange(), 0.1);
+        state = triggerRangeReducer(state, 0.62);
+        expect(triggerPeak(state)).toBe(62);
+    });
+});
+
+describe('circularity reach', () => {
+    it('is null before any sector is sampled', () => {
+        expect(circularityReach(circularityError([]))).toBeNull();
+    });
+
+    it('is the mean sampled radius as a percentage of the rim', () => {
+        const result = circularityError([
+            { x: 0.5, y: 0 },
+            { x: 0, y: 0.5 },
+            { x: -0.5, y: 0 },
+            { x: 0, y: -0.5 },
+        ]);
+        expect(result.coveredSectors).toBeGreaterThan(0);
+        expect(circularityReach(result)).toBe(50);
+    });
 });
 
 describe('estimatePollingHz', () => {
@@ -359,6 +388,31 @@ describe('standard mapping face buttons', () => {
         expect(rightStick.cx - rightStick.r).toBeGreaterThanOrEqual(leftStick.cx + leftStick.r + 12);
         // D-pad ends above the bottom of the shell.
         expect(dpad.y + dpad.size).toBeLessThan(400);
+    });
+
+    it('keeps every pair of drawn elements 12px apart, trigger bars included', () => {
+        type Box = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+        const box = (cx: number, cy: number, r: number): Box => ({ x: cx - r, y: cy - r, w: r * 2, h: r * 2 });
+        const { leftStick, dpad, rightStick, face, leftBumper, rightBumper, leftTrigger, rightTrigger, stickR } =
+            CONTROLLER_LAYOUT;
+        const elements: readonly Box[] = [
+            box(leftStick.cx, leftStick.cy, leftStick.r),
+            box(rightStick.cx, rightStick.cy, rightStick.r),
+            box(face.cx, face.cy, face.r),
+            { x: dpad.x, y: dpad.y, w: dpad.size, h: dpad.size },
+            { x: leftBumper.x, y: leftBumper.y, w: leftBumper.w, h: leftBumper.h },
+            { x: rightBumper.x, y: rightBumper.y, w: rightBumper.w, h: rightBumper.h },
+            { x: leftTrigger.x, y: leftTrigger.y, w: leftTrigger.w, h: leftTrigger.h },
+            { x: rightTrigger.x, y: rightTrigger.y, w: rightTrigger.w, h: rightTrigger.h },
+            box(stickR.cx, stickR.cy, stickR.r),
+        ];
+        const gap = (a: Box, b: Box): number =>
+            Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
+        for (let i = 0; i < elements.length; i += 1) {
+            for (let j = i + 1; j < elements.length; j += 1) {
+                expect(gap(elements[i]!, elements[j]!), `elements ${i} and ${j}`).toBeGreaterThanOrEqual(12);
+            }
+        }
     });
 
     it('centres View, Menu and Guide between the sticks', () => {
