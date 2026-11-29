@@ -8,7 +8,9 @@ test('sensors shows the no-sensors empty state on a sensorless browser', async (
 
   await page.goto('/test/sensors')
   await expect(page.getByTestId('no-sensors')).toBeVisible({ timeout: 5000 })
-  await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible()
+  // The empty state carries its own primary Skip; the dock's ghost Skip is
+  // still present, so the locator has to name which one it means.
+  await expect(page.getByTestId('no-sensors-skip')).toBeVisible()
 
   expect(errors).toEqual([])
 })
@@ -43,8 +45,8 @@ test('sensors device motion activates the visuals, metrics and suggestion', asyn
 
   await expect(page.getByTestId('no-sensors')).toBeHidden({ timeout: 5000 })
 
-  // Metric tiles reflect the live gravity reading.
-  await expect(page.locator('.kit-metric__number').filter({ hasText: '9.79' })).toBeVisible()
+  // Metric tiles reflect the live gravity reading (Readings list in TestLayout).
+  await expect(page.locator('.tl__reading').filter({ hasText: /Gravity/i }).locator('.tl__reading-value').filter({ hasText: '9.79' })).toBeVisible()
 
   // Suggestion offers a one-click pass.
   await expect(page.getByText('Motion sensors respond')).toBeVisible({ timeout: 5000 })

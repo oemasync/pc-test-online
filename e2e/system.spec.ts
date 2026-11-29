@@ -22,8 +22,8 @@ test('system spec sheet renders and reports metrics', async ({ page }) => {
     // Feature support grid is rendered.
     await expect(page.locator('.features__item').first()).toBeVisible();
 
-    // Metric tiles reflect the collected data.
-    await expect(page.locator('.kit-metric').filter({ hasText: /CPU threads/i })).toBeVisible();
+    // Metric tiles reflect the collected data (Readings list in TestLayout).
+    await expect(page.locator('.tl__reading').filter({ hasText: /CPU threads/i }).locator('.tl__reading-value')).toBeVisible();
 
     expect(errors).toEqual([]);
 });
