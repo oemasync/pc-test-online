@@ -1,4 +1,4 @@
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   initialAvailabilityState,
@@ -381,8 +381,9 @@ let started = false;
   }
 
   function vibrate(): void {
-    const fn = typeof navigator.vibrate === 'function' ? navigator.vibrate : undefined;
-    if (!fn) {
+    const nav = navigator as Navigator & { vibrate?: (pattern: number) => boolean };
+    const fn = nav.vibrate;
+    if (typeof fn !== 'function') {
       vibrationResult.value = 'unsupported';
       return;
     }
