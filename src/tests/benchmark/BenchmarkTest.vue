@@ -363,7 +363,10 @@
                     <th scope="col">
                       {{ t('tests.benchmark.historyScore') }}
                     </th>
-                    <th scope="col">
+                    <th
+                      scope="col"
+                      class="bench__col-trend"
+                    >
                       {{ t('tests.benchmark.historyTrend') }}
                     </th>
                     <th scope="col">
@@ -387,7 +390,7 @@
                       {{ formatInt(h.overall) }}
                       <span class="bench__delta">{{ deltaLabel(overallDelta(i)) }}</span>
                     </td>
-                    <td>
+                    <td class="bench__col-trend">
                       <KitSparkline
                         :values="trendValues"
                         :width="88"
@@ -1934,6 +1937,14 @@ onUnmounted(() => {
 }
 
 @media (max-width: 639px) {
+    /* The trend column is the widest and the least essential on a phone: the
+       score and the delta carry the same information. */
+    .bench__table {
+        min-width: 0;
+    }
+    .bench__table .bench__col-trend {
+        display: none;
+    }
     .bench__table th,
     .bench__table td {
         padding: var(--sp-2) var(--sp-2);

@@ -3,6 +3,11 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
 import BenchmarkTest from '../BenchmarkTest.vue'
 import type { BenchmarkResultData } from '../worker'
+import {
+  pushHistory,
+  HISTORY_KEY,
+  type BenchHistoryEntry,
+} from '../logic'
 
 class FakeWorker {
   onmessage: ((ev: MessageEvent) => void) | null = null
@@ -184,13 +189,35 @@ describe('BenchmarkTest', () => {
   })
 
   it('caps history at five entries', async () => {
-    const wrapper = mountWithPlugins(BenchmarkTest)
+    // The cap lives in pushHistory; the component test proves it is applied to
+    // the stored list and to the rendered table.
+    const entry = (at: number): BenchHistoryEntry => ({
+      at,
+      mode: 'quick',
+      overall: 40,
+      cpuSingle: 40,
+      cpuMulti: 40,
+      memory: 40,
+      gpu: 40,
+      stability: 2,
+    })
+    let stored: BenchHistoryEntry[] = []
     for (let i = 0; i < 7; i += 1) {
-      await runToCompletion(wrapper, resultFixture({ singleThreadScore: 400_000 + i }))
+      stored = pushHistory(stored, entry(1_000 + i))
     }
-    const raw = localStorage.getItem('pc-test-online:bench-history')
+    expect(stored).toHaveLength(5)
+    // The newest run is kept and the oldest dropped.
+    expect(stored[0]!.at).toBe(1_006)
+    expect(stored[4]!.at).toBe(1_002)
+
+    // Seed five, run once more: the table still shows five rows, newest first.
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(stored))
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper, resultFixture({ singleThreadScore: 400_000 }))
+    const rows = wrapper.findAll('.bench__table tbody tr')
+    expect(rows).toHaveLength(5)
+    const raw = localStorage.getItem(HISTORY_KEY)
     expect(JSON.parse(raw!)).toHaveLength(5)
-    expect(wrapper.findAll('.bench__table tbody tr')).toHaveLength(5)
   })
 
   it('shows a per-sub-score delta against the previous run', async () => {
