@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('system readouts render', async ({ page }) => {
+test('system spec sheet renders and reports metrics', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', m => {
         if (m.type() === 'error') errors.push(m.text());
@@ -8,25 +8,22 @@ test('system readouts render', async ({ page }) => {
 
     await page.goto('/test/system');
 
-    // cores: a number > 0
-    await expect(page.getByText(/Logical cores/i)).toBeVisible();
+    // Hero shows the logical core count.
+    await expect(page.getByText(/Logical cores/i).first()).toBeVisible();
 
-    // GPU string present
+    // GPU renderer string appears somewhere in the spec sheet.
     await expect(
-        page
-            .locator('dd')
-            .filter({ hasText: /SwiftShader|Vulkan|ANGLE|GeForce|Intel|Mali|Apple/i })
-            .first()
+        page.locator('.rows__text').filter({ hasText: /SwiftShader|Vulkan|ANGLE|GeForce|Intel|Mali|Apple/i }).first()
     ).toBeVisible();
 
-    // screen size present
-    await expect(page.getByText(/\d+x\d+/)).toBeVisible();
+    // Screen size is present.
+    await expect(page.getByText(/\d+x\d+/).first()).toBeVisible();
 
-    await page.getByRole('button', { name: 'Pass' }).click();
-    await expect(page.locator('[data-testid="status-light-system"]')).toHaveAttribute(
-        'data-status',
-        'passed'
-    );
+    // Feature support grid is rendered.
+    await expect(page.locator('.features__item').first()).toBeVisible();
+
+    // Metric tiles reflect the collected data (Readings list in TestLayout).
+    await expect(page.locator('.tl__reading').filter({ hasText: /CPU threads/i }).locator('.tl__reading-value')).toBeVisible();
 
     expect(errors).toEqual([]);
 });

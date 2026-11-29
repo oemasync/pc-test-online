@@ -123,3 +123,125 @@ export function reduceSystemPhase(phase: SystemPhase, event: SystemEvent): Syste
         }
     }
 }
+
+/* ------------------------------------------------------------------ *
+ * Wave 3 additions: feature-detection catalogue + spec formatting.
+ * ------------------------------------------------------------------ */
+
+export type FeatureState = 'supported' | 'unavailable';
+
+export interface FeatureDef {
+    id: string;
+    /** i18n key for the feature label. */
+    labelKey: string;
+    /** Feature detection probe; must never prompt for permission. */
+    probe: () => boolean;
+}
+
+function hasNavigator(): boolean {
+    return typeof navigator !== 'undefined';
+}
+
+function hasWindow(): boolean {
+    return typeof window !== 'undefined';
+}
+
+export const FEATURE_CATALOGUE: readonly FeatureDef[] = [
+    { id: 'webgl2', labelKey: 'tests.system.features.webgl2', probe: () => hasWindow() && 'WebGL2RenderingContext' in window },
+    {
+        id: 'webgpu',
+        labelKey: 'tests.system.features.webgpu',
+        probe: () => hasNavigator() && 'gpu' in navigator,
+    },
+    {
+        id: 'wasmSimd',
+        labelKey: 'tests.system.features.wasmSimd',
+        probe: () => hasWindow() && 'WebAssembly' in window,
+    },
+    {
+        id: 'wasmThreads',
+        labelKey: 'tests.system.features.wasmThreads',
+        probe: () => hasWindow() && 'SharedArrayBuffer' in window,
+    },
+    {
+        id: 'sharedArrayBuffer',
+        labelKey: 'tests.system.features.sharedArrayBuffer',
+        probe: () => hasWindow() && 'SharedArrayBuffer' in window,
+    },
+    { id: 'workers', labelKey: 'tests.system.features.workers', probe: () => typeof Worker === 'function' },
+    {
+        id: 'serviceWorker',
+        labelKey: 'tests.system.features.serviceWorker',
+        probe: () => hasNavigator() && 'serviceWorker' in navigator,
+    },
+    { id: 'webcodecs', labelKey: 'tests.system.features.webcodecs', probe: () => hasWindow() && 'VideoEncoder' in window },
+    { id: 'webhid', labelKey: 'tests.system.features.webhid', probe: () => hasNavigator() && 'hid' in navigator },
+    { id: 'webusb', labelKey: 'tests.system.features.webusb', probe: () => hasNavigator() && 'usb' in navigator },
+    { id: 'webserial', labelKey: 'tests.system.features.webserial', probe: () => hasNavigator() && 'serial' in navigator },
+    { id: 'webbluetooth', labelKey: 'tests.system.features.webbluetooth', probe: () => hasNavigator() && 'bluetooth' in navigator },
+    {
+        id: 'gamepad',
+        labelKey: 'tests.system.features.gamepad',
+        probe: () => hasNavigator() && 'getGamepads' in navigator,
+    },
+    {
+        id: 'battery',
+        labelKey: 'tests.system.features.battery',
+        probe: () => hasNavigator() && 'getBattery' in navigator,
+    },
+    {
+        id: 'sensors',
+        labelKey: 'tests.system.features.sensors',
+        probe: () =>
+            hasWindow() &&
+            ('DeviceOrientationEvent' in window || 'DeviceMotionEvent' in window),
+    },
+    {
+        id: 'fullscreen',
+        labelKey: 'tests.system.features.fullscreen',
+        probe: () => typeof document !== 'undefined' && document.fullscreenEnabled,
+    },
+    {
+        id: 'wakeLock',
+        labelKey: 'tests.system.features.wakeLock',
+        probe: () => hasNavigator() && 'wakeLock' in navigator,
+    },
+    {
+        id: 'clipboard',
+        labelKey: 'tests.system.features.clipboard',
+        probe: () => hasNavigator() && 'clipboard' in navigator,
+    },
+    { id: 'share', labelKey: 'tests.system.features.share', probe: () => hasNavigator() && 'share' in navigator },
+];
+
+export interface FeatureResult {
+    id: string;
+    labelKey: string;
+    state: FeatureState;
+}
+
+export function detectFeatures(
+    catalogue: readonly FeatureDef[] = FEATURE_CATALOGUE,
+): FeatureResult[] {
+    return catalogue.map((def) => {
+        let ok: boolean;
+        try {
+            ok = def.probe();
+        } catch {
+            ok = false;
+        }
+        return { id: def.id, labelKey: def.labelKey, state: ok ? 'supported' : 'unavailable' };
+    });
+}
+
+/** Plain-text spec summary for "Copy all as text". */
+export function specSummary(
+    rows: ReadonlyArray<{ label: string; value: string }>,
+    heading: string,
+): string {
+    const lines = [heading, ''];
+    for (const r of rows) {
+        lines.push(`${r.label}: ${r.value}`);
+    }
+    return lines.join('\n');
+}

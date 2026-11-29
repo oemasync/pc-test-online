@@ -26,8 +26,6 @@ describe('useSensors requestPermission', () => {
     vi.stubGlobal('DeviceOrientationEvent', { requestPermission: reqDO })
     vi.stubGlobal('DeviceMotionEvent', { requestPermission: reqDM })
 
-    // re-mount to pick up globals? detect already ran in beforeEach without APIs.
-    // Call requestPermission directly with current globals.
     await api.requestPermission()
 
     expect(api.permissionStatus.value).toBe('granted')
@@ -59,5 +57,42 @@ describe('useSensors requestPermission', () => {
     expect(api.permissionStatus.value).toBe('denied')
     expect(api.needsPermission.value).toBe(true)
     expect(api.permissionError.value).toBe('NotAllowedError')
+  })
+
+  it('vibrate records a yes result when the API returns true', () => {
+    const vibrate = vi.fn().mockReturnValue(true)
+    Object.defineProperty(navigator, 'vibrate', {
+      value: vibrate,
+      configurable: true,
+      writable: true,
+    })
+    api.vibrate()
+    expect(vibrate).toHaveBeenCalledWith(200)
+    expect(api.vibrationResult.value).toBe('yes')
+    delete (navigator as { vibrate?: unknown }).vibrate
+  })
+
+  it('records a no result when vibrate returns false', () => {
+    Object.defineProperty(navigator, 'vibrate', {
+      value: () => false,
+      configurable: true,
+      writable: true,
+    })
+    api.vibrate()
+    expect(api.vibrationResult.value).toBe('no')
+    delete (navigator as { vibrate?: unknown }).vibrate
+  })
+
+  it('records unsupported when vibrate is missing', () => {
+    delete (navigator as { vibrate?: unknown }).vibrate
+    const mod = api
+    mod.vibrate()
+    expect(mod.vibrationResult.value).toBe('unsupported')
+  })
+
+  it('exposes a unified history object with accel/gyro/gravity arrays', () => {
+    expect(Array.isArray(api.history.value.accel)).toBe(true)
+    expect(Array.isArray(api.history.value.gyro)).toBe(true)
+    expect(Array.isArray(api.history.value.gravity)).toBe(true)
   })
 })
