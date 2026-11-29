@@ -44,13 +44,19 @@ describe('SensorsTest', () => {
     vi.useRealTimers()
     const wrapper = mountWithPlugins(SensorsTest)
 
+    // happy-dom aliases DeviceMotionEvent/DeviceOrientationEvent to Event and
+    // drops the init dict, so attach the payload as own properties (real
+    // browsers populate the accessors; the composable reads both shapes).
     for (let i = 0; i < 20; i += 1) {
-      window.dispatchEvent(
-        new DeviceMotionEvent('devicemotion', {
-          accelerationIncludingGravity: { x: 0, y: 0, z: 9.8 },
-          interval: 16,
-        }),
-      )
+      const m = new Event('devicemotion') as unknown as Record<string, unknown>
+      m.accelerationIncludingGravity = { x: 0, y: 0, z: 9.8 }
+      m.interval = 16
+      window.dispatchEvent(m as unknown as Event)
+      const o = new Event('deviceorientation') as unknown as Record<string, unknown>
+      o.alpha = 12
+      o.beta = 4
+      o.gamma = -3
+      window.dispatchEvent(o as unknown as Event)
     }
     await wrapper.vm.$nextTick()
     await new Promise((r) => setTimeout(r, 250))
