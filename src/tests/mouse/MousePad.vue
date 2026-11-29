@@ -18,30 +18,58 @@
       role="img"
       :aria-label="canvasLabel"
     />
+
+    <!-- Top view of a mouse. Body = rounded path; LEFT and RIGHT are the two
+         top halves of that path split by a centre line; the wheel is a rounded
+         rect in the split; side buttons are two small rounded rects on the
+         left edge. -->
     <svg
       class="mpad__diagram"
       :viewBox="`0 0 ${W} ${H}`"
       role="img"
       :aria-label="diagramLabel"
     >
-      <!-- body -->
-      <rect
-        class="mpad__body"
-        :x="bodyX"
-        :y="bodyY"
-        :width="bodyW"
-        :height="bodyH"
-        :rx="bodyR"
-      />
-      <!-- buttons -->
+      <defs>
+        <clipPath id="mpad-body-clip">
+          <path :d="bodyPath" />
+        </clipPath>
+      </defs>
+
       <path
-        v-for="b in buttonShapes"
-        :key="`${b.id}-shape`"
-        class="mpad__btn"
-        :class="buttonClass(b.id)"
-        :d="b.d"
+        class="mpad__body"
+        :d="bodyPath"
       />
-      <!-- wheel -->
+
+      <!-- left / right buttons, clipped to the body outline -->
+      <g clip-path="url(#mpad-body-clip)">
+        <rect
+          class="mpad__btn"
+          :class="buttonClass(0)"
+          :x="bodyX"
+          :y="bodyY"
+          :width="splitX - bodyX"
+          :height="splitY - bodyY"
+        />
+        <rect
+          class="mpad__btn"
+          :class="buttonClass(2)"
+          :x="splitX"
+          :y="bodyY"
+          :width="bodyX + bodyW - splitX"
+          :height="splitY - bodyY"
+        />
+      </g>
+
+      <!-- centre split line -->
+      <line
+        class="mpad__split"
+        :x1="splitX"
+        :y1="bodyY + 8"
+        :x2="splitX"
+        :y2="splitY"
+      />
+
+      <!-- wheel sits in the split -->
       <rect
         class="mpad__wheel"
         :class="{ 'is-active': pressed.has(1) }"
@@ -50,7 +78,31 @@
         :width="wheelW"
         :height="wheelH"
         :rx="wheelW / 2"
+        data-testid="mouse-button-1"
       />
+
+      <!-- side buttons on the left edge -->
+      <rect
+        class="mpad__btn mpad__btn--side"
+        :class="buttonClass(3)"
+        :x="bodyX - 7"
+        :y="sideY"
+        :width="11"
+        :height="28"
+        :rx="4"
+        data-testid="mouse-button-3"
+      />
+      <rect
+        class="mpad__btn mpad__btn--side"
+        :class="buttonClass(4)"
+        :x="bodyX - 7"
+        :y="sideY + 34"
+        :width="11"
+        :height="28"
+        :rx="4"
+        data-testid="mouse-button-4"
+      />
+
       <!-- wheel tick arrows -->
       <g
         v-for="a in wheelArrows"
@@ -61,6 +113,7 @@
         <path :d="a.d" />
       </g>
     </svg>
+
     <span
       v-if="testedCount === 0 && !hasInteracted"
       class="mpad__hint"
@@ -69,11 +122,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 
 const W = 220
-const H = 320
+const H = 340
 
 const props = defineProps<{
   pressed: ReadonlySet<number>
@@ -97,63 +150,50 @@ const { reduced } = useReducedMotion()
 const pad = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 
-const bodyX = 40
-const bodyY = 20
-const bodyW = 140
-const bodyH = 270
-const bodyR = 46
-const wheelX = W / 2 - 11
-const wheelY = 96
-const wheelW = 22
-const wheelH = 40
+// ---- geometry, in SVG user units ----
+const bodyX = 34
+const bodyY = 16
+const bodyW = 152
+const bodyH = 306
+const bodyR = 54
+const splitX = W / 2
+const splitY = 120
+const wheelW = 26
+const wheelH = 48
+const wheelX = splitX - wheelW / 2
+const wheelY = 60
+const sideY = 152
+
+/** Body outline: a slab with rounded top and bottom. */
+const bodyPath = [
+  `M ${bodyX} ${bodyY + bodyR}`,
+  `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyR} ${bodyY}`,
+  `H ${bodyX + bodyW - bodyR}`,
+  `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyW} ${bodyY + bodyR}`,
+  `V ${bodyY + bodyH - bodyR}`,
+  `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyW - bodyR} ${bodyY + bodyH}`,
+  `H ${bodyX + bodyR}`,
+  `A ${bodyR} ${bodyR} 0 0 1 ${bodyX} ${bodyY + bodyH - bodyR}`,
+  'Z',
+].join(' ')
 
 const testedCount = computed(() => props.tested.size)
 
-interface BtnShape {
-  id: number
-  d: string
-}
-
-const buttonShapes = computed<BtnShape[]>(() => {
-  const shapes: BtnShape[] = []
-  const left = bodyX
-  const top = bodyY
-  const w = bodyW
-  const h = bodyH
-  // left / right / middle split the top block; back/forward sit on the left flank
-  shapes.push({
-    id: 0,
-    d: `M ${left + 6} ${top + 6} H ${W / 2 - 4} V ${top + 96} H ${left + 6} Z`,
-  })
-  shapes.push({
-    id: 2,
-    d: `M ${W / 2 + 4} ${top + 6} H ${left + w - 6} V ${top + 96} H ${W / 2 + 4} Z`,
-  })
-  shapes.push({
-    id: 1,
-    d: `M ${W / 2 - 16} ${top + 100} H ${W / 2 + 16} V ${top + 140} H ${W / 2 - 16} Z`,
-  })
-  shapes.push({ id: 3, d: `M ${left + 4} ${top + 150} h 12 v 34 h -12 Z` })
-  shapes.push({ id: 4, d: `M ${left + 4} ${top + 196} h 12 v 34 h -12 Z` })
-  void h
-  return shapes
-})
-
 const wheelArrows = computed(() => {
-  const cx = W / 2
-  const cy = wheelY + wheelH / 2
+  const cx = splitX
+  const cy = wheelY + wheelH + 30
   const s = 9
   return [
-    { dir: 'up', d: `M ${cx} ${cy - 26} l ${-s} ${s} h ${s * 2} Z` },
-    { dir: 'down', d: `M ${cx} ${cy + 26} l ${-s} ${-s} h ${s * 2} Z` },
-    { dir: 'left', d: `M ${cx - 30} ${cy} l ${s} ${-s} v ${s * 2} Z` },
-    { dir: 'right', d: `M ${cx + 30} ${cy} l ${-s} ${-s} v ${s * 2} Z` },
+    { dir: 'up', d: `M ${cx} ${cy - 24} l ${-s} ${s} h ${s * 2} Z` },
+    { dir: 'down', d: `M ${cx} ${cy + 24} l ${-s} ${-s} h ${s * 2} Z` },
+    { dir: 'left', d: `M ${cx - 36} ${cy} l ${s} ${-s} v ${s * 2} Z` },
+    { dir: 'right', d: `M ${cx + 36} ${cy} l ${-s} ${-s} v ${s * 2} Z` },
   ]
 })
 
 function buttonClass(id: number): string {
   const parts = ['mpad__btn']
-  if (props.pressed.has(id)) parts.push('is-active')
+  if (props.pressed.has(id)) parts.push('is-pressed')
   else if (props.tested.has(id)) parts.push('is-tested')
   if (id >= 3 && props.presentButtons <= 3) parts.push('is-absent')
   return parts.join(' ')
@@ -214,10 +254,7 @@ function draw(now: number): void {
   const dpr = window.devicePixelRatio || 1
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, c.width / dpr, c.height / dpr)
-  const w = c.width / dpr
-  const h = c.height / dpr
 
-  // prune
   trail = trail.filter((p) => now - p.t <= TRAIL_MS).slice(-MAX_POINTS)
 
   if (reduced.value) {
@@ -234,9 +271,8 @@ function draw(now: number): void {
   for (let i = 1; i < trail.length; i += 1) {
     const a = trail[i - 1]!
     const b = trail[i]!
-    const age = (now - b.t) / TRAIL_MS
-    const alpha = Math.max(0, 1 - age)
-    ctx.strokeStyle = hexAlpha(accent, alpha * 0.7)
+    const alpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS)
+    ctx.strokeStyle = hexAlpha(accent, alpha * 0.75)
     ctx.lineWidth = 2
     ctx.lineCap = 'round'
     ctx.beginPath()
@@ -244,15 +280,13 @@ function draw(now: number): void {
     ctx.lineTo(b.x, b.y)
     ctx.stroke()
   }
-  const last = trail[trail.length - 1]
-  if (last) {
+  const head = trail[trail.length - 1]
+  if (head) {
     ctx.fillStyle = accent
     ctx.beginPath()
-    ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2)
+    ctx.arc(head.x, head.y, 3.5, 0, Math.PI * 2)
     ctx.fill()
   }
-  void w
-  void h
 }
 
 function hexAlpha(hex: string, alpha: number): string {
@@ -280,6 +314,7 @@ function onVisibility(): void {
 onMounted(() => {
   readAccent()
   resize()
+  raf = requestAnimationFrame(draw)
   ro = new ResizeObserver(resize)
   if (pad.value) ro.observe(pad.value)
   themeObs = new MutationObserver(readAccent)
@@ -288,7 +323,6 @@ onMounted(() => {
     attributeFilter: ['data-theme'],
   })
   document.addEventListener('visibilitychange', onVisibility)
-  raf = requestAnimationFrame(draw)
 })
 
 onUnmounted(() => {
@@ -297,10 +331,6 @@ onUnmounted(() => {
   themeObs?.disconnect()
   document.removeEventListener('visibilitychange', onVisibility)
 })
-
-watch(reduced, () => {
-  /* frame loop reads reduced.value each frame */
-})
 </script>
 
 <style scoped>
@@ -308,14 +338,8 @@ watch(reduced, () => {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 320px;
+  min-width: 0;
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 50% 30%, var(--color-accent-soft), transparent 60%),
-    linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 100% 24px,
-    linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 24px 100%,
-    var(--color-surface-2);
-  overflow: hidden;
   touch-action: none;
   cursor: crosshair;
 }
@@ -324,25 +348,28 @@ watch(reduced, () => {
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 .mpad__diagram {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  height: min(78%, 420px);
+  height: 94%;
   width: auto;
-  max-width: 80%;
+  max-width: 92%;
+  overflow: visible;
+  pointer-events: none;
 }
 .mpad__body {
-  fill: var(--color-surface-1);
+  fill: var(--color-surface-2);
   stroke: var(--color-border-strong);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .mpad__btn {
   fill: var(--color-surface-1);
   stroke: var(--color-border-strong);
-  stroke-width: 1.5;
+  stroke-width: 1;
   transition:
     fill var(--dur-1) var(--ease-out),
     stroke var(--dur-1) var(--ease-out);
@@ -351,17 +378,26 @@ watch(reduced, () => {
   fill: var(--color-accent-soft);
   stroke: var(--color-accent-line);
 }
-.mpad__btn.is-active {
+.mpad__btn.is-pressed {
   fill: var(--color-accent);
   stroke: var(--color-accent);
 }
 .mpad__btn.is-absent {
-  display: none;
+  fill: none;
+  stroke: var(--color-border);
+  stroke-dasharray: 3 3;
+}
+.mpad__split {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
 }
 .mpad__wheel {
   fill: var(--color-surface-3);
   stroke: var(--color-border-strong);
-  stroke-width: 1.5;
+  stroke-width: 1;
+  transition:
+    fill var(--dur-1) var(--ease-out),
+    stroke var(--dur-1) var(--ease-out);
 }
 .mpad__wheel.is-active {
   fill: var(--color-accent);
@@ -376,18 +412,16 @@ watch(reduced, () => {
 }
 .mpad__hint {
   position: absolute;
-  bottom: var(--sp-3);
+  bottom: var(--sp-2);
   left: 50%;
   transform: translateX(-50%);
   font-size: var(--fs-xs);
   color: var(--color-text-3);
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--sp-1) var(--sp-2);
+  white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
   .mpad__btn,
+  .mpad__wheel,
   .mpad__arrow path {
     transition: none;
   }

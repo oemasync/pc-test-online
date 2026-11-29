@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
+import { getResult } from '@/core/results'
 import MouseTest from '../MouseTest.vue'
 
 async function flush(n = 4): Promise<void> {
@@ -109,6 +110,29 @@ describe('MouseTest component', () => {
     await flush()
     // the big count readout is the number of recorded intervals (2 clicks => 1)
     expect(wrapper.find('[data-testid="chatter-count"]').text()).toMatch(/1/)
+    wrapper.unmount()
+  })
+
+  it('offers no suggestion while the test is incomplete', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    // Nothing tested yet: a progress message must never be offered as a verdict.
+    expect(getResult('mouse')?.suggestion).toBeUndefined()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    await flush()
+    // One button down, four checks still open: still no verdict to accept.
+    expect(getResult('mouse')?.suggestion).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('shows progress as an in-stage checklist', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const progress = wrapper.find('[data-testid="mouse-progress"]')
+    expect(progress.exists()).toBe(true)
+    expect(progress.findAll('[data-testid^="check-"]').length).toBeGreaterThanOrEqual(5)
     wrapper.unmount()
   })
 })

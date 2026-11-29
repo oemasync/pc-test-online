@@ -15,44 +15,107 @@
         class="mouse-test"
         data-testid="mouse-test"
       >
-        <MousePad
-          ref="padRef"
-          :pressed="pressedButtons"
-          :tested="testedButtons"
-          :present-buttons="presentButtons"
-          :active-wheel="activeWheel"
-          :hint="t('tests.mouse.buttonsHint')"
-          :canvas-label="padAriaLabel"
-          :diagram-label="t('tests.mouse.a11y.padLabel', { tested: testedButtons.size, total: presentButtons })"
-          :has-interacted="hasInteracted"
-          @pointermove="onPointerMove"
-          @pointerdown="onPointerDown"
-          @pointerup="onPointerUp"
-          @pointerleave="onPointerLeave"
-        />
-        <div
-          ref="wheelSurface"
-          class="mouse-test__wheel"
-          data-testid="wheel-surface"
-          @wheel.prevent="onWheel"
-        />
+        <!-- Tabs sit at the TOP of the stage; each tab's panel is the stage
+             content it controls. -->
+        <div class="mod-tabs">
+          <KitTabs
+            v-model="tab"
+            :tabs="tabs"
+            :label="t('tests.mouse.title')"
+          />
+        </div>
+
+        <div class="mouse-test__stage">
+          <MousePad
+            ref="padRef"
+            :pressed="pressedButtons"
+            :tested="testedButtons"
+            :present-buttons="presentButtons"
+            :active-wheel="activeWheel"
+            :hint="t('tests.mouse.buttonsHint')"
+            :canvas-label="padAriaLabel"
+            :diagram-label="t('tests.mouse.a11y.padLabel', { tested: testedButtons.size, total: presentButtons })"
+            :has-interacted="hasInteracted"
+            @pointermove="onPointerMove"
+            @pointerdown="onPointerDown"
+            @pointerup="onPointerUp"
+            @pointerleave="onPointerLeave"
+          />
+          <div
+            ref="wheelSurface"
+            class="mouse-test__wheel"
+            data-testid="wheel-surface"
+            @wheel.prevent="onWheel"
+          />
+        </div>
+
+        <!-- Progress is a checklist inside the stage, never a verdict. -->
+        <ol
+          class="mouse-test__progress"
+          data-testid="mouse-progress"
+          :aria-label="t('tests.mouse.progressLabel')"
+        >
+          <li
+            v-for="c in checks"
+            :key="c.key"
+            class="mouse-test__check"
+            :class="{ 'is-done': c.done }"
+            :data-testid="`check-${c.key}`"
+          >
+            <span
+              class="mouse-test__tick"
+              aria-hidden="true"
+            >{{ c.done ? '✓' : '·' }}</span>
+            <span>{{ c.label }}</span>
+          </li>
+        </ol>
+
+        <div class="mouse-test__panels">
+          <MouseButtonsPanel
+            v-if="tab === 'buttons'"
+            :tested="testedButtons"
+            :pressed="pressedButtons"
+            :present="presentButtons"
+            :wheel-tested="testedWheel"
+            :active-wheel="activeWheel"
+            :delta-mode="deltaMode"
+          />
+          <MousePolling
+            v-else-if="tab === 'polling'"
+            :median-hz="polling.medianHz"
+            :nearest-rate="polling.nearestRate"
+            :samples="polling.samples.length"
+            :series="series"
+          />
+          <MouseChatter
+            v-else-if="tab === 'chatter'"
+            :intervals="clickTimeline.intervals"
+            :chatter="clickTimeline.chatter"
+            :threshold="CHATTER_THRESHOLD_MS"
+            :max="DOUBLE_CLICK_MAX_MS"
+            @hit="onChatterHit"
+          />
+          <MouseDrag
+            v-else
+            :dragging="drag.dragging"
+            :completed="drag.completed"
+            :distance="drag.distance"
+            :chip-x="chipX"
+            :chip-y="chipY"
+            @down="onDragDown"
+          />
+        </div>
       </div>
     </template>
 
     <template #controls>
-      <div class="mod-tabs">
-        <KitTabs
-          v-model="tab"
-          :tabs="tabs"
-          :label="t('tests.mouse.title')"
-        />
-      </div>
       <div class="mouse-test__actions">
         <KitButton
           v-if="tab === 'buttons' && presentButtons < 5"
           variant="ghost"
           size="sm"
           data-testid="skip-back-forward"
+          :title="t('tests.mouse.skipHint')"
           @click="skipBackForward"
         >
           {{ backForwardSkipped ? t('tests.mouse.backForwardSkipped') : t('tests.mouse.skipBackForward') }}
@@ -222,6 +285,38 @@ const deltaModeText = computed(() => {
 
 const chatterCount = computed(() => clickTimeline.value.chatter.length)
 
+interface Check {
+  key: string
+  label: string
+  done: boolean
+}
+
+/** In-stage progress. Five checks, ticked as the evidence arrives. */
+const checks = computed<Check[]>(() => {
+  const mm = computeMouseMetrics({
+    testedButtons: testedButtons.value,
+    presentButtons: presentButtons.value,
+    testedWheel: testedWheel.value,
+    polling: polling.value,
+    chatterCount: chatterCount.value,
+    minClickIntervalMs: clickTimeline.value.min,
+    dragOk: drag.value.completed,
+  })
+  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
+  return [
+    { key: 'buttons', label: t('tests.mouse.checkButtons'), done: mm.allButtons },
+    { key: 'backForward', label: t('tests.mouse.checkBackForward'), done: backForwardOk },
+    { key: 'wheel', label: t('tests.mouse.checkWheel'), done: mm.wheelDirections >= 4 },
+    { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null },
+    {
+      key: 'chatter',
+      label: t('tests.mouse.checkChatter'),
+      done: chatterCount.value === 0 && clickTimeline.value.intervals.length > 0,
+    },
+    { key: 'drag', label: t('tests.mouse.checkDrag'), done: mm.dragOk },
+  ]
+})
+
 const metrics = computed<Metric[]>(() => {
   const mm = computeMouseMetrics({
     testedButtons: testedButtons.value,
@@ -252,14 +347,16 @@ const metrics = computed<Metric[]>(() => {
     {
       key: 'pollingHz',
       labelKey: 'tests.mouse.metrics.pollingHz',
+      // No unit when the value is unknown: TestLayout then shows a bare "—"
+      // instead of a dangling "— Hz".
       value: mm.pollingHz === null ? null : Math.round(mm.pollingHz),
-      unit: 'Hz',
+      unit: mm.pollingHz === null ? undefined : 'Hz',
     },
     {
       key: 'nearestRate',
       labelKey: 'tests.mouse.metrics.nearestRate',
       value: mm.nearestRate,
-      unit: 'Hz',
+      unit: mm.nearestRate === null ? undefined : 'Hz',
     },
     {
       key: 'chatterEvents',
@@ -271,7 +368,7 @@ const metrics = computed<Metric[]>(() => {
       key: 'minClickIntervalMs',
       labelKey: 'tests.mouse.metrics.minClickIntervalMs',
       value: mm.minClickIntervalMs === null ? null : Math.round(mm.minClickIntervalMs),
-      unit: 'ms',
+      unit: mm.minClickIntervalMs === null ? undefined : 'ms',
     },
     {
       key: 'dragOk',
@@ -457,30 +554,17 @@ function refreshSuggestion(): void {
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
   })
-  if (mm.buttonsTested === 0 && mm.wheelDirections === 0) {
-    suggest(id, null)
-    return
-  }
+  // A real verdict only. Progress is the in-stage checklist, never a
+  // suggestion: an Accept button must never be able to fail a running test.
   if (mm.chatterCount > 0) {
     suggest(id, { verdict: 'fail', reasonKey: 'tests.mouse.suggest.chatter' })
     return
   }
-  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
-  const done =
-    (mm.allButtons ? 1 : 0) +
-    (backForwardOk ? 1 : 0) +
-    (mm.wheelDirections >= 4 ? 1 : 0) +
-    (mm.pollingHz !== null ? 1 : 0) +
-    (mm.dragOk ? 1 : 0)
-  if (done >= 5) {
+  if (checks.value.every((c) => c.done)) {
     suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.allButtons' })
     return
   }
-  suggest(id, {
-    verdict: 'fail',
-    reasonKey: 'tests.mouse.suggest.incomplete',
-    params: { done, total: 5 },
-  })
+  suggest(id, null)
 }
 
 // The suggestion follows the evidence: any input change re-evaluates it.
@@ -505,8 +589,40 @@ onUnmounted(() => {
 .mouse-test {
   position: relative;
   width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.mouse-test__stage {
+  position: relative;
   height: 420px;
   min-width: 0;
+}
+.mouse-test__progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
+.mouse-test__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mouse-test__check.is-done {
+  color: var(--color-text-1);
+}
+.mouse-test__tick {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+.mouse-test__check.is-done .mouse-test__tick {
+  color: var(--color-success);
 }
 .mouse-test__wheel {
   position: absolute;

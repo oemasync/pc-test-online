@@ -91,6 +91,10 @@ function deltaLabel(e: KeyboardEventRecord): string {
   list-style: none;
   margin: 0;
   padding: 0;
+  /* Fixed height with its own scroll so a long log never runs off the panel. */
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 2px;

@@ -69,5 +69,13 @@
   "a11y": {
     "padLabel": "Área de prueba del ratón. Botones probados: {tested} de {total}.",
     "surfaceHint": "Esta prueba necesita un dispositivo de puntero. Los usuarios de teclado pueden tabular hasta el área, pero las comprobaciones de botones y rueda requieren un ratón o panel táctil."
-  }
+  },
+  "progressLabel": "Comprobaciones completadas",
+  "checkButtons": "Botones",
+  "checkBackForward": "Atrás/adelante",
+  "checkWheel": "Rueda",
+  "checkPolling": "Sondeo",
+  "checkChatter": "Chatter",
+  "checkDrag": "Arrastre",
+  "skipHint": "Si tu ratón no tiene botones laterales"
 }

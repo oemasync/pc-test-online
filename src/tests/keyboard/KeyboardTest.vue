@@ -206,7 +206,8 @@ const detectedLabel = computed(() =>
 
 const metrics = computed<Metric[]>(() => {
   const mm = m.value
-  const coverageTone = mm.coverage >= 95 ? 'success' : mm.coverage >= 60 ? 'warning' : 'danger'
+  // Coverage is progress, not a verdict: neutral until the pass threshold.
+  const coverageTone = mm.coverage >= 95 ? 'success' : 'neutral'
   return [
     {
       key: 'keysTested',
@@ -229,14 +230,15 @@ const metrics = computed<Metric[]>(() => {
     {
       key: 'avgPressMs',
       labelKey: 'tests.keyboard.metrics.avgPressMs',
+      // No unit when unknown: TestLayout then shows a bare em dash.
       value: mm.avgPressMs === null ? null : Math.round(mm.avgPressMs),
-      unit: 'ms',
+      unit: mm.avgPressMs === null ? undefined : 'ms',
     },
     {
       key: 'fastestRepeatMs',
       labelKey: 'tests.keyboard.metrics.fastestRepeatMs',
       value: mm.fastestRepeatMs === null ? null : Math.round(mm.fastestRepeatMs),
-      unit: 'ms',
+      unit: mm.fastestRepeatMs === null ? undefined : 'ms',
       tone: mm.fastestRepeatMs === null ? 'neutral' : mm.chatter ? 'danger' : 'success',
     },
     {

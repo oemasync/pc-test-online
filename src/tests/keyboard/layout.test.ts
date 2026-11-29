@@ -9,6 +9,7 @@ import {
   LAYOUT_PRESETS,
   presetLabel,
   ROLLOVER_COMBOS,
+  unitsFor,
 } from './layout'
 
 describe('keyboard layout', () => {
@@ -118,6 +119,45 @@ describe('keyboard layout', () => {
         }
       }
     }
+  })
+
+  it('full-size board is 22.5 units wide and every key fits inside it', () => {
+    for (const phys of ['ansi', 'iso'] as const) {
+      const l = buildLayout('full', phys)
+      expect(l.units).toBe(22.5)
+      for (const k of l.keys) {
+        expect(k.x, `${k.code} starts left of the board`).toBeGreaterThanOrEqual(0)
+        expect(k.x + k.w, `${k.code} runs past the ${l.units}u board`).toBeLessThanOrEqual(l.units)
+      }
+    }
+  })
+
+  it('preset widths in units are 22.5 / 21.5 / 15', () => {
+    expect(unitsFor('full')).toBe(22.5)
+    expect(unitsFor('tkl')).toBe(21.5)
+    expect(unitsFor('75')).toBe(21.5)
+    expect(unitsFor('60')).toBe(15)
+  })
+
+  it('function row clusters align above the nav cluster', () => {
+    const l = buildLayout('full', 'ansi')
+    const byCode = new Map(l.keys.map((k) => [k.code, k]))
+    const pitch = 1.05
+    // Esc, then F1-F4 / F5-F8 / F9-F12 in three groups of four.
+    expect(byCode.get('Escape')?.x).toBe(0)
+    expect(byCode.get('F1')?.x).toBe(1.3)
+    expect(byCode.get('F4')?.x).toBeCloseTo(1.3 + 3 * pitch, 5)
+    expect(byCode.get('F5')?.x).toBeGreaterThan(byCode.get('F4')!.x + byCode.get('F4')!.w)
+    expect(byCode.get('F9')?.x).toBeGreaterThan(byCode.get('F8')!.x + byCode.get('F8')!.w)
+    // PrtSc/ScrLk/Pause sit above the nav cluster, each 1u wide.
+    const nav = l.keys.filter((k) => k.y === 0 && k.x >= 15.25 && k.x < 18.25)
+    const prt = byCode.get('PrintScreen')!
+    expect(prt.w).toBe(1)
+    expect(prt.x).toBeGreaterThanOrEqual(15.25)
+    expect(prt.x + prt.w).toBeLessThanOrEqual(18.25)
+    expect(nav.length).toBe(3)
+    // The last function key ends before the nav cluster starts.
+    expect(byCode.get('F12')!.x + 1).toBeLessThan(prt.x)
   })
 })
 

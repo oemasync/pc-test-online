@@ -1,9 +1,21 @@
 // Physical keyboard layout definitions for the keyboard test module.
 // Pure data + pure helpers: no Vue, no DOM, no imports from src/core.
 //
-// Geometry is expressed in "units" (1u = one 1x1 key). Rows are laid out on a
-// 22.5u board (the classic 15u ANSI alpha block + 3u nav gap + 4.5u numpad);
-// a TKL/75% board is the same 22.5u with the numpad clipped off.
+// Geometry is expressed in "units" (1u = one 1x1 key). Every key carries an
+// absolute x/y/w/h in units, so the board can be drawn as an absolutely
+// positioned grid whose 1u is containerWidth / layout.units. Nothing is
+// auto-flowed, so no key is ever squeezed narrower than its real width.
+//
+// Full-size ANSI board (22.5u × 6u):
+//
+//   main alpha block   0 .. 15      (15u)
+//   cluster gap        15 .. 15.25  (0.25u)
+//   navigation cluster 15.25 .. 18.25 (3u)
+//   cluster gap        18.25 .. 18.5 (0.25u)
+//   numpad             18.5 .. 22.5 (4u)
+//
+// The function row spans the main block plus the navigation cluster, with the
+// PrtSc/ScrLk/Pause trio sitting directly above the nav cluster.
 
 export type LayoutPreset = 'full' | 'tkl' | '75' | '60'
 export type PhysicalLayout = 'ansi' | 'iso'
@@ -13,7 +25,7 @@ export type OsKeyKind = 'win' | 'fn' | 'printscreen'
 
 export interface LayoutKey {
   code: string
-  /** US-ANSI legend, used whenever the real layout map is unavailable. */
+  /** Short legend that always fits the keycap (never ellipsised). */
   label: string
   /** Legend actually drawn: the layout-map character when one is known. */
   display?: string
@@ -21,9 +33,9 @@ export interface LayoutKey {
   w: number
   /** Height in units; only the ISO Enter is taller than 1u. */
   h: number
-  /** Column offset in units. */
+  /** Left edge in units. */
   x: number
-  /** Row offset in units. */
+  /** Top edge in units. */
   y: number
   /** Present on this physical layout. */
   os?: OsKeyKind
@@ -39,8 +51,10 @@ export interface LayoutRow {
 export interface KeyboardLayout {
   preset: LayoutPreset
   physical: PhysicalLayout
-  /** Board size in units. */
+  /** Board width in units. */
   units: number
+  /** Board height in units. */
+  unitHeight: number
   rows: LayoutRow[]
   /** Every key in reading order. */
   keys: LayoutKey[]
@@ -62,6 +76,17 @@ function key(code: string, label: string, x: number, y: number, opts: KeyOpts = 
   return k
 }
 
+// ---------- cluster geometry ----------
+
+/** Left edge of the navigation cluster. */
+export const NAV_X = 15.25
+/** Left edge of the numpad. */
+export const NUM_X = 18.5
+/** Total board width of a full-size board. */
+export const FULL_UNITS = 22.5
+/** Total board height: function row + 5 alpha rows. */
+export const BOARD_UNITS_H = 6
+
 // ---------- the ANSI alpha block (rows 1..5, 15u wide) ----------
 
 const NUMBER_ROW: LayoutKey[] = [
@@ -78,7 +103,8 @@ const NUMBER_ROW: LayoutKey[] = [
   key('Digit0', '0', 10, 1),
   key('Minus', '-', 11, 1),
   key('Equal', '=', 12, 1),
-  key('Backspace', 'Backspace', 13, 1, { w: 2 }),
+  // 2u wide, so the legend fits; the glyph is used for the narrow fallback.
+  key('Backspace', '⌫', 13, 1, { w: 2 }),
 ]
 
 const QWERTY_ROW: LayoutKey[] = [
@@ -114,6 +140,9 @@ const HOME_ROW_ANSI: LayoutKey[] = [
   key('Enter', 'Enter', 12.75, 3, { w: 2.25 }),
 ]
 
+// ISO: the Enter is tall (2u) and narrow (1.5u), so the right Shift gives up
+// the width underneath it. The home row therefore ends 0.75u short of the
+// Enter, which is exactly how a real ISO board looks.
 const HOME_ROW_ISO: LayoutKey[] = [
   key('CapsLock', 'Caps', 0, 3, { w: 1.75 }),
   key('KeyA', 'A', 1.75, 3),
@@ -127,8 +156,7 @@ const HOME_ROW_ISO: LayoutKey[] = [
   key('KeyL', 'L', 9.75, 3),
   key('Semicolon', ';', 10.75, 3),
   key('Quote', "'", 11.75, 3),
-  // ISO: the Enter is tall (2u) and the right Shift gives up the width.
-  key('Enter', 'Enter', 13.25, 3, { w: 1.75, h: 2 }),
+  key('Enter', 'Enter', 13.5, 3, { w: 1.5, h: 2 }),
 ]
 
 const SHIFT_ROW_ANSI: LayoutKey[] = [
@@ -149,7 +177,7 @@ const SHIFT_ROW_ANSI: LayoutKey[] = [
 const SHIFT_ROW_ISO: LayoutKey[] = [
   key('ShiftLeft', 'Shift', 0, 4, { w: 1.25 }),
   // The extra ISO key next to the left shift.
-  key('IntlRo', 'Ro', 1.25, 4),
+  key('IntlRo', 'Ro', 1.25, 4, { w: 1 }),
   key('KeyZ', 'Z', 2.25, 4),
   key('KeyX', 'X', 3.25, 4),
   key('KeyC', 'C', 4.25, 4),
@@ -160,7 +188,8 @@ const SHIFT_ROW_ISO: LayoutKey[] = [
   key('Comma', ',', 9.25, 4),
   key('Period', '.', 10.25, 4),
   key('Slash', '/', 11.25, 4),
-  key('ShiftRight', 'Shift', 12.25, 4, { w: 1.0 }),
+  // Shortened so the tall Enter's lower half owns 13.5..15.
+  key('ShiftRight', 'Shift', 12.25, 4, { w: 1.25 }),
 ]
 
 const BOTTOM_ROW_ANSI: LayoutKey[] = [
@@ -174,77 +203,72 @@ const BOTTOM_ROW_ANSI: LayoutKey[] = [
   key('ControlRight', 'Ctrl', 13.75, 5, { w: 1.25 }),
 ]
 
-const BOTTOM_ROW_ISO: LayoutKey[] = [
-  key('ControlLeft', 'Ctrl', 0, 5, { w: 1.25 }),
-  key('MetaLeft', 'Win', 1.25, 5, { w: 1.25, os: 'win' }),
-  key('AltLeft', 'Alt', 2.5, 5, { w: 1.25 }),
-  key('Space', 'Space', 3.75, 5, { w: 6.25 }),
-  key('AltRight', 'Alt', 10, 5, { w: 1.25 }),
-  key('MetaRight', 'Win', 11.25, 5, { w: 1.25, os: 'win' }),
-  key('ContextMenu', 'Menu', 12.5, 5, { w: 1.25 }),
-  key('ControlRight', 'Ctrl', 13.75, 5, { w: 1.25 }),
-]
+const BOTTOM_ROW_ISO: LayoutKey[] = BOTTOM_ROW_ANSI
 
-// ---------- function row (16 keys over 15u + 3u nav gap) ----------
+// ---------- function row ----------
+//
+// Esc, 1u gap, F1-F4, 0.5u gap, F5-F8, 0.5u gap, F9-F12 (ends at 15u, the
+// right edge of the main block), then PrtSc/ScrLk/Pause above the nav cluster.
 
 const FUNCTION_ROW: LayoutKey[] = [
   key('Escape', 'Esc', 0, 0),
-  // 12 F-keys at 1u on a 1.1u pitch, then PrtSc/ScrLk/Pause at 0.5u each.
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n, i) =>
-    key(`F${n}`, `F${n}`, 1.1 + i * 1.1, 0),
-  ),
-  key('PrintScreen', 'PrtSc', 14.3, 0, { w: 0.5, os: 'printscreen' }),
-  key('ScrollLock', 'ScrLk', 14.8, 0, { w: 0.5 }),
-  key('Pause', 'Pause', 15.3, 0, { w: 0.5 }),
+  // Three clusters of four, each 1u wide on a 1.05u pitch, with a real gap
+  // between clusters so no two function keys ever touch.
+  ...[1, 2, 3, 4].map((n) => key(`F${n}`, `F${n}`, 1.3 + (n - 1) * 1.05, 0)),
+  ...[5, 6, 7, 8].map((n) => key(`F${n}`, `F${n}`, 5.85 + (n - 5) * 1.05, 0)),
+  ...[9, 10, 11, 12].map((n) => key(`F${n}`, `F${n}`, 10.4 + (n - 9) * 1.05, 0)),
+  key('PrintScreen', 'PrtSc', NAV_X, 0, { os: 'printscreen' }),
+  key('ScrollLock', 'ScrLk', NAV_X + 1, 0),
+  key('Pause', 'Pause', NAV_X + 2, 0),
 ]
 
-// ---------- navigation cluster (3u) and numpad (4.5u) ----------
+// ---------- navigation cluster (3u) and numpad (4u) ----------
 
 const NAV_KEYS: LayoutKey[] = [
-  key('Insert', 'Ins', 15, 1.5),
-  key('Home', 'Home', 16, 1.5),
-  key('PageUp', 'PgUp', 17, 1.5),
-  key('Delete', 'Del', 15, 2.5),
-  key('End', 'End', 16, 2.5),
-  key('PageDown', 'PgDn', 17, 2.5),
-  key('ArrowUp', '↑', 16, 3.5),
-  key('ArrowLeft', '←', 15, 4.5),
-  key('ArrowDown', '↓', 16, 4.5),
-  key('ArrowRight', '→', 17, 4.5),
+  key('Insert', 'Ins', NAV_X, 1),
+  key('Home', 'Home', NAV_X + 1, 1),
+  key('PageUp', 'PgUp', NAV_X + 2, 1),
+  key('Delete', 'Del', NAV_X, 2),
+  key('End', 'End', NAV_X + 1, 2),
+  key('PageDown', 'PgDn', NAV_X + 2, 2),
+  key('ArrowUp', '↑', NAV_X + 1, 3),
+  key('ArrowLeft', '←', NAV_X, 4),
+  key('ArrowDown', '↓', NAV_X + 1, 4),
+  key('ArrowRight', '→', NAV_X + 2, 4),
 ]
 
 const NUMPAD_KEYS: LayoutKey[] = [
-  key('NumLock', 'Num', 18.5, 1.5),
-  key('NumpadDivide', '/', 19.5, 1.5),
-  key('NumpadMultiply', '*', 20.5, 1.5),
-  key('NumpadSubtract', '−', 21.5, 1.5),
-  key('Numpad7', '7', 18.5, 2.5),
-  key('Numpad8', '8', 19.5, 2.5),
-  key('Numpad9', '9', 20.5, 2.5),
-  key('NumpadAdd', '+', 21.5, 2.5, { h: 2 }),
-  key('Numpad4', '4', 18.5, 3.5),
-  key('Numpad5', '5', 19.5, 3.5),
-  key('Numpad6', '6', 20.5, 3.5),
-  key('Numpad1', '1', 18.5, 4.5),
-  key('Numpad2', '2', 19.5, 4.5),
-  key('Numpad3', '3', 20.5, 4.5),
-  key('NumpadEnter', 'Enter', 21.5, 4.5, { h: 2 }),
-  key('Numpad0', '0', 18.5, 5.5, { w: 2 }),
-  key('NumpadDecimal', '.', 20.5, 5.5),
+  key('NumLock', 'Num', NUM_X, 1),
+  key('NumpadDivide', '/', NUM_X + 1, 1),
+  key('NumpadMultiply', '*', NUM_X + 2, 1),
+  key('NumpadSubtract', '−', NUM_X + 3, 1),
+  key('Numpad7', '7', NUM_X, 2),
+  key('Numpad8', '8', NUM_X + 1, 2),
+  key('Numpad9', '9', NUM_X + 2, 2),
+  key('NumpadAdd', '+', NUM_X + 3, 2, { h: 2 }),
+  key('Numpad4', '4', NUM_X, 3),
+  key('Numpad5', '5', NUM_X + 1, 3),
+  key('Numpad6', '6', NUM_X + 2, 3),
+  key('Numpad1', '1', NUM_X, 4),
+  key('Numpad2', '2', NUM_X + 1, 4),
+  key('Numpad3', '3', NUM_X + 2, 4),
+  key('NumpadEnter', 'Ent', NUM_X + 3, 4, { h: 2 }),
+  key('Numpad0', '0', NUM_X, 5, { w: 2 }),
+  key('NumpadDecimal', '.', NUM_X + 2, 5),
 ]
 
 /** Navigation cluster for the 75% preset: the numpad columns, arrows only. */
 const NAV_KEYS_75: LayoutKey[] = [
-  key('Insert', 'Ins', 18.5, 1.5),
-  key('Home', 'Home', 19.5, 1.5),
-  key('PageUp', 'PgUp', 20.5, 1.5),
-  key('Delete', 'Del', 18.5, 2.5),
-  key('End', 'End', 19.5, 2.5),
-  key('PageDown', 'PgDn', 20.5, 2.5),
-  key('ArrowUp', '↑', 19.5, 3.5),
-  key('ArrowLeft', '←', 18.5, 4.5),
-  key('ArrowDown', '↓', 19.5, 4.5),
-  key('ArrowRight', '→', 20.5, 4.5),
+  key('Insert', 'Ins', NUM_X, 1),
+  key('Home', 'Home', NUM_X + 1, 1),
+  key('PageUp', 'PgUp', NUM_X + 2, 1),
+  key('Delete', 'Del', NUM_X, 2),
+  key('End', 'End', NUM_X + 1, 2),
+  key('PageDown', 'PgDn', NUM_X + 2, 2),
+  key('ArrowUp', '↑', NUM_X + 1, 3),
+  key('ArrowLeft', '←', NUM_X, 4),
+  key('ArrowDown', '↓', NUM_X + 1, 4),
+  key('ArrowRight', '→', NUM_X + 2, 4),
 ]
 
 const PRESET_LABELS: Record<LayoutPreset, string> = {
@@ -264,6 +288,13 @@ export function presetLabel(preset: LayoutPreset): string {
 }
 
 export const LAYOUT_PRESETS: LayoutPreset[] = ['full', 'tkl', '75', '60']
+
+/** Board width in units for a preset. */
+export function unitsFor(preset: LayoutPreset): number {
+  if (preset === '60') return 15
+  if (preset === '75' || preset === 'tkl') return NUM_X + 3
+  return FULL_UNITS
+}
 
 export function buildLayout(preset: LayoutPreset, physical: PhysicalLayout): KeyboardLayout {
   const iso = physical === 'iso'
@@ -292,14 +323,45 @@ export function buildLayout(preset: LayoutPreset, physical: PhysicalLayout): Key
     k.display === undefined && ISO_EXTRA_LABELS[k.code] ? { ...k, display: ISO_EXTRA_LABELS[k.code] } : k,
   )
   const scannable = keys.filter((k) => !k.os)
-  const units = preset === '60' ? 15 : preset === '75' ? 21.5 : 22.5
-  const finalRows = rows.map((r) => ({ ...r, keys: r.keys.map((k) => keys.find((x) => x.code === k.code) ?? k) }))
-  return { preset, physical, units, rows: finalRows, keys, scannable }
+  const finalRows = rows.map((r) => ({
+    ...r,
+    keys: r.keys.map((k) => keys.find((x) => x.code === k.code) ?? k),
+  }))
+  return {
+    preset,
+    physical,
+    units: unitsFor(preset),
+    unitHeight: BOARD_UNITS_H,
+    rows: finalRows,
+    keys,
+    scannable,
+  }
 }
 
 /** Distinct physical key count, for the "87 / 104" readout. */
 export function keyCount(preset: LayoutPreset, physical: PhysicalLayout): number {
   return buildLayout(preset, physical).scannable.length
+}
+
+/** Bounding box of a key, in units. */
+export function keyBox(k: LayoutKey): { x: number; y: number; w: number; h: number } {
+  return { x: k.x, y: k.y, w: k.w, h: k.h }
+}
+
+/** True when two keys' unit boxes intersect (used by the geometry test). */
+export function keysOverlap(a: LayoutKey, b: LayoutKey): boolean {
+  const ax2 = a.x + a.w
+  const ay2 = a.y + a.h
+  const bx2 = b.x + b.w
+  const by2 = b.y + b.h
+  return a.x < bx2 && b.x < ax2 && a.y < by2 && b.y < ay2
+}
+
+/** The rightmost edge any key reaches, in units. */
+export function extentUnits(layout: KeyboardLayout): number {
+  let max = 0
+  for (const k of layout.keys) max = Math.max(max, k.x + k.w)
+  return max
 }
 
 // ---------- live layout-map labels ----------

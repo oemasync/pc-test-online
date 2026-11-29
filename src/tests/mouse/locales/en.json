@@ -69,5 +69,13 @@
   "a11y": {
     "padLabel": "Mouse test pad. Buttons tested: {tested} of {total}.",
     "surfaceHint": "This test needs a pointer device. Keyboard users can Tab to the pad, but button and wheel checks require a mouse or trackpad."
-  }
+  },
+  "progressLabel": "Checks completed",
+  "checkButtons": "Buttons",
+  "checkBackForward": "Back/forward",
+  "checkWheel": "Wheel",
+  "checkPolling": "Polling",
+  "checkChatter": "Chatter",
+  "checkDrag": "Drag",
+  "skipHint": "If your mouse has no side buttons"
 }

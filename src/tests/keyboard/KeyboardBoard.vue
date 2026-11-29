@@ -15,6 +15,8 @@
       :style="keyStyle(k)"
       :data-testid="`key-${k.code}`"
       :data-code="k.code"
+      :data-w="k.w"
+      :title="fullLabel(k)"
     >
       <span
         v-if="stateClass(k).includes('is-tested')"
@@ -39,17 +41,25 @@ const props = defineProps<{
 
 const board = ref<HTMLElement | null>(null)
 
-/** 1u in px: the board scales to the container, clamped to sane bounds. */
+/**
+ * The board is an absolutely positioned grid in key units: 1u is
+ * containerWidth / layout.units, so each cap gets its true relative width and
+ * nothing is ever squeezed by a flow layout. `container-type: inline-size`
+ * lets the cap font size be expressed in cqw and scale with the board.
+ */
 const boardStyle = computed(() => ({
-  aspectRatio: `${props.layout.units} / 6.5`,
+  aspectRatio: `${props.layout.units} / ${props.layout.unitHeight}`,
+  '--kb-units': String(props.layout.units),
 }))
 
 function keyStyle(k: LayoutKey): Record<string, string> {
+  const u = props.layout.units
+  const h = props.layout.unitHeight
   return {
-    left: `${(k.x / props.layout.units) * 100}%`,
-    top: `${(k.y / 6.5) * 100}%`,
-    width: `calc(${(k.w / props.layout.units) * 100}% - var(--kb-gap))`,
-    height: `calc(${(k.h / 6.5) * 100}% - var(--kb-gap))`,
+    left: `calc(${(k.x / u) * 100}% + 1px)`,
+    top: `calc(${(k.y / h) * 100}% + 1px)`,
+    width: `calc(${(k.w / u) * 100}% - 2px)`,
+    height: `calc(${(k.h / h) * 100}% - 2px)`,
   }
 }
 
@@ -65,6 +75,11 @@ function legend(k: LayoutKey): string {
   return k.display ?? k.label
 }
 
+/** Hover/aria tooltip: the full name, useful where the cap shows a glyph. */
+function fullLabel(k: LayoutKey): string {
+  return k.display ?? k.label
+}
+
 function focusBoard(): void {
   board.value?.focus()
 }
@@ -74,12 +89,12 @@ defineExpose({ board })
 
 <style scoped>
 .kb {
-  --kb-gap: var(--sp-1);
   position: relative;
   width: 100%;
   max-width: 100%;
   outline: none;
   border-radius: var(--radius-md);
+  container-type: inline-size;
 }
 .kb:focus-visible {
   box-shadow: var(--focus-ring);
@@ -89,13 +104,14 @@ defineExpose({ board })
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--sp-1);
+  padding: 0;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-1);
   color: var(--color-text-2);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  /* 0.42u where 1u = 100cqw / units, clamped to stay legible and never overflow. */
+  font-size: clamp(9px, calc(42cqw / var(--kb-units)), 13px);
   line-height: 1.1;
   text-align: center;
   overflow: hidden;
@@ -103,14 +119,14 @@ defineExpose({ board })
     background var(--dur-1) var(--ease-out),
     color var(--dur-1) var(--ease-out),
     border-color var(--dur-1) var(--ease-out),
-    transform var(--dur-1) var(--ease-out),
     box-shadow var(--dur-1) var(--ease-out);
 }
 .kb__legend {
+  /* No ellipsis: the labels are chosen short enough to always fit. */
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
+  padding: 0 1px;
 }
 .kb__check {
   position: absolute;
@@ -133,13 +149,12 @@ defineExpose({ board })
   border-color: var(--color-accent-line);
   color: var(--color-accent-text);
 }
-/* Held: solid accent fill, on-accent text, pressed down. */
+/* Held: solid accent fill, on-accent text, glow. */
 .kb__key.is-pressed {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
   box-shadow: 0 0 0 4px var(--color-accent-soft);
-  transform: translateY(1px);
 }
 .kb__key.is-pressed .kb__check {
   color: var(--color-on-accent);
@@ -147,9 +162,6 @@ defineExpose({ board })
 @media (prefers-reduced-motion: reduce) {
   .kb__key {
     transition: none;
-  }
-  .kb__key.is-pressed {
-    transform: none;
   }
 }
 </style>
