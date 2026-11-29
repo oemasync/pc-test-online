@@ -1,8 +1,9 @@
 /**
  * Pure helpers for the webcam test module.
  *
- * These functions contain all non-trivial computation for the module. They have
- * no Vue or application-shell dependencies and operate only on plain data.
+ * Every non-trivial computation lives here: frame-rate estimation, luminance
+ * and sharpness statistics over a small RGBA buffer, frozen-frame detection and
+ * the pass/fail suggestion. No Vue or DOM dependencies.
  */
 
 export interface LuminanceStats {
@@ -13,10 +14,26 @@ export interface LuminanceStats {
   readonly sampleCount: number;
 }
 
+export interface SharpnessStats {
+  /** Variance of the Laplacian response, normalised to 0-100. */
+  readonly score: number;
+  /** Raw Laplacian variance before normalisation. */
+  readonly raw: number;
+}
+
 export interface CoveredLensOptions {
   readonly luminanceThreshold?: number;
   readonly varianceThreshold?: number;
 }
+
+export const BRIGHTNESS_TOO_DARK = 15;
+export const BRIGHTNESS_OVEREXPOSED = 90;
+/** Frames identical for longer than this are a frozen image. */
+export const FROZEN_FRAME_MS = 2000;
+/** Analysis runs at ~4 Hz on a 160x90 downscale. */
+export const ANALYSIS_WIDTH = 160;
+export const ANALYSIS_HEIGHT = 90;
+export const ANALYSIS_INTERVAL_MS = 250;
 
 const RED_WEIGHT = 0.2126;
 const GREEN_WEIGHT = 0.7152;
@@ -25,7 +42,9 @@ const DEFAULT_COVERED_LENS_LUMINANCE_THRESHOLD = 10;
 const DEFAULT_COVERED_LENS_VARIANCE_THRESHOLD = 100;
 const DEFAULT_STALL_TIMEOUT_MS = 1000;
 const DEFAULT_STATIC_EPSILON = 0.25;
-const DEFAULT_STATIC_FRAME_COUNT = 30;
+const DEFAULT_STATIC_FRAME_COUNT = 8;
+/** Laplacian variance that maps to a sharpness score of 100. */
+const SHARPNESS_REFERENCE_VARIANCE = 900;
 
 function luma(data: Uint8ClampedArray, offset: number): number {
   return (
@@ -72,13 +91,7 @@ export function luminanceStats(data: Uint8ClampedArray): LuminanceStats {
   const pixelCount = Math.floor(data.length / 4);
 
   if (pixelCount === 0) {
-    return {
-      mean: 0,
-      variance: 0,
-      min: 0,
-      max: 0,
-      sampleCount: 0,
-    };
+    return { mean: 0, variance: 0, min: 0, max: 0, sampleCount: 0 };
   }
 
   let count = 0;
@@ -88,8 +101,7 @@ export function luminanceStats(data: Uint8ClampedArray): LuminanceStats {
   let max = 0;
 
   for (let index = 0; index < pixelCount; index += 1) {
-    const offset = index * 4;
-    const luminance = luma(data, offset);
+    const luminance = luma(data, index * 4);
 
     count += 1;
     const delta = luminance - mean;
@@ -97,21 +109,65 @@ export function luminanceStats(data: Uint8ClampedArray): LuminanceStats {
     const deltaAfterMean = luminance - mean;
     squaredDeviationSum += delta * deltaAfterMean;
 
-    if (luminance < min) {
-      min = luminance;
-    }
-    if (luminance > max) {
-      max = luminance;
+    if (luminance < min) min = luminance;
+    if (luminance > max) max = luminance;
+  }
+
+  return { mean, variance: squaredDeviationSum / count, min, max, sampleCount: count };
+}
+
+/**
+ * Sharpness from the variance of a 4-neighbour Laplacian over the luminance
+ * plane, normalised to 0-100.
+ *
+ * `width`/`height` describe the buffer geometry; a 1-pixel border is skipped.
+ */
+export function sharpnessStats(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+): SharpnessStats {
+  if (width < 3 || height < 3) return { score: 0, raw: 0 };
+
+  let count = 0;
+  let sum = 0;
+  let squaredSum = 0;
+
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      const offset = (y * width + x) * 4;
+      const centre = luma(data, offset);
+      const up = luma(data, offset - width * 4);
+      const down = luma(data, offset + width * 4);
+      const left = luma(data, offset - 4);
+      const right = luma(data, offset + 4);
+      const laplacian = 4 * centre - up - down - left - right;
+      count += 1;
+      sum += laplacian;
+      squaredSum += laplacian * laplacian;
     }
   }
 
-  return {
-    mean,
-    variance: squaredDeviationSum / count,
-    min,
-    max,
-    sampleCount: count,
-  };
+  if (count === 0) return { score: 0, raw: 0 };
+  const mean = sum / count;
+  const variance = squaredSum / count - mean * mean;
+  const raw = Math.max(0, variance);
+  const score = Math.min(100, Math.max(0, (raw / SHARPNESS_REFERENCE_VARIANCE) * 100));
+  return { score, raw };
+}
+
+/** Brightness as a 0-100 percentage of the mean luma. */
+export function brightnessPercent(mean: number): number {
+  if (!Number.isFinite(mean)) return 0;
+  return Math.min(100, Math.max(0, (mean / 255) * 100));
+}
+
+export function isTooDark(mean: number): boolean {
+  return brightnessPercent(mean) < BRIGHTNESS_TOO_DARK;
+}
+
+export function isOverexposed(mean: number): boolean {
+  return brightnessPercent(mean) > BRIGHTNESS_OVEREXPOSED;
 }
 
 /**
@@ -123,13 +179,9 @@ export function isCoveredLens(
 ): boolean {
   const luminanceThreshold =
     options.luminanceThreshold ?? DEFAULT_COVERED_LENS_LUMINANCE_THRESHOLD;
-  const varianceThreshold =
-    options.varianceThreshold ?? DEFAULT_COVERED_LENS_VARIANCE_THRESHOLD;
+  const varianceThreshold = options.varianceThreshold ?? DEFAULT_COVERED_LENS_VARIANCE_THRESHOLD;
 
-  return (
-    stats.mean <= luminanceThreshold &&
-    stats.variance <= varianceThreshold
-  );
+  return stats.mean <= luminanceThreshold && stats.variance <= varianceThreshold;
 }
 
 /**
@@ -140,39 +192,27 @@ export function isFrameStalled(
   now: number,
   stallTimeoutMs: number = DEFAULT_STALL_TIMEOUT_MS,
 ): boolean {
-  if (timestamps.length === 0) {
-    return true;
-  }
-
+  if (timestamps.length === 0) return true;
   const last = timestamps[timestamps.length - 1] as number;
   return now - last > stallTimeoutMs;
 }
 
 /**
  * Mean absolute luminance difference between two RGBA buffers.
+ * Returns Infinity when the buffers describe different geometries.
  */
-export function frameDifference(
-  a: Uint8ClampedArray,
-  b: Uint8ClampedArray,
-): number {
+export function frameDifference(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
   const pixelCountA = Math.floor(a.length / 4);
   const pixelCountB = Math.floor(b.length / 4);
 
-  if (pixelCountA !== pixelCountB) {
-    return Number.POSITIVE_INFINITY;
-  }
-
-  if (pixelCountA === 0) {
-    return 0;
-  }
+  if (pixelCountA !== pixelCountB) return Number.POSITIVE_INFINITY;
+  if (pixelCountA === 0) return 0;
 
   let sum = 0;
-
   for (let index = 0; index < pixelCountA; index += 1) {
     const offset = index * 4;
     sum += Math.abs(luma(a, offset) - luma(b, offset));
   }
-
   return sum / pixelCountA;
 }
 
@@ -184,16 +224,104 @@ export function isStaticFrame(
   epsilon: number = DEFAULT_STATIC_EPSILON,
   requiredCount: number = DEFAULT_STATIC_FRAME_COUNT,
 ): boolean {
-  if (differences.length < requiredCount) {
-    return false;
-  }
+  if (differences.length < requiredCount) return false;
 
   for (let index = differences.length - requiredCount; index < differences.length; index += 1) {
     const difference = differences[index] as number;
-    if (difference > epsilon) {
-      return false;
-    }
+    if (difference > epsilon) return false;
   }
-
   return true;
+}
+
+export interface FreezeState {
+  /** Timestamp of the last frame that differed from the previous one. */
+  readonly changedAt: number;
+  readonly frozen: boolean;
+}
+
+export function createFreezeState(): FreezeState {
+  return { changedAt: 0, frozen: false };
+}
+
+/**
+ * Frozen-frame reducer: a frame counts as frozen once every difference stays
+ * below `epsilon` for longer than `timeoutMs`.
+ */
+export function freezeReducer(
+  state: FreezeState,
+  difference: number | null,
+  now: number,
+  epsilon: number = DEFAULT_STATIC_EPSILON,
+  timeoutMs: number = FROZEN_FRAME_MS,
+): FreezeState {
+  if (difference === null) return { changedAt: now, frozen: false };
+  if (difference > epsilon) return { changedAt: now, frozen: false };
+  const frozen = now - state.changedAt > timeoutMs;
+  return { changedAt: state.changedAt, frozen };
+}
+
+export interface ResolutionRequest {
+  readonly label: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+export const RESOLUTION_PRESETS: readonly ResolutionRequest[] = [
+  { label: 'Auto', width: 0, height: 0 },
+  { label: '720p', width: 1280, height: 720 },
+  { label: '1080p', width: 1920, height: 1080 },
+  { label: '4K', width: 3840, height: 2160 },
+];
+
+export function resolutionIdeal(preset: ResolutionRequest): MediaTrackConstraints {
+  if (preset.width === 0 || preset.height === 0) return { width: undefined, height: undefined };
+  return {
+    width: { ideal: preset.width },
+    height: { ideal: preset.height },
+  };
+}
+
+export type Verdict = 'pass' | 'fail';
+
+export interface WebcamVerdict {
+  readonly verdict: Verdict;
+  /** i18n key under `tests.webcam.suggest.*`. */
+  readonly reasonKey: string;
+}
+
+/**
+ * Turn the collected evidence into a suggestion, or null when there is not
+ * enough of it yet.
+ */
+export function evaluateWebcamVerdict(input: {
+  readonly width: number;
+  readonly height: number;
+  readonly measuredFps: number;
+  readonly frozen: boolean;
+  readonly brightness: number;
+}): WebcamVerdict | null {
+  if (input.width <= 0 || input.height <= 0) return null;
+  if (input.measuredFps < 15) {
+    return input.measuredFps > 0
+      ? { verdict: 'fail', reasonKey: 'tests.webcam.suggest.lowFps' }
+      : null;
+  }
+  if (input.frozen) return { verdict: 'fail', reasonKey: 'tests.webcam.suggest.frozen' };
+  if (input.brightness < BRIGHTNESS_TOO_DARK) {
+    return { verdict: 'fail', reasonKey: 'tests.webcam.suggest.tooDark' };
+  }
+  return { verdict: 'pass', reasonKey: 'tests.webcam.suggest.works' };
+}
+
+/** `1280×720 · 30 fps` — the live badge line. */
+export function formatLiveBadge(width: number, height: number, fps: number): string {
+  if (width <= 0 || height <= 0) return '—';
+  const rate = Number.isFinite(fps) && fps > 0 ? String(Math.round(fps)) : '—';
+  return `${width}×${height} · ${rate} fps`;
+}
+
+/** `pc-test-webcam-<time>.png` */
+export function snapshotFilename(date: Date = new Date()): string {
+  const iso = date.toISOString().replace(/[:.]/g, '-');
+  return `pc-test-webcam-${iso}.png`;
 }

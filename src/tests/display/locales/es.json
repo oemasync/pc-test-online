@@ -1,58 +1,112 @@
 {
   "title": "Prueba de pantalla",
-  "description": "Comprueba píxeles muertos, uniformidad, degradados, nitidez, tasa de refresco y capacidad HDR.",
-  "instructions": "Ejecuta cada panel, marca cualquier defecto y luego aprueba o falla.",
-  "pixelCycle": {
-    "title": "Ciclo de píxeles muertos / atascados",
-    "startFullscreen": "Iniciar ciclo a pantalla completa",
-    "exitHint": "Pulsa Esc para salir. Las flechas o Espacio cambian de color; clic avanza.",
-    "currentColor": "Color actual",
-    "markDefect": "Marcar defecto en este color",
-    "defects": "Colores con defectos marcados",
-    "fullscreenUnavailable": "La pantalla completa no está disponible en este navegador",
-    "photosensitivityWarning": "Advertencia de fotosensibilidad: esta prueba cambia rápidamente colores a pantalla completa y puede provocar convulsiones. No la ejecutes si eres fotosensible."
-  },
-  "gradient": {
-    "title": "Bandeado de degradados",
-    "description": "Busca saltos visibles en los degradados.",
-    "markBanding": "Bandeado visible"
+  "description": "Comprueba pixeles muertos, uniformidad, degradados, nitidez, tasa de refresco y color.",
+  "warningTitle": "Advertencia de fotosensibilidad",
+  "warning": "Esta prueba muestra destellos y cambios de color a pantalla completa. Si eres fotosensible, saltatela.",
+  "ackWarning": "Entiendo, continuar",
+  "subtabsLabel": "Subpruebas de pantalla",
+  "previewLabel": "Vista previa",
+  "sessionTitle": "Esta sesion",
+  "asideNote": "Ejecuta las pruebas a pantalla completa en una habitacion oscura y mira la pantalla a un brazo de distancia.",
+  "notMeasured": "Sin medir",
+  "noDefects": "Sin defectos",
+  "defectCount": "{count} defectos",
+  "deadPixels": {
+    "title": "Pixeles muertos",
+    "hint": "Avanza por cada color solido a pantalla completa y marca los que queden encendidos o apagados.",
+    "marked": "Colores marcados",
+    "black": "Negro",
+    "white": "Blanco",
+    "red": "Rojo",
+    "green": "Verde",
+    "blue": "Azul",
+    "gray50": "Gris 50%",
+    "cyan": "Cian",
+    "magenta": "Magenta",
+    "yellow": "Amarillo"
   },
   "uniformity": {
-    "title": "Fuga de retroiluminación / uniformidad",
-    "description": "Observa la pantalla negra en una habitación oscura.",
-    "startFullscreen": "Mostrar pantalla negra a pantalla completa",
-    "markBleed": "Fuga o brillo visible",
-    "fullscreenUnavailable": "La pantalla completa no está disponible en este navegador"
+    "title": "Uniformidad",
+    "hint": "Busca fuga de retroiluminacion y brillo desigual en el panel.",
+    "grid": "Cuadricula de 3x3",
+    "marked": "Pantallas marcadas",
+    "black": "Negro",
+    "darkGray10": "Gris oscuro 10%",
+    "midGray50": "Gris medio 50%"
+  },
+  "gradient": {
+    "title": "Degradados",
+    "hint": "Los degradados suaves muestran el bandeado; el escalonado muestra como se ven 32 bandas.",
+    "markBanding": "Bandeado visible",
+    "marked": "Bandeado marcado",
+    "grayscale": "Escala de grises",
+    "red": "Degradado rojo",
+    "green": "Degradado verde",
+    "blue": "Degradado azul",
+    "stepped32": "32 pasos"
   },
   "sharpness": {
-    "title": "Nitidez de patrones finos",
-    "description": "Tablero y líneas de 1 px escalados a la relación de píxeles del dispositivo.",
-    "markDefect": "Defecto de nitidez visible"
+    "title": "Nitidez",
+    "hint": "Los patrones finos de 1 px y el texto pequeno muestran el escalado y el desenfoque.",
+    "markDefect": "Defecto de nitidez visible",
+    "checkerboard": "Tablero de 1 px",
+    "lines": "Lineas de 1 px",
+    "text": "Texto 10-16 px"
   },
   "refresh": {
     "title": "Tasa de refresco",
-    "start": "Medir tasa de refresco",
-    "stop": "Detener",
-    "focusHint": "Mantén esta pestaña enfocada en la pantalla que pruebas.",
-    "estimatedHz": "Tasa estimada",
-    "nearestStandard": "Tasa estándar más cercana",
-    "medianInterval": "Intervalo medio de fotograma",
+    "start": "Medir 5 s",
+    "measuring": "Midiendo...",
+    "focusHint": "Manten esta pestana visible durante los 5 s de medicion.",
+    "rate": "Tasa de refresco",
+    "nearest": "Mas cercana",
+    "jitter": "Variacion",
+    "dropped": "Perdidos",
     "samples": "Muestras",
-    "rejected": "Valores atípicos rechazados",
-    "jitter": "Variación de ritmo de fotogramas",
-    "resultAnnouncement": "Tasa medida {hz} Hz, estándar más cercano {std} Hz."
+    "frameTime": "Tiempo por fotograma",
+    "motionHidden": "Prueba de movimiento oculta porque el movimiento reducido esta activado.",
+    "announcement": "Medido {hz} Hz, estandar mas cercano {std} Hz.",
+    "notMeasured": "Sin medir"
+  },
+  "colour": {
+    "title": "Color y HDR",
+    "hdrHigh": "HDR alto",
+    "hdrStandard": "Rango dinamico estandar",
+    "prefersContrast": "Mas contraste",
+    "invertedColors": "Colores invertidos",
+    "p3": "Display P3",
+    "p3Swatch": "Rojo P3",
+    "srgbSwatch": "Rojo sRGB",
+    "explain": "En una pantalla sRGB ambos cuadros se ven iguales; solo un panel P3 muestra el rojo P3 mas saturado."
   },
   "capability": {
-    "title": "Capacidad HDR / gama",
-    "dynamicRange": "Rango dinámico",
-    "colorGamut": "Gama de color",
-    "standard": "Estándar",
-    "high": "Alta",
+    "standard": "Estandar",
+    "high": "Alto",
     "srgb": "sRGB",
     "p3": "Display P3",
     "rec2020": "Rec. 2020"
   },
-  "defectsFound": "Defectos encontrados",
-  "devicePixelRatio": "Relación de píxeles del dispositivo",
-  "fullscreenSupported": "Pantalla completa admitida"
+  "runner": {
+    "step": "avanzar",
+    "mark": "marcar",
+    "exit": "salir",
+    "defects": "Defectos",
+    "unavailable": "La pantalla completa no esta disponible en este navegador; la vista previa de abajo sigue funcionando.",
+    "start": "Iniciar prueba a pantalla completa",
+    "screens": "Pantallas"
+  },
+  "suggestDefects": "{count} defectos marcados en el panel",
+  "suggestClean": "Sin defectos a {hz} Hz",
+  "metrics": {
+    "refreshHz": "Tasa de refresco",
+    "nearestRefresh": "Estandar mas cercana",
+    "frameJitterMs": "Variacion de fotograma",
+    "droppedFrames": "Fotogramas perdidos",
+    "deadPixelDefects": "Defectos de pixel muerto",
+    "uniformityDefects": "Defectos de uniformidad",
+    "bandingVisible": "Bandeado",
+    "hdr": "HDR",
+    "gamut": "Gama",
+    "resolution": "Resolucion"
+  }
 }

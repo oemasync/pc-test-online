@@ -55,7 +55,7 @@ const props = withDefaults(
     values: number[]
     width?: number
     height?: number
-    tone?: 'default' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'data-2' | 'data-3'
+    tone?: 'default' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'data-1' | 'data-2' | 'data-3'
     fill?: boolean
     min?: number
     max?: number
@@ -81,6 +81,7 @@ const toneColor = {
   warning: 'var(--color-warning)',
   danger: 'var(--color-danger)',
   info: 'var(--color-info)',
+  'data-1': 'var(--color-data-1)',
   'data-2': 'var(--color-data-2)',
   'data-3': 'var(--color-data-3)',
 }
