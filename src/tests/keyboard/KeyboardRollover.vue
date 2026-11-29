@@ -23,7 +23,9 @@
             :key="code"
             class="kb-roll__kbd"
             :class="{ 'is-held': held.has(code) }"
-          >{{ keyLabel(code) }}</KitKbd>
+          >
+            {{ keyLabel(code) }}
+          </KitKbd>
         </div>
       </li>
     </ul>

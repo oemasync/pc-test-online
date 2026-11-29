@@ -32,7 +32,7 @@
               :layout="layout"
               :pressed="state.pressed"
               :tested="state.tested"
-              :aria-label="t('tests.keyboard.a11y.keyboardLabel', { tested: m.tested, total: m.total })"
+              :label="boardAriaLabel"
             />
             <KeyboardRollover
               v-else
@@ -127,7 +127,6 @@ import {
   type PhysicalLayout,
 } from './layout'
 import {
-  chatterSuspect,
   clearEvents,
   computeMetrics,
   createKeyboardState,
@@ -179,6 +178,10 @@ const combos = ROLLOVER_COMBOS
 const rollBest = ref({ held: 0, total: 0 })
 
 const extraCodes = computed(() => Array.from(state.value.extra).sort())
+
+const boardAriaLabel = computed(() =>
+  t('tests.keyboard.a11y.keyboardLabel', { tested: m.value.tested, total: m.value.total }),
+)
 
 const tabs = computed(() => [
   { value: 'keys', label: t('tests.keyboard.tabs.keys') },
@@ -232,13 +235,13 @@ const metrics = computed<Metric[]>(() => {
       labelKey: 'tests.keyboard.metrics.fastestRepeatMs',
       value: mm.fastestRepeatMs === null ? null : Math.round(mm.fastestRepeatMs),
       unit: 'ms',
-      tone: mm.fastestRepeatMs === null ? 'default' : mm.chatter ? 'danger' : 'success',
+      tone: mm.fastestRepeatMs === null ? 'neutral' : mm.chatter ? 'danger' : 'success',
     },
     {
       key: 'chatter',
       labelKey: 'tests.keyboard.metrics.chatter',
       value: mm.chatter,
-      tone: mm.chatter ? 'danger' : mm.tested > 0 ? 'success' : 'default',
+      tone: mm.chatter ? 'danger' : mm.tested > 0 ? 'success' : 'neutral',
     },
   ]
 })

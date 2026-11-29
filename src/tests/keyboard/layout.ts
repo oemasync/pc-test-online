@@ -319,10 +319,11 @@ interface NavigatorWithKeyboard {
  */
 export async function readLayoutMap(): Promise<Record<string, string>> {
   const nav = typeof navigator !== 'undefined' ? (navigator as NavigatorWithKeyboard) : undefined
-  const getLayoutMap = nav?.keyboard?.getLayoutMap
-  if (typeof getLayoutMap !== 'function') return {}
+  const keyboard = nav?.keyboard
+  const getLayoutMap = keyboard?.getLayoutMap
+  if (!keyboard || typeof getLayoutMap !== 'function') return {}
   try {
-    const map = await getLayoutMap.call(nav.keyboard)
+    const map = await getLayoutMap.call(keyboard)
     const out: Record<string, string> = {}
     for (const k of ALL_KNOWN_CODES) {
       const label = map.get(k)

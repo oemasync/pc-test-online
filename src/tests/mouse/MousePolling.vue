@@ -26,21 +26,27 @@
             <dd
               class="mtr__num"
               data-testid="nearest-rate"
-            >{{ nearestRate === null ? '—' : nearestRate }}</dd>
+            >
+              {{ nearestRate === null ? '—' : nearestRate }}
+            </dd>
           </div>
           <div class="mtr__stat">
             <dt>{{ t('tests.mouse.samples') }}</dt>
             <dd
               class="mtr__num"
               data-testid="polling-samples"
-            >{{ samples }}</dd>
+            >
+              {{ samples }}
+            </dd>
           </div>
           <div class="mtr__stat">
             <dt>{{ t('tests.mouse.median') }}</dt>
             <dd
               class="mtr__num"
               data-testid="polling-rate"
-            >{{ medianText }}</dd>
+            >
+              {{ medianText }}
+            </dd>
           </div>
         </dl>
       </div>

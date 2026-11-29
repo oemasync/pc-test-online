@@ -157,20 +157,17 @@ import {
   computeMouseMetrics,
   createClickTimeline,
   createDragState,
-  deltaModeLabel,
   DOUBLE_CLICK_MAX_MS,
   endDrag,
-  moveDrag,
   pushClick,
   pushSample,
   wheelDirection,
   type ClickRecord,
   type PollingWindow,
-  type WheelRecord,
 } from './logic'
 
 const id = 'mouse'
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 type TabId = 'buttons' | 'polling' | 'chatter' | 'drag'
 const tab = ref<TabId>('buttons')
@@ -232,9 +229,9 @@ const metrics = computed<Metric[]>(() => {
     dragOk: drag.value.completed,
   })
   const buttonsTone =
-    mm.buttonsTested >= mm.buttonsTotal ? 'success' : mm.buttonsTested > 0 ? 'warning' : 'default'
+    mm.buttonsTested >= mm.buttonsTotal ? 'success' : mm.buttonsTested > 0 ? 'warning' : 'neutral'
   const wheelTone =
-    mm.wheelDirections >= mm.wheelTotal ? 'success' : mm.wheelDirections > 0 ? 'warning' : 'default'
+    mm.wheelDirections >= mm.wheelTotal ? 'success' : mm.wheelDirections > 0 ? 'warning' : 'neutral'
   return [
     {
       key: 'buttonsTested',
@@ -264,7 +261,7 @@ const metrics = computed<Metric[]>(() => {
       key: 'chatterEvents',
       labelKey: 'tests.mouse.metrics.chatterEvents',
       value: mm.chatterCount,
-      tone: mm.chatterCount > 0 ? 'danger' : mm.buttonsTested > 0 ? 'success' : 'default',
+      tone: mm.chatterCount > 0 ? 'danger' : mm.buttonsTested > 0 ? 'success' : 'neutral',
     },
     {
       key: 'minClickIntervalMs',
@@ -276,7 +273,7 @@ const metrics = computed<Metric[]>(() => {
       key: 'dragOk',
       labelKey: 'tests.mouse.metrics.dragOk',
       value: mm.dragOk ? t('tests.mouse.yes') : t('tests.mouse.no'),
-      tone: mm.dragOk ? 'success' : 'default',
+      tone: mm.dragOk ? 'success' : 'neutral',
     },
   ]
 })

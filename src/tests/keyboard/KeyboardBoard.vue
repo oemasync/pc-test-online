@@ -3,7 +3,7 @@
     ref="board"
     class="kb"
     role="img"
-    :aria-label="ariaLabel"
+    :aria-label="label"
     :style="boardStyle"
     @pointerdown.self="focusBoard"
   >
@@ -34,7 +34,7 @@ const props = defineProps<{
   layout: KeyboardLayout
   pressed: ReadonlySet<string>
   tested: ReadonlySet<string>
-  ariaLabel: string
+  label: string
 }>()
 
 const board = ref<HTMLElement | null>(null)
