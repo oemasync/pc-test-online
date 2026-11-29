@@ -40,7 +40,7 @@
         class="mpad__btn"
         :class="buttonClass(b.id)"
         :d="b.d"
-              />
+      />
       <!-- wheel -->
       <rect
         class="mpad__wheel"

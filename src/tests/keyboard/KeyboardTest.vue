@@ -21,30 +21,32 @@
         @keydown="onKeyDown"
         @keyup="onKeyUp"
       >
-        <KitTabs
-          v-model="tab"
-          :tabs="tabs"
-          :label="t('tests.keyboard.title')"
-        >
-          <template #panel="{ active }">
-            <KeyboardBoard
-              v-if="active === 'keys'"
-              :layout="layout"
-              :pressed="state.pressed"
-              :tested="state.tested"
-              :label="boardAriaLabel"
-            />
-            <KeyboardRollover
-              v-else
-              :combos="combos"
-              :held="state.pressed"
-              :key-label="keyLabel"
-              :best-held="rollBest.held"
-              :best-total="rollBest.total"
-              :has-result="rollBest.total > 0"
-            />
-          </template>
-        </KitTabs>
+        <div class="mod-tabs">
+          <KitTabs
+            v-model="tab"
+            :tabs="tabs"
+            :label="t('tests.keyboard.title')"
+          >
+            <template #panel="{ active }">
+              <KeyboardBoard
+                v-if="active === 'keys'"
+                :layout="layout"
+                :pressed="state.pressed"
+                :tested="state.tested"
+                :label="boardAriaLabel"
+              />
+              <KeyboardRollover
+                v-else
+                :combos="combos"
+                :held="state.pressed"
+                :key-label="keyLabel"
+                :best-held="rollBest.held"
+                :best-total="rollBest.total"
+                :has-result="rollBest.total > 0"
+              />
+            </template>
+          </KitTabs>
+        </div>
       </div>
     </template>
 
@@ -397,6 +399,16 @@ void keyCount
 </script>
 
 <style scoped>
+.mod-tabs {
+  /* KitTabs' list is fit-content; let it shrink and scroll instead of
+     pushing the page wider than the viewport on a phone. */
+  min-width: 0;
+  max-width: 100%;
+}
+.mod-tabs > * {
+  min-width: 0;
+  max-width: 100%;
+}
 .kb-test {
   outline: none;
   border-radius: var(--radius-md);

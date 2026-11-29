@@ -40,11 +40,13 @@
     </template>
 
     <template #controls>
-      <KitTabs
-        v-model="tab"
-        :tabs="tabs"
-        :label="t('tests.mouse.title')"
-      />
+      <div class="mod-tabs">
+        <KitTabs
+          v-model="tab"
+          :tabs="tabs"
+          :label="t('tests.mouse.title')"
+        />
+      </div>
       <div class="mouse-test__actions">
         <KitButton
           v-if="tab === 'buttons' && presentButtons < 5"
@@ -513,6 +515,16 @@ onUnmounted(() => {
   width: 120px;
   height: 120px;
   border-radius: var(--radius-md);
+}
+.mod-tabs {
+  /* KitTabs' list is fit-content; let it shrink and scroll instead of
+     pushing the page wider than the viewport on a phone. */
+  min-width: 0;
+  max-width: 100%;
+}
+.mod-tabs > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .mouse-test__actions {
   display: flex;
