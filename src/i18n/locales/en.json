@@ -25,7 +25,9 @@
     "confirm": "Confirm",
     "failNote": "Failure note",
     "cancel": "Cancel",
-    "retry": "Retest"
+    "retry": "Retest",
+    "accept": "Accept",
+    "copy": "Copy"
   },
   "status": {
     "pending": "Not started",
@@ -54,7 +56,7 @@
     "duration": "Duration"
   },
   "notFound": {
-    "title": "404",
+    "title": "This page doesn't exist",
     "message": "Page not found."
   },
   "mediaErrors": {
@@ -99,7 +101,7 @@
       "available": "Ready",
       "needs-permission": "Needs permission",
       "denied": "Permission blocked",
-      "unsupported": "Not supported by this browser",
+      "unsupported": "Not supported in this browser",
       "insecure-context": "Needs a secure (HTTPS) connection",
       "not-detected": "No device detected"
     },
@@ -119,6 +121,82 @@
     "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run"
   },
   "report": {
-    "title": "Report"
+    "eyebrow": "Report",
+    "title": "Your PC health report",
+    "viewReport": "View report",
+    "download": "Download report",
+    "share": "Share link",
+    "exportJson": "Export JSON",
+    "print": "Print",
+    "saveHistory": "Save to history",
+    "openTest": "Open test",
+    "notRun": "Not run yet",
+    "compare": "Compared with last time",
+    "history": "History",
+    "clearHistory": "Clear history",
+    "noHistory": "No saved sessions.",
+    "linkCopied": "Link copied",
+    "saved": "Saved to history",
+    "sharedBanner": "You are viewing a shared report",
+    "sharedInvalid": "This link is invalid or incomplete.",
+    "runOwn": "Run your own check"
+  },
+  "categories": {
+    "input": "Input",
+    "av": "Audio & video",
+    "display": "Display",
+    "system": "System",
+    "performance": "Performance"
+  },
+  "home": {
+    "eyebrow": "Free · Private · No install",
+    "title": "Test every part of your PC in minutes.",
+    "lead": "Keyboard, mouse, camera, microphone, speakers, display, controllers and more — checked right in your browser. Nothing is uploaded.",
+    "startFull": "Start full check",
+    "chooseTest": "Choose a test",
+    "startOver": "Start over",
+    "continue": "Continue check ({done}/{total})",
+    "deviceSection": "Your device",
+    "allTests": "All tests",
+    "filter": "Filter",
+    "filterAll": "All",
+    "trust": {
+      "device": "Runs 100% on your device",
+      "offline": "Works offline once loaded",
+      "noAccount": "No account, no install"
+    },
+    "device": {
+      "browser": "Browser",
+      "os": "OS",
+      "screen": "Screen",
+      "cores": "CPU threads",
+      "memory": "Memory",
+      "touch": "Touch points",
+      "notReported": "Not reported"
+    },
+    "footer": {
+      "tagline": "Made for checking hardware, not collecting data.",
+      "privacy": "Privacy: everything runs in your browser; nothing is uploaded."
+    },
+    "startOverConfirmTitle": "Start over?",
+    "startOverConfirmBody": "This clears your current results.",
+    "goHome": "Go to all tests"
+  },
+  "test": {
+    "eyebrow": "{category} · Test {current} of {total}",
+    "backToAll": "Back to all tests"
+  },
+  "guided": {
+    "step": "Guided check · Step {current} of {total}",
+    "stop": "Stop guided check"
+  },
+  "toast": {
+    "passed": "{name} marked as passed",
+    "failed": "{name} marked as failed",
+    "skipped": "{name} skipped",
+    "accepted": "Suggestion applied"
+  },
+  "deviceSelect": {
+    "label": "Device"
   }
 }

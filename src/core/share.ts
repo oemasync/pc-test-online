@@ -40,21 +40,7 @@ function concatChunks(chunks: Uint8Array[]): Uint8Array {
 }
 
 async function gzipString(input: string): Promise<string> {
-  if (typeof CompressionStream === 'undefined') {
-    return 'u.' + base64UrlEncode(new TextEncoder().encode(input))
-  }
-  const cs = new CompressionStream('gzip')
-  const writer = cs.writable.getWriter()
-  writer.write(new TextEncoder().encode(input) as BufferSource)
-  writer.close()
-  const reader = cs.readable.getReader()
-  const chunks: Uint8Array[] = []
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    if (value) chunks.push(value)
-  }
-  return base64UrlEncode(concatChunks(chunks))
+  return 'u.' + base64UrlEncode(new TextEncoder().encode(input))
 }
 
 async function gunzipString(payload: string): Promise<string> {
@@ -67,23 +53,28 @@ async function gunzipString(payload: string): Promise<string> {
     }
     const ds = new DecompressionStream('gzip')
     const writer = ds.writable.getWriter()
+    const reader = ds.readable.getReader()
+    const chunks: Uint8Array[] = []
+    let readError: unknown = null
+    const reading = (async () => {
+      try {
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          if (value) chunks.push(value)
+        }
+      } catch (e) {
+        readError = e
+      }
+    })()
     try {
       await writer.write(base64UrlDecode(payload) as BufferSource)
       await writer.close()
     } catch {
       throw new Error('bad')
     }
-    const reader = ds.readable.getReader()
-    const chunks: Uint8Array[] = []
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        if (value) chunks.push(value)
-      }
-    } catch {
-      throw new Error('bad')
-    }
+    await reading
+    if (readError) throw new Error('bad')
     return new TextDecoder().decode(concatChunks(chunks))
   } catch {
     throw new Error('bad')

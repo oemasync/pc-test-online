@@ -25,7 +25,9 @@
     "confirm": "Confirmar",
     "failNote": "Nota de fallo",
     "cancel": "Cancelar",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "accept": "Aceptar",
+    "copy": "Copiar"
   },
   "status": {
     "pending": "Sin empezar",
@@ -54,7 +56,7 @@
     "duration": "Duración"
   },
   "notFound": {
-    "title": "404",
+    "title": "Esta página no existe",
     "message": "Página no encontrada."
   },
   "mediaErrors": {
@@ -119,6 +121,82 @@
     "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar"
   },
   "report": {
-    "title": "Informe"
+    "eyebrow": "Informe",
+    "title": "Informe de salud de tu PC",
+    "viewReport": "Ver informe",
+    "download": "Descargar informe",
+    "share": "Compartir enlace",
+    "exportJson": "Exportar JSON",
+    "print": "Imprimir",
+    "saveHistory": "Guardar en historial",
+    "openTest": "Abrir prueba",
+    "notRun": "Sin ejecutar",
+    "compare": "Comparado con la última vez",
+    "history": "Historial",
+    "clearHistory": "Borrar historial",
+    "noHistory": "Sin sesiones guardadas.",
+    "linkCopied": "Enlace copiado",
+    "saved": "Guardado en el historial",
+    "sharedBanner": "Estás viendo un informe compartido",
+    "sharedInvalid": "Este enlace no es válido o está incompleto.",
+    "runOwn": "Ejecutar tu propia revisión"
+  },
+  "categories": {
+    "input": "Entrada",
+    "av": "Audio y video",
+    "display": "Pantalla",
+    "system": "Sistema",
+    "performance": "Rendimiento"
+  },
+  "home": {
+    "eyebrow": "Gratis · Privado · Sin instalación",
+    "title": "Prueba cada parte de tu PC en minutos.",
+    "lead": "Teclado, ratón, cámara, micrófono, altavoces, pantalla, mandos y más — verificados directamente en tu navegador. Nada se sube.",
+    "startFull": "Iniciar revisión completa",
+    "chooseTest": "Elegir una prueba",
+    "startOver": "Empezar de nuevo",
+    "continue": "Continuar revisión ({done}/{total})",
+    "deviceSection": "Tu dispositivo",
+    "allTests": "Todas las pruebas",
+    "filter": "Filtro",
+    "filterAll": "Todas",
+    "trust": {
+      "device": "Funciona 100% en tu dispositivo",
+      "offline": "Funciona sin conexión una vez cargado",
+      "noAccount": "Sin cuenta, sin instalación"
+    },
+    "device": {
+      "browser": "Navegador",
+      "os": "SO",
+      "screen": "Pantalla",
+      "cores": "Hilos de CPU",
+      "memory": "Memoria",
+      "touch": "Puntos táctiles",
+      "notReported": "No informado"
+    },
+    "footer": {
+      "tagline": "Hecho para comprobar hardware, no para recoger datos.",
+      "privacy": "Privacidad: todo se ejecuta en tu navegador; nada se sube."
+    },
+    "startOverConfirmTitle": "¿Empezar de nuevo?",
+    "startOverConfirmBody": "Esto borra tus resultados actuales.",
+    "goHome": "Ir a todas las pruebas"
+  },
+  "test": {
+    "eyebrow": "{category} · Prueba {current} de {total}",
+    "backToAll": "Volver a todas las pruebas"
+  },
+  "guided": {
+    "step": "Revisión guiada · Paso {current} de {total}",
+    "stop": "Detener revisión guiada"
+  },
+  "toast": {
+    "passed": "{name} marcado como aprobado",
+    "failed": "{name} marcado como fallido",
+    "skipped": "{name} omitido",
+    "accepted": "Sugerencia aplicada"
+  },
+  "deviceSelect": {
+    "label": "Dispositivo"
   }
 }
