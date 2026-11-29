@@ -27,7 +27,10 @@ import { useI18n } from 'vue-i18n'
 import FullscreenRunner from './FullscreenRunner.vue'
 import { DISPLAY_COLORS } from './logic'
 
-const emit = defineEmits<{ (e: 'update:defects', count: number): void }>()
+const emit = defineEmits<{
+    (e: 'start'): void
+    (e: 'update:defects', count: number): void
+}>()
 
 const { t } = useI18n()
 const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)

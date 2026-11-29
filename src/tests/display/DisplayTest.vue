@@ -243,9 +243,7 @@ const fullscreenSupported = ref(typeof document.documentElement.requestFullscree
 const resolution = computed(() =>
     `${screenSize.value.width}×${screenSize.value.height} @${dpr.value}x`,
 )
-const nearestText = computed(() =>
-    refresh.value ? `${refresh.value.nearestStandardHz} Hz` : '—',
-)
+
 const refreshChip = computed(() =>
     refresh.value
         ? `${formatRefresh(refresh.value.estimatedHz)} Hz · ${refresh.value.nearestStandardHz} Hz`
@@ -267,15 +265,6 @@ const canPass = computed(
     () => totalDefects.value === 0 && refresh.value !== null && capability.value !== null,
 )
 
-const progressCount = computed(() => {
-    let n = 0
-    if (deadDefects.value > 0 || viewedDead.value) n += 1
-    if (uniformityDefects.value > 0 || viewedUniformity.value) n += 1
-    if (banding.value || viewedGradients.value) n += 1
-    if (refresh.value) n += 1
-    if (capability.value) n += 1
-    return `${n} / 5`
-})
 const viewedDead = ref(false)
 const viewedUniformity = ref(false)
 const viewedGradients = ref(false)

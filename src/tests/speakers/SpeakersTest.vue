@@ -483,6 +483,7 @@
           {{ t('tests.speakers.asideNote') }}
         </p>
       </div>
+    </template>
   </TestLayout>
 </template>
 
@@ -1597,7 +1598,7 @@ onUnmounted(() => {
 
 .aside__note {
     font-size: var(--fs-xs);
-    color: var(--color-text-4);
+    color: var(--color-text-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

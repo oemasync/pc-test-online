@@ -22,9 +22,9 @@ test('speakers module', async ({ page }) => {
 
     // Channels: each speaker plays its own channel and reports it live.
     await page.getByTestId('play-left').click();
-    await expect(page.getByTestId('channel-playing')).toHaveText('left');
+    await expect(page.getByTestId('channel-playing')).toHaveText('Playing left');
     await page.getByTestId('play-right').click();
-    await expect(page.getByTestId('channel-playing')).toHaveText('right');
+    await expect(page.getByTestId('channel-playing')).toHaveText('Playing right');
 
     await page.getByTestId('heard-left').click();
     await page.getByTestId('heard-right').click();

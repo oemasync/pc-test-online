@@ -52,6 +52,17 @@ test('display module', async ({ page }) => {
     await expect(page.getByTestId('photosensitivity-warning')).toBeVisible();
     await page.getByTestId('ack-warning').click();
 
+    // A clean refresh measurement alone is not evidence: the pass suggestion
+    // also needs dead pixels, uniformity and gradients each run in fullscreen.
+    await page.getByRole('tab', { name: /refresh/i }).click();
+    await page.getByTestId('refresh-start').click();
+    await expect(page.locator('.tl__suggestion--pass')).toHaveCount(0);
+
+    for (const name of [/dead pixels/i, /uniformity/i, /gradients/i]) {
+        await page.getByRole('tab', { name }).click();
+        await page.getByTestId('runner-start').click();
+    }
+
     // Refresh rate: a real rAF measurement lands within the 5 s window.
     await page.getByRole('tab', { name: /refresh/i }).click();
     await page.getByTestId('refresh-start').click();
