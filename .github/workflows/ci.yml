@@ -15,16 +15,21 @@ concurrency:
 
 jobs:
   quality:
-    name: Quality
+    name: Quality (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # package.json engines is ">=22" and .nvmrc pins 24; test both supported lines.
+        node: [22, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Node
+      - name: Setup Node ${{ matrix.node }}
         uses: actions/setup-node@v6
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Install dependencies
@@ -45,10 +50,15 @@ jobs:
       - name: Size check
         run: npm run size-check
 
+      - name: CSP check
+        # Serves dist/ with the headers from nginx/security-headers.conf and fails on
+        # any CSP violation, unrecognized Permissions-Policy feature, or page error.
+        run: npm run csp-check
+
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-report
+          name: coverage-report-node-${{ matrix.node }}
           path: coverage/
           if-no-files-found: warn
 
@@ -62,6 +72,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
+          # Single Node for e2e: .nvmrc (24) is what the container image builds with.
           node-version-file: .nvmrc
           cache: npm
 
@@ -74,10 +85,11 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Install Playwright browsers
+      - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests
+        # playwright.config.ts already sets retries: 2 when CI is set.
         run: npm run e2e
 
       - name: Upload Playwright report
