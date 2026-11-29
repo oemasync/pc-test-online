@@ -82,8 +82,8 @@ test.describe('touch (hasTouch)', () => {
         await page.goto('/test/touch')
         await expect(page.locator('.ts__surface')).toBeVisible()
 
-        const coverage = page.locator('.kit-metric').filter({ hasText: 'Coverage' }).first()
-        await expect(coverage.locator('.kit-metric__number')).toHaveText('—')
+        const coverage = page.locator('.tl__reading').filter({ hasText: 'Coverage' }).first()
+        await expect(coverage.locator('.tl__reading-value')).toHaveText('—')
 
         await sweep(page)
         await waitForReading(page, async () => (await coverage.innerText()).includes('100'))
@@ -97,8 +97,8 @@ test.describe('touch (hasTouch)', () => {
         ])
         await expect(page.locator('.ts__counter-value')).toHaveText('3')
         await waitForReading(page, async () => {
-            const max = page.locator('.kit-metric').filter({ hasText: 'Max touches' }).first()
-            return Number(await max.locator('.kit-metric__number').innerText()) >= 3
+            const max = page.locator('.tl__reading').filter({ hasText: 'Max touches' }).first()
+            return Number(await max.locator('.tl__reading-value').innerText()) >= 3
         })
 
         // The verdict is only offered once the technician says the sweep is done.
@@ -125,11 +125,11 @@ test.describe('touch (hasTouch)', () => {
         }
         await gesture(page, steps)
 
-        const precision = page.locator('.kit-metric').filter({ hasText: 'Precision' }).first()
+        const precision = page.locator('.tl__reading').filter({ hasText: 'Precision' }).first()
         await waitForReading(page, async () => (await precision.innerText()) !== '—')
         await expect(page.locator('.ts__target--hit')).toHaveCount(9)
         // A deliberate 4-5px offset must be reported in px, not as a boolean.
-        await expect(precision.locator('.kit-metric__unit')).toHaveText('px')
+        await expect(precision.locator('.tl__reading-unit')).toHaveText('px')
     })
 
     test('pen input reports pressure and tilt', async ({ page }) => {
@@ -146,7 +146,7 @@ test.describe('touch (hasTouch)', () => {
 
         await expect(page.locator('.ts__pen')).toBeVisible()
         await waitForReading(page, async () => {
-            const tile = page.locator('.kit-metric').filter({ hasText: 'Pen pressure' }).first()
+            const tile = page.locator('.tl__reading').filter({ hasText: 'Pen pressure' }).first()
             return (await tile.innerText()).includes('Yes')
         })
         await expect(page.locator('.ts__pen')).toContainText('30')

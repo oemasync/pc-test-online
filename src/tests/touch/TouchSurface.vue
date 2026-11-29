@@ -346,7 +346,7 @@ function readPalette(): Palette {
     return {
         line: get('--color-border', '#3f3f46'),
         grid: get('--color-border-soft', '#27272a'),
-        accentSoft: get('--color-accent-soft', 'rgba(99,102,241,0.2)'),
+        accentSoft: get('--color-accent-soft', 'rgba(255, 255, 255, 0.07)'),
         surface: get('--color-surface-1', '#18181b'),
         text: get('--color-text', '#fafafa'),
     };

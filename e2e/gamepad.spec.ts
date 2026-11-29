@@ -88,7 +88,7 @@ test.describe('gamepad', () => {
         await expect(page.locator('.kit-empty__body')).toContainText('Bluetooth controllers must be paired')
         await expect(page.locator('.gp__hint-ring')).toBeVisible()
         // Without a pad nothing is claimed: every reading is an em dash, never "0 / 0".
-        await expect(page.locator('.kit-metric__number').filter({ hasText: '0 / 0' })).toHaveCount(0)
+        await expect(page.locator('.tl__reading-value').filter({ hasText: '0 / 0' })).toHaveCount(0)
         await expect(page.locator('.tl__readings-list')).toContainText('—')
     })
 
@@ -96,7 +96,7 @@ test.describe('gamepad', () => {
         await installPad(page)
         await page.goto('/test/gamepad')
 
-        const coverage = page.locator('.kit-metric').filter({ hasText: 'Buttons tested' }).first()
+        const coverage = page.locator('.tl__reading').filter({ hasText: 'Buttons tested' }).first()
         await expect(coverage).toContainText('0 / 17')
         await expect(page.locator('svg.cv__svg')).toBeVisible()
         await expect(page.locator('.cv__tile')).toHaveCount(14)
@@ -135,7 +135,7 @@ test.describe('gamepad', () => {
             pad.axes = [0.12, 0, 0, 0]
         })
 
-        const driftTile = page.locator('.kit-metric').filter({ hasText: 'Left drift' }).first()
+        const driftTile = page.locator('.tl__reading').filter({ hasText: 'Left drift' }).first()
         await waitForReading(page, async () => (await driftTile.innerText()) !== '—')
         // A 12% resting offset is past the 10% drift threshold.
         await expect(page.locator('.tl__suggestion')).toContainText('drift')
@@ -172,7 +172,7 @@ test.describe('gamepad', () => {
         await expect(page.locator('.vp__buttons')).toBeVisible()
         await page.locator('.vp__buttons').getByRole('button', { name: /Weak/ }).click()
         await waitForReading(page, async () => {
-            const tile = page.locator('.kit-metric').filter({ hasText: 'Vibration' }).first()
+            const tile = page.locator('.tl__reading').filter({ hasText: 'Vibration' }).first()
             return (await tile.innerText()).includes('Yes')
         })
     })

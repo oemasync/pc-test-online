@@ -97,6 +97,8 @@
             <KitBadge
               v-if="selectedPad"
               tone="neutral"
+              class="gp__pad-id"
+              :title="selectedPad.id"
             >
               {{ selectedPad.id }}
             </KitBadge>
@@ -805,11 +807,14 @@ watch(
     margin-bottom: var(--sp-3);
     min-width: 0;
 }
-/* The pad id is long and must never push the page sideways. */
+/* The pad id is long and must never push the page sideways. It wraps rather
+   than truncating, so the vendor and product ids stay readable. */
 .gp__badges :deep(.kit-badge) {
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+}
+.gp__badges :deep(.gp__pad-id) {
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .gp__aside-note {
     font-size: var(--fs-xs);

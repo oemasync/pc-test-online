@@ -489,7 +489,7 @@ const ariaLabel = computed(() =>
     fill: var(--color-surface-3);
     stroke: var(--color-border-strong);
     stroke-width: 1.5;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    filter: drop-shadow(var(--shadow-1));
 }
 .cv__cap--tested {
     fill: var(--color-accent-soft);
