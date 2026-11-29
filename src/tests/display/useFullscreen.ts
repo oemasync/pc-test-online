@@ -31,7 +31,6 @@ export function useFullscreen(
 
         unavailable.value = false
 
-        const doc = document as FullscreenDocument
         const requestFn = element.requestFullscreen ?? element.webkitRequestFullscreen
         if (typeof requestFn !== 'function') {
             unavailable.value = true

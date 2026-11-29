@@ -43,7 +43,7 @@
           <svg
             class="stage__svg"
             viewBox="0 0 400 200"
-            role="img"
+            role="group"
             :aria-label="stageLabel"
           >
             <g
@@ -67,7 +67,7 @@
             >
               <rect
                 class="speaker__hit"
-                x="0"
+                :x="side.cx - 60"
                 y="0"
                 width="120"
                 height="200"
@@ -82,7 +82,7 @@
                 <circle
                   :cx="side.cx"
                   cy="100"
-                  :r="26 + ring * 18"
+                  :r="24 + ring * 16"
                   fill="none"
                 />
               </g>
@@ -137,11 +137,20 @@
           </svg>
 
           <div class="stage__readout">
-            <span class="stage__chip">{{ activeLabel }}</span>
+            <span class="stage__chip">
+              <span data-testid="channel-playing">{{ activeSide || 'none' }}</span>
+              <span class="stage__sep">·</span>{{ activeLabel }}
+            </span>
             <span
               v-if="outputLabel"
               class="stage__chip stage__chip--muted"
             >{{ outputLabel }}</span>
+            <span
+              class="stage__chip stage__chip--mono"
+              data-testid="sample-rate"
+            >
+              {{ sampleRateText }}
+            </span>
           </div>
         </div>
 
@@ -159,315 +168,317 @@
     </template>
 
     <template #controls>
-      <KitTabs
-        v-model="tab"
-        :tabs="tabs"
-        :label="t('tests.speakers.subtabsLabel')"
-      >
-        <template #panel="{ active }">
-          <div
-            v-if="active === 'channels'"
-            class="panel"
-          >
-            <p class="panel__hint">
-              {{ t('tests.speakers.channelsHint') }}
-            </p>
-            <div class="panel__row">
-              <KitButton
-                v-for="ch in channelButtons"
-                :key="ch.value"
-                :variant="channelVariant(ch.value)"
-                size="md"
-                :disabled="!acknowledged"
-                :data-testid="`play-${ch.value}`"
-                @click="playChannel(ch.value)"
-              >
-                <template #leading>
-                  <component
-                    :is="ch.icon"
-                    :size="15"
-                  />
-                </template>
-                {{ ch.label }}
-              </KitButton>
-            </div>
-            <div class="panel__row panel__row--checks">
-              <button
-                v-for="ch in heardButtons"
-                :key="ch.value"
-                type="button"
-                class="check"
-                :class="{ 'check--on': heard[ch.value] }"
-                :data-testid="`heard-${ch.value}`"
-                :aria-pressed="heard[ch.value] === true"
-                @click="toggleHeard(ch.value)"
-              >
-                <span
-                  class="check__box"
-                  aria-hidden="true"
+      <div class="tabwrap">
+        <KitTabs
+          v-model="tab"
+          :tabs="tabs"
+          :label="t('tests.speakers.subtabsLabel')"
+        >
+          <template #panel="{ active }">
+            <div
+              v-if="active === 'channels'"
+              class="panel"
+            >
+              <p class="panel__hint">
+                {{ t('tests.speakers.channelsHint') }}
+              </p>
+              <div class="panel__row">
+                <KitButton
+                  v-for="ch in channelButtons"
+                  :key="ch.value"
+                  :variant="channelVariant(ch.value)"
+                  size="md"
+                  :disabled="!acknowledged"
+                  :data-testid="`play-${ch.value}`"
+                  @click="playChannel(ch.value)"
                 >
-                  <Check :size="12" />
-                </span>
-                {{ ch.label }}
-              </button>
-            </div>
-          </div>
-
-          <div
-            v-else-if="active === 'sweep'"
-            class="panel"
-          >
-            <p class="panel__hint">
-              {{ t('tests.speakers.sweepHint') }}
-            </p>
-            <div class="panel__row">
-              <KitButton
-                variant="primary"
-                size="md"
-                :disabled="!acknowledged || sweepRunning"
-                data-testid="play-sweep"
-                @click="playSweep"
-              >
-                <template #leading>
-                  <Play :size="15" />
-                </template>
-                {{ t('tests.speakers.playSweep') }}
-              </KitButton>
-              <KitButton
-                variant="secondary"
-                size="md"
-                :disabled="!sweepRunning"
-                data-testid="stop-sweep"
-                @click="stopSweep"
-              >
-                {{ t('tests.speakers.stopSweep') }}
-              </KitButton>
-            </div>
-            <div class="sweep-axis">
-              <div
-                class="sweep-axis__band"
-                :class="{ 'sweep-axis__band--on': hasRange }"
-                :style="bandStyle"
-              />
-              <div
-                class="sweep-axis__fill"
-                :style="{ width: `${sweepProgress * 100}%` }"
-              />
-              <div class="sweep-axis__ticks">
-                <span
-                  v-for="tick in sweepTicks"
-                  :key="tick.hz"
-                  class="sweep-axis__tick"
-                  :style="{ left: `${tick.pos * 100}%` }"
-                >{{ tick.label }}</span>
+                  <template #leading>
+                    <component
+                      :is="ch.icon"
+                      :size="15"
+                    />
+                  </template>
+                  {{ ch.label }}
+                </KitButton>
+              </div>
+              <div class="panel__row panel__row--checks">
+                <button
+                  v-for="ch in heardButtons"
+                  :key="ch.value"
+                  type="button"
+                  class="check"
+                  :class="{ 'check--on': heard[ch.value] }"
+                  :data-testid="`heard-${ch.value}`"
+                  :aria-pressed="heard[ch.value] === true"
+                  @click="toggleHeard(ch.value)"
+                >
+                  <span
+                    class="check__box"
+                    aria-hidden="true"
+                  >
+                    <Check :size="12" />
+                  </span>
+                  {{ ch.label }}
+                </button>
               </div>
             </div>
-            <div class="panel__row">
-              <KitButton
-                variant="secondary"
-                size="sm"
-                data-testid="mark-low"
-                :disabled="!sweepRunning"
-                @click="markLow"
-              >
-                {{ t('tests.speakers.heardIt') }}
-              </KitButton>
-              <KitButton
-                variant="secondary"
-                size="sm"
-                data-testid="mark-high"
-                :disabled="!sweepRunning"
-                @click="markHigh"
-              >
-                {{ t('tests.speakers.stoppedIt') }}
-              </KitButton>
-            </div>
-            <p
-              class="panel__readout"
-              data-testid="audible-range"
+
+            <div
+              v-else-if="active === 'sweep'"
+              class="panel"
             >
-              {{ rangeText }}
-            </p>
-          </div>
+              <p class="panel__hint">
+                {{ t('tests.speakers.sweepHint') }}
+              </p>
+              <div class="panel__row">
+                <KitButton
+                  variant="primary"
+                  size="md"
+                  :disabled="!acknowledged || sweepRunning"
+                  data-testid="play-sweep"
+                  @click="playSweep"
+                >
+                  <template #leading>
+                    <Play :size="15" />
+                  </template>
+                  {{ t('tests.speakers.playSweep') }}
+                </KitButton>
+                <KitButton
+                  variant="secondary"
+                  size="md"
+                  :disabled="!sweepRunning"
+                  data-testid="stop-sweep"
+                  @click="stopSweep"
+                >
+                  {{ t('tests.speakers.stopSweep') }}
+                </KitButton>
+              </div>
+              <div class="sweep-axis">
+                <div
+                  class="sweep-axis__band"
+                  :class="{ 'sweep-axis__band--on': hasRange }"
+                  :style="bandStyle"
+                />
+                <div
+                  class="sweep-axis__fill"
+                  :style="{ width: `${sweepProgress * 100}%` }"
+                />
+                <div class="sweep-axis__ticks">
+                  <span
+                    v-for="tick in sweepTicks"
+                    :key="tick.hz"
+                    class="sweep-axis__tick"
+                    :style="{ left: `${tick.pos * 100}%` }"
+                  >{{ tick.label }}</span>
+                </div>
+              </div>
+              <div class="panel__row">
+                <KitButton
+                  variant="secondary"
+                  size="sm"
+                  data-testid="mark-low"
+                  :disabled="!sweepRunning"
+                  @click="markLow"
+                >
+                  {{ t('tests.speakers.heardIt') }}
+                </KitButton>
+                <KitButton
+                  variant="secondary"
+                  size="sm"
+                  data-testid="mark-high"
+                  :disabled="!sweepRunning"
+                  @click="markHigh"
+                >
+                  {{ t('tests.speakers.stoppedIt') }}
+                </KitButton>
+              </div>
+              <p
+                class="panel__readout"
+                data-testid="audible-range"
+              >
+                {{ rangeText }}
+              </p>
+            </div>
 
-          <div
-            v-else-if="active === 'tone'"
-            class="panel"
-          >
-            <div class="panel__row">
-              <KitSegmented
-                :model-value="presetValue"
-                :options="presetOptions"
-                :label="t('tests.speakers.frequencyPreset')"
-                size="sm"
-                @update:model-value="onPreset"
-              />
+            <div
+              v-else-if="active === 'tone'"
+              class="panel"
+            >
+              <div class="panel__row">
+                <KitSegmented
+                  :model-value="presetValue"
+                  :options="presetOptions"
+                  :label="t('tests.speakers.frequencyPreset')"
+                  size="sm"
+                  @update:model-value="onPreset"
+                />
+              </div>
+              <label class="slider">
+                <span class="slider__head">
+                  <span>{{ t('tests.speakers.frequency') }}</span>
+                  <span class="slider__value">{{ freqText }}</span>
+                </span>
+                <input
+                  v-model.number="logSlider"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.001"
+                  class="slider__input"
+                  data-testid="tone-frequency"
+                  :disabled="!acknowledged"
+                >
+              </label>
+              <div class="panel__row">
+                <KitSegmented
+                  :model-value="waveform"
+                  :options="waveOptions"
+                  :label="t('tests.speakers.waveform')"
+                  size="sm"
+                  @update:model-value="onWaveform"
+                />
+              </div>
+              <label class="slider">
+                <span class="slider__head">
+                  <span>{{ t('tests.speakers.volume') }}</span>
+                  <span class="slider__value">{{ volumePercent }}%</span>
+                </span>
+                <input
+                  v-model.number="volume"
+                  type="range"
+                  min="0"
+                  :max="maxVolume"
+                  step="0.01"
+                  class="slider__input"
+                  data-testid="tone-volume"
+                  :disabled="!acknowledged"
+                >
+              </label>
+              <div class="panel__row">
+                <KitButton
+                  v-if="!tonePlaying"
+                  variant="primary"
+                  size="md"
+                  :disabled="!acknowledged"
+                  data-testid="play-tone"
+                  @click="startTone"
+                >
+                  <template #leading>
+                    <Play :size="15" />
+                  </template>
+                  {{ t('tests.speakers.playTone') }}
+                </KitButton>
+                <KitButton
+                  v-else
+                  variant="secondary"
+                  size="md"
+                  data-testid="stop-tone"
+                  @click="stopTone"
+                >
+                  {{ t('tests.speakers.stopTone') }}
+                </KitButton>
+              </div>
             </div>
-            <label class="slider">
-              <span class="slider__head">
-                <span>{{ t('tests.speakers.frequency') }}</span>
-                <span class="slider__value">{{ freqText }}</span>
-              </span>
-              <input
-                v-model.number="logSlider"
-                type="range"
-                min="0"
-                max="1"
-                step="0.001"
-                class="slider__input"
-                data-testid="tone-frequency"
-                :disabled="!acknowledged"
-              >
-            </label>
-            <div class="panel__row">
-              <KitSegmented
-                :model-value="waveform"
-                :options="waveOptions"
-                :label="t('tests.speakers.waveform')"
-                size="sm"
-                @update:model-value="onWaveform"
-              />
-            </div>
-            <label class="slider">
-              <span class="slider__head">
-                <span>{{ t('tests.speakers.volume') }}</span>
-                <span class="slider__value">{{ volumePercent }}%</span>
-              </span>
-              <input
-                v-model.number="volume"
-                type="range"
-                min="0"
-                :max="maxVolume"
-                step="0.01"
-                class="slider__input"
-                data-testid="tone-volume"
-                :disabled="!acknowledged"
-              >
-            </label>
-            <div class="panel__row">
-              <KitButton
-                v-if="!tonePlaying"
-                variant="primary"
-                size="md"
-                :disabled="!acknowledged"
-                data-testid="play-tone"
-                @click="startTone"
-              >
-                <template #leading>
-                  <Play :size="15" />
-                </template>
-                {{ t('tests.speakers.playTone') }}
-              </KitButton>
-              <KitButton
-                v-else
-                variant="secondary"
-                size="md"
-                data-testid="stop-tone"
-                @click="stopTone"
-              >
-                {{ t('tests.speakers.stopTone') }}
-              </KitButton>
-            </div>
-          </div>
 
-          <div
-            v-else-if="active === 'polarity'"
-            class="panel"
-          >
-            <p class="panel__hint">
-              {{ polarityHint }}
-            </p>
-            <div class="panel__row">
-              <KitButton
-                variant="secondary"
-                size="md"
-                :disabled="!acknowledged"
-                data-testid="play-inphase"
-                @click="playPolarity('inPhase')"
-              >
-                {{ t('tests.speakers.playInPhase') }}
-              </KitButton>
-              <KitButton
-                variant="secondary"
-                size="md"
-                :disabled="!acknowledged"
-                data-testid="play-inverted"
-                @click="playPolarity('inverted')"
-              >
-                {{ t('tests.speakers.playInverted') }}
-              </KitButton>
+            <div
+              v-else-if="active === 'polarity'"
+              class="panel"
+            >
+              <p class="panel__hint">
+                {{ polarityHint }}
+              </p>
+              <div class="panel__row">
+                <KitButton
+                  variant="secondary"
+                  size="md"
+                  :disabled="!acknowledged"
+                  data-testid="play-inphase"
+                  @click="playPolarity('inPhase')"
+                >
+                  {{ t('tests.speakers.playInPhase') }}
+                </KitButton>
+                <KitButton
+                  variant="secondary"
+                  size="md"
+                  :disabled="!acknowledged"
+                  data-testid="play-inverted"
+                  @click="playPolarity('inverted')"
+                >
+                  {{ t('tests.speakers.playInverted') }}
+                </KitButton>
+              </div>
+              <p class="panel__hint">
+                {{ t('tests.speakers.polarityPrompt') }}
+              </p>
+              <div class="panel__row">
+                <KitButton
+                  v-for="opt in polarityOptions"
+                  :key="opt.value"
+                  :variant="polarityChoice === opt.value ? 'primary' : 'secondary'"
+                  size="sm"
+                  :data-testid="`polarity-${opt.value}`"
+                  @click="choosePolarity(opt.value)"
+                >
+                  {{ opt.label }}
+                </KitButton>
+              </div>
             </div>
-            <p class="panel__hint">
-              {{ t('tests.speakers.polarityPrompt') }}
-            </p>
-            <div class="panel__row">
-              <KitButton
-                v-for="opt in polarityOptions"
-                :key="opt.value"
-                :variant="polarityChoice === opt.value ? 'primary' : 'secondary'"
-                size="sm"
-                :data-testid="`polarity-${opt.value}`"
-                @click="choosePolarity(opt.value)"
-              >
-                {{ opt.label }}
-              </KitButton>
-            </div>
-          </div>
 
-          <div
-            v-else
-            class="panel"
-          >
-            <KitSelect
-              v-if="sinkSupported"
-              :model-value="selectedDeviceId"
-              :options="deviceOptions"
-              :label="t('tests.speakers.outputDevice')"
-              :hint="t('tests.speakers.outputDeviceHint')"
-              data-testid="output-device"
-              @update:model-value="onDevice"
-            />
-            <KitCallout
+            <div
               v-else
-              tone="info"
-              :title="t('tests.speakers.outputDevice')"
-              data-testid="sink-unsupported"
+              class="panel"
             >
-              {{ t('tests.speakers.unsupportedSink') }}
-            </KitCallout>
-            <KitCallout
-              v-if="sinkError"
-              tone="danger"
-              :title="t('tests.speakers.sinkErrorTitle')"
-              data-testid="sink-error"
-            >
-              {{ sinkError }}
-            </KitCallout>
-            <div class="panel__row">
-              <span class="stage__chip stage__chip--muted">{{ sampleRateText }}</span>
-              <KitButton
-                variant="ghost"
-                size="sm"
-                data-testid="play-chord"
-                :disabled="!acknowledged"
-                @click="playChord"
+              <KitSelect
+                v-if="sinkSupported"
+                :model-value="selectedDeviceId"
+                :options="deviceOptions"
+                :label="t('tests.speakers.outputDevice')"
+                :hint="t('tests.speakers.outputDeviceHint')"
+                data-testid="output-device"
+                @update:model-value="onDevice"
+              />
+              <KitCallout
+                v-else
+                tone="info"
+                :title="t('tests.speakers.outputDevice')"
+                data-testid="sink-unsupported"
               >
-                <template #leading>
-                  <Music :size="14" />
-                </template>
-                {{ t('tests.speakers.playChord') }}
-              </KitButton>
+                {{ t('tests.speakers.unsupportedSink') }}
+              </KitCallout>
+              <KitCallout
+                v-if="sinkError"
+                tone="danger"
+                :title="t('tests.speakers.sinkErrorTitle')"
+                data-testid="sink-error"
+              >
+                {{ sinkError }}
+              </KitCallout>
+              <div class="panel__row">
+                <span class="stage__chip stage__chip--muted">{{ sampleRateText }}</span>
+                <KitButton
+                  variant="ghost"
+                  size="sm"
+                  data-testid="play-chord"
+                  :disabled="!acknowledged"
+                  @click="playChord"
+                >
+                  <template #leading>
+                    <Music :size="14" />
+                  </template>
+                  {{ t('tests.speakers.playChord') }}
+                </KitButton>
+              </div>
+              <p
+                v-if="chordPlaying"
+                class="panel__readout"
+                data-testid="chord-playing"
+              >
+                {{ t('tests.speakers.chordPlaying') }}
+              </p>
             </div>
-            <p
-              v-if="chordPlaying"
-              class="panel__readout"
-              data-testid="chord-playing"
-            >
-              {{ t('tests.speakers.chordPlaying') }}
-            </p>
-          </div>
-        </template>
-      </KitTabs>
+          </template>
+        </KitTabs>
+      </div>
     </template>
 
     <template #aside>
@@ -507,7 +518,7 @@
         v-for="m in metrics"
         :key="m.key"
         :label="t(m.labelKey)"
-        :value="m.value as string | number | null"
+        :value="metricValue(m.value)"
         :unit="m.unit"
         :tone="metricTone(m.tone)"
         size="sm"
@@ -532,6 +543,8 @@ import {
 } from '@/ui/kit'
 import { useDevices } from '@/lib/media'
 import { getAudioContext, resumeAudioContext } from '@/lib/audio'
+import { suggest } from '@/core/results'
+import { useVolumeGate } from './useGate'
 import {
   DEFAULT_TONE_VOLUME,
   MAX_OUTPUT_GAIN,
@@ -545,7 +558,6 @@ import {
   createAudibleRange,
   dbToPercent,
   detectSinkIdSupport,
-  formatDb,
   formatHz,
   frequencyAtLogPosition,
   gainRampEnvelope,
@@ -554,10 +566,9 @@ import {
   panForChannel,
   pleasantChordFrequencies,
   rightChannelPolarityMultiplier,
-  sweepFrequencyAtTime,
   voiceGain,
 } from './logic'
-import type { Metric } from '@/core/types'
+import type { Metric, Suggestion } from '@/core/types'
 import type { AudibleRangeState, Channel, Polarity, Waveform } from './logic'
 
 type TabKey = 'channels' | 'sweep' | 'tone' | 'polarity' | 'device'
@@ -567,11 +578,7 @@ const { t } = useI18n()
 const { devices } = useDevices('audiooutput')
 
 const tab = ref<TabKey>('channels')
-const acknowledged = ref(false)
-
-function acknowledge(): void {
-    acknowledged.value = true
-}
+const { acknowledged, acknowledge } = useVolumeGate()
 
 const tabs = computed(() => [
     { value: 'channels', label: t('tests.speakers.tabChannels') },
@@ -1073,7 +1080,9 @@ async function onDevice(value: string | number): Promise<void> {
     selectedDeviceId.value = id
     sinkError.value = ''
     if (sinkSupport.value !== 'audioContext') return
-    const context = ensureContext()
+    // Always take a fresh context: a device change must reach the graph the
+    // user is about to listen on, not a context captured before the switch.
+    const context = getAudioContext()
     if (!context) return
     const sinkCtx = context as AudioContext & { setSinkId?: (sink: string) => Promise<void> }
     if (typeof sinkCtx.setSinkId !== 'function') return
@@ -1106,6 +1115,12 @@ const polarityTone = computed<'success' | 'warning' | 'neutral'>(() => {
     if (polarityChoice.value === '') return 'neutral'
     return 'success'
 })
+
+function metricValue(value: Metric['value']): string | number | null {
+    if (value === null) return null
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+    return value
+}
 
 function metricTone(tone: Metric['tone']): 'success' | 'warning' | 'danger' | undefined {
     return tone === 'success' || tone === 'warning' || tone === 'danger' ? tone : undefined
@@ -1194,27 +1209,43 @@ const progressCount = computed(() => {
     return `${n} / 4`
 })
 
-const suggestion = computed(() => {
+const suggestion = computed<Suggestion | null>(() => {
     if (bothHeard.value) {
-        return {
-            verdict: 'pass' as const,
+        const pass: Suggestion = {
+            verdict: 'pass',
             reasonKey: 'tests.speakers.suggestBoth',
             params: { range: shortRange.value },
         }
+        return pass
     }
     if (leftHeard.value === false || rightHeard.value === false) {
         const side = leftHeard.value === false ? t('tests.speakers.left') : t('tests.speakers.right')
-        return { verdict: 'fail' as const, reasonKey: 'tests.speakers.suggestDead', params: { side } }
+        const dead: Suggestion = {
+            verdict: 'fail',
+            reasonKey: 'tests.speakers.suggestDead',
+            params: { side },
+        }
+        return dead
     }
     if (anyHeard.value && !bothHeard.value) {
-        return {
-            verdict: 'fail' as const,
+        const count = leftHeard.value === true || rightHeard.value === true ? 1 : 0
+        const partial: Suggestion = {
+            verdict: 'fail',
             reasonKey: 'tests.speakers.suggestPartial',
-            params: { count: leftHeard.value === true || rightHeard.value === true ? 1 : 0 },
+            params: { count },
         }
+        return partial
     }
     return null
 })
+
+watch(
+    suggestion,
+    (value) => {
+        suggest('speakers', value)
+    },
+    { immediate: true },
+)
 
 /* ---------------- lifecycle ---------------- */
 
@@ -1388,6 +1419,21 @@ onUnmounted(() => {
     text-transform: uppercase;
 }
 
+.stage__sep {
+    margin: 0 var(--sp-1);
+    opacity: 0.55;
+}
+
+.stage__chip--mono {
+    border-color: var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
 .stage__chip--muted {
     border-color: var(--color-border);
     background: var(--color-surface-2);
@@ -1396,6 +1442,24 @@ onUnmounted(() => {
 
 .stage__meter {
     width: 100%;
+}
+
+/* KitTabs sizes its list to fit-content and does not shrink as a flex item, so
+   the module owns the wrapper that lets the tab strip scroll inside the
+   toolbar instead of pushing the page wide. */
+.tabwrap {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+}
+
+.tabwrap :deep(.kit-tabs) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.tabwrap :deep(.kit-tabs__list) {
+    max-width: 100%;
 }
 
 .panel {

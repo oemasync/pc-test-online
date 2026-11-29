@@ -91,7 +91,9 @@
     "mark": "mark",
     "exit": "exit",
     "defects": "Defects",
-    "unavailable": "Fullscreen is unavailable in this browser; the preview below still works."
+    "unavailable": "Fullscreen is unavailable in this browser; the preview below still works.",
+    "start": "Start fullscreen test",
+    "screens": "Screens"
   },
   "suggestDefects": "{count} defects marked on the panel",
   "suggestClean": "No defects found at {hz} Hz",

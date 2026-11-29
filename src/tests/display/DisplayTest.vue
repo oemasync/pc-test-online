@@ -60,40 +60,42 @@
         </template>
       </KitCallout>
 
-      <KitTabs
-        v-model="tab"
-        :tabs="tabs"
-        :label="t('tests.display.subtabsLabel')"
-      >
-        <template #panel="{ active }">
-          <DeadPixelsPanel
-            v-if="active === 'dead'"
-            @update:defects="deadDefects = $event"
-          />
-          <UniformityPanel
-            v-else-if="active === 'uniformity'"
-            @update:defects="uniformityDefects = $event"
-          />
-          <GradientPanel
-            v-else-if="active === 'gradients'"
-            @update:banding="banding = $event"
-          />
-          <SharpnessPanel
-            v-else-if="active === 'sharpness'"
-            @update:defect="sharpnessDefect = $event"
-          />
-          <RefreshRatePanel
-            v-else-if="active === 'refresh'"
-            @update:refresh="onRefresh"
-            @update:jitter="jitter = $event"
-            @update:dropped="dropped = $event"
-          />
-          <CapabilityPanel
-            v-else
-            @update:capability="capability = $event"
-          />
-        </template>
-      </KitTabs>
+      <div class="tabwrap">
+        <KitTabs
+          v-model="tab"
+          :tabs="tabs"
+          :label="t('tests.display.subtabsLabel')"
+        >
+          <template #panel="{ active }">
+            <DeadPixelsPanel
+              v-if="active === 'dead'"
+              @update:defects="deadDefects = $event"
+            />
+            <UniformityPanel
+              v-else-if="active === 'uniformity'"
+              @update:defects="uniformityDefects = $event"
+            />
+            <GradientPanel
+              v-else-if="active === 'gradients'"
+              @update:banding="banding = $event"
+            />
+            <SharpnessPanel
+              v-else-if="active === 'sharpness'"
+              @update:defect="sharpnessDefect = $event"
+            />
+            <RefreshRatePanel
+              v-else-if="active === 'refresh'"
+              @update:refresh="onRefresh"
+              @update:jitter="jitter = $event"
+              @update:dropped="dropped = $event"
+            />
+            <CapabilityPanel
+              v-else
+              @update:capability="capability = $event"
+            />
+          </template>
+        </KitTabs>
+      </div>
     </template>
 
     <template #aside>
@@ -129,7 +131,7 @@
         v-for="m in metrics"
         :key="m.key"
         :label="t(m.labelKey)"
-        :value="m.value as string | number | null"
+        :value="metricValue(m.value)"
         :unit="m.unit"
         :tone="metricTone(m.tone)"
         size="sm"
@@ -139,8 +141,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { computed, onMounted, ref, watch } from 'vue'
 import TestLayout from '@/ui/TestLayout.vue'
 import { KitButton, KitCallout, KitMetric, KitTabs } from '@/ui/kit'
 import DeadPixelsPanel from './DeadPixelsPanel.vue'
@@ -296,6 +297,12 @@ watch(
     },
     { immediate: true },
 )
+
+function metricValue(value: Metric['value']): string | number | null {
+    if (value === null) return null
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+    return value
+}
 
 function metricTone(tone: Metric['tone']): 'success' | 'warning' | 'danger' | undefined {
     return tone === 'success' || tone === 'warning' || tone === 'danger' ? tone : undefined
@@ -519,8 +526,26 @@ watch(tab, (value) => {
     font-variant-numeric: tabular-nums;
 }
 
+/* KitTabs sizes its list to fit-content and does not shrink as a flex item, so
+   the module owns the wrapper that lets the tab strip scroll inside the
+   toolbar instead of pushing the page wide. */
+.tabwrap {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+}
+
+.tabwrap :deep(.kit-tabs) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.tabwrap :deep(.kit-tabs__list) {
+    max-width: 100%;
+}
+
 .aside__note {
     font-size: var(--fs-xs);
-    color: var(--color-text-4);
+    color: var(--color-text-3);
 }
 </style>

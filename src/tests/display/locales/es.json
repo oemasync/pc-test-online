@@ -91,7 +91,9 @@
     "mark": "marcar",
     "exit": "salir",
     "defects": "Defectos",
-    "unavailable": "La pantalla completa no esta disponible en este navegador; la vista previa de abajo sigue funcionando."
+    "unavailable": "La pantalla completa no esta disponible en este navegador; la vista previa de abajo sigue funcionando.",
+    "start": "Iniciar prueba a pantalla completa",
+    "screens": "Pantallas"
   },
   "suggestDefects": "{count} defectos marcados en el panel",
   "suggestClean": "Sin defectos a {hz} Hz",

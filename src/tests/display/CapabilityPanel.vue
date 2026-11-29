@@ -4,13 +4,19 @@
       <KitBadge
         :tone="hdr ? 'accent' : 'neutral'"
         dot
-      >{{ hdr ? t('tests.display.colour.hdrHigh') : t('tests.display.colour.hdrStandard') }}</KitBadge>
+      >
+        {{ hdr ? t('tests.display.colour.hdrHigh') : t('tests.display.colour.hdrStandard') }}
+      </KitBadge>
       <KitBadge
         v-for="b in queryBadges"
         :key="b.key"
         :tone="b.on ? 'success' : 'neutral'"
-      >{{ b.label }}</KitBadge>
-      <KitBadge tone="neutral">{{ resolution }}</KitBadge>
+      >
+        {{ b.label }}
+      </KitBadge>
+      <KitBadge tone="neutral">
+        {{ resolution }}
+      </KitBadge>
     </div>
 
     <div class="swatches">

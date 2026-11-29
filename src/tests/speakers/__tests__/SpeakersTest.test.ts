@@ -4,15 +4,48 @@ import { mountWithPlugins } from '@/test-utils/mount';
 import { ref } from 'vue';
 import SpeakersTest from '../SpeakersTest.vue';
 
-let fakeCtx: { setSinkId: ReturnType<typeof vi.fn> };
+interface FakeCtx {
+    setSinkId: ReturnType<typeof vi.fn>;
+    createAnalyser: ReturnType<typeof vi.fn>;
+    destination: unknown;
+    sampleRate: number;
+    currentTime: number;
+    state: string;
+    resume: ReturnType<typeof vi.fn>;
+    close: ReturnType<typeof vi.fn>;
+}
+
+let fakeCtx: FakeCtx;
+
+function makeCtx(overrides: Partial<FakeCtx> = {}): FakeCtx {
+    const analyser = {
+        fftSize: 1024,
+        frequencyBinCount: 512,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn((arr: Uint8Array) => arr.fill(128)),
+        getByteFrequencyData: vi.fn((arr: Uint8Array) => arr.fill(0)),
+    };
+    return {
+        setSinkId: vi.fn(async () => undefined),
+        createAnalyser: vi.fn(() => analyser),
+        destination: {},
+        sampleRate: 48000,
+        currentTime: 0,
+        state: 'running',
+        resume: vi.fn(async () => undefined),
+        close: vi.fn(async () => undefined),
+        ...overrides,
+    };
+}
 
 beforeAll(() => {
     if (typeof (globalThis as unknown as Record<string, unknown>).AudioContext === 'undefined') {
-        (globalThis as unknown as Record<string, unknown>).AudioContext =
-            function AudioContext() {};
+        (globalThis as unknown as Record<string, unknown>).AudioContext = function AudioContext() {};
     }
     const AC = (globalThis as unknown as Record<string, unknown>).AudioContext as
-        { prototype: Record<string, unknown> } | undefined;
+        | { prototype: Record<string, unknown> }
+        | undefined;
     if (!AC) return;
     if (!('setSinkId' in AC.prototype)) {
         Object.defineProperty(AC.prototype, 'setSinkId', {
@@ -35,23 +68,60 @@ vi.mock('@/lib/audio', () => ({
     resumeAudioContext: vi.fn(async () => fakeCtx),
 }));
 
+/** The volume gate must be acknowledged before any playback control unlocks. */
+async function acknowledge(wrapper: ReturnType<typeof mountWithPlugins>): Promise<void> {
+    await wrapper.find('[data-testid="ack-volume"]').trigger('click');
+    await flushPromises();
+}
+
 describe('SpeakersTest', () => {
     beforeEach(() => {
-        fakeCtx = { setSinkId: vi.fn(async () => undefined) };
+        fakeCtx = makeCtx();
+        globalThis.localStorage.clear();
+        globalThis.sessionStorage.clear();
+    });
+
+    it('shows the volume gate before any sound and unlocks on acknowledgement', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid="lower-volume"]').exists()).toBe(true);
+        expect(
+            wrapper.find('[data-testid="play-left"]').attributes('disabled'),
+        ).toBeDefined();
+
+        await acknowledge(wrapper);
+        expect(wrapper.find('[data-testid="lower-volume"]').exists()).toBe(false);
+        expect(
+            wrapper.find('[data-testid="play-left"]').attributes('disabled'),
+        ).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it('remembers the acknowledgement for the session', async () => {
+        sessionStorage.setItem('pc-test-online:speakers:volume-ack', '1');
+        const first = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        first.unmount();
+
+        const second = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        expect(second.find('[data-testid="lower-volume"]').exists()).toBe(false);
+        second.unmount();
     });
 
     it('shows unsupported message when setSinkId is unavailable', async () => {
         const AC = (globalThis as unknown as Record<string, unknown>).AudioContext;
         const HME = (globalThis as unknown as Record<string, unknown>).HTMLMediaElement;
-        (globalThis as unknown as Record<string, unknown>).AudioContext =
-            function AudioContext() {};
+        (globalThis as unknown as Record<string, unknown>).AudioContext = function AudioContext() {};
         (globalThis as unknown as Record<string, unknown>).HTMLMediaElement =
             function HTMLMediaElement() {};
         try {
             const wrapper = mountWithPlugins(SpeakersTest);
             await flushPromises();
+            await wrapper.findAll('[role="tab"]')[4]!.trigger('click');
             expect(wrapper.find('[data-testid="sink-unsupported"]').exists()).toBe(true);
-            expect(wrapper.find('.device-row').exists()).toBe(false);
+            expect(wrapper.find('[data-testid="output-device"]').exists()).toBe(false);
         } finally {
             (globalThis as unknown as Record<string, unknown>).AudioContext = AC;
             (globalThis as unknown as Record<string, unknown>).HTMLMediaElement = HME;
@@ -59,67 +129,83 @@ describe('SpeakersTest', () => {
     });
 
     it('shows an error when setSinkId fails', async () => {
-        const saved = fakeCtx;
-        fakeCtx = {
+        fakeCtx = makeCtx({
             setSinkId: vi.fn(async () => {
                 throw new Error('boom');
             }),
-        } as unknown as { setSinkId: ReturnType<typeof vi.fn> };
+        });
         const wrapper = mountWithPlugins(SpeakersTest);
         await flushPromises();
-        const select = wrapper.find('select');
-        await select.setValue('dev1');
-        await select.trigger('change');
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click');
+        await wrapper.find('[data-testid="output-device"] select').setValue('dev1');
         await flushPromises();
         expect(wrapper.find('[data-testid="sink-error"]').exists()).toBe(true);
         expect(wrapper.find('[data-testid="sink-error"]').text()).toContain(
-            'Could not switch the output device.'
+            'Could not switch the output device.',
         );
-        fakeCtx = saved;
     });
 
     it('clears sinkError after a later successful attempt', async () => {
-        const saved = fakeCtx;
-        const failing: { setSinkId: ReturnType<typeof vi.fn> } = {
+        const failing = makeCtx({
             setSinkId: vi.fn(async () => {
                 throw new Error('boom');
             }),
-        };
-        const ok: { setSinkId: ReturnType<typeof vi.fn> } = {
-            setSinkId: vi.fn(async () => undefined),
-        };
-        try {
-            fakeCtx = failing;
-            const wrapper = mountWithPlugins(SpeakersTest);
-            await flushPromises();
-            const select = wrapper.find('select');
-            await select.setValue('dev1');
-            await select.trigger('change');
-            await flushPromises();
-            expect(wrapper.find('[data-testid="sink-error"]').exists()).toBe(true);
+        });
+        const ok = makeCtx();
+        fakeCtx = failing;
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click');
+        const select = wrapper.find('[data-testid="output-device"] select');
+        await select.setValue('dev1');
+        await flushPromises();
+        expect(wrapper.find('[data-testid="sink-error"]').exists()).toBe(true);
 
-            fakeCtx = ok;
-            await select.setValue('');
-            await select.trigger('change');
-            await flushPromises();
-            expect(wrapper.find('[data-testid="sink-error"]').exists()).toBe(false);
-            expect(ok.setSinkId).toHaveBeenCalled();
-        } finally {
-            fakeCtx = saved;
-        }
+        fakeCtx = ok;
+        await select.setValue('dev1');
+        await flushPromises();
+        expect(wrapper.find('[data-testid="sink-error"]').exists()).toBe(false);
+        expect(ok.setSinkId).toHaveBeenCalledWith('dev1');
     });
 
     it('applies selected output device via setSinkId', async () => {
         const wrapper = mountWithPlugins(SpeakersTest);
         await flushPromises();
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click');
         expect(wrapper.find('[data-testid="sink-unsupported"]').exists()).toBe(false);
-        const select = wrapper.find('select');
-        await select.setValue('dev1');
-        await select.trigger('change');
+        await wrapper.find('[data-testid="output-device"] select').setValue('dev1');
         await flushPromises();
-        expect((wrapper.vm as unknown as { selectedDeviceId: string }).selectedDeviceId).toBe(
-            'dev1'
-        );
+        expect(
+            (wrapper.vm as unknown as { selectedDeviceId: string }).selectedDeviceId,
+        ).toBe('dev1');
         expect(fakeCtx.setSinkId).toHaveBeenCalledWith('dev1');
+    });
+
+    it('records a channel as heard and reports it as a metric', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await acknowledge(wrapper);
+
+        await wrapper.find('[data-testid="heard-left"]').trigger('click');
+        await flushPromises();
+
+        const heard = (wrapper.vm as unknown as { heard: Record<string, boolean | null> }).heard;
+        expect(heard.left).toBe(true);
+        expect(wrapper.find('[data-testid="heard-left"]').attributes('aria-pressed')).toBe('true');
+        wrapper.unmount();
+    });
+
+    it('shows a pass suggestion once both channels are confirmed', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await acknowledge(wrapper);
+
+        await wrapper.find('[data-testid="heard-left"]').trigger('click');
+        await wrapper.find('[data-testid="heard-right"]').trigger('click');
+        await flushPromises();
+
+        const result = (await import('@/core/results')).getResult('speakers');
+        expect(result?.suggestion?.verdict).toBe('pass');
+        wrapper.unmount();
     });
 });

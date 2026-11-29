@@ -1,7 +1,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Info } from 'lucide-vue-next'
-import { KitButton, KitCallout } from '@/ui/kit'
 
 /**
  * "Lower your volume" gate. The parent renders this before any sound can be

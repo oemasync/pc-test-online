@@ -6,7 +6,24 @@
       :style="{ background: screenValue }"
       data-testid="runner-stage"
       @click="onClickStage"
+      @pointermove="onPointerMove"
     >
+      <div
+        v-if="!overlayVisible"
+        class="runner__gate"
+      >
+        <p class="runner__gate-text">
+          {{ t('tests.display.runner.screens') }}: {{ screens.length }}
+        </p>
+        <KitButton
+          variant="primary"
+          size="md"
+          data-testid="runner-start"
+          @click.stop="start"
+        >
+          {{ t('tests.display.runner.start') }}
+        </KitButton>
+      </div>
       <div
         v-if="overlayVisible"
         class="runner__grid"
@@ -24,7 +41,6 @@
         class="runner__hud"
         :class="{ 'runner__hud--hidden': hudHidden }"
         data-testid="runner-hud"
-        @pointermove="onPointerMove"
       >
         <div class="runner__top">
           <span
@@ -222,6 +238,25 @@ defineExpose({ start, stageRef, defects, index, mark, step })
     gap: var(--sp-2);
 }
 
+.runner__gate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    border-radius: inherit;
+    background: var(--color-surface-2);
+}
+
+.runner__gate-text {
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
+    color: var(--color-text-3);
+    font-variant-numeric: tabular-nums;
+}
+
 .runner__stage {
     position: relative;
     min-height: 14rem;
@@ -258,23 +293,29 @@ defineExpose({ start, stageRef, defects, index, mark, step })
 .runner__hud {
     position: absolute;
     inset: 0;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: var(--sp-3);
-    color: #ffffff;
+    color: var(--color-text);
     transition: opacity var(--dur-2) var(--ease-out);
 }
 
 .runner__hud--hidden {
     opacity: 0;
+}
+
+.runner__hud button {
+    pointer-events: auto;
+}
+
+.runner__hud--hidden button {
     pointer-events: none;
 }
 
-.runner__hud--hidden :deep(button) {
-    pointer-events: none;
-}
-
+/* The HUD floats over arbitrary fullscreen colours, so each row carries its
+   own surface instead of relying on the colour underneath it. */
 .runner__top,
 .runner__bottom {
     display: flex;
@@ -282,13 +323,17 @@ defineExpose({ start, stageRef, defects, index, mark, step })
     justify-content: space-between;
     gap: var(--sp-2);
     flex-wrap: wrap;
+    padding: var(--sp-2);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
+    color: var(--color-text);
 }
 
 .runner__pill {
     padding: var(--sp-1) var(--sp-2);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
-    background: var(--color-surface-1);
+    background: var(--color-surface-2);
     color: var(--color-text);
     font-size: var(--fs-2xs);
     font-weight: var(--fw-semibold);
