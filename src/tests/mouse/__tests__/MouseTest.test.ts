@@ -1,70 +1,113 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { mountWithPlugins } from '@/test-utils/mount';
-import MouseTest from '../MouseTest.vue';
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { mountWithPlugins } from '@/test-utils/mount'
+import MouseTest from '../MouseTest.vue'
 
-const listenerTypes = [
-    'mousedown',
-    'mouseup',
-    'mousemove',
-    'click',
-    'wheel',
-    'contextmenu',
-    'auxclick',
-    'pointermove',
-    'keydown',
-];
+async function flush(n = 4): Promise<void> {
+  for (let i = 0; i < n; i += 1) await Promise.resolve()
+}
 
 describe('MouseTest component', () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
 
-    it('mounts and unmounts without errors', () => {
-        const wrapper = mountWithPlugins(MouseTest);
-        expect(wrapper.exists()).toBe(true);
-        wrapper.unmount();
-    });
+  it('mounts and unmounts without errors', async () => {
+    const wrapper = mountWithPlugins(MouseTest, { attachTo: document.body })
+    await flush()
+    expect(wrapper.exists()).toBe(true)
+    wrapper.unmount()
+  })
 
-    it('renders button tiles', () => {
-        const wrapper = mountWithPlugins(MouseTest);
-        for (let i = 0; i < 5; i += 1) {
-            expect(wrapper.find(`[data-testid="mouse-button-${i}"]`).exists()).toBe(true);
-        }
-        wrapper.unmount();
-    });
+  it('renders the five button tiles', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    for (let i = 0; i < 5; i += 1) {
+      expect(wrapper.find(`[data-testid="mouse-button-${i}"]`).exists()).toBe(true)
+    }
+    wrapper.unmount()
+  })
 
-    it('contextmenu is prevented inside area', async () => {
-        const wrapper = mountWithPlugins(MouseTest);
-        const area = wrapper.find('.mouse-test');
-        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
-        area.element.dispatchEvent(event);
-        expect(event.defaultPrevented).toBe(true);
-        wrapper.unmount();
-    });
+  it('marks a button tested after pointerdown', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    await flush()
+    expect(wrapper.find('[data-testid="mouse-button-0"]').classes().join(' ')).toContain(
+      'is-tested',
+    )
+    wrapper.unmount()
+  })
 
-    it('registers wheel listener as non-passive', () => {
-        const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');
-        const wrapper = mountWithPlugins(MouseTest);
-        expect(addSpy).toHaveBeenCalledWith('wheel', expect.any(Function), { passive: false });
-        wrapper.unmount();
-        addSpy.mockRestore();
-    });
+  it('shows the pressed state while a button is held', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    await pad.trigger('pointerdown', { button: 2, pointerId: 1 })
+    expect(wrapper.find('[data-testid="mouse-button-2"]').classes().join(' ')).toContain(
+      'is-active',
+    )
+    wrapper.unmount()
+  })
 
-    it('removes every listener and cancels rAF on unmount', () => {
-        const removeSpy = vi.spyOn(HTMLElement.prototype, 'removeEventListener');
-        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 42);
-        const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
+  it('wheel events mark directions tested', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const wheel = wrapper.find('[data-testid="wheel-surface"]')
+    await wheel.trigger('wheel', { deltaY: -100, deltaX: 0, deltaMode: 0 })
+    await flush()
+    expect(wrapper.find('[data-testid="wheel-up"]').classes().join(' ')).toContain('is-tested')
+    wrapper.unmount()
+  })
 
-        const wrapper = mountWithPlugins(MouseTest);
-        const area = wrapper.find('.mouse-test');
-        area.element.dispatchEvent(new PointerEvent('pointermove'));
+  it('emits the metrics a technician reads', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    await flush()
+    expect(wrapper.find('[data-testid="buttons-tested"]').text()).toMatch(/1 \/ 5/)
+    wrapper.unmount()
+  })
 
-        expect(rafSpy).toHaveBeenCalled();
-        wrapper.unmount();
+  it('switches to the polling tab', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const tabs = wrapper.findAll('[role="tab"]')
+    const poll = tabs.find((tb) => tb.text().includes('Polling'))
+    await poll!.trigger('click')
+    await flush()
+    expect(wrapper.find('[data-testid="polling-samples"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
 
-        for (const type of listenerTypes) {
-            expect(removeSpy).toHaveBeenCalledWith(type, expect.any(Function));
-        }
-        expect(cancelSpy).toHaveBeenCalledWith(42);
-    });
-});
+  it('switches to the drag tab and shows the track', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const tabs = wrapper.findAll('[role="tab"]')
+    const dragTab = tabs.find((tb) => tb.text().includes('Drag'))
+    await dragTab!.trigger('click')
+    await flush()
+    expect(wrapper.find('[data-testid="drag-track"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="drag-box"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('switches to the chatter tab and counts clicks', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const tabs = wrapper.findAll('[role="tab"]')
+    const chatterTab = tabs.find((tb) => tb.text().includes('Double-click'))
+    await chatterTab!.trigger('click')
+    await flush()
+    const target = wrapper.find('[data-testid="chatter-target"]')
+    await target.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await target.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await flush()
+    // two clicks on the target => one interval recorded
+    expect(wrapper.find('.mdc__count').text()).toMatch(/1/)
+    wrapper.unmount()
+  })
+})

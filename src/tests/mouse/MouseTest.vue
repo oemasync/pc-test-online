@@ -4,299 +4,548 @@
     :title="t('tests.mouse.title')"
     :details="details"
     :can-pass="canPass"
+    :metrics="metrics"
   >
     <template #instructions>
       {{ t('tests.mouse.instructions') }}
     </template>
-    <div
-      ref="area"
-      class="mouse-test"
-      tabindex="0"
-    >
-      <MouseButtons
-        :pressed="buttonState.pressed"
-        :tested="buttonState.tested"
-        :last-interval="clickState.lastIntervalMs"
-      />
-      <MouseWheel
-        :direction="wheelDirection"
-        :delta-mode="deltaMode"
-        :tested="Array.from(wheelDirections)"
-      />
-      <MousePolling
-        :median-hz="pollingEstimate.estimatedHz"
-        :nearest-rate="pollingEstimate.nearestStandardHz"
-        :samples="pollingEstimate.sampleCount"
-      />
-      <MouseDrag
-        :dragging="dragState.dragging"
-        :completed="dragState.completed"
-        :distance="dragState.distance"
-      />
-      <MouseChatter
-        :count="chatterState.chatterCount"
-        :detected="chatterState.chatterCount > 0"
-      />
-      <div class="mouse-test__options">
-        <button
-          type="button"
-          data-testid="skip-back-forward"
-          @click="backForwardSkipped = true"
-        >
-          {{ t('tests.mouse.skipBackForward') }}
-        </button>
-        <button
-          v-if="chatterState.chatterCount > 0"
-          type="button"
-          data-testid="ack-chatter"
-          @click="chatterAcknowledged = true"
-        >
-          {{ t('tests.mouse.acknowledgeChatter') }}
-        </button>
+
+    <template #visual>
+      <div
+        class="mouse-test"
+        data-testid="mouse-test"
+      >
+        <MousePad
+          ref="padRef"
+          :pressed="pressedButtons"
+          :tested="testedButtons"
+          :present-buttons="presentButtons"
+          :active-wheel="activeWheel"
+          :hint="t('tests.mouse.buttonsHint')"
+          :canvas-label="padAriaLabel"
+          :diagram-label="t('tests.mouse.a11y.padLabel', { tested: testedButtons.size, total: presentButtons })"
+          :has-interacted="hasInteracted"
+          @pointermove="onPointerMove"
+          @pointerdown="onPointerDown"
+          @pointerup="onPointerUp"
+          @pointerleave="onPointerLeave"
+        />
+        <div
+          ref="wheelSurface"
+          class="mouse-test__wheel"
+          data-testid="wheel-surface"
+          @wheel.prevent="onWheel"
+        />
       </div>
-    </div>
+    </template>
+
+    <template #controls>
+      <KitTabs
+        v-model="tab"
+        :tabs="tabs"
+        :label="t('tests.mouse.title')"
+      />
+      <div class="mouse-test__actions">
+        <KitButton
+          v-if="tab === 'buttons' && presentButtons < 5"
+          variant="ghost"
+          size="sm"
+          data-testid="skip-back-forward"
+          @click="skipBackForward"
+        >
+          {{ backForwardSkipped ? t('tests.mouse.backForwardSkipped') : t('tests.mouse.skipBackForward') }}
+        </KitButton>
+        <KitButton
+          v-if="tab === 'chatter' && chatterCount > 0"
+          variant="ghost"
+          size="sm"
+          data-testid="ack-chatter"
+          @click="ackChatter"
+        >
+          {{ chatterAcked ? t('tests.mouse.chatterAcked') : t('tests.mouse.acknowledgeChatter') }}
+        </KitButton>
+      </div>
+    </template>
+
+    <template #aside>
+      <KitCallout
+        tone="info"
+        :title="t('tests.mouse.a11y.surfaceHint')"
+      />
+      <KitCallout tone="neutral">
+        {{ t('tests.mouse.contextSuppressed') }}
+      </KitCallout>
+      <div class="mouse-test__legend">
+        <h3 class="mouse-test__legend-title">
+          {{ t('tests.mouse.wheel') }}
+        </h3>
+        <p class="mouse-test__legend-row">
+          <span>{{ t('tests.mouse.deltaMode') }}:</span>
+          <span
+            class="mono"
+            data-testid="wheel-delta-mode"
+          >{{ deltaModeText }}</span>
+        </p>
+        <p class="mouse-test__legend-row">
+          <span>{{ t('tests.mouse.buttonsTested') }}:</span>
+          <span
+            class="mono"
+            data-testid="buttons-tested"
+          >{{ testedButtons.size }} / {{ presentButtons }}</span>
+        </p>
+      </div>
+    </template>
+
+    <template #default>
+      <div class="mouse-test__panels">
+        <MouseButtonsPanel
+          v-if="tab === 'buttons'"
+          :tested="testedButtons"
+          :pressed="pressedButtons"
+          :present="presentButtons"
+          :wheel-tested="testedWheel"
+          :active-wheel="activeWheel"
+          :delta-mode="deltaMode"
+        />
+        <MousePolling
+          v-else-if="tab === 'polling'"
+          :median-hz="polling.medianHz"
+          :nearest-rate="polling.nearestRate"
+          :samples="polling.samples.length"
+          :series="series"
+        />
+        <MouseChatter
+          v-else-if="tab === 'chatter'"
+          :intervals="clickTimeline.intervals"
+          :chatter="clickTimeline.chatter"
+          :threshold="CHATTER_THRESHOLD_MS"
+          :max="DOUBLE_CLICK_MAX_MS"
+          @hit="onChatterHit"
+        />
+        <MouseDrag
+          v-else
+          :dragging="drag.dragging"
+          :completed="drag.completed"
+          :distance="drag.distance"
+          :chip-x="chipX"
+          :chip-y="chipY"
+          @down="onDragDown"
+        />
+      </div>
+    </template>
   </TestLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { Metric } from '@/core/types'
+import { suggest } from '@/core/results'
 import TestLayout from '@/ui/TestLayout.vue'
-import MouseButtons from './MouseButtons.vue'
-import MouseWheel from './MouseWheel.vue'
+import KitTabs from '@/ui/kit/KitTabs.vue'
+import KitButton from '@/ui/kit/KitButton.vue'
+import KitCallout from '@/ui/kit/KitCallout.vue'
+import MousePad from './MousePad.vue'
 import MousePolling from './MousePolling.vue'
-import MouseDrag from './MouseDrag.vue'
 import MouseChatter from './MouseChatter.vue'
+import MouseDrag from './MouseDrag.vue'
+import MouseButtonsPanel from './MouseButtons.vue'
 import {
-  initialButtonState,
-  buttonReducer,
-  isButtonTested,
-  testedButtonCount,
-  allButtonsTested,
-  initialClickTrackerState,
-  clickTrackerReducer,
-  classifyWheel,
-  initialDragState,
-  dragReducer,
-  initialChatterState,
-  chatterReducer,
-  estimatePollingRate,
-  type ButtonTestState,
-  type ClickTrackerState,
-  type DragState,
-  type ChatterState,
+  beginDrag,
+  BUTTON_COUNT,
+  CHATTER_THRESHOLD_MS,
+  computeMouseMetrics,
+  createClickTimeline,
+  createDragState,
+  deltaModeLabel,
+  DOUBLE_CLICK_MAX_MS,
+  endDrag,
+  moveDrag,
+  pushClick,
+  pushSample,
+  wheelDirection,
+  type ClickRecord,
+  type PollingWindow,
+  type WheelRecord,
 } from './logic'
 
 const id = 'mouse'
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
-const area = ref<HTMLElement | null>(null)
+type TabId = 'buttons' | 'polling' | 'chatter' | 'drag'
+const tab = ref<TabId>('buttons')
 
-const buttonState = ref<ButtonTestState>(initialButtonState())
-const clickState = ref<ClickTrackerState>(initialClickTrackerState())
-const wheelDirection = ref<'up' | 'down' | 'left' | 'right' | null>(null)
-const wheelDirections = ref<Set<string>>(new Set())
+const tabs = computed(() => [
+  { value: 'buttons', label: t('tests.mouse.tabs.buttons') },
+  { value: 'polling', label: t('tests.mouse.tabs.polling') },
+  { value: 'chatter', label: t('tests.mouse.tabs.chatter') },
+  { value: 'drag', label: t('tests.mouse.tabs.drag') },
+])
+
+// ---- state ----
+const pressedButtons = ref(new Set<number>())
+const testedButtons = ref(new Set<number>())
+const testedWheel = ref(new Set<string>())
+const activeWheel = ref<string | null>(null)
 const deltaMode = ref(0)
-const pollingTimestamps = ref<number[]>([])
-const dragState = ref<DragState>(initialDragState())
-const chatterState = ref<ChatterState>(initialChatterState())
+const hasInteracted = ref(false)
+const presentButtons = ref(BUTTON_COUNT)
 const backForwardSkipped = ref(false)
-const chatterAcknowledged = ref(false)
+const chatterAcked = ref(false)
 
-let rafId: number | null = null
-let mountedEl: HTMLElement | null = null
+const polling = ref<PollingWindow>({ samples: [], intervals: [], medianHz: null, nearestRate: null })
+const series = ref<number[]>([])
+const clickTimeline = ref(createClickTimeline())
+const drag = ref(createDragState())
+const chip = ref({ x: 12, y: 50 })
 
-const pollingEstimate = computed(() => estimatePollingRate(pollingTimestamps.value))
+const padRef = ref<{
+  addPoints: (points: { x: number; y: number }[], now: number) => void
+} | null>(null)
+const wheelSurface = ref<HTMLElement | null>(null)
 
-const details = computed(() => ({
-  buttonsTested: testedButtonCount(buttonState.value),
-  allButtonsTested: allButtonsTested(buttonState.value),
-  doubleClickIntervalMs: clickState.value.lastIntervalMs ?? 0,
-  wheelDirectionsTested: wheelDirections.value.size,
-  wheelDeltaMode: deltaMode.value,
-  pollingRateHz: pollingEstimate.value.estimatedHz ?? 0,
-  nearestPollingRateHz: pollingEstimate.value.nearestStandardHz ?? 0,
-  dragCompleted: dragState.value.completed,
-  dragDistancePx: Math.round(dragState.value.distance),
-  chatterDetected: chatterState.value.chatterCount > 0,
-  chatterCount: chatterState.value.chatterCount,
-  backForwardSkipped: backForwardSkipped.value,
-  chatterAcknowledged: chatterAcknowledged.value,
-}))
+const padAriaLabel = computed(() =>
+  t('tests.mouse.a11y.padLabel', { tested: testedButtons.value.size, total: presentButtons.value }),
+)
+
+const deltaModeText = computed(() => {
+  switch (deltaMode.value) {
+    case 1:
+      return t('tests.mouse.deltaLines')
+    case 2:
+      return t('tests.mouse.deltaPages')
+    default:
+      return t('tests.mouse.deltaPixels')
+  }
+})
+
+const chatterCount = computed(() => clickTimeline.value.chatter.length)
+
+const metrics = computed<Metric[]>(() => {
+  const mm = computeMouseMetrics({
+    testedButtons: testedButtons.value,
+    presentButtons: presentButtons.value,
+    testedWheel: testedWheel.value,
+    polling: polling.value,
+    chatterCount: chatterCount.value,
+    minClickIntervalMs: clickTimeline.value.min,
+    dragOk: drag.value.completed,
+  })
+  const buttonsTone =
+    mm.buttonsTested >= mm.buttonsTotal ? 'success' : mm.buttonsTested > 0 ? 'warning' : 'default'
+  const wheelTone =
+    mm.wheelDirections >= mm.wheelTotal ? 'success' : mm.wheelDirections > 0 ? 'warning' : 'default'
+  return [
+    {
+      key: 'buttonsTested',
+      labelKey: 'tests.mouse.metrics.buttonsTested',
+      value: `${mm.buttonsTested} / ${mm.buttonsTotal}`,
+      tone: buttonsTone,
+    },
+    {
+      key: 'wheelDirections',
+      labelKey: 'tests.mouse.metrics.wheelDirections',
+      value: `${mm.wheelDirections} / ${mm.wheelTotal}`,
+      tone: wheelTone,
+    },
+    {
+      key: 'pollingHz',
+      labelKey: 'tests.mouse.metrics.pollingHz',
+      value: mm.pollingHz === null ? null : Math.round(mm.pollingHz),
+      unit: 'Hz',
+    },
+    {
+      key: 'nearestRate',
+      labelKey: 'tests.mouse.metrics.nearestRate',
+      value: mm.nearestRate,
+      unit: 'Hz',
+    },
+    {
+      key: 'chatterEvents',
+      labelKey: 'tests.mouse.metrics.chatterEvents',
+      value: mm.chatterCount,
+      tone: mm.chatterCount > 0 ? 'danger' : mm.buttonsTested > 0 ? 'success' : 'default',
+    },
+    {
+      key: 'minClickIntervalMs',
+      labelKey: 'tests.mouse.metrics.minClickIntervalMs',
+      value: mm.minClickIntervalMs === null ? null : Math.round(mm.minClickIntervalMs),
+      unit: 'ms',
+    },
+    {
+      key: 'dragOk',
+      labelKey: 'tests.mouse.metrics.dragOk',
+      value: mm.dragOk ? t('tests.mouse.yes') : t('tests.mouse.no'),
+      tone: mm.dragOk ? 'success' : 'default',
+    },
+  ]
+})
+
+const details = computed(() => {
+  const mm = computeMouseMetrics({
+    testedButtons: testedButtons.value,
+    presentButtons: presentButtons.value,
+    testedWheel: testedWheel.value,
+    polling: polling.value,
+    chatterCount: chatterCount.value,
+    minClickIntervalMs: clickTimeline.value.min,
+    dragOk: drag.value.completed,
+  })
+  return {
+    buttonsTested: mm.buttonsTested,
+    buttonsTotal: mm.buttonsTotal,
+    allButtonsTested: mm.allButtons,
+    wheelDirectionsTested: mm.wheelDirections,
+    wheelDeltaMode: deltaMode.value,
+    pollingRateHz: mm.pollingHz === null ? 0 : Math.round(mm.pollingHz),
+    nearestPollingRateHz: mm.nearestRate ?? 0,
+    pollingSamples: mm.samples,
+    chatterDetected: mm.chatterCount > 0,
+    chatterCount: mm.chatterCount,
+    minClickIntervalMs: mm.minClickIntervalMs === null ? 0 : Math.round(mm.minClickIntervalMs),
+    dragCompleted: mm.dragOk,
+    dragDistancePx: Math.round(drag.value.distance),
+    backForwardSkipped: backForwardSkipped.value,
+  }
+})
 
 const canPass = computed(() => {
-  const bs = buttonState.value
-  const left = isButtonTested(bs, 0)
-  const middle = isButtonTested(bs, 1)
-  const right = isButtonTested(bs, 2)
-  const backForwardOk =
-    (isButtonTested(bs, 3) && isButtonTested(bs, 4)) || backForwardSkipped.value
-  const chatterOk = chatterState.value.chatterCount === 0 || chatterAcknowledged.value
+  const mm = computeMouseMetrics({
+    testedButtons: testedButtons.value,
+    presentButtons: presentButtons.value,
+    testedWheel: testedWheel.value,
+    polling: polling.value,
+    chatterCount: chatterCount.value,
+    minClickIntervalMs: clickTimeline.value.min,
+    dragOk: drag.value.completed,
+  })
+  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
   return (
-    left &&
-    middle &&
-    right &&
+    mm.allButtons &&
     backForwardOk &&
-    wheelDirections.value.size >= 1 &&
-    dragState.value.completed &&
-    chatterOk
+    mm.wheelDirections >= 4 &&
+    mm.pollingHz !== null &&
+    mm.chatterCount === 0 &&
+    (mm.dragOk || chatterAcked.value)
   )
 })
 
-function isDragTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  return target.closest('.mouse-drag__box') !== null
+// ---- input handlers ----
+const lastClicks: ClickRecord[] = []
+let lastChatterClickAt: number | null = null
+
+function onPointerMove(ev: PointerEvent): void {
+  hasInteracted.value = true
+  const samples =
+    typeof ev.getCoalescedEvents === 'function' && ev.getCoalescedEvents().length
+      ? ev.getCoalescedEvents()
+      : [ev]
+  const pad = padRef.value
+  const el = wheelSurface.value
+  if (pad) {
+    const rect = (el ?? document.body).getBoundingClientRect()
+    pad.addPoints(
+      samples.map((s) => ({ x: s.clientX - rect.left, y: s.clientY - rect.top })),
+      ev.timeStamp,
+    )
+  }
+  const win = pushSample(polling.value.samples, ev.timeStamp)
+  polling.value = win
+  series.value = [...series.value, win.medianHz ?? 0].slice(-120)
 }
 
-function onMouseDown(e: MouseEvent): void {
-  if (e.button === 3 || e.button === 4) {
-    e.preventDefault()
+function onPointerDown(ev: PointerEvent): void {
+  hasInteracted.value = true
+  const b = ev.button
+  pressedButtons.value = new Set(pressedButtons.value).add(b)
+  testedButtons.value = new Set(testedButtons.value).add(b)
+  if (b === 0 || b === 2) {
+    const now = ev.timeStamp
+    clickTimeline.value = pushClick(clickTimeline.value, b, now) as typeof clickTimeline.value
+    if (lastChatterClickAt !== null && now - lastChatterClickAt < CHATTER_THRESHOLD_MS) {
+      chatterAcked.value = false
+    }
+    lastChatterClickAt = now
+    lastClicks.push({ button: b, timestamp: now })
   }
-  if (isDragTarget(e.target)) {
-    dragState.value = dragReducer(dragState.value, {
-      type: 'start',
-      x: e.clientX,
-      y: e.clientY,
-    })
+}
+
+function onPointerUp(ev: PointerEvent): void {
+  const next = new Set(pressedButtons.value)
+  next.delete(ev.button)
+  pressedButtons.value = next
+}
+
+function onPointerLeave(): void {
+  pressedButtons.value = new Set()
+}
+
+function onWheel(ev: WheelEvent): void {
+  hasInteracted.value = true
+  deltaMode.value = ev.deltaMode
+  const dir = wheelDirection(ev.deltaX, ev.deltaY)
+  activeWheel.value = dir
+  if (dir) testedWheel.value = new Set(testedWheel.value).add(dir)
+  window.setTimeout(() => {
+    if (activeWheel.value === dir) activeWheel.value = null
+  }, 140)
+}
+
+function onChatterHit(): void {
+  hasInteracted.value = true
+  const now = performance.now()
+  clickTimeline.value = pushClick(clickTimeline.value, 0, now) as typeof clickTimeline.value
+}
+
+// ---- drag ----
+const DRAG_THRESHOLD = 40
+let dragPointerId: number | null = null
+
+function onDragDown(ev: PointerEvent): void {
+  hasInteracted.value = true
+  dragPointerId = ev.pointerId
+  drag.value = beginDrag(drag.value, chip.value.x, chip.value.y)
+  window.addEventListener('pointermove', onDragMove)
+  window.addEventListener('pointerup', onDragUp)
+}
+
+function onDragMove(ev: PointerEvent): void {
+  if (dragPointerId !== ev.pointerId) return
+  const track = document.querySelector('[data-testid="drag-track"]')
+  if (!(track instanceof HTMLElement)) return
+  const rect = track.getBoundingClientRect()
+  const x = ((ev.clientX - rect.left) / rect.width) * 100
+  const y = ((ev.clientY - rect.top) / rect.height) * 100
+  chip.value = { x: clamp(x, 4, 96), y: clamp(y, 8, 92) }
+  const dx = ((chip.value.x - drag.value.startX) / 100) * rect.width
+  const dy = ((chip.value.y - drag.value.startY) / 100) * rect.height
+  drag.value = { ...drag.value, x: chip.value.x, y: chip.value.y, distance: Math.hypot(dx, dy) }
+}
+
+function onDragUp(ev: PointerEvent): void {
+  if (dragPointerId !== ev.pointerId) return
+  drag.value = endDrag({ ...drag.value, distance: drag.value.distance }, DRAG_THRESHOLD)
+  dragPointerId = null
+  window.removeEventListener('pointermove', onDragMove)
+  window.removeEventListener('pointerup', onDragUp)
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, v))
+}
+
+const chipX = computed(() => chip.value.x)
+const chipY = computed(() => chip.value.y)
+
+function skipBackForward(): void {
+  backForwardSkipped.value = true
+  presentButtons.value = 3
+}
+
+function ackChatter(): void {
+  chatterAcked.value = true
+}
+
+function refreshSuggestion(): void {
+  const mm = computeMouseMetrics({
+    testedButtons: testedButtons.value,
+    presentButtons: presentButtons.value,
+    testedWheel: testedWheel.value,
+    polling: polling.value,
+    chatterCount: chatterCount.value,
+    minClickIntervalMs: clickTimeline.value.min,
+    dragOk: drag.value.completed,
+  })
+  if (mm.buttonsTested === 0 && mm.wheelDirections === 0) {
+    suggest(id, null)
     return
   }
-  buttonState.value = buttonReducer(buttonState.value, {
-    type: 'mousedown',
-    button: e.button,
-  })
-  chatterState.value = chatterReducer(chatterState.value, {
-    type: 'mousedown',
-    button: e.button,
-    timestamp: e.timeStamp,
-  })
-}
-
-function onMouseUp(e: MouseEvent): void {
-  if (dragState.value.dragging) {
-    dragState.value = dragReducer(dragState.value, {
-      type: 'end',
-      x: e.clientX,
-      y: e.clientY,
-    })
+  if (mm.chatterCount > 0) {
+    suggest(id, { verdict: 'fail', reasonKey: 'tests.mouse.suggest.chatter' })
     return
   }
-  buttonState.value = buttonReducer(buttonState.value, {
-    type: 'mouseup',
-    button: e.button,
+  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
+  const done =
+    (mm.allButtons ? 1 : 0) +
+    (backForwardOk ? 1 : 0) +
+    (mm.wheelDirections >= 4 ? 1 : 0) +
+    (mm.pollingHz !== null ? 1 : 0) +
+    (mm.dragOk ? 1 : 0)
+  if (done >= 5) {
+    suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.allButtons' })
+    return
+  }
+  suggest(id, {
+    verdict: 'fail',
+    reasonKey: 'tests.mouse.suggest.incomplete',
+    params: { done, total: 5 },
   })
 }
 
-function onMouseMove(e: MouseEvent): void {
-  if (dragState.value.dragging) {
-    dragState.value = dragReducer(dragState.value, {
-      type: 'move',
-      x: e.clientX,
-      y: e.clientY,
-    })
-  }
-}
-
-function onClick(e: MouseEvent): void {
-  clickState.value = clickTrackerReducer(clickState.value, {
-    type: 'click',
-    timestamp: e.timeStamp,
-  })
-}
-
-function onWheel(e: WheelEvent): void {
-  e.preventDefault()
-  const direction = classifyWheel(e.deltaX, e.deltaY)
-  if (direction) {
-    wheelDirection.value = direction
-    wheelDirections.value = new Set([...wheelDirections.value, direction])
-  }
-  deltaMode.value = e.deltaMode
-}
-
-function onContextMenu(e: MouseEvent): void {
-  e.preventDefault()
-}
-
-function onAuxClick(e: MouseEvent): void {
-  if (e.button === 3 || e.button === 4) {
-    e.preventDefault()
-  }
-}
-
-function onPointerMove(e: PointerEvent): void {
-  if (rafId !== null) {
-    cancelAnimationFrame(rafId)
-  }
-  rafId = requestAnimationFrame(() => {
-    const coalesced =
-      typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e]
-    const stamps = coalesced.map((ev) => ev.timeStamp)
-    pollingTimestamps.value = [...pollingTimestamps.value, ...stamps].slice(-200)
-    rafId = null
-  })
-}
-
-function onKeyDown(e: KeyboardEvent): void {
-  if (e.code === 'Space' || e.code === 'Enter') {
-    e.preventDefault()
-  }
-}
-
-const listeners: Array<[string, EventListener, AddEventListenerOptions?]> = [
-  ['mousedown', onMouseDown as EventListener],
-  ['mouseup', onMouseUp as EventListener],
-  ['mousemove', onMouseMove as EventListener],
-  ['click', onClick as EventListener],
-  ['wheel', onWheel as EventListener, { passive: false }],
-  ['contextmenu', onContextMenu as EventListener],
-  ['auxclick', onAuxClick as EventListener],
-  ['pointermove', onPointerMove as EventListener],
-  ['keydown', onKeyDown as EventListener],
-]
+// The suggestion follows the evidence: any input change re-evaluates it.
+watch(
+  [testedButtons, testedWheel, polling, clickTimeline, drag, presentButtons, backForwardSkipped],
+  refreshSuggestion,
+  { deep: true },
+)
 
 onMounted(() => {
-  const el = area.value
-  if (!el) return
-  for (const [type, handler, options] of listeners) {
-    el.addEventListener(type, handler, options)
-  }
-  mountedEl = el
+  refreshSuggestion()
 })
 
 onUnmounted(() => {
-  const el = mountedEl
-  if (el) {
-    for (const [type, handler] of listeners) {
-      el.removeEventListener(type, handler)
-    }
-  }
-  mountedEl = null
-  if (rafId !== null) {
-    cancelAnimationFrame(rafId)
-    rafId = null
-  }
-  area.value = null
+  window.removeEventListener('pointermove', onDragMove)
+  window.removeEventListener('pointerup', onDragUp)
+  suggest(id, null)
 })
 </script>
 
 <style scoped>
 .mouse-test {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  min-width: 0;
+}
+.mouse-test__wheel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-md);
+}
+.mouse-test__actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.mouse-test__panels {
+  min-width: 0;
+}
+.mouse-test__legend {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  outline: none;
-  color: var(--text);
-  background: var(--bg);
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
 }
-.mouse-test__options {
+.mouse-test__legend-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.mouse-test__legend-row {
   display: flex;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
 }
-.mouse-test__options button {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.25rem 0.5rem;
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 </style>
