@@ -1,5 +1,5 @@
 /* Design tokens — "Iris" family: zinc neutrals, crisp 1px borders, small radii,
-   one indigo primary, purposeful status colours. Dark by default; light via toggle/OS.
+   one monochrome primary, purposeful status colours. Dark by default; light via toggle/OS.
    Raw colour values live ONLY in this file. */
 :root,
 [data-theme='dark'] {
@@ -18,22 +18,21 @@
   --color-text-3: #a1a1aa;
   --color-text-4: #71717a;         /* decorative only (icons, rules), never body text */
   /* brand */
-  --color-accent: #5b5fe8;          /* solid fills: primary buttons, active pills, meters */
-  --color-accent-hover: #5f63ea;
-  --color-on-accent: #ffffff;
-  --color-accent-text: #a5b4fc;     /* accent used as text/links/icons on dark */
-  --color-accent-soft: rgba(99, 102, 241, 0.14);
-  --color-accent-line: rgba(129, 140, 248, 0.45);
-  --gradient-brand: linear-gradient(135deg, #818cf8 0%, #a78bfa 45%, #f0abfc 100%);
-  --gradient-brand-fill: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-  --aurora: radial-gradient(60% 55% at 18% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 70%),
-            radial-gradient(45% 45% at 85% 10%, rgba(168, 85, 247, 0.16) 0%, transparent 70%),
-            radial-gradient(40% 40% at 55% 100%, rgba(34, 211, 238, 0.07) 0%, transparent 70%);
+  --color-accent: #fafafa;          /* solid fills: primary buttons, active pills, meters */
+  --color-accent-hover: #e4e4e7;
+  --color-on-accent: #09090b;
+  --color-accent-text: #e4e4e7;     /* accent used as text/links/icons on dark */
+  --color-accent-soft: rgba(255, 255, 255, 0.07);
+  --color-accent-line: rgba(255, 255, 255, 0.22);
+  --gradient-brand: linear-gradient(180deg, #fafafa 0%, #a1a1aa 100%);
+  --gradient-brand-fill: linear-gradient(180deg, #3f3f46 0%, #18181b 100%);
+  --aurora: radial-gradient(60% 55% at 18% 0%, rgba(255, 255, 255, 0.07) 0%, transparent 70%),
+            radial-gradient(45% 45% at 85% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
   /* data series */
-  --color-data-1: #818cf8;
-  --color-data-2: #22d3ee;
-  --color-data-3: #c084fc;
-  --color-data-4: #f472b6;
+  --color-data-1: #fafafa;
+  --color-data-2: #a1a1aa;
+  --color-data-3: #71717a;
+  --color-data-4: #52525b;
   /* status */
   --color-success: #34d399;
   --color-warning: #fbbf24;
@@ -57,7 +56,7 @@
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-2: 0 10px 30px -10px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
   --shadow-3: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.35);
-  --glow-accent: 0 0 0 1px rgba(129, 140, 248, 0.45), 0 8px 28px -6px rgba(99, 102, 241, 0.55);
+  --glow-accent: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 8px 24px -8px rgba(255, 255, 255, 0.18);
   --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -74,21 +73,20 @@
   --color-text-2: #27272a;
   --color-text-3: #67676f;
   --color-text-4: #a1a1aa;
-  --color-accent: #4f46e5;
-  --color-accent-hover: #4338ca;
+  --color-accent: #18181b;
+  --color-accent-hover: #27272a;
   --color-on-accent: #ffffff;
-  --color-accent-text: #4338ca;
-  --color-accent-soft: rgba(79, 70, 229, 0.08);
-  --color-accent-line: rgba(79, 70, 229, 0.35);
-  --gradient-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c026d3 100%);
-  --gradient-brand-fill: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  --aurora: radial-gradient(60% 55% at 18% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 70%),
-            radial-gradient(45% 45% at 85% 10%, rgba(168, 85, 247, 0.10) 0%, transparent 70%),
-            radial-gradient(40% 40% at 55% 100%, rgba(34, 211, 238, 0.06) 0%, transparent 70%);
-  --color-data-1: #4f46e5;
-  --color-data-2: #0891b2;
-  --color-data-3: #9333ea;
-  --color-data-4: #db2777;
+  --color-accent-text: #18181b;
+  --color-accent-soft: rgba(9, 9, 11, 0.05);
+  --color-accent-line: rgba(9, 9, 11, 0.20);
+  --gradient-brand: linear-gradient(180deg, #09090b 0%, #52525b 100%);
+  --gradient-brand-fill: linear-gradient(180deg, #3f3f46 0%, #09090b 100%);
+  --aurora: radial-gradient(60% 55% at 18% 0%, rgba(9, 9, 11, 0.05) 0%, transparent 70%),
+            radial-gradient(45% 45% at 85% 10%, rgba(9, 9, 11, 0.03) 0%, transparent 70%);
+  --color-data-1: #18181b;
+  --color-data-2: #52525b;
+  --color-data-3: #a1a1aa;
+  --color-data-4: #d4d4d8;
   --color-success: #047857;
   --color-warning: #a34708;
   --color-danger: #cf2222;
@@ -111,7 +109,7 @@
   --shadow-1: 0 1px 2px rgba(9, 9, 11, 0.06);
   --shadow-2: 0 12px 32px -12px rgba(9, 9, 11, 0.18), 0 2px 6px rgba(9, 9, 11, 0.06);
   --shadow-3: 0 28px 64px -16px rgba(9, 9, 11, 0.22), 0 4px 12px rgba(9, 9, 11, 0.06);
-  --glow-accent: 0 0 0 1px rgba(79, 70, 229, 0.30), 0 8px 24px -8px rgba(79, 70, 229, 0.45);
+  --glow-accent: 0 0 0 1px rgba(9, 9, 11, 0.15), 0 8px 24px -10px rgba(9, 9, 11, 0.25);
   --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
