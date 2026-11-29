@@ -1,58 +1,110 @@
 {
   "title": "Display Test",
-  "description": "Check dead pixels, uniformity, gradients, sharpness, refresh rate, and HDR capability.",
-  "instructions": "Run each panel, mark any defect you see, then pass or fail.",
-  "pixelCycle": {
-    "title": "Dead / stuck pixel cycle",
-    "startFullscreen": "Start fullscreen cycle",
-    "exitHint": "Press Esc to exit fullscreen. Arrow keys or Space cycle colors; click advances.",
-    "currentColor": "Current color",
-    "markDefect": "Mark defect on this color",
-    "defects": "Marked defect colors",
-    "fullscreenUnavailable": "Fullscreen is unavailable in this browser",
-    "photosensitivityWarning": "Photosensitivity warning: this test rapidly cycles full-screen colors and may trigger seizures. Do not run it if you are photosensitive."
-  },
-  "gradient": {
-    "title": "Gradient banding",
-    "description": "Look for visible steps in the gradients.",
-    "markBanding": "Banding visible"
+  "description": "Check dead pixels, uniformity, gradients, sharpness, refresh rate and colour.",
+  "warningTitle": "Photosensitivity warning",
+  "warning": "This test shows full-screen flashes and colour changes. If you are photosensitive, skip it.",
+  "ackWarning": "I understand, continue",
+  "subtabsLabel": "Display sub-tests",
+  "previewLabel": "Preview",
+  "sessionTitle": "This session",
+  "asideNote": "Run the fullscreen tests in a dark room and look at the panel from arm's length.",
+  "notMeasured": "Not measured",
+  "noDefects": "No defects",
+  "defectCount": "{count} defects",
+  "deadPixels": {
+    "title": "Dead pixels",
+    "hint": "Step through each solid colour in fullscreen and mark any that stay lit or dark.",
+    "marked": "Marked colours",
+    "black": "Black",
+    "white": "White",
+    "red": "Red",
+    "green": "Green",
+    "blue": "Blue",
+    "gray50": "Grey 50%",
+    "cyan": "Cyan",
+    "magenta": "Magenta",
+    "yellow": "Yellow"
   },
   "uniformity": {
-    "title": "Backlight bleed / uniformity",
-    "description": "View the black screen in a dark room.",
-    "startFullscreen": "Show black screen fullscreen",
-    "markBleed": "Bleed or glow visible",
-    "fullscreenUnavailable": "Fullscreen is unavailable in this browser"
+    "title": "Uniformity",
+    "hint": "Look for backlight bleed and uneven brightness across the panel.",
+    "grid": "3×3 zone grid",
+    "marked": "Marked screens",
+    "black": "Black",
+    "darkGray10": "Dark grey 10%",
+    "midGray50": "Mid grey 50%"
+  },
+  "gradient": {
+    "title": "Gradients",
+    "hint": "Smooth ramps reveal banding; the stepped ramp shows what 32 bands look like.",
+    "markBanding": "Banding visible",
+    "marked": "Banding marked",
+    "grayscale": "Greyscale",
+    "red": "Red ramp",
+    "green": "Green ramp",
+    "blue": "Blue ramp",
+    "stepped32": "32-step"
   },
   "sharpness": {
-    "title": "Fine pattern sharpness",
-    "description": "1px checkerboard and lines scaled to the device pixel ratio.",
-    "markDefect": "Sharpness defect visible"
+    "title": "Sharpness",
+    "hint": "Fine 1px patterns and small text show scaling and sub-pixel blur.",
+    "markDefect": "Sharpness defect visible",
+    "checkerboard": "1px checkerboard",
+    "lines": "1px lines",
+    "text": "Text 10–16px"
   },
   "refresh": {
     "title": "Refresh rate",
-    "start": "Measure refresh rate",
-    "stop": "Stop",
-    "focusHint": "Keep this tab focused on the display under test.",
-    "estimatedHz": "Estimated rate",
-    "nearestStandard": "Nearest standard rate",
-    "medianInterval": "Median frame interval",
+    "start": "Measure 5 s",
+    "measuring": "Measuring…",
+    "focusHint": "Keep this tab visible for the 5 s measurement.",
+    "rate": "Refresh rate",
+    "nearest": "Nearest",
+    "jitter": "Jitter",
+    "dropped": "Dropped",
     "samples": "Samples",
-    "rejected": "Rejected outliers",
-    "jitter": "Frame pacing jitter",
-    "resultAnnouncement": "Measured refresh rate {hz} Hz, nearest standard {std} Hz."
+    "frameTime": "Frame time",
+    "motionHidden": "Motion test hidden because reduced motion is enabled.",
+    "announcement": "Measured {hz} Hz, nearest standard {std} Hz.",
+    "notMeasured": "Not measured"
+  },
+  "colour": {
+    "title": "Colour & HDR",
+    "hdrHigh": "HDR high",
+    "hdrStandard": "Standard dynamic range",
+    "prefersContrast": "More contrast",
+    "invertedColors": "Inverted colours",
+    "p3": "Display P3",
+    "p3Swatch": "P3 red",
+    "srgbSwatch": "sRGB red",
+    "explain": "On an sRGB screen both squares look identical; only a P3 panel shows the P3 red as more saturated."
   },
   "capability": {
-    "title": "HDR / gamut capability",
-    "dynamicRange": "Dynamic range",
-    "colorGamut": "Color gamut",
     "standard": "Standard",
     "high": "High",
     "srgb": "sRGB",
     "p3": "Display P3",
     "rec2020": "Rec. 2020"
   },
-  "defectsFound": "Defects found",
-  "devicePixelRatio": "Device pixel ratio",
-  "fullscreenSupported": "Fullscreen supported"
+  "runner": {
+    "step": "step",
+    "mark": "mark",
+    "exit": "exit",
+    "defects": "Defects",
+    "unavailable": "Fullscreen is unavailable in this browser; the preview below still works."
+  },
+  "suggestDefects": "{count} defects marked on the panel",
+  "suggestClean": "No defects found at {hz} Hz",
+  "metrics": {
+    "refreshHz": "Refresh rate",
+    "nearestRefresh": "Nearest standard",
+    "frameJitterMs": "Frame jitter",
+    "droppedFrames": "Dropped frames",
+    "deadPixelDefects": "Dead pixel defects",
+    "uniformityDefects": "Uniformity defects",
+    "bandingVisible": "Banding",
+    "hdr": "HDR",
+    "gamut": "Gamut",
+    "resolution": "Resolution"
+  }
 }
