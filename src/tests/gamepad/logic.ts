@@ -327,6 +327,9 @@ export interface VerdictInput {
     readonly buttonTotal: number;
     readonly leftDriftPercent: number;
     readonly rightDriftPercent: number;
+    /** False until the stick has been seen at rest, so drift is not invented. */
+    readonly leftDriftKnown: boolean;
+    readonly rightDriftKnown: boolean;
     readonly leftCircularity: number;
     readonly rightCircularity: number;
     readonly leftTrigger: TriggerRange;
@@ -348,7 +351,10 @@ export interface Verdict {
 export function evaluateVerdict(input: VerdictInput): Verdict | null {
     if (!input.hasPad) return null;
 
-    const drift = Math.max(input.leftDriftPercent, input.rightDriftPercent);
+    const drift = Math.max(
+        input.leftDriftKnown ? input.leftDriftPercent : 0,
+        input.rightDriftKnown ? input.rightDriftPercent : 0,
+    );
     if (drift > 10) {
         return {
             kind: 'fail',
@@ -365,7 +371,8 @@ export function evaluateVerdict(input: VerdictInput): Verdict | null {
         input.rightCircularity > 0;
     const triggersDone = input.leftTrigger.fullRange && input.rightTrigger.fullRange;
 
-    if (buttonsDone && sticksDone && triggersDone && drift < 5) {
+    const driftKnown = input.leftDriftKnown || input.rightDriftKnown;
+    if (buttonsDone && sticksDone && triggersDone && driftKnown && drift < 5) {
         return {
             kind: 'pass',
             reasonKey: 'tests.gamepad.verdict.pass',

@@ -54,40 +54,6 @@
       </span>
     </template>
 
-    <template #metrics>
-      <KitStatGrid :min-width="150">
-        <KitMetric
-          :label="t('tests.touch.metrics.coverage')"
-          :value="coverageText"
-          :tone="kitTone(coverageTone)"
-        />
-        <KitMetric
-          :label="t('tests.touch.metrics.deadZones')"
-          :value="String(summary.deadZones)"
-          :tone="kitTone(summary.deadZones === 0 && summary.covered > 0 ? 'success' : 'neutral')"
-        />
-        <KitMetric
-          :label="t('tests.touch.metrics.maxTouches')"
-          :value="String(maxSeen)"
-          :tone="kitTone(maxSeen >= 2 ? 'success' : 'neutral')"
-        />
-        <KitMetric
-          :label="t('tests.touch.metrics.precisionPx')"
-          :value="precisionText"
-          :unit="precisionText === '—' ? '' : t('tests.touch.pxUnit')"
-          :tone="kitTone(precisionTone)"
-        />
-        <KitMetric
-          :label="t('tests.touch.metrics.penPressure')"
-          :value="penReported ? t('tests.touch.yes') : t('tests.touch.no')"
-        />
-        <KitMetric
-          :label="t('tests.touch.metrics.touchPoints')"
-          :value="String(maxTouchPoints)"
-        />
-      </KitStatGrid>
-    </template>
-
     <template #aside>
       <div class="tt__aside">
         <KitSection
@@ -126,8 +92,6 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Hand } from 'lucide-vue-next';
 import TestLayout from '@/ui/TestLayout.vue';
-import KitStatGrid from '@/ui/kit/KitStatGrid.vue';
-import KitMetric from '@/ui/kit/KitMetric.vue';
 import KitSection from '@/ui/kit/KitSection.vue';
 import KitButton from '@/ui/kit/KitButton.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
@@ -212,10 +176,6 @@ const coverageText = computed(() =>
 
 type MetricTone = Tone;
 
-/** KitMetric's own tone scale differs from the core Tone scale. */
-function kitTone(tone: MetricTone): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
-    return tone === 'info' ? 'accent' : tone === 'neutral' ? 'default' : tone;
-}
 
 const coverageTone = computed<MetricTone>(() => {
     if (summary.value.covered === 0) return 'neutral';
@@ -278,13 +238,16 @@ const metrics = computed<Metric[]>(() => [
         key: 'precisionPx',
         labelKey: 'tests.touch.metrics.precisionPx',
         value: precisionText.value,
-        unit: precisionText.value === '—' ? undefined : t('tests.touch.pxUnit'),
+        // A unit is only meaningful next to a real number, never next to an em dash.
+        unit: Number.isFinite(precision.value.averageOffset)
+            ? t('tests.touch.pxUnit')
+            : undefined,
         tone: precisionTone.value,
     },
     {
         key: 'penPressure',
         labelKey: 'tests.touch.metrics.penPressure',
-        value: penReported.value,
+        value: penReported.value ? t('tests.touch.yes') : t('tests.touch.no'),
         tone: 'neutral' as const,
     },
     {

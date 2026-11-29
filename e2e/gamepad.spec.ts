@@ -126,16 +126,18 @@ test.describe('gamepad', () => {
         await installPad(page)
         await page.goto('/test/gamepad')
 
-        // Hold the left stick off-centre so the resting window records drift.
+        // Rest the left stick just inside the 15% deadzone but past the 10%
+        // drift threshold: that is the only state that is real drift evidence
+        // (a stick held further out is indistinguishable from the user holding it).
         await page.evaluate(() => {
             const pad = (window as PadWindow).__pad
             if (!pad) return
-            pad.axes = [0.4, 0, 0, 0]
+            pad.axes = [0.12, 0, 0, 0]
         })
 
         const driftTile = page.locator('.kit-metric').filter({ hasText: 'Left drift' }).first()
         await waitForReading(page, async () => (await driftTile.innerText()) !== '—')
-        // 40% resting offset is far past the 10% drift threshold.
+        // A 12% resting offset is past the 10% drift threshold.
         await expect(page.locator('.tl__suggestion')).toContainText('drift')
 
         // Accepting the suggestion is the one-click path the dock offers.

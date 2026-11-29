@@ -81,50 +81,6 @@
       />
     </template>
 
-    <template #metrics>
-      <KitStatGrid :min-width="150">
-        <KitMetric
-          :label="t('tests.gamepad.metrics.buttonsTested')"
-          :value="buttonsTestedText"
-          :tone="kitTone(buttonSummary.ratio >= 1 ? 'success' : 'neutral')"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.leftDrift')"
-          :value="leftDriftText"
-          :tone="kitTone(leftDriftTone)"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.rightDrift')"
-          :value="rightDriftText"
-          :tone="kitTone(rightDriftTone)"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.leftCircularity')"
-          :value="leftCircularityText"
-          :tone="kitTone(circularityTone(leftCircularity.coverage))"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.rightCircularity')"
-          :value="rightCircularityText"
-          :tone="kitTone(circularityTone(rightCircularity.coverage))"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.triggerRange')"
-          :value="triggerRangeText"
-          :tone="kitTone(triggersFull ? 'success' : 'neutral')"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.pollingHz')"
-          :value="pollingText"
-          :unit="pollingText === '—' ? '' : t('tests.gamepad.rateUnit')"
-        />
-        <KitMetric
-          :label="t('tests.gamepad.metrics.vibration')"
-          :value="vibrationText"
-        />
-      </KitStatGrid>
-    </template>
-
     <template #aside>
       <div class="gp__aside">
         <KitSection
@@ -245,8 +201,6 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Gamepad2 } from 'lucide-vue-next';
 import TestLayout from '@/ui/TestLayout.vue';
-import KitStatGrid from '@/ui/kit/KitStatGrid.vue';
-import KitMetric from '@/ui/kit/KitMetric.vue';
 import KitSegmented from '@/ui/kit/KitSegmented.vue';
 import KitTabs from '@/ui/kit/KitTabs.vue';
 import KitSection from '@/ui/kit/KitSection.vue';
@@ -379,10 +333,6 @@ const rightDriftText = computed(() =>
 
 type MetricTone = Tone;
 
-/** KitMetric's own tone scale differs from the core Tone scale. */
-function kitTone(tone: MetricTone): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
-    return tone === 'info' ? 'accent' : tone === 'neutral' ? 'default' : tone;
-}
 
 const leftDriftTone = computed<MetricTone>(() =>
     leftRestCount.value === 0 ? 'neutral' : driftTone(leftDriftPct.value),
@@ -513,7 +463,8 @@ const metrics = computed<Metric[]>(() => {
             key: 'pollingHz',
             labelKey: 'tests.gamepad.metrics.pollingHz',
             value: pollingText.value,
-            unit: pollingText.value === '—' ? undefined : t('tests.gamepad.rateUnit'),
+            // A unit is only meaningful next to a real number, never next to an em dash.
+            unit: pollingHz.value > 0 ? t('tests.gamepad.rateUnit') : undefined,
             tone: 'neutral' as const,
         },
         {
@@ -753,6 +704,8 @@ function refreshSuggestion(): void {
         buttonTotal: buttonSummary.value.total || STANDARD_BUTTON_COUNT,
         leftDriftPercent: leftDriftPct.value,
         rightDriftPercent: rightDriftPct.value,
+        leftDriftKnown: leftRestCount.value > 0,
+        rightDriftKnown: rightRestCount.value > 0,
         leftCircularity: leftCircularity.value.coverage,
         rightCircularity: rightCircularity.value.coverage,
         leftTrigger: leftTrigger.value,
@@ -840,6 +793,7 @@ watch(
     width: 100%;
 }
 .gp__aside {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
@@ -849,6 +803,13 @@ watch(
     flex-wrap: wrap;
     gap: var(--sp-2);
     margin-bottom: var(--sp-3);
+    min-width: 0;
+}
+/* The pad id is long and must never push the page sideways. */
+.gp__badges :deep(.kit-badge) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .gp__aside-note {
     font-size: var(--fs-xs);

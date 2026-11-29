@@ -237,6 +237,8 @@ describe('evaluateVerdict', () => {
         buttonTotal: 17,
         leftDriftPercent: 1,
         rightDriftPercent: 1,
+        leftDriftKnown: true,
+        rightDriftKnown: true,
         leftCircularity: 0.95,
         rightCircularity: 0.95,
         leftTrigger: { min: 0, max: 1, fullRange: true },
@@ -269,6 +271,28 @@ describe('evaluateVerdict', () => {
             evaluateVerdict({
                 ...base,
                 rightTrigger: { min: 0.2, max: 0.5, fullRange: false },
+            }),
+        ).toBeNull();
+    });
+
+    it('never reports drift before the stick has been seen at rest', () => {
+        // A stick that never rested has no drift evidence, so the reading is an
+        // em dash and no verdict may be invented from the raw offset.
+        expect(
+            evaluateVerdict({ ...base, leftDriftPercent: 42, leftDriftKnown: false }),
+        ).toEqual({
+            kind: 'pass',
+            reasonKey: 'tests.gamepad.verdict.pass',
+            params: {},
+        });
+        expect(
+            evaluateVerdict({
+                ...base,
+                leftDriftPercent: 42,
+                leftDriftKnown: false,
+                rightDriftPercent: 42,
+                rightDriftKnown: false,
+                leftCircularity: 0.2,
             }),
         ).toBeNull();
     });
