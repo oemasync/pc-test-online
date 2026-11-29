@@ -129,7 +129,7 @@ let chunks: Blob[] = [];
 let startedAt = 0;
 let tickId = 0;
 let rafId = 0;
-let liveWave: Uint8Array = new Uint8Array(0);
+let liveWave: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(0));
 let liveAnalyser: AnalyserNode | null = null;
 
 const elapsedText = computed(() => {
@@ -178,7 +178,9 @@ function drawLiveWave(): void {
     ctx.beginPath();
     const analyser = liveAnalyser;
     if (analyser) {
-        if (liveWave.length !== analyser.fftSize) liveWave = new Uint8Array(analyser.fftSize);
+        if (liveWave.length !== analyser.fftSize) {
+            liveWave = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+        }
         analyser.getByteTimeDomainData(liveWave);
     }
     for (let x = 0; x < width; x += 1) {

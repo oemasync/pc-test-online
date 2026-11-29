@@ -54,7 +54,9 @@ let freqData = new Uint8Array(0);
 let columns = 0;
 let lastColumnAt = 0;
 let colours: string[] = [];
-let gridColour = '#232328';
+let gridColour = 'rgb(35, 35, 40)';
+let bgColour = 'rgb(9, 9, 11)';
+let lineColour = 'rgb(163, 230, 53)';
 
 const canvasLabel = computed(() => {
     switch (props.mode) {
@@ -91,6 +93,8 @@ function readColors(): void {
     RAMP.splice(0, RAMP.length, bg, cyan, lime, white);
     colours = Array.from({ length: 256 }, (_, i) => heatColor(i / 255, RAMP));
     gridColour = `rgb(${border[0]}, ${border[1]}, ${border[2]})`;
+    bgColour = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
+    lineColour = `rgb(${lime[0]}, ${lime[1]}, ${lime[2]})`;
 }
 
 function syncSize(): void {
@@ -141,7 +145,7 @@ function drawSpectrogram(ctx: CanvasRenderingContext2D, w: number, h: number, no
         backdrop.height = h;
         const fresh = backdrop.getContext('2d');
         if (fresh) {
-            fresh.fillStyle = colours[0] ?? '#09090b';
+            fresh.fillStyle = colours[0] ?? bgColour;
             fresh.fillRect(0, 0, w, h);
         }
         columns = 0;
@@ -163,7 +167,7 @@ function drawSpectrogram(ctx: CanvasRenderingContext2D, w: number, h: number, no
             const hz = F_MIN_HZ * Math.pow(F_MAX_HZ / F_MIN_HZ, ratio);
             const bin = logFrequencyToBin(hz, bins, rate);
             const magnitude = bin < 0 ? 0 : (freqData[bin] ?? 0) / 255;
-            const colour = colours[Math.min(255, Math.round(magnitude * 255))] ?? colours[0] ?? '#09090b';
+            const colour = colours[Math.min(255, Math.round(magnitude * 255))] ?? colours[0] ?? bgColour;
             bctx.fillStyle = colour;
             bctx.fillRect(columns, row, columnWidth, 1);
         }
@@ -188,7 +192,7 @@ function drawSpectrum(ctx: CanvasRenderingContext2D, w: number, h: number): void
         // Perceptual falloff so one loud band does not dominate the row.
         const shaped = Math.pow(magnitude, 0.72);
         const barHeight = Math.max(1, shaped * h * 0.94);
-        ctx.fillStyle = colours[Math.min(255, Math.round(70 + shaped * 185))] ?? colours[0] ?? '#09090b';
+        ctx.fillStyle = colours[Math.min(255, Math.round(70 + shaped * 185))] ?? colours[0] ?? bgColour;
         ctx.fillRect(i * barWidth, h - barHeight, Math.max(1, barWidth - 2), barHeight);
     }
 }
@@ -208,7 +212,7 @@ function drawWaveform(ctx: CanvasRenderingContext2D, w: number, h: number): void
     const start = risingZeroCrossing(timeData);
     const from = start >= 0 ? start : 0;
     const span = Math.max(1, timeData.length - from);
-    ctx.strokeStyle = colours[170] ?? '#a3e635';
+    ctx.strokeStyle = colours[170] ?? lineColour;
     ctx.lineWidth = Math.max(1, Math.round((window.devicePixelRatio || 1) * 1.5));
     ctx.beginPath();
     for (let x = 0; x < w; x += 1) {

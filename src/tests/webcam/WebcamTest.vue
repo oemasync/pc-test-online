@@ -39,7 +39,7 @@
       />
 
       <div
-        v-else
+        v-else-if="hasStream"
         ref="frameRef"
         class="cam"
         :class="{ 'cam--flash': flashing }"
@@ -165,7 +165,7 @@
       </div>
 
       <KitCallout
-        v-if="errorKind"
+        v-if="showError"
         tone="danger"
         :title="t('mediaErrors.' + errorKind)"
         assertive
@@ -311,7 +311,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   Camera,
@@ -369,7 +369,7 @@ const mirror = ref(false);
 const grid = ref(false);
 const focusPeaking = ref(false);
 const flashing = ref(false);
-const presetIndex = ref(0);
+const presetIndex = ref('0');
 
 const settings = ref<MediaTrackSettings | null>(null);
 const capabilities = ref<MediaTrackCapabilities | null>(null);
@@ -414,15 +414,21 @@ const deviceHint = computed(() =>
 
 const presetOptions = computed(() =>
   RESOLUTION_PRESETS.map((preset, index) => ({
-    value: index,
+    value: String(index),
     label: preset.label === 'Auto' ? t('tests.webcam.presetAuto') : preset.label,
   })),
 );
 
 const showPermission = computed(() => !started.value && !errorKind.value);
+// A missing device is an empty state, not an error: no stream, nothing to show.
 const showNoDevice = computed(
-  () => started.value && !errorKind.value && devices.devices.value.length === 0,
+  () =>
+    errorKind.value === 'not-found' ||
+    (started.value && !errorKind.value && !media.stream.value && devices.devices.value.length === 0),
 );
+const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-found');
+const hasCapabilities = computed(() => capabilities.value !== null);
+const hasStream = computed(() => !!media.stream.value);
 
 const grantedText = computed(() => {
   const current = settings.value;
@@ -640,12 +646,13 @@ function onVideoFrame(now: number, metadata?: { presentationTime?: number }): vo
     });
     if (verdict) {
       const size = `${settings.value?.width ?? 0}×${settings.value?.height ?? 0}`;
-      const params =
+      const fps = String(Math.round(measuredFps.value));
+      const params: Record<string, string> =
         verdict.verdict === 'pass'
-          ? { size, fps: String(Math.round(measuredFps.value)) }
+          ? { size, fps }
           : verdict.reasonKey === 'tests.webcam.suggest.lowFps'
-            ? { fps: String(Math.round(measuredFps.value)) }
-            : undefined;
+            ? { fps }
+            : {};
       suggest(id, { verdict: verdict.verdict, reasonKey: verdict.reasonKey, params });
     }
     if (now - lastAnnounce > 2000) {
@@ -714,7 +721,7 @@ async function attachAndMeasure(): Promise<void> {
 async function startCamera(deviceId?: string): Promise<void> {
   errorKind.value = null;
   stopMeasurement();
-  const preset = RESOLUTION_PRESETS[presetIndex.value] ?? RESOLUTION_PRESETS[0]!;
+  const preset = RESOLUTION_PRESETS[Number(presetIndex.value)] ?? RESOLUTION_PRESETS[0]!;
   const ideal = resolutionIdeal(preset);
   const video: MediaTrackConstraints = {
     ...ideal,
@@ -732,6 +739,8 @@ async function startCamera(deviceId?: string): Promise<void> {
     return;
   }
   started.value = true;
+  // The <video> element only exists once the live branch has rendered.
+  await nextTick();
   await attachAndMeasure();
   if (disposed) {
     media.stop();
@@ -757,7 +766,7 @@ function onDeviceChange(value: string | number): void {
 }
 
 function onPresetChange(value: string | number): void {
-  presetIndex.value = typeof value === 'number' ? value : Number(value);
+  presetIndex.value = String(value);
   void startCamera(selectedDeviceId.value || undefined);
 }
 
@@ -814,10 +823,6 @@ async function toggleFullscreen(): Promise<void> {
     console.debug('webcam: fullscreen refused', err);
   }
 }
-
-watch(presetIndex, () => {
-  if (!started.value) return;
-});
 
 onMounted(() => {
   disposed = false;

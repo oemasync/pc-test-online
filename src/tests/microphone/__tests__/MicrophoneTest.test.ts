@@ -133,13 +133,16 @@ describe('MicrophoneTest', () => {
         const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
         const wrapper = mountWithPlugins(MicrophoneTest);
         await new Promise((r) => setTimeout(r, 0));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 0));
+        const scheduledBeforeUnmount = rafSpy.mock.calls.length;
         wrapper.unmount();
         resolveGum(late);
         await new Promise((r) => setTimeout(r, 20));
         const track = late.getAudioTracks()[0] as unknown as { stop: ReturnType<typeof vi.fn> };
         expect(track.stop).toHaveBeenCalled();
-        const scheduledAnalyse = rafSpy.mock.calls.some((c) => c[0]?.name === 'analyse');
-        expect(scheduledAnalyse).toBe(false);
+        // Nothing new may be scheduled once the component is gone.
+        expect(rafSpy.mock.calls.length).toBe(scheduledBeforeUnmount);
         rafSpy.mockRestore();
     });
 
@@ -150,7 +153,7 @@ describe('MicrophoneTest', () => {
         const empty = wrapper.get('.kit-empty');
         expect(empty.text()).toContain('Allow microphone access');
         expect(empty.text()).toContain('never leaves it');
-        expect(wrapper.get('[data-testid="allow-mic-button"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="allow-mic-button"]').exists()).toBe(true);
         wrapper.unmount();
     });
 

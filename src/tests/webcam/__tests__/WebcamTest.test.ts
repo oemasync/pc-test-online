@@ -172,7 +172,7 @@ describe('WebcamTest', () => {
         const empty = wrapper.get('.kit-empty');
         expect(empty.text()).toContain('Allow camera access');
         expect(empty.text()).toContain('never leaves your device');
-        expect(wrapper.get('[data-testid="allow-camera-button"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="allow-camera-button"]').exists()).toBe(true);
         wrapper.unmount();
     });
 
@@ -235,15 +235,15 @@ describe('WebcamTest', () => {
         await openCamera(wrapper);
         const before = md.getUserMedia.mock.calls.length;
 
-        const options = wrapper.findAll('.kit-seg__option');
+        const options = wrapper.findAll('.kit-segmented__option');
         expect(options.length).toBe(4);
         await options[2]!.trigger('click');
         await new Promise((r) => setTimeout(r, 200));
         expect(md.getUserMedia.mock.calls.length).toBeGreaterThan(before);
         const last = md.getUserMedia.mock.calls[md.getUserMedia.mock.calls.length - 1]?.[0] as
-            | { width?: { ideal?: number } }
+            | { video?: { width?: { ideal?: number } } }
             | undefined;
-        expect(last?.width?.ideal).toBe(1920);
+        expect(last?.video?.width?.ideal).toBe(1920);
         wrapper.unmount();
     });
 
@@ -255,7 +255,7 @@ describe('WebcamTest', () => {
         await wrapper.get('[data-testid="snapshot-button"]').trigger('click');
         await new Promise((r) => setTimeout(r, 60));
 
-        const probe = [...contexts.entries()].find(([el]) => el.tagName === 'CANVAS');
+        const probe = [...contexts.entries()].reverse().find(([, c]) => c.translate.mock.calls.length > 0);
         const ctx = probe?.[1];
         expect(ctx?.save).toHaveBeenCalled();
         expect(ctx?.restore).toHaveBeenCalled();
@@ -265,7 +265,7 @@ describe('WebcamTest', () => {
         expect(saveOrder).toBeLessThan(translateOrder);
         expect(restoreOrder).toBeGreaterThan(translateOrder);
 
-        expect(wrapper.get('[data-testid="snapshot-download"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(true);
         await wrapper.get('[data-testid="snapshot-discard"]').trigger('click');
         expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(false);
         wrapper.unmount();
@@ -290,7 +290,7 @@ describe('WebcamTest', () => {
         const wrapper = mountWithPlugins(WebcamTest);
         await openCamera(wrapper);
         expect(wrapper.text()).toContain('Permission denied');
-        expect(wrapper.get('[data-testid="retry-camera-button"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="retry-camera-button"]').exists()).toBe(true);
         wrapper.unmount();
     });
 
@@ -347,6 +347,8 @@ describe('WebcamTest', () => {
         });
         installMedia({ pending: gum });
         const wrapper = mountWithPlugins(WebcamTest);
+        await new Promise((r) => setTimeout(r, 0));
+        await wrapper.get('[data-testid="allow-camera-button"]').trigger('click');
         await new Promise((r) => setTimeout(r, 0));
         wrapper.unmount();
         const late = installMedia();

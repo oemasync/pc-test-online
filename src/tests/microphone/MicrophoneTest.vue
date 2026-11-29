@@ -191,7 +191,6 @@ import ScopeView from './ScopeView.vue';
 import {
     DBFS_FLOOR,
     RMS_WINDOW_MS,
-    clampDbfs,
     clipEventReducer,
     computeNoiseFloor,
     computeRms,

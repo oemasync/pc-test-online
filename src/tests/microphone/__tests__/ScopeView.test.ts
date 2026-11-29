@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { mountWithPlugins } from '@/test-utils/mount';
 import ScopeView from '../ScopeView.vue';
 
@@ -6,13 +7,13 @@ type Ctx = {
     fillStyle: string;
     strokeStyle: string;
     lineWidth: number;
-    fillRect: vi.Mock;
-    clearRect: vi.Mock;
-    beginPath: vi.Mock;
-    moveTo: vi.Mock;
-    lineTo: vi.Mock;
-    stroke: vi.Mock;
-    drawImage: vi.Mock;
+    fillRect: Mock;
+    clearRect: Mock;
+    beginPath: Mock;
+    moveTo: Mock;
+    lineTo: Mock;
+    stroke: Mock;
+    drawImage: Mock;
 };
 
 function makeAnalyser(overrides: Partial<AnalyserNode> = {}): AnalyserNode {
@@ -101,9 +102,12 @@ describe('ScopeView', () => {
         const wrapper = mountWithPlugins(ScopeView, {
             props: { analyser: makeAnalyser(), mode: 'spectrogram', sampleRate: 48_000 },
         });
-        await new Promise((r) => setTimeout(r, 120));
+        await new Promise((r) => setTimeout(r, 200));
         const ctx = contexts.get(wrapper.get('canvas').element as HTMLCanvasElement);
-        expect(ctx?.fillRect).toHaveBeenCalled();
+        // Columns are painted into an offscreen buffer, then composited.
+        expect(ctx?.drawImage).toHaveBeenCalled();
+        const painted = [...contexts.values()].some((c) => c.fillRect.mock.calls.length > 0);
+        expect(painted).toBe(true);
         wrapper.unmount();
     });
 
@@ -112,7 +116,7 @@ describe('ScopeView', () => {
             props: { analyser: null, mode: 'spectrum', sampleRate: 0 },
         });
         await new Promise((r) => setTimeout(r, 30));
-        expect(wrapper.get('canvas').exists()).toBe(true);
+        expect(wrapper.find('canvas').exists()).toBe(true);
         wrapper.unmount();
     });
 
