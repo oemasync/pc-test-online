@@ -186,3 +186,12 @@ input[type='radio'],
 input[type='range'] {
   accent-color: var(--color-accent);
 }
+
+/* Theme boot guard: the colour tokens are resolved before the first render, so
+   nothing may animate from the pre-paint default (a visible flash, and a
+   mid-transition frame that fails contrast checks). */
+html.theme-booting *,
+html.theme-booting *::before,
+html.theme-booting *::after {
+  transition: none;
+}

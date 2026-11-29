@@ -31,6 +31,13 @@ async function bootstrap() {
   app.use(router)
   app.use(i18n)
   app.mount('#app')
+  // The theme was resolved before the first render. Commit the initial computed
+  // styles while transitions are still disabled, then re-enable them: dropping the
+  // guard before the first style resolution makes every colour animate from the
+  // pre-paint default (a visible flash, and a mid-transition frame that fails
+  // contrast checks).
+  void document.documentElement.offsetHeight
+  requestAnimationFrame(() => document.documentElement.classList.remove('theme-booting'))
 }
 
 void bootstrap()

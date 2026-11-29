@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 test('kit page', async ({ page }) => {
+  // the kit page asserts the dark token values, so pin the scheme
+  await page.emulateMedia({ colorScheme: 'dark' })
   const errors: string[] = []
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())

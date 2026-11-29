@@ -404,15 +404,10 @@ function applyTheme(v: 'dark' | 'light'): void {
 watch(theme, applyTheme)
 
 onMounted(() => {
-  let initial: 'dark' | 'light' = 'dark'
-  try {
-    const saved = localStorage.getItem('pc-test-online:theme')
-    if (saved === 'dark' || saved === 'light') initial = saved
-  } catch {
-    // ignore
-  }
-  theme.value = initial
-  applyTheme(initial)
+  // Follow whatever theme the shell already resolved (system, stored or toggled).
+  // Defaulting to dark here repainted the whole app — and pinned it in localStorage.
+  const active = document.documentElement.dataset.theme
+  theme.value = active === 'light' ? 'light' : 'dark'
   startSignal()
 })
 
