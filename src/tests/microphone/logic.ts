@@ -24,6 +24,13 @@ export const PEAK_HOLD_MS = 1500;
 export const PEAK_DECAY_DB_PER_SECOND = 20;
 /** Two clipped samples closer than this belong to the same event. */
 export const CLIP_REFRACTORY_MS = 100;
+/**
+ * A clip is a *run* of consecutive samples at or above the threshold, not a
+ * single sample. Real clipping flattens the waveform for many samples; a lone
+ * full-scale sample is an ADC/normalisation artefact (Chromium's fake capture
+ * emits isolated ±1.0 samples), so a run shorter than this is not an event.
+ */
+export const CLIP_MIN_RUN = 3;
 /** Noise-floor window length. */
 export const NOISE_FLOOR_WINDOW_MS = 10_000;
 /** Noise floor is the 10th percentile of the window RMS values. */
@@ -92,6 +99,22 @@ export function computeRms(samples: Float32Array): number {
 }
 
 /**
+ * Absolute sample peak of the block (0..1). The peak readout must come from
+ * this, never from the RMS: an RMS-derived "peak" reads ~9 dB below the real
+ * ceiling, so a clipping signal can show a harmless peak.
+ */
+export function samplePeak(samples: Float32Array): number {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const sample = samples[i];
+    if (sample === undefined) continue;
+    const magnitude = Math.abs(sample);
+    if (magnitude > peak) peak = magnitude;
+  }
+  return peak;
+}
+
+/**
  * Convert an RMS amplitude to dBFS, clamped to [-100, 0].
  *
  * Digital silence maps to the floor (-100) rather than -Infinity so the UI can
@@ -151,6 +174,30 @@ export function isClipped(samples: Float32Array, threshold: number = CLIP_THRESH
     const sample = samples[i];
     if (sample === undefined) continue;
     if (Math.abs(sample) >= threshold) return true;
+  }
+  return false;
+}
+
+/**
+ * True when the block contains a *sustained* clipped run: at least
+ * `minRun` consecutive samples at or above the threshold. Isolated full-scale
+ * samples (a single-sample normalisation spike) are not clipping.
+ */
+export function hasClippedRun(
+  samples: Float32Array,
+  minRun: number = CLIP_MIN_RUN,
+  threshold: number = CLIP_THRESHOLD,
+): boolean {
+  let run = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const sample = samples[i];
+    if (sample === undefined) continue;
+    if (Math.abs(sample) >= threshold) {
+      run += 1;
+      if (run >= minRun) return true;
+    } else {
+      run = 0;
+    }
   }
   return false;
 }
@@ -281,6 +328,18 @@ export function logFrequencyToBin(hz: number, binCount: number, sampleRate: numb
   const clamped = Math.min(nyquist, hz);
   const bin = (clamped / nyquist) * binCount;
   return Math.min(binCount - 1, Math.max(0, bin));
+}
+
+/**
+ * Integer FFT bin for `hz`, or -1 when out of range. Use this to index a
+ * `getByteFrequencyData` array: the fractional form above is only for
+ * positioning, and `data[2.13]` is `undefined` (which silently paints the
+ * background colour instead of a magnitude).
+ */
+export function logFrequencyBinIndex(hz: number, binCount: number, sampleRate: number): number {
+  const bin = logFrequencyToBin(hz, binCount, sampleRate);
+  if (bin < 0) return -1;
+  return Math.min(binCount - 1, Math.max(0, Math.round(bin)));
 }
 
 /** Index of the rising zero crossing that starts a stable scope trace. */

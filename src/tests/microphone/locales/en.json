@@ -49,8 +49,7 @@
     "clipEvents": "Clip events",
     "sampleRate": "Sample rate",
     "channelCount": "Channels",
-    "latency": "Latency",
-    "processing": "Processing"
+    "latency": "Latency"
   },
   "suggest": {
     "signalOk": "Microphone picks up sound clearly",

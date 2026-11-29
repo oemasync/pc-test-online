@@ -13,7 +13,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import { heatColor, logFrequencyToBin, risingZeroCrossing } from './logic';
+import { heatColor, logFrequencyBinIndex, logFrequencyToBin, risingZeroCrossing } from './logic';
 
 defineOptions({ name: 'MicScope' });
 
@@ -165,7 +165,7 @@ function drawSpectrogram(ctx: CanvasRenderingContext2D, w: number, h: number, no
         for (let row = 0; row < h; row += 1) {
             const ratio = 1 - row / h;
             const hz = F_MIN_HZ * Math.pow(F_MAX_HZ / F_MIN_HZ, ratio);
-            const bin = logFrequencyToBin(hz, bins, rate);
+            const bin = logFrequencyBinIndex(hz, bins, rate);
             const magnitude = bin < 0 ? 0 : (freqData[bin] ?? 0) / 255;
             const colour = colours[Math.min(255, Math.round(magnitude * 255))] ?? colours[0] ?? bgColour;
             bctx.fillStyle = colour;
@@ -187,7 +187,7 @@ function drawSpectrum(ctx: CanvasRenderingContext2D, w: number, h: number): void
     for (let i = 0; i < bars; i += 1) {
         const ratio = bars === 1 ? 0 : i / (bars - 1);
         const hz = F_MIN_HZ * Math.pow(F_MAX_HZ / F_MIN_HZ, ratio);
-        const bin = logFrequencyToBin(hz, bins, rate);
+        const bin = logFrequencyBinIndex(hz, bins, rate);
         const magnitude = bin < 0 ? 0 : (freqData[bin] ?? 0) / 255;
         // Perceptual falloff so one loud band does not dominate the row.
         const shaped = Math.pow(magnitude, 0.72);

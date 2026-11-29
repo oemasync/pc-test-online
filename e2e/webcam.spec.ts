@@ -50,16 +50,16 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
   await page.getByTestId('snapshot-discard').click()
   await expect(page.getByTestId('snapshot-download')).toHaveCount(0)
 
-  // Accepting the suggestion records the verdict the module actually reached.
-  // Under parallel load the fake camera can fall below 15 fps, so the honest
-  // assertion is that the status matches the verdict, not that it is a pass.
-  const verdictText = await page.locator('.tl__suggestion-text').first().textContent()
-  expect(verdictText).not.toBeNull()
-  const expected = /camera works/i.test(verdictText ?? '') ? 'passed' : 'failed'
+  // The fake camera is a live green pattern: the module must reach the PASS
+  // suggestion and the accepted status light must be 'passed'. Accepting
+  // whatever verdict the page happens to show would hide real metering bugs.
+  await expect(page.locator('.tl__suggestion-text').first()).toContainText(/camera works/i, {
+    timeout: 20000,
+  })
   await page.getByRole('button', { name: 'Accept' }).click()
   await expect(page.locator('[data-testid="status-light-webcam"]')).toHaveAttribute(
     'data-status',
-    expected,
+    'passed',
   )
 
   expect(consoleErrors).toEqual([])

@@ -54,15 +54,15 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await page.getByTestId('stop-button').click();
     await expect(page.getByTestId('play-button')).toBeEnabled();
 
-    // Accepting records the verdict the module actually reached: a clean take
-    // passes, a clipping one fails with "lower the gain".
-    const verdictText = (await page.locator('.tl__suggestion-text').first().textContent()) ?? '';
-    expect(verdictText).not.toBe('');
-    const expected = /clearly/i.test(verdictText) ? 'passed' : 'failed';
+    // The fake mic is a clean beep: the module must reach the PASS suggestion
+    // and the accepted status light must be 'passed'. Accepting whatever
+    // verdict the page happens to show would hide real metering bugs.
+    const suggestion = page.locator('.tl__suggestion-text').first();
+    await expect(suggestion).toContainText(/clearly/i, { timeout: 20000 });
     await page.getByRole('button', { name: 'Accept' }).click();
     await expect(page.getByTestId('status-light-microphone')).toHaveAttribute(
         'data-status',
-        expected,
+        'passed',
     );
 
     expect(errors).toEqual([]);

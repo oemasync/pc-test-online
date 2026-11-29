@@ -49,8 +49,7 @@
     "clipEvents": "Eventos de recorte",
     "sampleRate": "Frecuencia de muestreo",
     "channelCount": "Canales",
-    "latency": "Latencia",
-    "processing": "Procesamiento"
+    "latency": "Latencia"
   },
   "suggest": {
     "signalOk": "El micrófono capta el sonido con claridad",

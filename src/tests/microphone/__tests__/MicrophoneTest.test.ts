@@ -171,7 +171,8 @@ describe('MicrophoneTest', () => {
         expect(keys).toContain('noiseFloor');
         expect(keys).toContain('clipEvents');
         expect(keys).toContain('sampleRate');
-        expect(keys).toContain('processing');
+        // 'processing' is a badges card, not a metric: one place only.
+        expect(keys).not.toContain('processing');
 
         for (const metric of result?.metrics ?? []) {
             expect(metric.labelKey).toBe(`tests.microphone.metrics.${metric.key}`);

@@ -16,12 +16,15 @@ import {
     evaluateMicVerdict,
     heatColor,
     isAudioSilent,
+    hasClippedRun,
     isClipped,
     isDigitalSilence,
+    logFrequencyBinIndex,
     logFrequencyToBin,
     peakHoldReducer,
     risingZeroCrossing,
     rmsToDbfs,
+    samplePeak,
 } from '../logic';
 import type { NoiseFloorSample, RmsWindow } from '../logic';
 
@@ -163,6 +166,38 @@ describe('clip events', () => {
 
     it('does not count a loud but unclipped signal', () => {
         expect(isClipped(new Float32Array([0.5, -0.5, 0.9]))).toBe(false);
+    });
+});
+
+describe('hasClippedRun', () => {
+    it('counts a sustained run of clipped samples', () => {
+        expect(hasClippedRun(new Float32Array([0.2, 1, 1, 1, 0.2]))).toBe(true);
+        expect(hasClippedRun(new Float32Array([-1, -1, -1]))).toBe(true);
+    });
+
+    it('ignores isolated full-scale samples (fake-capture spikes)', () => {
+        // Chromium's fake mic emits lone ±1.0 samples; those are not clipping.
+        expect(hasClippedRun(new Float32Array([1, 0.1, -1, 0.1, 1]))).toBe(false);
+        expect(hasClippedRun(new Float32Array([1, 1, 0.1, -1, -1]))).toBe(false);
+    });
+
+    it('honours a custom minimum run length', () => {
+        const samples = new Float32Array([1, 1, 0.1]);
+        expect(hasClippedRun(samples, 2)).toBe(true);
+        expect(hasClippedRun(samples, 3)).toBe(false);
+    });
+});
+
+describe('samplePeak', () => {
+    it('returns the absolute sample ceiling, not the RMS', () => {
+        const samples = new Float32Array([0.5, -0.9, 0.2]);
+        expect(samplePeak(samples)).toBeCloseTo(0.9, 5);
+        expect(samplePeak(samples)).toBeGreaterThan(computeRms(samples));
+    });
+
+    it('is 0 for silence and never negative', () => {
+        expect(samplePeak(new Float32Array([0, 0, 0]))).toBe(0);
+        expect(samplePeak(new Float32Array([]))).toBe(0);
     });
 });
 
@@ -318,6 +353,26 @@ describe('heatColor', () => {
 
     it('survives an empty ramp', () => {
         expect(heatColor(0.5, [])).toBe('rgb(0, 0, 0)');
+    });
+});
+
+describe('logFrequencyBinIndex', () => {
+    it('returns an integer index that can address a byte array', () => {
+        const bin = logFrequencyBinIndex(1000, 1024, 48_000);
+        expect(Number.isInteger(bin)).toBe(true);
+        expect(bin).toBeGreaterThanOrEqual(0);
+        expect(bin).toBeLessThan(1024);
+    });
+
+    it('is -1 out of range so callers can skip the row', () => {
+        expect(logFrequencyBinIndex(-5, 1024, 48_000)).toBe(-1);
+        expect(logFrequencyBinIndex(1000, 0, 48_000)).toBe(-1);
+    });
+
+    it('never yields a fractional index (the empty-canvas bug)', () => {
+        for (const hz of [50, 100, 440, 1000, 5000, 16000]) {
+            expect(Number.isInteger(logFrequencyBinIndex(hz, 1024, 48_000))).toBe(true);
+        }
     });
 });
 

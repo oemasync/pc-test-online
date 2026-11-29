@@ -111,6 +111,33 @@ describe('ScopeView', () => {
         wrapper.unmount();
     });
 
+    it('paints non-background magnitudes (integer FFT bins, not fractional)', async () => {
+        // Regression: indexing with the fractional bin (data[2.13]) is
+        // undefined, so every cell fell back to the background colour and the
+        // canvas looked empty while the fake mic was beeping.
+        const run = async (mode: 'spectrogram' | 'spectrum'): Promise<Set<string>> => {
+            const wrapper = mountWithPlugins(ScopeView, {
+                props: { analyser: makeAnalyser(), mode, sampleRate: 48_000 },
+            });
+            await new Promise((r) => setTimeout(r, mode === 'spectrogram' ? 200 : 60));
+            const styles = new Set<string>();
+            for (const ctx of contexts.values()) {
+                for (const call of ctx.fillRect.mock.calls) {
+                    void call;
+                    styles.add(ctx.fillStyle);
+                }
+            }
+            wrapper.unmount();
+            return styles;
+        };
+        const spectrogram = await run('spectrogram');
+        const spectrum = await run('spectrum');
+        // The background is rgb(9, 9, 11) in dark; a live magnitude ramp must
+        // produce at least one colour that is not the background.
+        expect([...spectrogram].some((c) => c !== 'rgb(9, 9, 11)')).toBe(true);
+        expect([...spectrum].some((c) => c !== 'rgb(9, 9, 11)')).toBe(true);
+    });
+
     it('survives a null analyser', async () => {
         const wrapper = mountWithPlugins(ScopeView, {
             props: { analyser: null, mode: 'spectrum', sampleRate: 0 },

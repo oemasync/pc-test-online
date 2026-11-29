@@ -205,10 +205,11 @@ import {
     createClipState,
     createPeakHoldState,
     evaluateMicVerdict,
-    isClipped,
+    hasClippedRun,
     isDigitalSilence,
     peakHoldReducer,
     rmsToDbfs,
+    samplePeak,
 } from './logic';
 import type { ClipState, NoiseFloorSample, PeakHoldState, RmsWindow } from './logic';
 
@@ -293,13 +294,6 @@ const announcement = ref('');
 
 const canPass = computed(() => hasSignal.value && !silent.value);
 
-const processing = computed(() => {
-    const parts: string[] = [];
-    parts.push(appliedEcho.value ? 'EC' : 'EC off');
-    parts.push(appliedNoise.value ? 'NS' : 'NS off');
-    parts.push(appliedAgc.value ? 'AGC' : 'AGC off');
-    return parts.join(' / ');
-});
 
 const metrics = computed<Metric[]>(() => {
     const noiseTone = noiseFloorDbfs.value === null ? 'neutral' : noiseFloorDbfs.value <= -50 ? 'success' : 'warning';
@@ -351,12 +345,6 @@ const metrics = computed<Metric[]>(() => {
             value: latencyMs.value === null ? null : Number(latencyMs.value.toFixed(1)),
             unit: latencyMs.value === null ? undefined : 'ms',
             tone: 'neutral',
-        },
-        {
-            key: 'processing',
-            labelKey: 'tests.microphone.metrics.processing',
-            value: processing.value,
-            tone: appliedEcho.value || appliedNoise.value || appliedAgc.value ? 'info' : 'neutral',
         },
     ];
 });
@@ -527,12 +515,15 @@ function analyse(now: number): void {
     const levelDb = rmsToDbfs(rms);
     dbfs.value = levelDb;
 
-    peakState = peakHoldReducer(peakState, levelDb, now);
+    // Peak is the real sample ceiling, not the RMS: an RMS-derived peak sits
+    // ~9 dB low and can read harmless while the block is clipping.
+    const peakDb = rmsToDbfs(samplePeak(timeData));
+    peakState = peakHoldReducer(peakState, peakDb, now);
     peakDbfs.value = peakState.peak;
-    if (levelDb > peakSeen.value) peakSeen.value = levelDb;
+    if (peakDb > peakSeen.value) peakSeen.value = peakDb;
     if (levelDb > -60) hasSignal.value = true;
 
-    clipState = clipEventReducer(clipState, isClipped(timeData), now);
+    clipState = clipEventReducer(clipState, hasClippedRun(timeData), now);
     clipEvents.value = clipState.events;
 
     noiseHistory.push({ t: now, dbfs: levelDb });
