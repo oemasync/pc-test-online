@@ -1,9 +1,11 @@
 import './styles/index.css'
 import { createApp } from 'vue'
-import App from './App.vue'
 import { router } from './router'
 
 async function bootstrap() {
+  // App pulls in the i18n bundle and the test-module registry, so it stays out of
+  // the entry chunk to keep the entry within ENTRY_BUDGET_GZIP.
+  const { default: App } = await import('./App.vue')
   const { i18n } = await import('./i18n')
   const app = createApp(App)
   app.use(router)
