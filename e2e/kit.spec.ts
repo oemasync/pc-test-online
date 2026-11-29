@@ -20,9 +20,11 @@ test('kit page', async ({ page }) => {
 
   // meter fill non-zero
   const meterFill = page.locator('.kit-meter__fill').first()
-  const fillWidth = await meterFill.evaluate((el) => el.getBoundingClientRect().width)
+  const fillBox = await meterFill.boundingBox()
+  expect(fillBox).not.toBeNull()
+  expect(fillBox!.width).toBeGreaterThan(0)
+  expect(fillBox!.height).toBeGreaterThan(0)
   const fillBg = await meterFill.evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(fillWidth).toBeGreaterThan(0)
   expect(fillBg).not.toBe('rgba(0, 0, 0, 0)')
 
   // KitSegmented changes on ArrowRight

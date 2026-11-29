@@ -28,5 +28,11 @@ describe('KitMeter', () => {
     const w = mount(KitMeter, { props: { value: 50, label: 'VU', segments: 4 } })
     expect(w.findAll('.kit-meter__cell').length).toBe(4)
   })
+  it('root has height class for each size', () => {
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const w = mount(KitMeter, { props: { value: 50, label: 'Level', height: size } })
+      expect(w.classes()).toContain(`kit-meter--${size}`)
+    }
+  })
 })
 

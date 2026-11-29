@@ -1,6 +1,6 @@
 <template>
   <div
-    class="kit-meter"
+    :class="['kit-meter', `kit-meter--${height}`]"
     role="meter"
     :aria-valuemin="min"
     :aria-valuemax="max"
@@ -149,7 +149,6 @@ const formattedValue = computed(() => {
   display: inline-block;
   flex: 1 1 0;
   height: 100%;
-  margin-right: 2px;
   border-radius: 2px;
   background: var(--color-surface-3);
   transition: background var(--dur-1) var(--ease-out);
