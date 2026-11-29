@@ -231,3 +231,131 @@ export function sensorSummary(state: AvailabilityState): SensorSummary {
   }
   return 'none-detected';
 }
+
+/* ------------------------------------------------------------------ *
+ * Wave 3 additions: live-visual helpers (pure, unit-testable).
+ * ------------------------------------------------------------------ */
+
+/** Expected gravitational magnitude in m/s^2. */
+export const GRAVITY_NOMINAL = 9.80665;
+
+/** A gravity reading is "in spec" inside this band (m/s^2). */
+export const GRAVITY_MIN = 9.3;
+export const GRAVITY_MAX = 10.3;
+
+export function clamp(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Magnitude of a gravity/acceleration vector. */
+export function vectorMagnitude(v: Vec3): number {
+  return Math.hypot(v.x, v.y, v.z);
+}
+
+export function isGravityInSpec(magnitude: number): boolean {
+  return Number.isFinite(magnitude) && magnitude >= GRAVITY_MIN && magnitude <= GRAVITY_MAX;
+}
+
+/**
+ * Bubble position in a circular spirit level, normalised to [-1, 1] on both
+ * axes. Positive x is "right", positive y is "down" (screen convention).
+ * `gravity` is the accelerationIncludingGravity vector in device space.
+ */
+export function bubbleOffset(gravity: Vec3): { x: number; y: number } {
+  const mag = vectorMagnitude(gravity);
+  if (mag <= 0) return { x: 0, y: 0 };
+  return {
+    x: clamp(gravity.x / GRAVITY_NOMINAL, -1, 1),
+    y: clamp(-gravity.y / GRAVITY_NOMINAL, -1, 1),
+  };
+}
+
+/** CSS transform for the CSS-3D phone. Alpha/beta/gamma are degrees. */
+export function deviceTransform(alpha: number, beta: number, gamma: number): string {
+  const a = Number.isFinite(alpha) ? alpha : 0;
+  const b = Number.isFinite(beta) ? beta : 0;
+  const g = Number.isFinite(gamma) ? gamma : 0;
+  return `rotateX(${b.toFixed(2)}deg) rotateY(${g.toFixed(2)}deg) rotateZ(${(-a).toFixed(2)}deg)`;
+}
+
+export type ChartPoint = { t: number; value: number };
+
+/** Keep only samples newer than `nowMs - windowMs` (inclusive). */
+export function windowPoints(
+  points: readonly ChartPoint[],
+  nowMs: number,
+  windowMs: number,
+): ChartPoint[] {
+  const cutoff = nowMs - windowMs;
+  return points.filter((p) => p.t >= cutoff);
+}
+
+/**
+ * Map a value series into SVG polyline points for a chart `width` x `height`
+ * covering the last `windowMs`. Older samples sit on the left, newest on the
+ * right. Returns an empty string when there is nothing to draw.
+ */
+export function chartPolyline(
+  points: readonly ChartPoint[],
+  nowMs: number,
+  windowMs: number,
+  width: number,
+  height: number,
+  min: number,
+  max: number,
+): string {
+  if (points.length === 0 || width <= 0 || height <= 0) return '';
+  const span = max - min || 1;
+  const start = nowMs - windowMs;
+  const parts: string[] = [];
+  for (const p of points) {
+    const x = ((p.t - start) / windowMs) * width;
+    const norm = (p.value - min) / span;
+    const y = height - clamp(norm, 0, 1) * height;
+    parts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return parts.join(' ');
+}
+
+/** Tone for a metric given the motion-sensor evidence. */
+export function motionTone(ok: boolean): 'success' | 'danger' {
+  return ok ? 'success' : 'danger';
+}
+
+/** Human label key for a sensor status (i18n key, not translated here). */
+export function sensorStatusKey(status: SensorStatus): string {
+  switch (status) {
+    case 'active':
+      return 'tests.sensors.statusActive';
+    case 'api-missing':
+      return 'tests.sensors.statusApiMissing';
+    case 'no-data':
+      return 'tests.sensors.statusNoData';
+    case 'denied':
+      return 'tests.sensors.statusDenied';
+    case 'error':
+      return 'tests.sensors.statusError';
+    default:
+      return 'tests.sensors.statusPending';
+  }
+}
+
+/** KitBadge tone for a sensor status. */
+export function sensorBadgeTone(
+  status: SensorStatus,
+): 'success' | 'warning' | 'danger' | 'neutral' | 'info' {
+  switch (status) {
+    case 'active':
+      return 'success';
+    case 'unknown':
+      return 'info';
+    case 'no-data':
+      return 'warning';
+    case 'denied':
+    case 'error':
+      return 'danger';
+    default:
+      return 'neutral';
+  }
+}

@@ -1,26 +1,67 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
+import { reset, getResult } from '@/core/results'
 import SensorsTest from '../SensorsTest.vue'
 
 describe('SensorsTest', () => {
   beforeEach(() => {
-    vi.useFakeTimers()
+    reset()
   })
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
-  it('shows no-sensors state in an environment without sensors', async () => {
+  it('shows the no-sensors empty state in an environment without sensors', async () => {
+    vi.useFakeTimers()
     const wrapper = mountWithPlugins(SensorsTest)
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('No motion sensors detected')
+  })
+
+  it('publishes metrics through the metrics prop', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountWithPlugins(SensorsTest)
+    vi.advanceTimersByTime(1200)
+    await wrapper.vm.$nextTick()
+    const stored = getResult('sensors')?.metrics ?? []
+    const keys = stored.map((m) => m.key)
+    expect(keys).toContain('orientation')
+    expect(keys).toContain('motion')
+    expect(keys).toContain('sampleRateHz')
+    expect(keys).toContain('gravityMagnitude')
+    expect(keys).toContain('vibration')
+    expect(keys).toContain('screenOrientation')
+    for (const m of stored) {
+      expect(m.labelKey).toBe(`tests.sensors.metrics.${m.key}`)
+    }
+  })
+
+  it('activates and suggests a pass when motion readings arrive', async () => {
+    vi.useRealTimers()
+    const wrapper = mountWithPlugins(SensorsTest)
+
+    for (let i = 0; i < 20; i += 1) {
+      window.dispatchEvent(
+        new DeviceMotionEvent('devicemotion', {
+          accelerationIncludingGravity: { x: 0, y: 0, z: 9.8 },
+          interval: 16,
+        }),
+      )
+    }
+    await wrapper.vm.$nextTick()
+    await new Promise((r) => setTimeout(r, 250))
+
+    expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(false)
+    const suggestion = getResult('sensors')?.suggestion
+    expect(suggestion?.verdict).toBe('pass')
+    expect(suggestion?.reasonKey).toBe('tests.sensors.suggestMotionOk')
   })
 
   it('removes listeners, clears timers and stops sensors on unmount', () => {
-    vi.useRealTimers()
-
     const stopSpy = vi.fn()
     class FakeSensor {
       start = vi.fn()
@@ -31,7 +72,9 @@ describe('SensorsTest', () => {
     vi.stubGlobal('Accelerometer', FakeSensor)
 
     const intervalId = 77
-    const setSpy = vi.spyOn(window, 'setInterval').mockReturnValue(intervalId as unknown as ReturnType<typeof setInterval>)
+    const setSpy = vi
+      .spyOn(window, 'setInterval')
+      .mockReturnValue(intervalId as unknown as ReturnType<typeof setInterval>)
     const removeSpy = vi.spyOn(window, 'removeEventListener')
     const clearSpy = vi.spyOn(window, 'clearInterval')
 
@@ -46,6 +89,5 @@ describe('SensorsTest', () => {
     setSpy.mockRestore()
     removeSpy.mockRestore()
     clearSpy.mockRestore()
-    vi.unstubAllGlobals()
   })
 })
