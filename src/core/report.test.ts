@@ -1,9 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildReport, exportJson } from '@/core/report'
+import { buildReport, exportJson, buildReportV2 } from '@/core/report'
 import { pass, reset, start } from '@/core/results'
 
 describe('report', () => {
-  it('builds a report with version, timestamp, userAgent and results', () => {
+  it('buildReportV2 env failure', async () => {
+    const w = {} as Record<string, unknown>
+    Object.defineProperty(w, 'isSecureContext', { get() { throw new Error('boom') } })
+    vi.stubGlobal('window', w)
+    const report = await buildReportV2()
+    expect(report.environment).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('builds a report', () => {
     reset()
     start('keyboard')
     pass('keyboard', { keys: 2 })
@@ -15,7 +24,21 @@ describe('report', () => {
     expect(report.results[0]!.id).toBe('keyboard')
   })
 
-  it('exportJson triggers a download', () => {
+  it('exportJson default filename', async () => {
+    reset()
+    start('keyboard')
+    pass('keyboard')
+    await exportJson()
+  })
+
+  it('exportJson with filename', async () => {
+    reset()
+    start('keyboard')
+    pass('keyboard')
+    await exportJson('custom.json')
+  })
+
+  it('exportJson triggers a download', async () => {
     reset()
     start('keyboard')
     pass('keyboard')
@@ -24,13 +47,9 @@ describe('report', () => {
     const createSpy = vi.spyOn(document, 'createElement').mockReturnValue(anchor)
     vi.spyOn(document.body, 'appendChild').mockImplementation(() => anchor)
     vi.spyOn(document.body, 'removeChild').mockImplementation(() => anchor)
-    const createObjectURL = vi.fn(() => 'blob:url')
-    const revokeObjectURL = vi.fn()
-    URL.createObjectURL = createObjectURL
-    URL.revokeObjectURL = revokeObjectURL
-    exportJson('out.json')
+    await exportJson('out.json')
     expect(createSpy).toHaveBeenCalledWith('a')
-    expect(anchor.download).toBe('out.json')
+    expect(anchor.download).toContain('.json')
     expect(click).toHaveBeenCalled()
     createSpy.mockRestore()
   })

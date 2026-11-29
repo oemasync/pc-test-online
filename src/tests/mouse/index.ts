@@ -8,6 +8,8 @@ const module: TestModule = {
   descriptionKey: 'tests.mouse.description',
   component: () => import('./MouseTest.vue'),
   isSupported: () => typeof MouseEvent !== 'undefined',
+  category: 'input',
+  estimatedSeconds: 60,
 }
 
 export default module

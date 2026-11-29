@@ -8,15 +8,27 @@ Single-package Vue 3 + TypeScript app. Test modules are discovered via a plugin-
 
 ### Types (`src/core/types.ts`)
 
-- `TestStatus = 'pending' | 'running' | 'passed' | 'failed' | 'skipped'`
-- `TestResult { id; status; startedAt?; finishedAt?; durationMs; details: Record<string,string|number|boolean>; note? }`
-- `TestModule { id; order; icon; titleKey; descriptionKey; component; isSupported? }`
-
-`component` is `() => Promise<Component | { default: Component }>`.
-
-`icon` is a single emoji (or short text) rendered as-is in the overview grid card.
+```ts
+export type TestStatus = 'pending' | 'running' | 'passed' | 'failed' | 'skipped'
+export type MetricValue = string | number | boolean | null
+export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
+export interface Metric { key: string; labelKey: string; value: MetricValue; unit?: string; tone?: Tone; hintKey?: string }
+export type Verdict = 'pass' | 'fail'
+export interface Suggestion { verdict: Verdict; reasonKey: string; params?: Record<string, string | number> }
+export type CapabilityId = 'camera' | 'microphone' | 'audioOutput' | 'outputSelection' | 'gamepad' | 'battery' | 'motionSensors' | 'genericSensors' | 'touch' | 'fullscreen' | 'vibration' | 'wakeLock' | 'webgl' | 'webgl2' | 'workers'
+export type CapabilityState = 'available' | 'needs-permission' | 'denied' | 'unsupported' | 'insecure-context' | 'not-detected'
+export interface TestResult { id: string; status: TestStatus; startedAt?: number; finishedAt?: number; durationMs: number; details: Record<string, string | number | boolean>; note?: string; activeMs?: number; visits?: number; metrics?: Metric[]; suggestion?: Suggestion }
+export interface TestModule { id: string; order: number; icon: string; titleKey: string; descriptionKey: string; component: () => Promise<Component | { default: Component }>; isSupported?: () => boolean; capability?: CapabilityId; category?: 'input' | 'av' | 'display' | 'system' | 'performance'; estimatedSeconds?: number }
+```
 
 ### Registry (`src/core/registry.ts`)
+
+```ts
+export interface ModuleEntryRecord { id: string; module: TestModule }
+export function validateModuleEntries(entries: ModuleEntryRecord[]): TestModule[]
+export function getTestModules(): TestModule[]
+export function getTestModule(id: string): TestModule | undefined
+```
 
 Discovers modules with `import.meta.glob('../tests/*/index.ts', { eager: true })`. Each module's `index.ts` default-exports a `TestModule`. Adding a module requires no shared-file edits.
 
@@ -37,13 +49,101 @@ Convention keys:
 
 ### Results store (`src/core/results.ts`)
 
-Operations: `start`, `pass`, `fail`, `skip`, `reset`, `elapsed`. Persists to `sessionStorage` with try/catch fallback to memory.
+```ts
+export function enter(id: string): void
+export function leave(id: string): void
+export function leaveAll(): void
+export function attachVisibilityTracking(): () => void
+export function activeTime(id: string): number
+export function start(id: string): void
+export function pass(id: string, details?: Record<string, string | number | boolean>, opts?: { metrics?: Metric[] }): void
+export function fail(id: string, details?: Record<string, string | number | boolean>, note?: string, opts?: { metrics?: Metric[] }): void
+export function skip(id: string, details?: Record<string, string | number | boolean>, opts?: { metrics?: Metric[] }): void
+export function reset(): void
+export function elapsed(id: string): number
+export function getResult(id: string): TestResult | undefined
+export function getAllResults(): Record<string, TestResult>
+export function getStatus(id: string): TestStatus
+export function setMetrics(id: string, metrics: Metric[]): void
+export function upsertMetric(id: string, metric: Metric): void
+export function suggest(id: string, suggestion: Suggestion | null): void
+export function concludedCount(): number
+export function progress(moduleIds: string[]): { done: number; total: number; ratio: number }
+export function useResults(): ReturnType<typeof readonly<ReturnType<typeof computed<Record<string, TestResult>>>>>
+```
 
-Who calls `start`: the test route view calls `start(id)` on mount when status is `pending`, and on Retest.
+Semantics: `enter` sets status 'running' on first visit, increments visits, sets activeSince=now, currentId=id; if already active calls leave first. `leave` accrues (now-activeSince) into activeMs, clears activeSince, and clears currentId unless called via leaveAll. `leaveAll` leaves all active tests while preserving currentId for resume. `attachVisibilityTracking` installs a visibilitychange listener (hidden → leaveAll, visible → resume currentId without incrementing visits) and returns cleanup; not called at import. `resume` is private. `start` resets to pending then enters. `pass/fail/skip` conclude with durationMs=activeTime. `setMetrics` replaces; `upsertMetric` merges by key; `suggest(null)` clears. `elapsed`/`activeTime` include the live span. `concludedCount` counts passed+failed+skipped. `progress` returns done/total/ratio among given ids. Persistence: sessionStorage key `pc-test-online:results`.
+
+### Score (`src/core/score.ts`)
+
+```ts
+export interface HealthScore { score: number | null; grade: 'A' | 'B' | 'C' | 'D' | 'F' | null; passed: number; failed: number; skipped: number; untested: number; total: number }
+export function computeScore(results: Record<string, TestResult>, moduleIds: string[]): HealthScore
+```
+
+Formula: denominator = passed + failed; score = round(100 * passed / denominator) when denominator >= 1, else null; grade is null when score is null, otherwise A>=90, B>=75, C>=60, D>=40, else F. skipped is its own count; pending and running count as untested. skipped, pending and running are excluded from the denominator.
+
+### Environment (`src/core/environment.ts`)
+
+```ts
+export interface EnvironmentInfo { browser: { name: string; version: string }; os: { name: string; version: string }; platform: string; mobile: boolean; secureContext: boolean; cores: number | null; memoryGb: number | null; screen: { width: number; height: number; dpr: number; colorDepth: number }; touchPoints: number; languages: string[]; timeZone: string }
+export async function getEnvironment(): Promise<EnvironmentInfo>
+export async function detectCapability(id: CapabilityId): Promise<CapabilityState>
+export async function detectCapabilities(ids?: CapabilityId[]): Promise<Record<CapabilityId, CapabilityState>>
+export function capabilityMessageKey(state: CapabilityState): string
+export function isUsable(state: CapabilityState): boolean
+```
+
+CapabilityState meanings: 'available' = ready; 'needs-permission' = API present but permission not yet granted; 'denied' = permission blocked; 'unsupported' = API absent; 'insecure-context' = requires secure context (e.g. camera on http://); 'not-detected' = API present but no device found (e.g. no gamepad connected). `isUsable` returns true for 'available', 'needs-permission', and 'not-detected'. `capabilityMessageKey` returns `capability.state.<state>`.
 
 ### Report (`src/core/report.ts`)
 
-`buildReport()` returns app version, timestamp, user agent, results. Export JSON via Blob; print-friendly `/summary` uses `window.print()` with print CSS.
+```ts
+export interface Report { appVersion: string; timestamp: string; userAgent: string; results: TestResult[] }
+export interface ReportV2 { schema: 2; appVersion: string; createdAt: string; environment: EnvironmentInfo | null; score: HealthScore; results: Array<TestResult & { titleKey: string }> }
+export function buildReport(): Report
+export async function buildReportV2(): Promise<ReportV2>
+export async function exportJson(filename?: string): Promise<void>
+```
+
+### Share (`src/core/share.ts`)
+
+```ts
+export async function encodeShare(report: ReportV2): Promise<string>
+export async function decodeShare(payload: string): Promise<ReportV2 | null>
+export function shareUrl(payload: string, origin?: string): string
+```
+
+Encoding: gzip via CompressionStream then base64url; falls back to `u.` + base64url when streams are unavailable. Compact payload shape: `{ schema, appVersion, createdAt, environment, score, results: [{ id, s: 'p'|'r'|'P'|'F'|'S', a: activeMs rounded to 100 ms, m: [key, value, unit?, tone?] }] }`. Restored metrics get labelKey `tests.<id>.metrics.<key>` and titleKey `tests.<id>.title`. Stripped fields: result notes and environment.languages. `shareUrl` returns `${origin}/report#r=${payload}`. `decodeShare` returns null on any validation failure.
+
+### HTML report (`src/core/htmlReport.ts`)
+
+```ts
+export function escapeHtml(value: unknown): string
+export function renderHtmlReport(report: ReportV2, t: (key: string, params?: Record<string, unknown>) => string, locale: string): string
+export function downloadHtmlReport(report: ReportV2, t: (key: string, params?: Record<string, unknown>) => string, locale: string): void
+```
+
+Self-contained document, no scripts, no external http references.
+
+### History (`src/core/history.ts`)
+
+```ts
+export interface HistoryEntry { id: string; savedAt: string; score: HealthScore; environment: Pick<EnvironmentInfo, 'browser' | 'os'> | null; results: Array<Pick<TestResult, 'id' | 'status' | 'activeMs' | 'metrics'>> }
+export function saveToHistory(report: ReportV2): HistoryEntry
+export function listHistory(): HistoryEntry[]
+export function removeFromHistory(id: string): void
+export function clearHistory(): void
+export function compareWithPrevious(current: ReportV2): Array<{ id: string; key: string; previous: MetricValue; current: MetricValue }>
+```
+
+Semantics: localStorage key `pc-test-online:history`, max 10 entries newest-first. `compareWithPrevious` returns metric deltas vs the most recent saved entry. `Metric`/`MetricValue` come from `src/core/types.ts`.
+
+Metric labelKey convention: `tests.<id>.metrics.<key>`. Example:
+```
+setMetrics('microphone', [{ key: 'peak', labelKey: 'tests.microphone.metrics.peak', value: -3.2, unit: 'dBFS', tone: 'success' }])
+suggest('microphone', { verdict: 'pass', reasonKey: 'tests.microphone.suggest.signalOk' })
+```
 
 ### Shared UI (`src/ui/`)
 

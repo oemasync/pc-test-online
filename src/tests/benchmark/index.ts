@@ -7,6 +7,9 @@ const module: TestModule = {
     titleKey: 'tests.benchmark.title',
     descriptionKey: 'tests.benchmark.description',
     component: () => import('./BenchmarkTest.vue'),
+    capability: 'workers',
+    category: 'performance',
+    estimatedSeconds: 60,
 };
 
 export default module;

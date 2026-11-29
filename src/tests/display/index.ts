@@ -8,6 +8,9 @@ const module: TestModule = {
     descriptionKey: 'tests.display.description',
     component: () => import('./DisplayTest.vue'),
     isSupported: () => typeof window !== 'undefined' && typeof requestAnimationFrame === 'function',
+    capability: 'fullscreen',
+    category: 'display',
+    estimatedSeconds: 90,
 };
 
 export default module;
