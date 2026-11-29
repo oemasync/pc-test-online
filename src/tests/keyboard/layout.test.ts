@@ -15,14 +15,15 @@ describe('keyboard layout', () => {
   it('full ANSI has 104 keys', () => {
     const l = buildLayout('full', 'ansi')
     expect(l.keys.length).toBe(104)
-    expect(l.scannable.length).toBe(102) // Win keys are OS-reserved
+    // Win/Cmd (2) and Print Screen are OS-reserved
+    expect(l.scannable.length).toBe(101)
   })
 
   it('full ISO adds one key (105)', () => {
     const ansi = buildLayout('full', 'ansi')
     const iso = buildLayout('full', 'iso')
     expect(iso.keys.length).toBe(ansi.keys.length + 1)
-    expect(iso.keys.some((k) => k.code === 'IntlBackslash')).toBe(true)
+    expect(iso.keys.some((k) => k.code === 'IntlRo')).toBe(true)
     // the tall Enter is 2u high
     const enter = iso.keys.find((k) => k.code === 'Enter')
     expect(enter?.h).toBe(2)

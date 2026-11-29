@@ -106,8 +106,8 @@ describe('MouseTest component', () => {
     await target.trigger('pointerdown', { button: 0, pointerId: 1 })
     await target.trigger('pointerdown', { button: 0, pointerId: 1 })
     await flush()
-    // two clicks on the target => one interval recorded
-    expect(wrapper.find('.mdc__count').text()).toMatch(/1/)
+    // the big count readout is the number of recorded intervals (2 clicks => 1)
+    expect(wrapper.find('[data-testid="chatter-count"]').text()).toMatch(/1/)
     wrapper.unmount()
   })
 })

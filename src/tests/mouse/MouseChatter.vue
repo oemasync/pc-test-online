@@ -10,7 +10,7 @@
       <span
         class="mdc__count mono"
         data-testid="chatter-count"
-      >{{ count }}</span>
+      >{{ count() }}</span>
     </div>
 
     <div class="mdc__timeline">

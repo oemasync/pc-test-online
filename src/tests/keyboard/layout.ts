@@ -127,8 +127,8 @@ const HOME_ROW_ISO: LayoutKey[] = [
   key('KeyL', 'L', 9.75, 3),
   key('Semicolon', ';', 10.75, 3),
   key('Quote', "'", 11.75, 3),
-  // ISO keeps the ANSI width but the Enter is tall (2u) instead of wide.
-  key('Enter', 'Enter', 12.75, 3, { w: 2.25, h: 2 }),
+  // ISO: the Enter is tall (2u) and the right Shift gives up the width.
+  key('Enter', 'Enter', 13.25, 3, { w: 1.75, h: 2 }),
 ]
 
 const SHIFT_ROW_ANSI: LayoutKey[] = [
@@ -160,7 +160,7 @@ const SHIFT_ROW_ISO: LayoutKey[] = [
   key('Comma', ',', 9.25, 4),
   key('Period', '.', 10.25, 4),
   key('Slash', '/', 11.25, 4),
-  key('ShiftRight', 'Shift', 12.25, 4, { w: 2.75 }),
+  key('ShiftRight', 'Shift', 12.25, 4, { w: 1.0 }),
 ]
 
 const BOTTOM_ROW_ANSI: LayoutKey[] = [
