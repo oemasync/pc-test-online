@@ -78,7 +78,6 @@
         :width="wheelW"
         :height="wheelH"
         :rx="wheelW / 2"
-        data-testid="mouse-button-1"
       />
 
       <!-- side buttons on the left edge -->
@@ -90,7 +89,6 @@
         :width="11"
         :height="28"
         :rx="4"
-        data-testid="mouse-button-3"
       />
       <rect
         class="mpad__btn mpad__btn--side"
@@ -100,7 +98,6 @@
         :width="11"
         :height="28"
         :rx="4"
-        data-testid="mouse-button-4"
       />
 
       <!-- wheel tick arrows -->
@@ -216,7 +213,9 @@ function onPointerLeave(): void {
 let raf = 0
 let ro: ResizeObserver | null = null
 let themeObs: MutationObserver | null = null
-let accent = '#6366f1'
+// Fallback is a neutral grey: the palette is monochrome, so an indigo
+// default would be a visible off-palette artefact if the token read fails.
+let accent = '#a1a1aa'
 let running = true
 
 interface TrailPoint {
@@ -291,7 +290,7 @@ function draw(now: number): void {
 
 function hexAlpha(hex: string, alpha: number): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return `rgba(99,102,241,${alpha})`
+  if (!m) return `rgba(161,161,170,${alpha})`
   const n = parseInt(m[1]!, 16)
   const r = (n >> 16) & 255
   const g = (n >> 8) & 255

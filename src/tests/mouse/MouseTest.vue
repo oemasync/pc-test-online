@@ -160,44 +160,6 @@
         </p>
       </div>
     </template>
-
-    <template #default>
-      <div class="mouse-test__panels">
-        <MouseButtonsPanel
-          v-if="tab === 'buttons'"
-          :tested="testedButtons"
-          :pressed="pressedButtons"
-          :present="presentButtons"
-          :wheel-tested="testedWheel"
-          :active-wheel="activeWheel"
-          :delta-mode="deltaMode"
-        />
-        <MousePolling
-          v-else-if="tab === 'polling'"
-          :median-hz="polling.medianHz"
-          :nearest-rate="polling.nearestRate"
-          :samples="polling.samples.length"
-          :series="series"
-        />
-        <MouseChatter
-          v-else-if="tab === 'chatter'"
-          :intervals="clickTimeline.intervals"
-          :chatter="clickTimeline.chatter"
-          :threshold="CHATTER_THRESHOLD_MS"
-          :max="DOUBLE_CLICK_MAX_MS"
-          @hit="onChatterHit"
-        />
-        <MouseDrag
-          v-else
-          :dragging="drag.dragging"
-          :completed="drag.completed"
-          :distance="drag.distance"
-          :chip-x="chipX"
-          :chip-y="chipY"
-          @down="onDragDown"
-        />
-      </div>
-    </template>
   </TestLayout>
 </template>
 

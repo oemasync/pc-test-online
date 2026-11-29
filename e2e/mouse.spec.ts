@@ -78,6 +78,8 @@ test('mouse module', async ({ page }) => {
   // drag tab: drag the chip from A to B
   await page.getByRole('tab', { name: /Drag/i }).click()
   const chip = page.getByTestId('drag-box')
+  // The stage is taller than a 720p viewport; bring the track into view first.
+  await page.getByTestId('drag-track').scrollIntoViewIfNeeded()
   const cb = await chip.boundingBox()
   expect(cb).not.toBeNull()
   const slotB = await page.getByTestId('drag-slot-b').boundingBox()

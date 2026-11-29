@@ -60,6 +60,10 @@ function keyStyle(k: LayoutKey): Record<string, string> {
     top: `calc(${(k.y / h) * 100}% + 1px)`,
     width: `calc(${(k.w / u) * 100}% - 2px)`,
     height: `calc(${(k.h / h) * 100}% - 2px)`,
+    // The legend shrinks to fit its own cap, so a 5-character legend on a 1u
+    // key stays inside the cap instead of being clipped.
+    '--kb-len': String(legend(k).length),
+    '--kb-w': String(k.w),
   }
 }
 
@@ -110,8 +114,16 @@ defineExpose({ board })
   background: var(--color-surface-1);
   color: var(--color-text-2);
   font-family: var(--font-mono);
-  /* 0.42u where 1u = 100cqw / units, clamped to stay legible and never overflow. */
-  font-size: clamp(9px, calc(42cqw / var(--kb-units)), 13px);
+  /* 0.42u where 1u = 100cqw / units, clamped to stay legible, then reduced
+     further when the legend is long for its cap. Never ellipsised. */
+  font-size: clamp(
+    9px,
+    min(
+      calc(42cqw / var(--kb-units)),
+      calc((var(--kb-w, 1) * 100cqw / var(--kb-units) - 4px) / (var(--kb-len, 1) * 0.62))
+    ),
+    13px
+  );
   line-height: 1.1;
   text-align: center;
   overflow: hidden;
@@ -122,11 +134,14 @@ defineExpose({ board })
     box-shadow var(--dur-1) var(--ease-out);
 }
 .kb__legend {
-  /* No ellipsis: the labels are chosen short enough to always fit. */
+  /* No ellipsis: the labels are chosen short enough to always fit, and the
+     font size is derived from the cap width so a 5-character legend on a 1u
+     cap still fits. The span fills the cap so overflow is measurable. */
+  display: block;
+  width: 100%;
   overflow: hidden;
   white-space: nowrap;
-  max-width: 100%;
-  padding: 0 1px;
+  padding: 0;
 }
 .kb__check {
   position: absolute;
