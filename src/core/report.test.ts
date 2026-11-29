@@ -15,7 +15,7 @@ describe('report', () => {
     expect(report.results[0]!.id).toBe('keyboard')
   })
 
-  it('exportJson triggers a download', () => {
+  it('exportJson triggers a download', async () => {
     reset()
     start('keyboard')
     pass('keyboard')
@@ -28,7 +28,7 @@ describe('report', () => {
     const revokeObjectURL = vi.fn()
     URL.createObjectURL = createObjectURL
     URL.revokeObjectURL = revokeObjectURL
-    exportJson('out.json')
+    await exportJson('out.json')
     expect(createSpy).toHaveBeenCalledWith('a')
     expect(anchor.download).toBe('out.json')
     expect(click).toHaveBeenCalled()
