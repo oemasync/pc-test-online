@@ -1,8 +1,38 @@
-import { ref } from 'vue'
-import type { TestResult, TestStatus } from './types'
+import { computed, readonly, ref } from 'vue'
+import type { Metric, Suggestion, TestResult, TestStatus } from './types'
+import type { Tone } from './types'
 
 const STORAGE_KEY = 'pc-test-online:results'
 const validStatuses: readonly TestStatus[] = ['pending', 'running', 'passed', 'failed', 'skipped']
+const validTones: readonly Tone[] = ['neutral', 'success', 'warning', 'danger', 'info']
+
+function isMetric(value: unknown): value is Metric {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const v = value as Record<string, unknown>
+  if (typeof v.key !== 'string') return false
+  if (typeof v.labelKey !== 'string') return false
+  if (v.value === undefined) return false
+  const val = v.value
+  if (val !== null && typeof val !== 'string' && typeof val !== 'number' && typeof val !== 'boolean') return false
+  if (v.unit !== undefined && typeof v.unit !== 'string') return false
+  if (v.tone !== undefined && !validTones.includes(v.tone as Tone)) return false
+  if (v.hintKey !== undefined && typeof v.hintKey !== 'string') return false
+  return true
+}
+
+function isSuggestion(value: unknown): value is Suggestion {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const v = value as Record<string, unknown>
+  if (v.verdict !== 'pass' && v.verdict !== 'fail') return false
+  if (typeof v.reasonKey !== 'string') return false
+  if (v.params !== undefined) {
+    if (!v.params || typeof v.params !== 'object' || Array.isArray(v.params)) return false
+    for (const p of Object.values(v.params as Record<string, unknown>)) {
+      if (typeof p !== 'string' && typeof p !== 'number') return false
+    }
+  }
+  return true
+}
 
 function isResult(value: unknown): value is TestResult {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
@@ -11,6 +41,19 @@ function isResult(value: unknown): value is TestResult {
   if (typeof v.status !== 'string' || !validStatuses.includes(v.status as TestStatus)) return false
   if (typeof v.durationMs !== 'number') return false
   if (!v.details || typeof v.details !== 'object' || Array.isArray(v.details)) return false
+  const details = v.details as Record<string, unknown>
+  for (const d of Object.values(details)) {
+    if (typeof d !== 'string' && typeof d !== 'number' && typeof d !== 'boolean') return false
+  }
+  if (v.startedAt !== undefined && typeof v.startedAt !== 'number') return false
+  if (v.finishedAt !== undefined && typeof v.finishedAt !== 'number') return false
+  if (v.note !== undefined && typeof v.note !== 'string') return false
+  if (v.activeMs !== undefined && typeof v.activeMs !== 'number') return false
+  if (v.visits !== undefined && typeof v.visits !== 'number') return false
+  if (v.metrics !== undefined) {
+    if (!Array.isArray(v.metrics) || !v.metrics.every(isMetric)) return false
+  }
+  if (v.suggestion !== undefined && !isSuggestion(v.suggestion)) return false
   return true
 }
 
@@ -28,13 +71,15 @@ function loadInitial(): Record<string, TestResult> {
     }
     return out
   } catch (err) {
-    // sessionStorage may be unavailable (private mode, quota); fall back to memory.
     console.debug('results: failed to load from sessionStorage', err)
     return {}
   }
 }
 
 const results = ref<Record<string, TestResult>>(loadInitial())
+
+const activeSince = new Map<string, number>()
+let currentId: string | null = null
 
 function persist(): void {
   try {
@@ -49,8 +94,63 @@ function ensure(id: string): TestResult {
   if (existing) return existing
   const created: TestResult = { id, status: 'pending', durationMs: 0, details: {} }
   results.value = { ...results.value, [id]: created }
-  // results.value is a ref proxy; the new entry is present by construction.
   return results.value[id]!
+}
+
+export function enter(id: string): void {
+  const now = Date.now()
+  const r = ensure(id)
+  const updated: TestResult = { ...r }
+  if (updated.status === 'pending') {
+    updated.status = 'running'
+    updated.startedAt = now
+  }
+  updated.visits = (updated.visits ?? 0) + 1
+  activeSince.set(id, now)
+  results.value = { ...results.value, [id]: updated }
+  currentId = id
+  persist()
+}
+
+export function leave(id: string): void {
+  const since = activeSince.get(id)
+  if (since === undefined) return
+  const r = ensure(id)
+  const delta = Date.now() - since
+  const updated: TestResult = { ...r, activeMs: (r.activeMs ?? 0) + delta }
+  results.value = { ...results.value, [id]: updated }
+  activeSince.delete(id)
+  persist()
+}
+
+export function leaveAll(): void {
+  for (const id of [...activeSince.keys()]) leave(id)
+}
+
+export function attachVisibilityTracking(): () => void {
+  if (typeof document === 'undefined') return () => {}
+  const handler = (): void => {
+    if (document.hidden) {
+      leaveAll()
+    } else if (currentId) {
+      enter(currentId)
+    }
+  }
+  document.addEventListener('visibilitychange', handler)
+  return () => document.removeEventListener('visibilitychange', handler)
+}
+
+export function activeTime(id: string): number {
+  const r = results.value[id]
+  const base = r?.activeMs ?? 0
+  const since = activeSince.get(id)
+  if (since !== undefined) return base + (Date.now() - since)
+  return base
+}
+
+export function start(id: string): void {
+  results.value = { ...results.value, [id]: { id, status: 'pending', durationMs: 0, details: {} } }
+  enter(id)
 }
 
 function finish(
@@ -58,46 +158,51 @@ function finish(
   statusValue: TestStatus,
   details?: Record<string, string | number | boolean>,
   note?: string,
+  metrics?: Metric[],
 ): void {
   const r = ensure(id)
-  if (r.startedAt === undefined) r.startedAt = Date.now()
-  r.status = statusValue
-  r.finishedAt = Date.now()
-  r.durationMs = r.finishedAt - r.startedAt!
-  if (details) r.details = details
-  if (note !== undefined) r.note = note
+  const at = activeTime(id)
+  const updated: TestResult = { ...r }
+  if (updated.startedAt === undefined) updated.startedAt = Date.now()
+  updated.status = statusValue
+  updated.finishedAt = Date.now()
+  updated.durationMs = at
+  if (details !== undefined) updated.details = details
+  if (note !== undefined) updated.note = note
+  if (metrics !== undefined) updated.metrics = metrics
+  results.value = { ...results.value, [id]: updated }
   persist()
 }
 
-export function start(id: string): void {
-  const r = ensure(id)
-  r.status = 'running'
-  r.startedAt = Date.now()
-  r.finishedAt = undefined
-  r.durationMs = 0
-  r.details = {}
-  r.note = undefined
-  persist()
-}
-
-export function pass(id: string, details?: Record<string, string | number | boolean>): void {
-  finish(id, 'passed', details)
+export function pass(
+  id: string,
+  details?: Record<string, string | number | boolean>,
+  opts?: { metrics?: Metric[] },
+): void {
+  finish(id, 'passed', details, undefined, opts?.metrics)
 }
 
 export function fail(
   id: string,
   details?: Record<string, string | number | boolean>,
   note?: string,
+  opts?: { metrics?: Metric[] },
 ): void {
-  finish(id, 'failed', details, note)
+  finish(id, 'failed', details, note, opts?.metrics)
 }
 
-export function skip(id: string, details?: Record<string, string | number | boolean>): void {
-  finish(id, 'skipped', details)
+export function skip(
+  id: string,
+  details?: Record<string, string | number | boolean>,
+  opts?: { metrics?: Metric[] },
+): void {
+  finish(id, 'skipped', details, undefined, opts?.metrics)
 }
 
 export function reset(): void {
   results.value = {}
+  activeSince.clear()
+  currentId = null
   try {
     sessionStorage.removeItem(STORAGE_KEY)
   } catch (err) {
@@ -106,12 +211,7 @@ export function reset(): void {
 }
 
 export function elapsed(id: string): number {
-  const r = results.value[id]
-  if (!r) return 0
-  if (r.status === 'running' && r.startedAt !== undefined) {
-    return Date.now() - r.startedAt
-  }
-  return r.durationMs
+  return activeTime(id)
 }
 
 export function getResult(id: string): TestResult | undefined {
@@ -124,4 +224,64 @@ export function getAllResults(): Record<string, TestResult> {
 
 export function getStatus(id: string): TestStatus {
   return results.value[id]?.status ?? 'pending'
+}
+
+export function setMetrics(id: string, metrics: Metric[]): void {
+  const keys = metrics.map((m) => m.key)
+  const unique = new Set(keys).size === keys.length
+  let toStore = metrics
+  if (!unique) {
+    if (import.meta.env.DEV) {
+      throw new Error('setMetrics: metric keys must be unique')
+    }
+    const map = new Map<string, Metric>()
+    for (const m of metrics) map.set(m.key, m)
+    toStore = [...map.values()]
+  }
+  const r = ensure(id)
+  results.value = { ...results.value, [id]: { ...r, metrics: toStore } }
+  persist()
+}
+
+export function upsertMetric(id: string, metric: Metric): void {
+  const r = ensure(id)
+  const existing = r.metrics ?? []
+  const idx = existing.findIndex((m) => m.key === metric.key)
+  const next = [...existing]
+  if (idx >= 0) next[idx] = metric
+  else next.push(metric)
+  results.value = { ...results.value, [id]: { ...r, metrics: next } }
+  persist()
+}
+
+export function suggest(id: string, suggestion: Suggestion | null): void {
+  const r = ensure(id)
+  const updated: TestResult = { ...r }
+  if (suggestion === null) {
+    delete updated.suggestion
+  } else {
+    updated.suggestion = suggestion
+  }
+  results.value = { ...results.value, [id]: updated }
+  persist()
+}
+
+export function concludedCount(): number {
+  return Object.values(results.value).filter(
+    (r) => r.status === 'passed' || r.status === 'failed' || r.status === 'skipped',
+  ).length
+}
+
+export function progress(moduleIds: string[]): { done: number; total: number; ratio: number } {
+  const done = moduleIds.filter((id) => {
+    const s = results.value[id]?.status
+    return s === 'passed' || s === 'failed' || s === 'skipped'
+  }).length
+  const total = moduleIds.length
+  const ratio = total === 0 ? 0 : done / total
+  return { done, total, ratio }
+}
+
+export function useResults(): ReturnType<typeof readonly<ReturnType<typeof computed<Record<string, TestResult>>>>> {
+  return readonly(computed(() => results.value))
 }
