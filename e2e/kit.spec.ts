@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test'
+
+test('kit page', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
+  page.on('pageerror', (err) => errors.push(err.message))
+
+  await page.goto('/kit')
+  await expect(page.getByRole('heading', { level: 1, name: 'UI kit' })).toBeVisible()
+
+  // token sanity
+  const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim())
+  expect(accent).toBe('#c6f432')
+
+  // primary button fill
+  const primaryBg = await page.locator('.kit-button--primary').first().evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(primaryBg).toBe('rgb(198, 244, 50)')
+
+  // meter fill non-zero
+  const meterFill = page.locator('.kit-meter__fill').first()
+  const fillBox = await meterFill.boundingBox()
+  expect(fillBox).not.toBeNull()
+  expect(fillBox!.width).toBeGreaterThan(0)
+  expect(fillBox!.height).toBeGreaterThan(0)
+  const fillBg = await meterFill.evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(fillBg).not.toBe('rgba(0, 0, 0, 0)')
+
+  // KitSegmented changes on ArrowRight
+  const seg = page.getByRole('radiogroup', { name: 'Range' })
+  const mid = seg.getByRole('radio', { name: 'Mid' })
+  await mid.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(seg.getByRole('radio', { name: 'High' })).toHaveAttribute('aria-checked', 'true')
+
+  // KitSwitch toggles aria-checked with Space
+  const sw = page.getByRole('switch', { name: 'Monitoring' })
+  await expect(sw).toHaveAttribute('aria-checked', 'false')
+  await sw.focus()
+  await page.keyboard.press('Space')
+  await expect(sw).toHaveAttribute('aria-checked', 'true')
+
+  // KitTabs moves selection with ArrowRight
+  const tabs = page.getByRole('tablist', { name: 'Views' })
+  const firstTab = tabs.getByRole('tab').first()
+  await firstTab.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tabs.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true')
+
+  expect(errors).toEqual([])
+})
+

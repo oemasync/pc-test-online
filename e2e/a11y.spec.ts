@@ -41,6 +41,12 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(v, JSON.stringify(v, null, 2)).toEqual([])
     })
 
+    test('/kit', async ({ page }) => {
+      await page.goto('/kit')
+      const v = await runAxe(page)
+      expect(v, JSON.stringify(v, null, 2)).toEqual([])
+    })
+
     test('404', async ({ page }) => {
       await page.goto('/this-route-does-not-exist')
       const v = await runAxe(page)
@@ -61,3 +67,4 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   })
 }
+

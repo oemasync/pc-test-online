@@ -75,7 +75,7 @@ describe('TestLayout a11y', () => {
     })
     const live = wrapper.find('[aria-live="polite"]')
     expect(live.exists()).toBe(true)
-    expect(live.text()).toContain('Pending')
+    expect(live.text()).toContain('Not started')
     const passBtn = wrapper.findAll('button').find((b) => b.text() === 'Pass')
     await passBtn?.trigger('click')
     await nextTick()

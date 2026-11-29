@@ -35,6 +35,7 @@ export const router = createRouter({
     { path: '/', name: 'overview', component: OverviewPage },
     { path: '/test/:id', name: 'test', component: () => import('./views/TestPage.vue') },
     { path: '/summary', name: 'summary', component: () => import('./views/SummaryPage.vue') },
+    { path: '/kit', name: 'kit', component: () => import('./views/KitPage.vue') },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundPage.vue') },
   ],
 })

@@ -84,7 +84,7 @@ function skipModule(): void {
   gap: var(--space-2);
 }
 .test-nav a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);

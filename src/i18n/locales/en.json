@@ -28,8 +28,8 @@
     "retry": "Retest"
   },
   "status": {
-    "pending": "Pending",
-    "running": "Running",
+    "pending": "Not started",
+    "running": "In progress",
     "passed": "Passed",
     "failed": "Failed",
     "skipped": "Skipped"
@@ -67,6 +67,30 @@
     "unknown": "An unknown error occurred."
   },
   "tests": {},
+  "kit": {
+    "title": "UI kit",
+    "subtitle": "Lab instrument design system",
+    "theme": "Theme",
+    "swatches": "Colour tokens",
+    "typeScale": "Type scale",
+    "liveSignal": "Live signal",
+    "emptyTitle": "No gamepad connected",
+    "emptyBody": "Connect a device to begin.",
+    "activeTab": "Active tab: {active}",
+    "sections": {
+      "buttons": "Buttons",
+      "cards": "Cards",
+      "badges": "Badges & status",
+      "metrics": "Metrics",
+      "meters": "Meters & gauges",
+      "inputs": "Inputs",
+      "feedback": "Feedback",
+      "typography": "Typography & colour",
+      "emptyTitle": "No gamepad connected",
+      "emptyBody": "Connect a device to begin.",
+      "activeTab": "Active tab: {active}"
+    }
+  },
   "a11y": {
     "skipToContent": "Skip to main content"
   }
