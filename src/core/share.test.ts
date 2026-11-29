@@ -42,8 +42,21 @@ describe('share', () => {
     fail('keyboard', undefined, 'secret-note')
     const report = await buildReportV2()
     const payload = await encodeShare(report)
-    // decode base64? just ensure string not containing note text
-    expect(payload).not.toContain('secret-note')
+    let json: string
+    if (payload.startsWith('u.')) {
+      const b64 = payload.slice(2).replace(/-/g, '+').replace(/_/g, '/')
+      const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4)
+      json = Buffer.from(padded, 'base64').toString('utf8')
+    } else {
+      const { gunzipSync } = await import('node:zlib')
+      const b64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+      const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4)
+      json = gunzipSync(Buffer.from(padded, 'base64')).toString('utf8')
+    }
+    expect(json).not.toContain('secret-note')
+    const parsed = JSON.parse(json)
+    expect(parsed.results?.find((r: { id: string }) => r.id === 'keyboard')?.note).toBeUndefined()
+    expect(parsed.environment ? 'languages' in parsed.environment : false).toBe(false)
   })
 
   it('typical report under 2000 chars', async () => {

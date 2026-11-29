@@ -414,6 +414,59 @@ describe('results new behaviour', () => {
     cleanup()
   })
 
+  it('enter while active accrues prior elapsed', () => {
+    vi.setSystemTime(1000)
+    enter('a')
+    vi.setSystemTime(1500)
+    enter('a')
+    expect(getResult('a')?.activeMs).toBe(500)
+    expect(getResult('a')?.visits).toBe(2)
+  })
+
+  it('leave clears currentId', () => {
+    vi.setSystemTime(1000)
+    enter('z')
+    vi.setSystemTime(1100)
+    leave('z')
+    const visitsBefore = getResult('z')?.visits
+    const cleanup = attachVisibilityTracking()
+    Object.defineProperty(document, 'hidden', { value: true, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'hidden', { value: false, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    cleanup()
+    expect(getResult('z')?.visits).toBe(visitsBefore)
+  })
+
+  it('visibility round trip does not change visits', () => {
+    vi.setSystemTime(1000)
+    enter('z')
+    const visitsBefore = getResult('z')?.visits
+    const cleanup = attachVisibilityTracking()
+    Object.defineProperty(document, 'hidden', { value: true, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'hidden', { value: false, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    cleanup()
+    expect(getResult('z')?.visits).toBe(visitsBefore)
+  })
+
+  it('hidden time is not counted', () => {
+    vi.setSystemTime(1000)
+    enter('z')
+    const cleanup = attachVisibilityTracking()
+    Object.defineProperty(document, 'hidden', { value: true, writable: true })
+    vi.setSystemTime(1200)
+    document.dispatchEvent(new Event('visibilitychange'))
+    vi.setSystemTime(1500)
+    Object.defineProperty(document, 'hidden', { value: false, writable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    vi.setSystemTime(1600)
+    leave('z')
+    cleanup()
+    expect(getResult('z')?.activeMs).toBe(300)
+  })
+
   it('attachVisibilityTracking installs and cleans up', () => {
     const cleanup = attachVisibilityTracking()
     expect(typeof cleanup).toBe('function')

@@ -38,15 +38,22 @@ Convention keys:
 ### Results store (`src/core/results.ts`)
 
 Exports: `TestStatus`, `TestResult`, `Metric`, `MetricValue`, `Tone`, `Suggestion`, `Verdict`, plus functions:
-- `start(id)`, `enter(id)`, `leave(id)`, `leaveAll()`, `attachVisibilityTracking(): () => void`
-- `pass(id, details?, opts?)`, `fail(id, details?, note?, opts?)`, `skip(id, details?, opts?)`
-- `reset()`
-- `elapsed(id): number` (= activeTime)
-- `activeTime(id): number`
-- `getResult(id)`, `getAllResults()`, `getStatus(id)`
-- `setMetrics(id, metrics)`, `upsertMetric(id, metric)`, `suggest(id, suggestion | null)`
-- `concludedCount(): number`, `progress(moduleIds): { done, total, ratio }`
-- `useResults(): Readonly<ComputedRef<...>>`
+
+Semantics:
+- `enter(id)`: first visit sets status 'running' and startedAt; always increments visits, sets activeSince=now, tracks currentId. No-op status change if already concluded. If already active, first calls leave(id) to accrue elapsed time.
+- `leave(id)`: if active, adds (now-activeSince) to activeMs and clears activeSince; clears currentId when it matches. Safe to call when inactive.
+- `leaveAll()`: leaves every active test (used on page hide).
+- `attachVisibilityTracking()`: installs a document visibilitychange listener (hidden → leaveAll, visible → resume currentId without incrementing visits); returns cleanup. Not called at import time.
+- `resume(id)` (internal): restarts activeSince for currentId on tab return; no visit increment.
+- `start(id)`: resets the result to pending then calls enter (used by Retest).
+- `pass/fail/skip(id, ..., opts?)`: conclude with durationMs=activeTime at that moment; keep metrics; accept optional metrics via opts.
+- `setMetrics(id, metrics)`: replace metrics array; validates unique keys (throws in dev, keeps last in prod).
+- `upsertMetric(id, metric)`: merge/replace a single metric by key.
+- `suggest(id, suggestion|null)`: stores or clears an automatic verdict suggestion (never concludes).
+- `elapsed(id)`/`activeTime(id)`: activeMs plus live (now-activeSince) when active.
+- `concludedCount()`: passed+failed+skipped count.
+- `progress(moduleIds)`: { done, total, ratio } where done = concluded among given ids.
+- `useResults()`: readonly computed of all results.
 
 Persistence: sessionStorage key `pc-test-online:results`. Validation accepts new optional fields.
 
@@ -54,17 +61,25 @@ Persistence: sessionStorage key `pc-test-online:results`. Validation accepts new
 
 `HealthScore`, `computeScore(results, moduleIds)`.
 
+Semantics: denominator = passed+failed (skipped/pending/running excluded); null when no pass/fail. Grade thresholds: A>=90, B>=75, C>=60, D>=40, else F. score = round(passed/total*100). Returns { score: number|null, grade: string, passed, failed, skipped, total }.
+
 ### Environment (`src/core/environment.ts`)
 
 `EnvironmentInfo`, `getEnvironment()`, `detectCapability(id)`, `detectCapabilities(ids?)`, `capabilityMessageKey(state)`, `isUsable(state)`.
+
+Semantics: CapabilityState = 'available' | 'needs-permission' | 'denied' | 'unsupported' | 'insecure-context' | 'not-detected'. Examples: camera 'insecure-context' on http://, 'needs-permission' before grant, 'denied' after block, 'not-detected' when no gamepad connected. isUsable(state) true only for 'available'. capabilityMessageKey(state) returns i18n key under capability.state.*. getEnvironment() returns OS/browser/device info. detectCapabilities(ids?) runs all or given ids.
 
 ### Report (`src/core/report.ts`)
 
 `Report`, `ReportV2`, `buildReport()`, `buildReportV2()`, `exportJson(filename?)`.
 
+Semantics: ReportV2 includes schemaVersion, generatedAt, environment, results array, score, metrics, suggestions, history comparison. buildReport (v1) keeps legacy shape. exportJson downloads JSON file. Report includes notes; share payload strips notes.
+
 ### Share (`src/core/share.ts`)
 
 `encodeShare(report)`, `decodeShare(payload)`, `shareUrl(payload, origin?)`.
+
+Semantics: encodeShare compresses ReportV2 to gzip then base64url; if CompressionStream unavailable falls back to `u.` + base64url uncompressed. decodeShare reverses; returns null on invalid. shareUrl builds URL with ?s=payload. Privacy: strips notes before encoding.
 
 ### HTML report (`src/core/htmlReport.ts`)
 
@@ -73,6 +88,8 @@ Persistence: sessionStorage key `pc-test-online:results`. Validation accepts new
 ### History (`src/core/history.ts`)
 
 `HistoryEntry`, `saveToHistory(report)`, `listHistory()`, `removeFromHistory(id)`, `clearHistory()`, `compareWithPrevious(current)`.
+
+Semantics: localStorage key `pc-test-online:history`, max 10 entries newest-first. compareWithPrevious returns deltas vs previous session. saveToHistory appends.
 
 Metric labelKey convention: `tests.<id>.metrics.<key>`. Example:
 ```

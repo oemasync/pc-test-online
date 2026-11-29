@@ -97,7 +97,17 @@ function ensure(id: string): TestResult {
   return results.value[id]!
 }
 
+function resume(id: string): void {
+  const now = Date.now()
+  ensure(id)
+  activeSince.set(id, now)
+  currentId = id
+}
+
 export function enter(id: string): void {
+  if (activeSince.has(id)) {
+    leave(id)
+  }
   const now = Date.now()
   const r = ensure(id)
   const updated: TestResult = { ...r }
@@ -106,25 +116,36 @@ export function enter(id: string): void {
     updated.startedAt = now
   }
   updated.visits = (updated.visits ?? 0) + 1
-  activeSince.set(id, now)
   results.value = { ...results.value, [id]: updated }
+  activeSince.set(id, now)
   currentId = id
   persist()
 }
 
+let leavingAll = false
+
 export function leave(id: string): void {
   const since = activeSince.get(id)
-  if (since === undefined) return
+  if (since === undefined) {
+    if (!leavingAll && currentId === id) currentId = null
+    return
+  }
   const r = ensure(id)
   const delta = Date.now() - since
   const updated: TestResult = { ...r, activeMs: (r.activeMs ?? 0) + delta }
   results.value = { ...results.value, [id]: updated }
   activeSince.delete(id)
+  if (!leavingAll && currentId === id) currentId = null
   persist()
 }
 
 export function leaveAll(): void {
-  for (const id of [...activeSince.keys()]) leave(id)
+  leavingAll = true
+  try {
+    for (const id of [...activeSince.keys()]) leave(id)
+  } finally {
+    leavingAll = false
+  }
 }
 
 export function attachVisibilityTracking(): () => void {
@@ -133,7 +154,7 @@ export function attachVisibilityTracking(): () => void {
     if (document.hidden) {
       leaveAll()
     } else if (currentId) {
-      enter(currentId)
+      resume(currentId)
     }
   }
   document.addEventListener('visibilitychange', handler)
