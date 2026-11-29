@@ -1,5 +1,5 @@
 {
-  "title": "Microphone test",
+  "title": "Microphone Test",
   "description": "Test microphone input, levels, clipping, noise floor and recording.",
   "instructions": "Speak into the microphone. Watch the level meter move.",
   "levelLabel": "Level (dBFS)",

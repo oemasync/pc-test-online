@@ -3,109 +3,143 @@
     v-if="module"
     class="test-page"
   >
-    <div
-      v-if="guided.guided.value"
-      class="guided-bar"
-      aria-hidden="true"
-    />
-
-    <header class="test-page__header">
-      <div class="test-page__eyebrow">
-        {{ eyebrow }}
-        <button
+    <header class="tp-head">
+      <div class="tp-head__crumbs">
+        <router-link to="/">
+          {{ t('nav.overview') }}
+        </router-link>
+        <ChevronRight
+          :size="12"
+          aria-hidden="true"
+        />
+        <span>{{ categoryLabel }}</span>
+        <ChevronRight
+          :size="12"
+          aria-hidden="true"
+        />
+        <span class="tp-head__crumb-current">{{ t('test.position', { current: idx + 1, total: modules.length }) }}</span>
+        <span
           v-if="guided.guided.value"
-          type="button"
-          class="test-page__stop-guided"
-          @click="stopGuided"
+          class="tp-head__guided"
         >
-          {{ t('guided.stop', 'Stop guided check') }}
-        </button>
+          <span class="tp-head__guided-dot" />
+          {{ t('guided.step', { current: idx + 1, total: modules.length }) }}
+          <button
+            type="button"
+            class="tp-head__guided-stop"
+            @click="guided.stop()"
+          >
+            {{ t('guided.stop') }}
+          </button>
+        </span>
       </div>
-      <div class="test-page__title-row">
-        <span class="test-page__icon-tile">
+
+      <div class="tp-head__row">
+        <span class="tp-head__icon">
           <component
             :is="module.icon"
-            :size="28"
+            :size="24"
           />
         </span>
-        <div class="test-page__title-block">
+        <div class="tp-head__title">
           <h1 tabindex="-1">
             {{ t(module.titleKey) }}
           </h1>
-          <div class="test-page__meta">
-            <KitStatusBadge :status="status" />
-            <span class="test-page__estimate">~{{ module.estimatedSeconds ?? 45 }} s</span>
-          </div>
+          <p>{{ t(module.descriptionKey) }}</p>
         </div>
-        <div class="test-page__nav">
-          <router-link
+        <div class="tp-head__meta">
+          <KitStatusBadge :status="status" />
+          <span class="tp-head__eta">
+            <Timer :size="12" />~{{ module.estimatedSeconds ?? 45 }}s
+          </span>
+        </div>
+        <nav
+          class="tp-head__nav"
+          :aria-label="t('test.navLabel')"
+        >
+          <KitButton
             v-if="prev"
+            variant="secondary"
+            size="sm"
             :to="`/test/${prev.id}`"
-            class="test-page__nav-btn"
-            :aria-label="`Previous test: ${t(prev.titleKey)}`"
+            :aria-label="t('test.prevLabel', { name: t(prev.titleKey) })"
           >
-            <ChevronLeft :size="18" />
-          </router-link>
-          <router-link
+            <template #leading>
+              <ChevronLeft :size="14" />
+            </template>
+            <span class="tp-head__nav-text">{{ t(prev.titleKey) }}</span>
+          </KitButton>
+          <KitButton
             v-if="next"
+            variant="secondary"
+            size="sm"
             :to="`/test/${next.id}`"
-            class="test-page__nav-btn"
-            :aria-label="`Next test: ${t(next.titleKey)}`"
+            :aria-label="t('test.nextLabel', { name: t(next.titleKey) })"
           >
-            <ChevronRight :size="18" />
-          </router-link>
-        </div>
+            <span class="tp-head__nav-text">{{ t(next.titleKey) }}</span>
+            <template #trailing>
+              <ChevronRight :size="14" />
+            </template>
+          </KitButton>
+        </nav>
       </div>
     </header>
 
     <div
       v-if="!usable"
-      class="test-page__empty"
+      class="tp-blocked"
     >
       <KitEmptyState
         :icon="module.icon"
-        :title="t('capability.state.' + state)"
-        :body="t('capability.help.' + state)"
+        :title="t(`capability.state.${state}`)"
+        :body="t(`capability.help.${state}`)"
       >
         <template #actions>
-          <div class="test-page__empty-actions">
-            <KitButton
-              variant="primary"
-              data-testid="skip-button"
-              @click="skipModule"
-            >
-              {{ t('buttons.skip') }}
-            </KitButton>
-            <KitButton
-              variant="ghost"
-              @click="goBack"
-            >
-              {{ t('test.backToAll', 'Back to all tests') }}
-            </KitButton>
-          </div>
-          <code
-            v-if="state === 'insecure-context'"
-            class="test-page__https-hint"
+          <KitButton
+            variant="primary"
+            data-testid="skip-button"
+            @click="skipModule"
           >
-            https://{{ locationHost }}{{ locationPath }}
-          </code>
+            <template #leading>
+              <SkipForward :size="15" />
+            </template>
+            {{ t('test.skipThis') }}
+          </KitButton>
+          <KitButton
+            variant="secondary"
+            to="/"
+          >
+            {{ t('test.backToAll') }}
+          </KitButton>
         </template>
       </KitEmptyState>
+      <div
+        v-if="state === 'insecure-context'"
+        class="tp-blocked__hint surface"
+      >
+        <Lock :size="14" />
+        <span>{{ t('test.httpsHint') }}</span>
+        <code>https://{{ locationHost }}{{ locationPath }}</code>
+      </div>
     </div>
 
     <component
       :is="component"
       v-else-if="component"
+      :key="module.id"
     />
 
     <div
       v-else
-      class="test-page__loading"
+      class="tp-loading"
       aria-busy="true"
     >
-      <KitCard padding="lg">
-        <div class="test-page__skeleton" />
-      </KitCard>
+      <div class="tp-loading__block surface" />
+      <div class="tp-loading__row">
+        <div class="tp-loading__chip surface" />
+        <div class="tp-loading__chip surface" />
+        <div class="tp-loading__chip surface" />
+      </div>
     </div>
   </div>
 
@@ -123,7 +157,7 @@
           variant="primary"
           to="/"
         >
-          {{ t('home.goHome', 'Go home') }}
+          {{ t('test.backToAll') }}
         </KitButton>
       </template>
     </KitEmptyState>
@@ -131,182 +165,276 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
+import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { getTestModule, getTestModules } from '@/core/registry'
-import type { TestModule } from '@/core/types'
-import type { Component } from 'vue'
-import { getStatus, skip, enter as enterResult, leave as leaveResult } from '@/core/results'
-import { useCapabilities } from '@/ui/shell/useCapabilities'
+import { getTestModule } from '@/core/registry'
+import { enter, leave, skip } from '@/core/results'
+import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
+import { showToast } from '@/ui/toast'
 import KitButton from '@/ui/kit/KitButton.vue'
-import KitCard from '@/ui/kit/KitCard.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
-import { ChevronLeft, ChevronRight, SearchX } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Lock, SearchX, SkipForward, Timer } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
-const caps = useCapabilities()
 const guided = useGuided()
+const { modules, stateOf, isUsable, statusOf, nextUp } = useModuleStates()
 
 const module = computed(() => getTestModule(String(route.params.id)))
-const modules = getTestModules()
 const idx = computed(() => modules.findIndex((m) => m.id === module.value?.id))
-const prev = computed(() => (idx.value > 0 ? modules[idx.value - 1] : null))
-const next = computed(() => (idx.value >= 0 && idx.value < modules.length - 1 ? modules[idx.value + 1] : null))
-
-function moduleState(m: TestModule): string {
-  if (m.capability && caps.states.value) {
-    return caps.states.value[m.capability] ?? 'available'
-  }
-  return (m.isSupported?.() ?? true) ? 'available' : 'unsupported'
-}
-
-const state = computed(() => (module.value ? moduleState(module.value) : 'available'))
-const usable = computed(() => {
-  if (!module.value) return true
-  const supported = module.value.isSupported?.() ?? true
-  return supported && (state.value === 'available' || state.value === 'needs-permission' || state.value === 'not-detected')
-})
-
-const status = computed(() => (module.value ? getStatus(module.value.id) : 'pending'))
-
-const component = shallowRef<Component | null>(null)
-let loadToken = 0
-watch(
-  module,
-  async (m) => {
-    const token = ++loadToken
-    component.value = null
-    if (m) {
-      if (m.isSupported?.() === false) {
-        // treat as unsupported; empty state handles
-      }
-      if (usable.value) {
-        const loaded = await m.component()
-        if (token !== loadToken) return
-        if (module.value?.id !== m.id) return
-        component.value = (loaded as { default?: Component }).default ?? (loaded as Component)
-      }
-    }
-  },
-  { immediate: true },
-)
-
-// enter/leave
-watch(
-  () => route.params.id,
-  (id, prevId) => {
-    if (prevId) leaveResult(String(prevId))
-    if (id) enterResult(String(id))
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  if (route.params.id) leaveResult(String(route.params.id))
-})
+const prev = computed(() => (idx.value > 0 ? modules[idx.value - 1] : undefined))
+const next = computed(() => (idx.value >= 0 && idx.value < modules.length - 1 ? modules[idx.value + 1] : undefined))
+const state = computed(() => (module.value ? stateOf(module.value) : 'available'))
+const usable = computed(() => (module.value ? isUsable(module.value) : true))
+const status = computed(() => (module.value ? statusOf(module.value.id) : 'pending'))
+const categoryLabel = computed(() => t(`categories.${module.value?.category ?? 'system'}`))
 
 const locationHost = typeof location !== 'undefined' ? location.host : ''
 const locationPath = typeof location !== 'undefined' ? location.pathname : ''
 
+/* Lazy-load the module component with a staleness guard (fast prev/next navigation). */
+const component = shallowRef<Component | null>(null)
+let loadToken = 0
+watch(
+  [module, usable],
+  async ([m, ok]) => {
+    const token = ++loadToken
+    component.value = null
+    if (!m || !ok) return
+    const loaded = await m.component()
+    if (token !== loadToken || module.value?.id !== m.id) return
+    component.value = 'default' in loaded ? loaded.default : loaded
+  },
+  { immediate: true },
+)
+
+/* Active-time bookkeeping. */
+watch(
+  () => route.params.id,
+  (id, prevId) => {
+    if (prevId) leave(String(prevId))
+    if (id) enter(String(id))
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => {
+  if (route.params.id) leave(String(route.params.id))
+})
+
 function skipModule(): void {
-  if (module.value) {
-    skip(module.value.id)
-    if (guided.guided.value) {
-      const nextMod = modules.find((m) => {
-        const s = getStatus(m.id)
-        return m.id !== module.value!.id && s !== 'passed' && s !== 'failed' && s !== 'skipped'
-      })
-      if (nextMod) router.push(`/test/${nextMod.id}`)
-      else router.push('/report')
-    }
-  }
-}
-
-function goBack(): void {
-  router.push('/')
-}
-
-function stopGuided(): void {
-  guided.stop()
-}
-
-const eyebrow = computed(() => {
-  if (!module.value) return ''
-  const categoryLabels: Record<string, string> = {
-    input: t('categories.input'),
-    av: t('categories.av'),
-    display: t('categories.display'),
-    system: t('categories.system'),
-    performance: t('categories.performance'),
-  }
-  const cat = module.value.category ?? 'system'
-  const label = categoryLabels[cat] ?? cat
+  const m = module.value
+  if (!m) return
+  skip(m.id)
+  showToast(t('toast.skipped', { name: t(m.titleKey) }))
   if (guided.guided.value) {
-    return t('guided.step', { current: idx.value + 1, total: modules.length, category: label })
+    const following = nextUp(m.id)
+    void router.push(following ? `/test/${following.id}` : '/report')
   }
-  return t('test.eyebrow', { category: label, current: idx.value + 1, total: modules.length })
-})
-
-onMounted(() => {
-  void caps.refresh()
-})
+}
 </script>
 
 <style scoped>
-.test-page { display: flex; flex-direction: column; gap: var(--sp-6); width: 100%; }
-.guided-bar {
-  position: fixed; top: var(--topbar-h); left: 0; right: 0; height: 3px;
-  background: var(--color-accent); z-index: var(--z-sticky);
+.test-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-6) 0;
 }
-.test-page__header { display: flex; flex-direction: column; gap: var(--sp-3); }
-.test-page__eyebrow {
-  display: flex; align-items: center; gap: var(--sp-3);
-  font-size: var(--fs-sm); color: var(--color-text-3);
-  text-transform: uppercase; letter-spacing: var(--ls-wide);
+
+/* ---------- header ---------- */
+.tp-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
-.test-page__stop-guided {
-  font: inherit; font-size: var(--fs-xs);
-  padding: var(--sp-1) var(--sp-2); border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm); background: transparent; color: var(--color-text-2);
-  cursor: pointer;
+.tp-head__crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1-5);
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
 }
-.test-page__title-row {
-  display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap;
+.tp-head__crumbs a {
+  color: var(--color-text-3);
 }
-.test-page__icon-tile {
-  width: 56px; height: 56px; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--color-accent-soft); color: var(--color-accent-text);
+.tp-head__crumbs a:hover {
+  color: var(--color-text);
+}
+.tp-head__crumb-current {
+  font-family: var(--font-mono);
+  color: var(--color-text-2);
+}
+.tp-head__guided {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+  height: 24px;
+  padding: 0 var(--sp-1) 0 var(--sp-2);
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--fw-medium);
+}
+.tp-head__guided-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent-text);
+}
+.tp-head__guided-stop {
+  height: 18px;
+  min-height: 0;
+  padding: 0 var(--sp-2);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
+  color: var(--color-text-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+}
+.tp-head__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.tp-head__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-lg);
+  background: var(--gradient-brand-fill);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 28px -10px rgba(99, 102, 241, 0.8);
 }
-.test-page__title-block { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
-.test-page__title-block h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 700; }
-.test-page__meta { display: flex; align-items: center; gap: var(--sp-3); }
-.test-page__estimate { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--color-text-3); }
-.test-page__nav { display: flex; gap: var(--sp-2); }
-.test-page__nav-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm); background: var(--color-surface-2);
-  color: var(--color-text-2); text-decoration: none;
-  transition: background var(--dur-1) var(--ease-out);
+.tp-head__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 320px;
 }
-.test-page__nav-btn:hover { background: var(--color-surface-3); color: var(--color-text); }
-.test-page__empty { width: 100%; }
-.test-page__empty-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-3); }
-.test-page__https-hint {
-  display: block; margin-top: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  background: var(--color-surface-1); border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: var(--fs-sm);
-  word-break: break-all;
+.tp-head__title h1 {
+  font-size: var(--fs-3xl);
+  letter-spacing: var(--ls-tight);
 }
-.test-page__loading { width: 100%; }
-.test-page__skeleton { height: 12rem; background: var(--color-surface-2); border-radius: var(--radius-md); }
+.tp-head__title p {
+  font-size: var(--fs-sm);
+  color: var(--color-text-3);
+  max-width: 70ch;
+}
+.tp-head__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.tp-head__eta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+}
+.tp-head__nav {
+  display: flex;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+.tp-head__nav-text {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- blocked ---------- */
+.tp-blocked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-12);
+}
+.tp-blocked__hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--color-text-3);
+}
+.tp-blocked__hint code {
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-3);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- loading skeleton ---------- */
+.tp-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.tp-loading__block {
+  height: 360px;
+}
+.tp-loading__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+}
+.tp-loading__chip {
+  height: 84px;
+}
+.tp-loading__block,
+.tp-loading__chip {
+  background: linear-gradient(90deg, var(--color-surface-1) 0%, var(--color-surface-3) 50%, var(--color-surface-1) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-loading__block,
+  .tp-loading__chip {
+    animation: none;
+  }
+}
+@media (max-width: 720px) {
+  .test-page {
+    padding: var(--sp-4) var(--sp-4) 0;
+  }
+  .tp-head__title h1 {
+    font-size: var(--fs-2xl);
+  }
+  .tp-head__nav {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .tp-head__guided {
+    margin-left: 0;
+  }
+}
 </style>
-EOF

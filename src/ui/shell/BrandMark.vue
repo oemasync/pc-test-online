@@ -1,32 +1,26 @@
 <template>
   <span class="brand-mark">
-    <svg
+    <span
       class="brand-mark__glyph"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
       aria-hidden="true"
     >
-      <rect
-        x="0"
-        y="0"
-        width="28"
-        height="28"
-        rx="8"
-        ry="8"
-        fill="var(--color-accent)"
-      />
-      <polyline
-        points="3,14 8,14 10,8 13,20 16,10 19,16 21,14 25,14"
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
         fill="none"
-        stroke="var(--color-on-accent)"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
+      >
+        <path
+          d="M2.5 12.5h4l2.2-5.5 3.6 11 2.8-8 1.6 2.5h4.8"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
     <span class="brand-mark__word">PC Test</span>
-    <span class="brand-mark__pill">online</span>
+    <span class="brand-mark__tag">online</span>
   </span>
 </template>
 
@@ -35,20 +29,27 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  white-space: nowrap;
+}
+.brand-mark__glyph {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-brand-fill);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px -4px rgba(99, 102, 241, 0.7);
 }
 .brand-mark__word {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-lg);
-  color: var(--color-text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   letter-spacing: var(--ls-tight);
+  color: var(--color-text);
 }
-.brand-mark__pill {
+.brand-mark__tag {
   font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--color-accent-text);
-  background: var(--color-accent-soft);
-  padding: 2px 6px;
-  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
 }
 </style>
