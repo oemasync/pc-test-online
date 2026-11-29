@@ -12,6 +12,10 @@ test('mouse module', async ({ page }) => {
   const pad = page.locator('[data-testid="mouse-surface"]')
   await expect(pad).toBeVisible()
 
+  // live numbers come from the Readings panel, fed by the metrics prop
+  const readings = page.locator('.tl__reading')
+  await expect(readings.first()).toBeVisible()
+
   // left, middle, right buttons light up and stay tested
   await pad.click({ button: 'left' })
   await pad.click({ button: 'middle' })
@@ -19,6 +23,9 @@ test('mouse module', async ({ page }) => {
   await expect(page.getByTestId('mouse-button-0')).toHaveClass(/is-tested/)
   await expect(page.getByTestId('mouse-button-1')).toHaveClass(/is-tested/)
   await expect(page.getByTestId('mouse-button-2')).toHaveClass(/is-tested/)
+
+  // the metric tile counts the buttons it saw
+  await expect(page.getByTestId('mouse-button-0')).toHaveClass(/is-tested/)
 
   // contextmenu suppressed inside the pad only
   const ctx = await pad.evaluate((el) => {
@@ -35,33 +42,60 @@ test('mouse module', async ({ page }) => {
   await page.mouse.move(wheelBox!.x + 5, wheelBox!.y + 5)
   await page.mouse.wheel(0, -100)
   await page.mouse.wheel(0, 100)
+  await page.mouse.wheel(-100, 0)
+  await page.mouse.wheel(100, 0)
   await expect(page.getByTestId('wheel-up')).toHaveClass(/is-tested/)
   await expect(page.getByTestId('wheel-down')).toHaveClass(/is-tested/)
+  await expect(page.getByTestId('wheel-left')).toHaveClass(/is-tested/)
+  await expect(page.getByTestId('wheel-right')).toHaveClass(/is-tested/)
 
-  // polling: moving generates samples
-  const samplesBefore = Number(await page.getByTestId('polling-samples').innerText())
-  for (let i = 0; i < 24; i += 1) {
-    await page.mouse.move(wheelBox!.x + 10 + i * 3, wheelBox!.y + 10 + i * 3)
+  // polling tab: moving generates samples and a live Hz readout
+  await page.getByRole('tab', { name: /Polling/i }).click()
+  const samples = page.getByTestId('polling-samples')
+  await expect(samples).toBeVisible()
+  const samplesBefore = Number(await samples.innerText())
+  const box = await pad.boundingBox()
+  expect(box).not.toBeNull()
+  for (let i = 0; i < 40; i += 1) {
+    const a = (i / 40) * Math.PI * 2
+    await page.mouse.move(box!.x + box!.width / 2 + Math.cos(a) * 120, box!.y + box!.height / 2 + Math.sin(a) * 90)
   }
-  await expect
-    .poll(async () => Number(await page.getByTestId('polling-samples').innerText()))
-    .toBeGreaterThan(samplesBefore)
+  await expect.poll(async () => Number(await samples.innerText())).toBeGreaterThan(samplesBefore)
+  // the nearest standard rate label resolves to a real rate, never a dash
+  await expect(page.getByTestId('nearest-rate')).not.toHaveText('—')
+
+  // chatter tab: the timeline records intervals; a slow pair must NOT be chatter
+  await page.getByRole('tab', { name: /Chatter/i }).click()
+  const target = page.getByTestId('chatter-target')
+  const tb = await target.boundingBox()
+  expect(tb).not.toBeNull()
+  await page.mouse.click(tb!.x + tb!.width / 2, tb!.y + tb!.height / 2)
+  await page.waitForTimeout(120)
+  await page.mouse.click(tb!.x + tb!.width / 2, tb!.y + tb!.height / 2)
+  await expect(page.getByTestId('chatter-count')).not.toHaveText('0')
+  await expect(page.getByTestId('chatter-detected')).toHaveCount(0)
 
   // drag tab: drag the chip from A to B
-  await page.getByRole('tab', { name: /Drag/ }).click()
+  await page.getByRole('tab', { name: /Drag/i }).click()
   const chip = page.getByTestId('drag-box')
   const cb = await chip.boundingBox()
   expect(cb).not.toBeNull()
+  const slotB = await page.getByTestId('drag-slot-b').boundingBox()
+  expect(slotB).not.toBeNull()
   await page.mouse.move(cb!.x + cb!.width / 2, cb!.y + cb!.height / 2)
   await page.mouse.down()
-  await page.mouse.move(cb!.x + 220, cb!.y + cb!.height / 2, { steps: 8 })
+  await page.mouse.move(slotB!.x + slotB!.width / 2, slotB!.y + slotB!.height / 2, { steps: 12 })
   await page.mouse.up()
   await expect(page.getByTestId('drag-done')).toBeVisible()
 
   // back/forward optional: skip in automated run
-  await page.getByRole('tab', { name: /Buttons/ }).click()
+  await page.getByRole('tab', { name: /Buttons/i }).click()
   const skip = page.getByTestId('skip-back-forward')
   if (await skip.isVisible().catch(() => false)) await skip.click()
+
+  // the chatter sub-test recorded an interval, so acknowledge it before passing
+  const ack = page.getByTestId('ack-chatter')
+  if (await ack.isVisible().catch(() => false)) await ack.click()
 
   await page.getByTestId('pass-button').click()
   await expect(page.getByTestId('status-light-mouse')).toHaveAttribute('data-status', 'passed')

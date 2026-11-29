@@ -124,7 +124,8 @@ defineExpose({ board })
 .kb__key.is-os {
   border-style: dashed;
   border-color: var(--color-border);
-  color: var(--color-text-4);
+  /* text-3, not text-4: the legend still has to clear 4.5:1 on surface-1. */
+  color: var(--color-text-3);
 }
 /* Tested: accent-soft fill, accent line, check mark. */
 .kb__key.is-tested {

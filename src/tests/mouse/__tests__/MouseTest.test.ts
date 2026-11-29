@@ -46,7 +46,7 @@ describe('MouseTest component', () => {
     const pad = wrapper.find('[data-testid="mouse-surface"]')
     await pad.trigger('pointerdown', { button: 2, pointerId: 1 })
     expect(wrapper.find('[data-testid="mouse-button-2"]').classes().join(' ')).toContain(
-      'is-active',
+      'is-pressed',
     )
     wrapper.unmount()
   })
@@ -68,7 +68,8 @@ describe('MouseTest component', () => {
     await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
     await pad.trigger('pointerup', { button: 0, pointerId: 1 })
     await flush()
-    expect(wrapper.find('[data-testid="buttons-tested"]').text()).toMatch(/1 \/ 5/)
+    // a mouse reports three buttons until a side button actually fires
+    expect(wrapper.find('[data-testid="buttons-tested"]').text()).toMatch(/1 \/ 3/)
     wrapper.unmount()
   })
 

@@ -10,7 +10,7 @@
     @pointerleave="onPointerLeave"
     @contextmenu.prevent.stop
     @auxclick.prevent.stop
-    @mousedown.prevent.stop
+    @dragstart.prevent
   >
     <canvas
       ref="canvas"
@@ -40,8 +40,7 @@
         class="mpad__btn"
         :class="buttonClass(b.id)"
         :d="b.d"
-        :data-testid="`mouse-button-${b.id}`"
-      />
+              />
       <!-- wheel -->
       <rect
         class="mpad__wheel"

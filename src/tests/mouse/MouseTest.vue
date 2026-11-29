@@ -186,7 +186,9 @@ const testedWheel = ref(new Set<string>())
 const activeWheel = ref<string | null>(null)
 const deltaMode = ref(0)
 const hasInteracted = ref(false)
-const presentButtons = ref(BUTTON_COUNT)
+// Side buttons (back/forward) only exist on some mice: start at three and
+// promote to five the moment a side button actually fires.
+const presentButtons = ref(3)
 const backForwardSkipped = ref(false)
 const chatterAcked = ref(false)
 
@@ -354,6 +356,7 @@ function onPointerMove(ev: PointerEvent): void {
 function onPointerDown(ev: PointerEvent): void {
   hasInteracted.value = true
   const b = ev.button
+  if (b >= 3) presentButtons.value = BUTTON_COUNT
   pressedButtons.value = new Set(pressedButtons.value).add(b)
   testedButtons.value = new Set(testedButtons.value).add(b)
   if (b === 0 || b === 2) {
@@ -436,7 +439,6 @@ const chipY = computed(() => chip.value.y)
 
 function skipBackForward(): void {
   backForwardSkipped.value = true
-  presentButtons.value = 3
 }
 
 function ackChatter(): void {
