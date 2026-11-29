@@ -58,7 +58,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.goto(`/test/${id}`)
         // wait for async module to render its heading or unsupported message
         await Promise.race([
-          page.locator('h2').first().waitFor({ state: 'visible', timeout: 10000 }),
+          page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 }),
           page.locator('button[data-testid="skip-button"]').first().waitFor({ state: 'visible', timeout: 10000 }),
         ]).catch(() => {})
         const v = await runAxe(page)

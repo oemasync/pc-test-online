@@ -119,7 +119,7 @@ test.describe('touch (no touch)', () => {
     page.on('pageerror', (err) => consoleErrors.push(err.message))
 
     await page.goto('/test/touch')
-    await expect(page.locator('p').filter({ hasText: /Not supported in this browser/ })).toBeVisible()
+    await expect(page.locator('p').filter({ hasText: /No compatible device was detected/ })).toBeVisible()
     await expect(page.getByTestId('skip-button')).toBeVisible()
 
     expect(consoleErrors).toEqual([])

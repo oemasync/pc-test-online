@@ -8,19 +8,23 @@ test('shell flow', async ({ page }) => {
   await keyboardLink.click()
   await expect(page).toHaveURL(/\/test\/keyboard/)
 
-  const counter = page.getByText(/\d+ \/ \d+/)
+  const counter = page.locator('.stat-tile__value').first()
   const countBefore = await counter.textContent()
   await page.keyboard.press('KeyA')
   await expect(counter).not.toHaveText(countBefore ?? '')
 
   await page.getByRole('button', { name: 'Pass' }).click()
-  await expect(page.locator('.app__sidebar--left .status-light--passed')).toBeVisible()
+  await expect(page.locator('.rail .status-light--passed')).toBeVisible()
 
-  await page.goto('/summary')
-  await expect(page.locator('main').getByText('Passed')).toBeVisible()
+  await page.goto('/report')
+  await expect(page.locator('main').getByText('Passed', { exact: true })).toBeVisible()
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'Reset' }).click()
-  await page.goto('/summary')
+  const startOver = page.getByRole('button', { name: 'Start over' })
+  if (await startOver.isVisible()) {
+    await startOver.click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Start over' }).click()
+  }
+  await page.goto('/report')
   await expect(page.locator('main').getByText('No tests run yet.')).toBeVisible()
 })
