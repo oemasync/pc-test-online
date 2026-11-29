@@ -3,124 +3,184 @@
     test-id="system"
     :title="t('tests.system.title')"
     :details="details"
-    :can-pass="true"
+    :can-pass="ready"
+    :metrics="metrics"
   >
-    <div
-      class="system-test"
-      aria-live="polite"
-    >
-      <div class="system-test__actions">
-        <button
-          type="button"
-          class="system-test__copy"
-          @click="copySpecs"
+    <template #instructions>
+      {{ t('tests.system.instructions') }}
+    </template>
+
+    <template #visual>
+      <div class="stage">
+        <div
+          v-if="!ready"
+          class="stage__loading"
         >
-          {{ copied ? t('tests.system.copied') : t('tests.system.copySpecs') }}
-        </button>
-        <span
-          v-if="copyError"
-          class="system-test__copy-error"
-        >{{
-          t('tests.system.copyFailed')
-        }}</span>
+          <KitEmptyState
+            :icon="Cpu"
+            :title="t('tests.system.heroLabel')"
+            :body="t('tests.system.instructions')"
+          />
+        </div>
+
+        <template v-else>
+          <KitCard
+            class="hero"
+            padding="lg"
+          >
+            <div class="hero__grid">
+              <div class="hero__cell">
+                <span class="hero__label">{{ t('tests.system.coresLabel') }}</span>
+                <span class="hero__value">{{ cores }}</span>
+              </div>
+              <div class="hero__cell">
+                <span class="hero__label">{{ t('tests.system.deviceMemoryLabel') }}</span>
+                <span class="hero__value">{{ deviceMemoryText }}</span>
+              </div>
+              <div class="hero__cell hero__cell--wide">
+                <span class="hero__label">{{ t('tests.system.gpuRendererLabel') }}</span>
+                <span class="hero__value hero__value--gpu">{{ gpuRenderer }}</span>
+              </div>
+              <div class="hero__cell">
+                <span class="hero__label">{{ t('tests.system.osLabel') }}</span>
+                <span class="hero__value">{{ osText }}</span>
+              </div>
+              <div class="hero__cell">
+                <span class="hero__label">{{ t('tests.system.browserLabel') }}</span>
+                <span class="hero__value">{{ browserText }}</span>
+              </div>
+            </div>
+          </KitCard>
+
+          <div class="groups">
+            <KitCard
+              v-for="group in groups"
+              :key="group.id"
+              padding="sm"
+            >
+              <template #header>
+                <span class="group__title">{{ group.title }}</span>
+              </template>
+              <dl class="rows">
+                <div
+                  v-for="row in group.rows"
+                  :key="row.label"
+                  class="rows__row"
+                >
+                  <dt>{{ row.label }}</dt>
+                  <dd class="rows__value">
+                    <span class="rows__text">{{ row.value }}</span>
+                    <KitButton
+                      v-if="row.copy"
+                      variant="ghost"
+                      size="sm"
+                      icon-only
+                      :aria-label="t('tests.system.copyLabel')"
+                      :data-testid="`copy-${row.id}`"
+                      @click="copyValue(row.value)"
+                    >
+                      <template #leading>
+                        <Copy :size="14" />
+                      </template>
+                    </KitButton>
+                  </dd>
+                </div>
+              </dl>
+            </KitCard>
+          </div>
+
+          <KitCard padding="sm">
+            <template #header>
+              <div class="group__head">
+                <span class="group__title">{{ t('tests.system.sectionFeatures') }}</span>
+                <span class="group__count">{{ supportedCount }}/{{ features.length }}</span>
+              </div>
+            </template>
+            <ul class="features">
+              <li
+                v-for="f in features"
+                :key="f.id"
+                class="features__item"
+              >
+                <span class="features__name">{{ t(f.labelKey) }}</span>
+                <KitBadge
+                  :tone="f.state === 'supported' ? 'success' : 'neutral'"
+                  size="sm"
+                  dot
+                >
+                  {{
+                    f.state === 'supported'
+                      ? t('tests.system.supported')
+                      : t('tests.system.notAvailableShort')
+                  }}
+                </KitBadge>
+              </li>
+            </ul>
+          </KitCard>
+        </template>
       </div>
+    </template>
 
-      <section class="system-test__section">
-        <h3>{{ t('tests.system.sectionCpu') }}</h3>
-        <dl>
-          <dt>{{ t('tests.system.coresLabel') }}</dt>
-          <dd>{{ cores }}</dd>
-          <dt>{{ t('tests.system.deviceMemoryLabel') }}</dt>
-          <dd>{{ deviceMemoryText }}</dd>
-          <dt>{{ t('tests.system.platformLabel') }}</dt>
-          <dd>{{ platform }}</dd>
-          <dt>{{ t('tests.system.platformVersionLabel') }}</dt>
-          <dd>{{ platformVersion }}</dd>
-          <dt>{{ t('tests.system.architectureLabel') }}</dt>
-          <dd>{{ architecture }}</dd>
-          <dt>{{ t('tests.system.bitnessLabel') }}</dt>
-          <dd>{{ bitness }}</dd>
-          <dt>{{ t('tests.system.modelLabel') }}</dt>
-          <dd>{{ model }}</dd>
-        </dl>
-      </section>
-
-      <section class="system-test__section">
-        <h3>{{ t('tests.system.sectionGpu') }}</h3>
-        <dl>
-          <dt>{{ t('tests.system.gpuVendorLabel') }}</dt>
-          <dd>{{ gpuVendor }}</dd>
-          <dt>{{ t('tests.system.gpuRendererLabel') }}</dt>
-          <dd>{{ gpuRenderer }}</dd>
-          <dt>{{ t('tests.system.webgpuLabel') }}</dt>
-          <dd>{{ webgpuInfo }}</dd>
-        </dl>
-      </section>
-
-      <section class="system-test__section">
-        <h3>{{ t('tests.system.sectionScreen') }}</h3>
-        <dl>
-          <dt>{{ t('tests.system.screenSizeLabel') }}</dt>
-          <dd>{{ screenSize }}</dd>
-          <dt>{{ t('tests.system.physicalPixelsLabel') }}</dt>
-          <dd>{{ physicalPixels }}</dd>
-          <dt>{{ t('tests.system.colorDepthLabel') }}</dt>
-          <dd>{{ colorDepth }}</dd>
-          <dt>{{ t('tests.system.colorGamutLabel') }}</dt>
-          <dd>{{ colorGamut }}</dd>
-          <dt>{{ t('tests.system.dynamicRangeLabel') }}</dt>
-          <dd>{{ dynamicRange }}</dd>
-        </dl>
-      </section>
-
-      <section class="system-test__section">
-        <h3>{{ t('tests.system.sectionStorage') }}</h3>
-        <dl>
-          <dt>{{ t('tests.system.storageUsageLabel') }}</dt>
-          <dd>{{ storageUsage }}</dd>
-          <dt>{{ t('tests.system.storageQuotaLabel') }}</dt>
-          <dd>{{ storageQuota }}</dd>
-        </dl>
-      </section>
-
-      <section class="system-test__section">
-        <h3>{{ t('tests.system.sectionNetwork') }}</h3>
-        <dl>
-          <dt>{{ t('tests.system.connectionTypeLabel') }}</dt>
-          <dd>{{ connectionType }}</dd>
-          <dt>{{ t('tests.system.downlinkLabel') }}</dt>
-          <dd>{{ downlink }}</dd>
-          <dt>{{ t('tests.system.rttLabel') }}</dt>
-          <dd>{{ rtt }}</dd>
-        </dl>
-      </section>
-
-      <section class="system-test__section">
-        <h3>{{ t('tests.system.sectionLocale') }}</h3>
-        <dl>
-          <dt>{{ t('tests.system.languagesLabel') }}</dt>
-          <dd>{{ languages }}</dd>
-          <dt>{{ t('tests.system.timezoneLabel') }}</dt>
-          <dd>{{ timezone }}</dd>
-        </dl>
-      </section>
-    </div>
+    <template #controls>
+      <KitButton
+        v-if="ready"
+        variant="secondary"
+        data-testid="copy-all"
+        @click="copyAll"
+      >
+        <template #leading>
+          <Copy :size="15" />
+        </template>
+        {{ copied ? t('tests.system.copied') : t('tests.system.copySpecs') }}
+      </KitButton>
+    </template>
   </TestLayout>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
-import { parseUserAgent, isWindows11, parseGpu, formatBytes, physicalPixelCount } from './logic';
+import KitBadge from '@/ui/kit/KitBadge.vue';
+import KitButton from '@/ui/kit/KitButton.vue';
+import KitCard from '@/ui/kit/KitCard.vue';
+import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
+import { Copy, Cpu } from 'lucide-vue-next';
+import { showToast } from '@/ui/toast';
+import { suggest } from '@/core/results';
+import {
+  parseUserAgent,
+  isWindows11,
+  parseGpu,
+  formatBytes,
+  physicalPixelCount,
+  detectFeatures,
+  specSummary,
+  type FeatureResult,
+} from './logic';
+import type { Metric } from '@/core/types';
+
+interface NavigatorWithHints {
+  deviceMemory?: number;
+  userAgentData?: {
+    getHighEntropyValues: (keys: string[]) => Promise<Record<string, string>>;
+  };
+  gpu?: {
+    requestAdapter: () => Promise<{
+      info?: { vendor?: string; architecture?: string; device?: string; description?: string };
+    } | null>;
+  };
+  connection?: { effectiveType?: string; downlink?: number; rtt?: number };
+}
 
 const { t } = useI18n();
 
 const na = () => t('tests.system.notAvailable');
 
+const ready = ref(false);
 const cores = ref<number>(navigator.hardwareConcurrency ?? 0);
 const deviceMemory = ref<number | null>(
-    (navigator as { deviceMemory?: number }).deviceMemory ?? null
+  (navigator as NavigatorWithHints).deviceMemory ?? null,
 );
 const platform = ref(t('tests.system.unknown'));
 const platformVersion = ref(t('tests.system.unknown'));
@@ -130,7 +190,7 @@ const model = ref(t('tests.system.unknown'));
 
 const gpuVendor = ref(t('tests.system.unknown'));
 const gpuRenderer = ref(t('tests.system.unknown'));
-const webgpuInfo = ref(t('tests.system.unknown'));
+const webgpuInfo = ref(na());
 
 const screenWidth = ref(0);
 const screenHeight = ref(0);
@@ -150,247 +210,480 @@ const rtt = ref(na());
 
 const languages = ref(navigator.languages?.join(', ') ?? t('tests.system.unknown'));
 const timezone = ref(t('tests.system.unknown'));
+const browserName = ref(t('tests.system.unknown'));
 
+const features = ref<FeatureResult[]>([]);
 const copied = ref(false);
-const copyError = ref(false);
+
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
 let glContext: WebGLRenderingContext | null = null;
 
+const supportedCount = computed(() => features.value.filter((f) => f.state === 'supported').length);
+
 const deviceMemoryText = computed(() => {
-    const v = deviceMemory.value;
-    if (v === null) return na();
-    if (v >= 8) return t('tests.system.deviceMemoryCapped');
-    return `${v} GB`;
+  const v = deviceMemory.value;
+  if (v === null) return na();
+  if (v >= 8) return t('tests.system.deviceMemoryCapped');
+  return `${v} GB`;
 });
 
+const osText = computed(() => {
+  const base = platform.value;
+  if (base === 'Windows' && platformVersion.value === 'Windows 11') return 'Windows 11';
+  return platformVersion.value !== t('tests.system.unknown') && base !== t('tests.system.unknown')
+    ? `${base} ${platformVersion.value}`
+    : base;
+});
+
+const browserText = computed(() => browserName.value);
+
 const screenSize = computed(() => `${screenWidth.value}x${screenHeight.value}`);
-const physicalPixels = computed(() =>
-    physicalPixelCount(screenWidth.value, screenHeight.value, dpr.value)
-);
+
+interface Row {
+  label: string;
+  value: string;
+  copy?: boolean;
+  id?: string;
+}
+interface Group {
+  id: string;
+  title: string;
+  rows: Row[];
+}
+
+const groups = computed<Group[]>(() => [
+  {
+    id: 'processor',
+    title: t('tests.system.sectionProcessor'),
+    rows: [
+      { label: t('tests.system.coresLabel'), value: String(cores.value) },
+      { label: t('tests.system.architectureLabel'), value: architecture.value },
+      { label: t('tests.system.bitnessLabel'), value: bitness.value },
+      { label: t('tests.system.modelLabel'), value: model.value },
+    ],
+  },
+  {
+    id: 'memory',
+    title: t('tests.system.sectionMemory'),
+    rows: [
+      { label: t('tests.system.deviceMemoryLabel'), value: deviceMemoryText.value },
+      { label: t('tests.system.storageUsageLabel'), value: storageUsage.value },
+      { label: t('tests.system.storageQuotaLabel'), value: storageQuota.value },
+    ],
+  },
+  {
+    id: 'graphics',
+    title: t('tests.system.sectionGraphics'),
+    rows: [
+      {
+        label: t('tests.system.gpuRendererLabel'),
+        value: gpuRenderer.value,
+        copy: true,
+        id: 'gpu',
+      },
+      { label: t('tests.system.gpuVendorLabel'), value: gpuVendor.value },
+      { label: t('tests.system.webgpuLabel'), value: webgpuInfo.value },
+    ],
+  },
+  {
+    id: 'display',
+    title: t('tests.system.sectionDisplay'),
+    rows: [
+      { label: t('tests.system.screenSizeLabel'), value: screenSize.value },
+      {
+        label: t('tests.system.physicalPixelsLabel'),
+        value: physicalPixelCount(screenWidth.value, screenHeight.value, dpr.value).toLocaleString(),
+      },
+      { label: t('tests.system.colorDepthLabel'), value: `${colorDepth.value}-bit` },
+      { label: t('tests.system.colorGamutLabel'), value: colorGamut.value },
+      { label: t('tests.system.dynamicRangeLabel'), value: dynamicRange.value },
+    ],
+  },
+  {
+    id: 'browser',
+    title: t('tests.system.sectionBrowser'),
+    rows: [
+      { label: t('tests.system.browserLabel'), value: browserName.value },
+      { label: t('tests.system.osLabel'), value: osText.value },
+      { label: t('tests.system.languagesLabel'), value: languages.value },
+      { label: t('tests.system.timezoneLabel'), value: timezone.value },
+    ],
+  },
+  {
+    id: 'network',
+    title: t('tests.system.connectionTypeLabel'),
+    rows: [
+      { label: t('tests.system.connectionTypeLabel'), value: connectionType.value },
+      { label: t('tests.system.downlinkLabel'), value: downlink.value },
+      { label: t('tests.system.rttLabel'), value: rtt.value },
+    ],
+  },
+]);
+
+const metrics = computed<Metric[]>(() => [
+  {
+    key: 'cpuThreads',
+    labelKey: 'tests.system.metrics.cpuThreads',
+    value: cores.value || null,
+    tone: cores.value > 0 ? 'info' : 'neutral',
+  },
+  {
+    key: 'memoryGb',
+    labelKey: 'tests.system.metrics.memoryGb',
+    value: deviceMemory.value ?? null,
+    unit: deviceMemory.value === null ? undefined : 'GB',
+    tone: deviceMemory.value === null ? 'neutral' : 'info',
+  },
+  {
+    key: 'gpu',
+    labelKey: 'tests.system.metrics.gpu',
+    value: ready.value ? gpuRenderer.value : null,
+    tone: ready.value ? 'info' : 'neutral',
+  },
+  {
+    key: 'os',
+    labelKey: 'tests.system.metrics.os',
+    value: ready.value ? osText.value : null,
+    tone: 'neutral',
+  },
+  {
+    key: 'browser',
+    labelKey: 'tests.system.metrics.browser',
+    value: ready.value ? browserName.value : null,
+    tone: 'neutral',
+  },
+  {
+    key: 'screen',
+    labelKey: 'tests.system.metrics.screen',
+    value: ready.value ? screenSize.value : null,
+    tone: 'neutral',
+  },
+  {
+    key: 'webgpu',
+    labelKey: 'tests.system.metrics.webgpu',
+    value: ready.value ? (webgpuInfo.value !== na() && webgpuInfo.value !== t('tests.system.unknown')) : null,
+    tone: 'neutral',
+  },
+]);
 
 const details = computed(() => ({
-    hardwareConcurrency: cores.value,
-    deviceMemoryGb: deviceMemory.value ?? 0,
-    platform: platform.value,
-    platformVersion: platformVersion.value,
-    architecture: architecture.value,
-    bitness: bitness.value,
-    model: model.value,
-    gpuRenderer: gpuRenderer.value,
-    gpuVendor: gpuVendor.value,
-    webgpuAdapterInfo: webgpuInfo.value,
-    screenWidth: screenWidth.value,
-    screenHeight: screenHeight.value,
-    devicePixelRatio: dpr.value,
-    colorDepth: colorDepth.value,
-    physicalPixels: physicalPixels.value,
-    colorGamut: colorGamut.value,
-    dynamicRangeHigh: dynamicRange.value === 'high',
-    storageUsageBytes: storageUsageBytes.value,
-    storageQuotaBytes: storageQuotaBytes.value,
-    connectionEffectiveType: connectionType.value,
-    connectionDownlinkMbps: downlink.value,
-    connectionRttMs: rtt.value,
-    connectionSaveData: false,
-    languages: languages.value,
-    timeZone: timezone.value,
+  hardwareConcurrency: cores.value,
+  deviceMemoryGb: deviceMemory.value ?? 0,
+  platform: platform.value,
+  platformVersion: platformVersion.value,
+  architecture: architecture.value,
+  bitness: bitness.value,
+  model: model.value,
+  gpuRenderer: gpuRenderer.value,
+  gpuVendor: gpuVendor.value,
+  webgpuAdapterInfo: webgpuInfo.value,
+  screenWidth: screenWidth.value,
+  screenHeight: screenHeight.value,
+  devicePixelRatio: dpr.value,
+  colorDepth: colorDepth.value,
+  physicalPixels: physicalPixelCount(screenWidth.value, screenHeight.value, dpr.value),
+  colorGamut: colorGamut.value,
+  dynamicRangeHigh: dynamicRange.value === 'high',
+  storageUsageBytes: storageUsageBytes.value,
+  storageQuotaBytes: storageQuotaBytes.value,
+  connectionEffectiveType: connectionType.value,
+  connectionDownlinkMbps: downlink.value,
+  connectionRttMs: rtt.value,
+  connectionSaveData: false,
+  languages: languages.value,
+  timeZone: timezone.value,
 }));
 
+const allRows = computed<Row[]>(() => groups.value.flatMap((g) => g.rows));
+
+const specText = computed(() =>
+  specSummary(
+    allRows.value.map((r) => ({ label: r.label, value: r.value })),
+    t('tests.system.title'),
+  ),
+);
+
+async function copyValue(value: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast(t('tests.system.copied'));
+  } catch {
+    showToast(t('tests.system.copyFailed'), 'warning');
+  }
+}
+
+async function copyAll(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(specText.value);
+    copied.value = true;
+    showToast(t('tests.system.copied'));
+  } catch {
+    showToast(t('tests.system.copyFailed'), 'warning');
+  }
+  if (copyTimer) clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    copied.value = false;
+  }, 2000);
+}
+
 async function collect(): Promise<void> {
-    // UA client hints
-    const uaData = (
-        navigator as unknown as {
-            userAgentData?: {
-                getHighEntropyValues: (keys: string[]) => Promise<Record<string, string>>;
-            };
-        }
-    ).userAgentData;
-    if (uaData?.getHighEntropyValues) {
-        try {
-            const v = await uaData.getHighEntropyValues([
-                'platform',
-                'platformVersion',
-                'architecture',
-                'bitness',
-                'model',
-                'fullVersionList',
-            ]);
-            platform.value = v.platform ?? platform.value;
-            platformVersion.value = v.platformVersion ?? platformVersion.value;
-            architecture.value = v.architecture ?? architecture.value;
-            bitness.value = v.bitness ?? bitness.value;
-            model.value = v.model ?? model.value;
-            if (isWindows11(platform.value, platformVersion.value)) {
-                platformVersion.value = 'Windows 11';
-            }
-        } catch {
-            applyUaFallback();
-        }
-    } else {
-        applyUaFallback();
-    }
+  const nav = navigator as NavigatorWithHints;
 
-    // GPU via WebGL
-    const canvas = document.createElement('canvas');
-    const gl = (canvas.getContext('webgl') ||
-        canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
-    if (gl) {
-        glContext = gl;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        if (ext) {
-            const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) as string;
-            const vendor = gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) as string;
-            const parsed = parseGpu(String(renderer ?? ''));
-            gpuRenderer.value = parsed.renderer;
-            gpuVendor.value = vendor ? String(vendor) : parsed.vendor;
-        }
-    }
-
-    // WebGPU
-    const gpu = (
-        navigator as unknown as {
-            gpu?: {
-                requestAdapter: () => Promise<{
-                    info?: {
-                        vendor?: string;
-                        architecture?: string;
-                        device?: string;
-                        description?: string;
-                    };
-                } | null>;
-            };
-        }
-    ).gpu;
-    if (gpu?.requestAdapter) {
-        try {
-            const adapter = await gpu.requestAdapter();
-            if (adapter?.info) {
-                const i = adapter.info;
-                webgpuInfo.value =
-                    [i.vendor, i.architecture, i.device, i.description]
-                        .filter(Boolean)
-                        .join(' / ') || t('tests.system.available');
-            } else {
-                webgpuInfo.value = t('tests.system.available');
-            }
-        } catch {
-            webgpuInfo.value = na();
-        }
-    } else {
-        webgpuInfo.value = na();
-    }
-
-    // Screen
-    screenWidth.value = window.screen?.width ?? 0;
-    screenHeight.value = window.screen?.height ?? 0;
-    dpr.value = window.devicePixelRatio ?? 1;
-    colorDepth.value = window.screen?.colorDepth ?? 0;
-    colorGamut.value =
-        ['rec2020', 'p3', 'srgb'].find(g => window.matchMedia(`(color-gamut: ${g})`).matches) ??
-        'srgb';
-    dynamicRange.value = window.matchMedia('(dynamic-range: high)').matches ? 'high' : 'standard';
-
-    // Storage
-    if (navigator.storage?.estimate) {
-        try {
-            const est = await navigator.storage.estimate();
-            storageUsage.value = formatBytes(est.usage ?? 0);
-            storageQuota.value = formatBytes(est.quota ?? 0);
-            storageUsageBytes.value = est.usage ?? 0;
-            storageQuotaBytes.value = est.quota ?? 0;
-        } catch {
-            storageUsage.value = na();
-            storageQuota.value = na();
-        }
-    } else {
-        storageUsage.value = na();
-        storageQuota.value = na();
-    }
-
-    // Connection
-    const conn = (
-        navigator as unknown as {
-            connection?: { effectiveType?: string; downlink?: number; rtt?: number };
-        }
-    ).connection;
-    if (conn) {
-        connectionType.value = conn.effectiveType ?? na();
-        downlink.value = conn.downlink != null ? `${conn.downlink} Mbps` : na();
-        rtt.value = conn.rtt != null ? `${conn.rtt} ms` : na();
-    }
-
-    // Timezone
+  if (nav.userAgentData?.getHighEntropyValues) {
     try {
-        timezone.value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const v = await nav.userAgentData.getHighEntropyValues([
+        'platform',
+        'platformVersion',
+        'architecture',
+        'bitness',
+        'model',
+        'fullVersionList',
+      ]);
+      platform.value = v.platform ?? platform.value;
+      platformVersion.value = v.platformVersion ?? platformVersion.value;
+      architecture.value = v.architecture ?? architecture.value;
+      bitness.value = v.bitness ?? bitness.value;
+      model.value = v.model ?? model.value;
+      if (isWindows11(platform.value, platformVersion.value)) {
+        platformVersion.value = 'Windows 11';
+      }
     } catch {
-        timezone.value = t('tests.system.unknown');
+      applyUaFallback();
     }
+  } else {
+    applyUaFallback();
+  }
+
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl') as WebGLRenderingContext | null;
+  if (gl) {
+    glContext = gl;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (ext) {
+      const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) as string;
+      const vendor = gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) as string;
+      const parsed = parseGpu(String(renderer ?? ''));
+      gpuRenderer.value = parsed.renderer;
+      gpuVendor.value = vendor ? String(vendor) : parsed.vendor;
+    }
+  }
+
+  if (nav.gpu?.requestAdapter) {
+    try {
+      const adapter = await nav.gpu.requestAdapter();
+      if (adapter?.info) {
+        const i = adapter.info;
+        webgpuInfo.value =
+          [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(' / ') ||
+          t('tests.system.available');
+      } else {
+        webgpuInfo.value = t('tests.system.available');
+      }
+    } catch {
+      webgpuInfo.value = na();
+    }
+  } else {
+    webgpuInfo.value = na();
+  }
+
+  screenWidth.value = window.screen?.width ?? 0;
+  screenHeight.value = window.screen?.height ?? 0;
+  dpr.value = window.devicePixelRatio ?? 1;
+  colorDepth.value = window.screen?.colorDepth ?? 0;
+  colorGamut.value =
+    ['rec2020', 'p3', 'srgb'].find((g) => window.matchMedia(`(color-gamut: ${g})`).matches) ??
+    'srgb';
+  dynamicRange.value = window.matchMedia('(dynamic-range: high)').matches ? 'high' : 'standard';
+
+  if (navigator.storage?.estimate) {
+    try {
+      const est = await navigator.storage.estimate();
+      storageUsage.value = formatBytes(est.usage ?? 0);
+      storageQuota.value = formatBytes(est.quota ?? 0);
+      storageUsageBytes.value = est.usage ?? 0;
+      storageQuotaBytes.value = est.quota ?? 0;
+    } catch {
+      storageUsage.value = na();
+      storageQuota.value = na();
+    }
+  } else {
+    storageUsage.value = na();
+    storageQuota.value = na();
+  }
+
+  if (nav.connection) {
+    connectionType.value = nav.connection.effectiveType ?? na();
+    downlink.value = nav.connection.downlink != null ? `${nav.connection.downlink} Mbps` : na();
+    rtt.value = nav.connection.rtt != null ? `${nav.connection.rtt} ms` : na();
+  }
+
+  try {
+    timezone.value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    timezone.value = t('tests.system.unknown');
+  }
+
+  features.value = detectFeatures();
+  ready.value = true;
 }
 
 function applyUaFallback(): void {
-    const parsed = parseUserAgent(navigator.userAgent);
-    platform.value = parsed.os;
-    architecture.value = parsed.architecture;
-}
-
-const specText = computed(() => JSON.stringify(details.value, null, 2));
-
-async function copySpecs(): Promise<void> {
-    copied.value = false;
-    copyError.value = false;
-    try {
-        if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(specText.value);
-            copied.value = true;
-        } else {
-            throw new Error('no clipboard');
-        }
-    } catch {
-        copyError.value = true;
-    }
-    if (copyTimer) clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-        copied.value = false;
-        copyError.value = false;
-    }, 2000);
+  const parsed = parseUserAgent(navigator.userAgent);
+  platform.value = parsed.os;
+  architecture.value = parsed.architecture;
+  browserName.value = parsed.browser;
 }
 
 onMounted(() => {
-    // fill UA fallback fields initially
-    const parsed = parseUserAgent(navigator.userAgent);
-    platform.value = parsed.os;
-    architecture.value = parsed.architecture;
-    // bitness/model unknown from UA
-    void collect();
+  applyUaFallback();
+  void collect().then(() => {
+    suggest('system', { verdict: 'pass', reasonKey: 'tests.system.suggestOk' });
+  });
 });
 
 onUnmounted(() => {
-    if (glContext) {
-        const ext = glContext.getExtension('WEBGL_lose_context');
-        ext?.loseContext();
-        glContext = null;
-    }
-    if (copyTimer) clearTimeout(copyTimer);
+  if (glContext) {
+    const ext = glContext.getExtension('WEBGL_lose_context');
+    ext?.loseContext();
+    glContext = null;
+  }
+  if (copyTimer) clearTimeout(copyTimer);
+  suggest('system', null);
 });
 </script>
 
 <style scoped>
-.system-test__actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
 }
-.system-test__section {
-    margin-bottom: 1rem;
+.stage__loading {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6) 0;
 }
-.system-test__section dl {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 0.25rem 0.75rem;
+
+/* ---------- hero ---------- */
+.hero {
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--color-accent-soft), transparent 60%),
+    var(--color-surface-1);
 }
-.system-test__section dt {
-    font-weight: 600;
+.hero__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-4) var(--sp-5);
+}
+.hero__cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.hero__cell--wide {
+  grid-column: span 2;
+}
+.hero__label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
+.hero__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.hero__value--gpu {
+  font-size: var(--fs-lg);
+  color: var(--color-accent-text);
+}
+
+/* ---------- groups ---------- */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-3);
+  align-items: start;
+}
+.group__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+.group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.group__count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1-5);
+  margin: 0;
+}
+.rows__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.rows dt {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+  white-space: nowrap;
+}
+.rows__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+}
+.rows__text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- feature grid ---------- */
+.features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--sp-1-5) var(--sp-4);
+}
+.features__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1-5) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.features__name {
+  font-size: var(--fs-xs);
+  color: var(--color-text-2);
+}
+
+@media (max-width: 720px) {
+  .hero__cell--wide {
+    grid-column: span 1;
+  }
 }
 </style>
-" content">>
