@@ -85,7 +85,7 @@
       <KitStatGrid :min-width="150">
         <KitMetric
           :label="t('tests.gamepad.metrics.buttonsTested')"
-          :value="buttonSummary.testedCount + ' / ' + buttonSummary.total"
+          :value="buttonsTestedText"
           :tone="kitTone(buttonSummary.ratio >= 1 ? 'success' : 'neutral')"
         />
         <KitMetric
@@ -279,6 +279,7 @@ import {
 import type { StickPoint, TriggerRange } from './logic';
 
 interface PadLike {
+    readonly vibrationActuator?: VibrationActuatorLike;
     index: number;
     id: string;
     mapping: string;
@@ -418,6 +419,12 @@ const triggerRangeText = computed(() => {
     return `${left} / ${right}`;
 });
 
+const buttonsTestedText = computed(() =>
+    pads.value.length === 0 || buttonSummary.value.total === 0
+        ? '—'
+        : `${buttonSummary.value.testedCount} / ${buttonSummary.value.total}`,
+);
+
 const pollingText = computed(() =>
     pollingHz.value > 0 ? format(pollingHz.value, 0) : '—',
 );
@@ -469,7 +476,7 @@ const metrics = computed<Metric[]>(() => {
         {
             key: 'buttonsTested',
             labelKey: 'tests.gamepad.metrics.buttonsTested',
-            value: `${buttonSummary.value.testedCount} / ${buttonSummary.value.total}`,
+            value: buttonsTestedText.value,
             tone: buttonSummary.value.ratio >= 1 ? ('success' as const) : ('neutral' as const),
         },
         {
@@ -578,6 +585,9 @@ function readPads(): void {
                 buttons: pad.buttons,
                 timestamp: pad.timestamp,
                 connected: pad.connected,
+                vibrationActuator: (
+                    pad as Gamepad & { vibrationActuator?: VibrationActuatorLike }
+                ).vibrationActuator,
             });
         }
     }
@@ -697,9 +707,15 @@ let raf = 0;
 let lastAnnounce = 0;
 let lastAnnouncement = '';
 
+let lastScan = 0;
+
 function frame(now: number): void {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
+    if (now - lastScan > 250) {
+        lastScan = now;
+        readPads();
+    }
     samplePad();
     if (now - lastAnnounce > 2000) {
         lastAnnounce = now;
@@ -717,7 +733,9 @@ onMounted(() => {
     window.addEventListener('gamepadconnected', onConnected);
     window.addEventListener('gamepaddisconnected', onDisconnected);
     document.addEventListener('visibilitychange', onVisibility);
-    if (supported && pads.value.length > 0) raf = requestAnimationFrame(frame);
+    // Poll from mount: browsers only reveal a pad after a button press, so the
+    // pad can appear long after the module mounted.
+    if (supported) raf = requestAnimationFrame(frame);
 });
 
 onUnmounted(() => {

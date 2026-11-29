@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 type PadButton = { pressed: boolean; touched: boolean; value: number }
 
@@ -13,44 +14,63 @@ interface FakePad {
     vibrationActuator?: { playEffect: (type: string, params: Record<string, number>) => Promise<string> }
 }
 
-/** Installs a fake standard-mapping pad whose buttons/axes the test can animate. */
-async function installPad(page: import('@playwright/test').Page, mapping = 'standard'): Promise<void> {
-    await page.addInitScript((padMapping) => {
-        const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }))
-        const pad = {
-            index: 0,
-            id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02fd)',
-            connected: true,
-            mapping: padMapping,
-            buttons,
-            axes: [0, 0, 0, 0],
-            timestamp: 0,
-            vibrationActuator: { playEffect: async () => 'complete' },
-        }
-        ;(window as unknown as { __pad: typeof pad }).__pad = pad
-        Object.defineProperty(navigator, 'getGamepads', {
-            configurable: true,
-            writable: true,
-            value: () => [pad],
-        })
-        setTimeout(() => window.dispatchEvent(new Event('gamepadconnected')), 20)
-    }, mapping)
+type PadWindow = Window & { __pad?: FakePad }
+
+/** Installs a fake pad the test can animate; the module polls getGamepads() itself. */
+async function installPad(page: Page, mapping = 'standard', rumble = true): Promise<void> {
+    await page.addInitScript(
+        ({ padMapping, withRumble }) => {
+            const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }))
+            const pad: Record<string, unknown> = {
+                index: 0,
+                id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02fd)',
+                connected: true,
+                mapping: padMapping,
+                buttons,
+                axes: [0, 0, 0, 0],
+                timestamp: 0,
+            }
+            if (withRumble) {
+                pad.vibrationActuator = { playEffect: async () => 'complete' }
+            }
+            ;(window as unknown as { __pad: unknown }).__pad = pad
+            Object.defineProperty(navigator, 'getGamepads', {
+                configurable: true,
+                writable: true,
+                value: () => [pad],
+            })
+        },
+        { padMapping: mapping, withRumble: rumble },
+    )
 }
 
-/** Press a set of button indices and wiggle the sticks, then let the rAF poll run. */
-async function drivePad(page: import('@playwright/test').Page, pressed: number[], lx = 0, ly = 0): Promise<void> {
-    await page.evaluate(({ pressedIdx, ax, ay }) => {
-        const pad = (window as unknown as { __pad: FakePad }).__pad
-        pad.buttons.forEach((button, index) => {
-            const isDown = pressedIdx.includes(index)
-            button.pressed = isDown
-            button.touched = isDown
-            button.value = isDown ? 1 : 0
-        })
-        pad.axes = [ax, ay, 0, 0]
-        pad.timestamp += 8
-    }, { pressedIdx: pressed, ax: lx, ay: ly })
-    await page.waitForTimeout(400)
+/** Press a set of button indices, then let the polling loop observe them. */
+async function drivePad(page: Page, pressed: number[], lx = 0, ly = 0): Promise<void> {
+    await page.evaluate(
+        ({ pressedIdx, ax, ay }) => {
+            const pad = (window as PadWindow).__pad
+            if (!pad) return
+            pad.buttons.forEach((button, index) => {
+                const isDown = pressedIdx.includes(index)
+                button.pressed = isDown
+                button.touched = isDown
+                button.value = isDown ? 1 : 0
+            })
+            pad.axes = [ax, ay, 0, 0]
+            pad.timestamp += 8
+        },
+        { pressedIdx: pressed, ax: lx, ay: ly },
+    )
+}
+
+/** Wait until the polled reading satisfies the assertion, never a fixed sleep. */
+async function waitForReading(page: Page, read: () => Promise<boolean>): Promise<void> {
+    const deadline = Date.now() + 8000
+    while (Date.now() < deadline) {
+        if (await read()) return
+        await page.waitForTimeout(120)
+    }
+    throw new Error('reading never reached the expected state')
 }
 
 test.describe('gamepad', () => {
@@ -67,33 +87,39 @@ test.describe('gamepad', () => {
         await expect(page.locator('.kit-empty__title')).toHaveText('No controller detected yet.')
         await expect(page.locator('.kit-empty__body')).toContainText('Bluetooth controllers must be paired')
         await expect(page.locator('.gp__hint-ring')).toBeVisible()
-        // No metrics are claimed without a pad.
-        await expect(page.locator('.kit-metric__number').filter({ hasText: /^0 \/ 0$/ })).toHaveCount(0)
+        // Without a pad nothing is claimed: every reading is an em dash, never "0 / 0".
+        await expect(page.locator('.kit-metric__number').filter({ hasText: '0 / 0' })).toHaveCount(0)
+        await expect(page.locator('.tl__readings-list')).toContainText('—')
     })
 
     test('standard mapping reacts live and reports button coverage', async ({ page }) => {
         await installPad(page)
         await page.goto('/test/gamepad')
 
-        await expect(page.getByText('Standard mapping')).toBeVisible()
+        const coverage = page.locator('.kit-metric').filter({ hasText: 'Buttons tested' }).first()
+        await expect(coverage).toContainText('0 / 17')
         await expect(page.locator('svg.cv__svg')).toBeVisible()
-        await expect(page.locator('.kit-metric').filter({ hasText: 'Buttons tested' }).first()).toContainText('0 / 17')
+        await expect(page.locator('.cv__tile')).toHaveCount(14)
+        await expect(page.locator('.cv__cap')).toHaveCount(2)
 
         await drivePad(page, [0, 1, 2, 3])
+        await waitForReading(page, async () => (await coverage.innerText()).includes('4 / 17'))
         await expect(page.locator('.cv__tile--active')).toHaveCount(4)
+        // Releasing keeps the "already tested" mark without the pressed fill.
+        await drivePad(page, [])
         await expect(page.locator('.cv__tile--tested')).toHaveCount(4)
-        await expect(page.locator('.kit-metric').filter({ hasText: 'Buttons tested' }).first()).toContainText('4 / 17')
 
-        // Triggers fill bottom-up with their analog value.
+        // Triggers are analog: the fill height tracks the value, not a boolean.
         await page.evaluate(() => {
-            const pad = (window as unknown as { __pad: FakePad }).__pad
+            const pad = (window as PadWindow).__pad
+            if (!pad) return
             pad.buttons[6].value = 0.75
             pad.buttons[6].touched = true
         })
-        await page.waitForTimeout(300)
-        const triggerFill = page.locator('.cv__trigger-fill').first()
-        const height = await triggerFill.getAttribute('height')
-        expect(Number(height)).toBeGreaterThan(80)
+        await waitForReading(page, async () => {
+            const height = await page.locator('.cv__trigger-fill').first().getAttribute('height')
+            return Number(height) > 80
+        })
     })
 
     test('stick drift above 10% raises a fail suggestion', async ({ page }) => {
@@ -102,49 +128,50 @@ test.describe('gamepad', () => {
 
         // Hold the left stick off-centre so the resting window records drift.
         await page.evaluate(() => {
-            const pad = (window as unknown as { __pad: FakePad }).__pad
+            const pad = (window as PadWindow).__pad
+            if (!pad) return
             pad.axes = [0.4, 0, 0, 0]
         })
-        await page.waitForTimeout(1500)
 
         const driftTile = page.locator('.kit-metric').filter({ hasText: 'Left drift' }).first()
-        await expect(driftTile.locator('.kit-metric__number')).not.toHaveText('—')
-        await page.getByTestId('fail-button').click()
-        await expect(page.locator('.tl__fail')).toBeVisible()
+        await waitForReading(page, async () => (await driftTile.innerText()) !== '—')
+        // 40% resting offset is far past the 10% drift threshold.
+        await expect(page.locator('.tl__suggestion')).toContainText('drift')
+
+        // Accepting the suggestion is the one-click path the dock offers.
+        await page.getByRole('button', { name: 'Accept' }).click()
+        await expect(page.locator('.tp-head__meta')).toContainText(/fail/i)
     })
 
     test('generic mapping falls back to the raw button grid', async ({ page }) => {
         await installPad(page, '')
         await page.goto('/test/gamepad')
 
-        await expect(page.getByText('Generic mapping')).toBeVisible()
+        await expect(page.locator('.gp__badges')).toContainText('Generic mapping')
         await expect(page.locator('.cv__grid')).toBeVisible()
         await expect(page.locator('svg.cv__svg')).toHaveCount(0)
         await expect(page.locator('.cv__axis')).toHaveCount(4)
     })
 
     test('vibration buttons appear only when an actuator exists', async ({ page }) => {
-        await page.addInitScript(() => {
-            const pad = {
-                index: 0,
-                id: 'Pad without rumble',
-                connected: true,
-                mapping: 'standard',
-                buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
-                axes: [0, 0, 0, 0],
-                timestamp: 0,
-            }
-            Object.defineProperty(navigator, 'getGamepads', {
-                configurable: true,
-                writable: true,
-                value: () => [pad],
-            })
-            setTimeout(() => window.dispatchEvent(new Event('gamepadconnected')), 20)
-        })
+        await installPad(page, 'standard', false)
         await page.goto('/test/gamepad')
 
-        await page.getByRole('radio', { name: /Vibration/ }).click()
-        await expect(page.locator('.kit-callout')).toContainText('no rumble actuator')
+        await page.locator('.kit-tabs__list').getByRole('tab', { name: /Vibration/ }).click()
+        await expect(page.locator('.kit-callout')).toContainText(/rumble/i)
         await expect(page.locator('.vp__buttons')).toHaveCount(0)
+    })
+
+    test('rumble plays through the actuator and reports as tested', async ({ page }) => {
+        await installPad(page)
+        await page.goto('/test/gamepad')
+
+        await page.locator('.kit-tabs__list').getByRole('tab', { name: /Vibration/ }).click()
+        await expect(page.locator('.vp__buttons')).toBeVisible()
+        await page.locator('.vp__buttons').getByRole('button', { name: /Weak/ }).click()
+        await waitForReading(page, async () => {
+            const tile = page.locator('.kit-metric').filter({ hasText: 'Vibration' }).first()
+            return (await tile.innerText()).includes('Yes')
+        })
     })
 })

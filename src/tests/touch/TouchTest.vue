@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Hand } from 'lucide-vue-next';
 import TestLayout from '@/ui/TestLayout.vue';
@@ -396,6 +396,14 @@ function syncSuggestion(): void {
         params: verdict.params,
     });
 }
+
+// Metrics and the suggested verdict are derived state: refresh them whenever the
+// evidence changes, not only when a pointer event happens to arrive.
+watch(
+    [metrics, doneMarked, () => summary.value.ratio, () => maxSeen.value],
+    () => syncSuggestion(),
+    { immediate: true },
+);
 
 onUnmounted(() => {
     suggest(id, null);

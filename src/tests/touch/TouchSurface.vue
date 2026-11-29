@@ -220,7 +220,13 @@ function onDown(event: PointerEvent): void {
     const surface = surfaceEl.value;
     if (!surface) return;
     event.preventDefault();
-    surface.setPointerCapture?.(event.pointerId);
+    // Synthetic and already-released pointers cannot be captured; the visual
+    // state matters more than the capture, so a failure here is not fatal.
+    try {
+        surface.setPointerCapture?.(event.pointerId);
+    } catch {
+        /* pointer is gone or the event is synthetic */
+    }
     const rect = surface.getBoundingClientRect();
     const x = rect.width === 0 ? 0 : (event.clientX - rect.left) / rect.width;
     const y = rect.height === 0 ? 0 : (event.clientY - rect.top) / rect.height;
