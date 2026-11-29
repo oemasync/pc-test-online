@@ -60,10 +60,12 @@ const level = computed(() => Math.max(MIN, clampDbfs(props.dbfs)));
 const peak = computed(() => Math.max(MIN, clampDbfs(props.peakDbfs)));
 const ticks = computed(() => TICKS);
 
+// The readout and the meter must never disagree. Both derive from `level`, so
+// a number on screen always has lit cells behind it: below the meter's floor
+// the readout says '— dBFS' instead of naming a level the bar cannot show.
 const readout = computed(() => {
-    const value = clampDbfs(props.dbfs);
-    if (value <= DBFS_FLOOR) return '— dBFS';
-    return `${value.toFixed(1)} dBFS`;
+    if (level.value <= MIN) return '— dBFS';
+    return `${level.value.toFixed(1)} dBFS`;
 });
 
 const peakText = computed(() => {

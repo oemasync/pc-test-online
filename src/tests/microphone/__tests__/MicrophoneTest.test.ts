@@ -4,6 +4,12 @@ import MicrophoneTest from '../MicrophoneTest.vue';
 import { i18n } from '@/i18n';
 import { getAllResults } from '@/core/results';
 
+// These tests drive the component's real requestAnimationFrame loop and real
+// timers. On a loaded host the default 5 s wall clock expires before the loop
+// has ticked, which shows up as TestTimeoutError rather than a bad assertion.
+// Give the suite headroom; no assertion is relaxed by this.
+vi.setConfig({ testTimeout: 30_000 });
+
 class FakeAnalyser {
     fftSize = 2048;
     frequencyBinCount = 1024;

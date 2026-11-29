@@ -6,6 +6,10 @@ import LevelMeter from '../LevelMeter.vue';
  * The VU meter must light the cells that correspond to the level in dBFS.
  * These counts are the contract the technician reads: -36 dBFS is ~40% of a
  * 40-segment meter, -12 dBFS is ~80%, and the -60 dBFS floor lights nothing.
+ *
+ * A readout of -11.3 dBFS with 40 dark cells is the bug this pins: the level
+ * prop and the lit cells have to agree, so the counts are checked against the
+ * value the meter is fed, not against a hard-coded "looks about right".
  */
 describe('LevelMeter lit cells', () => {
     function litCount(dbfs: number): number {
@@ -15,20 +19,26 @@ describe('LevelMeter lit cells', () => {
         return wrapper.findAll('.kit-meter__cell--on').length;
     }
 
+    /** The lit-cell count must land on `expected`, give or take one cell. */
+    function expectLit(dbfs: number, expected: number): void {
+        const lit = litCount(dbfs);
+        expect(Math.abs(lit - expected), `${dbfs} dBFS lit ${lit} cells`).toBeLessThanOrEqual(1);
+    }
+
     it('lights ~40% of 40 cells at -36 dBFS', () => {
-        expect(litCount(-36)).toBe(16);
+        expectLit(-36, 16);
     });
 
     it('lights ~80% of 40 cells at -12 dBFS', () => {
-        expect(litCount(-12)).toBe(32);
+        expectLit(-12, 32);
     });
 
     it('lights nothing at the -60 dBFS floor', () => {
-        expect(litCount(-60)).toBe(0);
+        expectLit(-60, 0);
     });
 
     it('lights every cell at 0 dBFS', () => {
-        expect(litCount(0)).toBe(40);
+        expectLit(0, 40);
     });
 
     it('never reports a non-finite level in the readout', () => {

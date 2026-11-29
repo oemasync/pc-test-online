@@ -30,18 +30,39 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await expect(meter).not.toContainText('NaN');
 
     // The VU meter must actually light. A readout of -11.3 dBFS with 40 dark
-    // cells is the exact bug this pins: the level prop and the lit cells have
-    // to agree, and the lit colour has to differ from the unlit one.
-    const lit = page.locator('.kit-meter__cell--on');
-    await expect
-        .poll(async () => lit.count(), { timeout: 20000, intervals: [100] })
-        .toBeGreaterThanOrEqual(20);
-    const litColour = await lit.first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    const unlitColour = await page
-        .locator('.kit-meter__cell:not(.kit-meter__cell--on)')
-        .first()
-        .evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(litColour).not.toBe(unlitColour);
+    // cells is the exact bug this pins: the lit cells have to agree with the
+    // readout, so every frame above -20 dBFS must show >= 20 lit cells.
+    // The count and the colours are read in ONE evaluate: the fake beep is
+    // intermittent, so separate reads can straddle a level drop.
+    const reading = () =>
+        page.evaluate(() => {
+            const text = document.querySelector('.level-meter__readout')?.textContent ?? '';
+            const match = text.match(/-?\d+(?:\.\d+)?/);
+            const on = document.querySelector('.kit-meter__cell--on');
+            const off = document.querySelector('.kit-meter__cell:not(.kit-meter__cell--on)');
+            return {
+                dbfs: match ? Number(match[0]) : -Infinity,
+                on: document.querySelectorAll('.kit-meter__cell--on').length,
+                lit: on ? getComputedStyle(on).backgroundColor : '',
+                unlit: off ? getComputedStyle(off).backgroundColor : '',
+            };
+        });
+    let loudFrames = 0;
+    let darkLoudFrames = 0;
+    let sameColourFrames = 0;
+    const deadline = Date.now() + 8000;
+    while (Date.now() < deadline) {
+        await page.waitForTimeout(100);
+        const r = await reading();
+        if (r.dbfs > -20) {
+            loudFrames += 1;
+            if (r.on < 20) darkLoudFrames += 1;
+            if (r.on > 0 && r.lit === r.unlit) sameColourFrames += 1;
+        }
+    }
+    expect(loudFrames, 'the fake beep must produce frames above -20 dBFS').toBeGreaterThan(0);
+    expect(darkLoudFrames, 'a readout above -20 dBFS must light >= 20 cells').toBe(0);
+    expect(sameColourFrames, 'a lit cell must not paint the unlit colour').toBe(0);
 
     // The scope canvas is live and labelled.
     await expect(page.locator('.scope__canvas')).toBeVisible();
