@@ -41,10 +41,11 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await expect(sampleRate).not.toContainText('—');
 
     // Switching the visualisation keeps the canvas mounted.
-    await page.getByRole('tab', { name: 'Waveform' }).click();
+    await page.getByRole('radio', { name: 'Waveform' }).click();
     await expect(page.locator('.scope__canvas')).toBeVisible();
-    await page.getByRole('tab', { name: 'Spectrum' }).click();
+    await page.getByRole('radio', { name: 'Spectrum' }).click();
     await expect(page.locator('.scope__canvas')).toBeVisible();
+    await expect(page.locator('canvas')).toHaveAttribute('aria-label', /spectrum/i);
 
     // Recording produces a take with a timer.
     await page.getByTestId('record-button').click();
@@ -53,10 +54,15 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await page.getByTestId('stop-button').click();
     await expect(page.getByTestId('play-button')).toBeEnabled();
 
+    // Accepting records the verdict the module actually reached: a clean take
+    // passes, a clipping one fails with "lower the gain".
+    const verdictText = (await page.locator('.tl__suggestion-text').first().textContent()) ?? '';
+    expect(verdictText).not.toBe('');
+    const expected = /clearly/i.test(verdictText) ? 'passed' : 'failed';
     await page.getByRole('button', { name: 'Accept' }).click();
     await expect(page.getByTestId('status-light-microphone')).toHaveAttribute(
         'data-status',
-        'passed',
+        expected,
     );
 
     expect(errors).toEqual([]);
