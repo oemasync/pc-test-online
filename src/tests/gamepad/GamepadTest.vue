@@ -657,18 +657,24 @@ async function playEffect(effect: 'weak' | 'strong' | 'pulse'): Promise<void> {
 }
 
 let raf = 0;
+let scanTimer = 0;
 let lastAnnounce = 0;
 let lastAnnouncement = '';
 
 let lastScan = 0;
 
+function scanPads(): void {
+    lastScan = performance.now();
+    readPads();
+}
+
 function frame(now: number): void {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
-    if (now - lastScan > 250) {
-        lastScan = now;
-        readPads();
-    }
+    // rAF is throttled or paused entirely under load and in background tabs, so
+    // pad detection also runs on its own timer: a controller plugged in during a
+    // stalled paint must still be picked up.
+    if (now - lastScan > 250) scanPads();
     samplePad();
     if (now - lastAnnounce > 2000) {
         lastAnnounce = now;
@@ -689,10 +695,13 @@ onMounted(() => {
     // Poll from mount: browsers only reveal a pad after a button press, so the
     // pad can appear long after the module mounted.
     if (supported) raf = requestAnimationFrame(frame);
+    // Detection must not depend on paints happening at all.
+    scanTimer = window.setInterval(scanPads, 250);
 });
 
 onUnmounted(() => {
     cancelAnimationFrame(raf);
+    window.clearInterval(scanTimer);
     window.removeEventListener('gamepadconnected', onConnected);
     window.removeEventListener('gamepaddisconnected', onDisconnected);
     document.removeEventListener('visibilitychange', onVisibility);
