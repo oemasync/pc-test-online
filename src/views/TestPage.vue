@@ -320,7 +320,8 @@ function skipModule(): void {
   border-radius: var(--radius-lg);
   background: var(--gradient-brand-fill);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 28px -10px rgba(99, 102, 241, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
 }
 .tp-head__title {
   display: flex;
