@@ -8,6 +8,9 @@ const module: TestModule = {
     descriptionKey: 'tests.battery.description',
     component: () => import('./BatteryTest.vue'),
     isSupported: () => 'getBattery' in navigator,
+    capability: 'battery',
+    category: 'system',
+    estimatedSeconds: 15,
 };
 
 export default module;

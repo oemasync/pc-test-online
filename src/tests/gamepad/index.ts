@@ -8,6 +8,9 @@ const module: TestModule = {
     descriptionKey: 'tests.gamepad.description',
     component: () => import('./GamepadTest.vue'),
     isSupported: () => 'getGamepads' in navigator,
+    capability: 'gamepad',
+    category: 'input',
+    estimatedSeconds: 60,
 };
 
 export default module;

@@ -8,6 +8,9 @@ const module: TestModule = {
     descriptionKey: 'tests.webcam.description',
     component: () => import('./WebcamTest.vue'),
     isSupported: () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia,
+    capability: 'camera',
+    category: 'av',
+    estimatedSeconds: 45,
 };
 
 export default module;

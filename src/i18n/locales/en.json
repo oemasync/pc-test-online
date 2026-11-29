@@ -69,5 +69,32 @@
   "tests": {},
   "a11y": {
     "skipToContent": "Skip to main content"
+  },
+  "capability": {
+    "state": {
+      "available": "Ready",
+      "needs-permission": "Needs permission",
+      "denied": "Permission blocked",
+      "unsupported": "Not supported by this browser",
+      "insecure-context": "Needs a secure (HTTPS) connection",
+      "not-detected": "No device detected"
+    },
+    "help": {
+      "available": "This capability is ready to use.",
+      "needs-permission": "Your browser will ask for permission when the test starts.",
+      "denied": "Allow access in your browser's site settings, then reload.",
+      "unsupported": "This browser does not support the required API.",
+      "insecure-context": "Your browser only allows this over HTTPS or on localhost. Open the site with https:// to run this test.",
+      "not-detected": "No compatible device was detected."
+    }
+  },
+  "score": {
+    "title": "Health score",
+    "grade": "Grade {grade}",
+    "noData": "Run at least one test to get a score",
+    "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run"
+  },
+  "report": {
+    "title": "Report"
   }
 }

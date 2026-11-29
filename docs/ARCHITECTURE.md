@@ -37,13 +37,48 @@ Convention keys:
 
 ### Results store (`src/core/results.ts`)
 
-Operations: `start`, `pass`, `fail`, `skip`, `reset`, `elapsed`. Persists to `sessionStorage` with try/catch fallback to memory.
+Exports: `TestStatus`, `TestResult`, `Metric`, `MetricValue`, `Tone`, `Suggestion`, `Verdict`, plus functions:
+- `start(id)`, `enter(id)`, `leave(id)`, `leaveAll()`, `attachVisibilityTracking(): () => void`
+- `pass(id, details?, opts?)`, `fail(id, details?, note?, opts?)`, `skip(id, details?, opts?)`
+- `reset()`
+- `elapsed(id): number` (= activeTime)
+- `activeTime(id): number`
+- `getResult(id)`, `getAllResults()`, `getStatus(id)`
+- `setMetrics(id, metrics)`, `upsertMetric(id, metric)`, `suggest(id, suggestion | null)`
+- `concludedCount(): number`, `progress(moduleIds): { done, total, ratio }`
+- `useResults(): Readonly<ComputedRef<...>>`
 
-Who calls `start`: the test route view calls `start(id)` on mount when status is `pending`, and on Retest.
+Persistence: sessionStorage key `pc-test-online:results`. Validation accepts new optional fields.
+
+### Score (`src/core/score.ts`)
+
+`HealthScore`, `computeScore(results, moduleIds)`.
+
+### Environment (`src/core/environment.ts`)
+
+`EnvironmentInfo`, `getEnvironment()`, `detectCapability(id)`, `detectCapabilities(ids?)`, `capabilityMessageKey(state)`, `isUsable(state)`.
 
 ### Report (`src/core/report.ts`)
 
-`buildReport()` returns app version, timestamp, user agent, results. Export JSON via Blob; print-friendly `/summary` uses `window.print()` with print CSS.
+`Report`, `ReportV2`, `buildReport()`, `buildReportV2()`, `exportJson(filename?)`.
+
+### Share (`src/core/share.ts`)
+
+`encodeShare(report)`, `decodeShare(payload)`, `shareUrl(payload, origin?)`.
+
+### HTML report (`src/core/htmlReport.ts`)
+
+`escapeHtml(value)`, `renderHtmlReport(report, t, locale)`, `downloadHtmlReport(report, t, locale)`.
+
+### History (`src/core/history.ts`)
+
+`HistoryEntry`, `saveToHistory(report)`, `listHistory()`, `removeFromHistory(id)`, `clearHistory()`, `compareWithPrevious(current)`.
+
+Metric labelKey convention: `tests.<id>.metrics.<key>`. Example:
+```
+setMetrics('microphone', [{ key: 'peak', labelKey: 'tests.microphone.metrics.peak', value: -3.2, unit: 'dBFS', tone: 'success' }])
+suggest('microphone', { verdict: 'pass', reasonKey: 'tests.microphone.suggest.signalOk' })
+```
 
 ### Shared UI (`src/ui/`)
 

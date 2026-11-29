@@ -69,5 +69,32 @@
   "tests": {},
   "a11y": {
     "skipToContent": "Saltar al contenido principal"
+  },
+  "capability": {
+    "state": {
+      "available": "Listo",
+      "needs-permission": "Necesita permiso",
+      "denied": "Permiso bloqueado",
+      "unsupported": "No compatible con este navegador",
+      "insecure-context": "Necesita una conexión segura (HTTPS)",
+      "not-detected": "No se detectó dispositivo"
+    },
+    "help": {
+      "available": "Esta capacidad está lista para usarse.",
+      "needs-permission": "El navegador pedirá permiso al iniciar la prueba.",
+      "denied": "Permite el acceso en la configuración del sitio del navegador y recarga.",
+      "unsupported": "Este navegador no admite la API requerida.",
+      "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
+      "not-detected": "No se detectó un dispositivo compatible."
+    }
+  },
+  "score": {
+    "title": "Puntuación de salud",
+    "grade": "Grado {grade}",
+    "noData": "Ejecuta al menos una prueba para obtener una puntuación",
+    "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar"
+  },
+  "report": {
+    "title": "Informe"
   }
 }
