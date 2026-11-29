@@ -26,7 +26,7 @@
     "copy": "Copiar"
   },
   "status": {
-    "pending": "Sin empezar",
+    "pending": "Pendiente",
     "running": "En curso",
     "passed": "Superada",
     "failed": "Fallida",
@@ -67,7 +67,7 @@
       "cards": "Tarjetas",
       "badges": "Insignias y estado",
       "metrics": "Métricas",
-      "meters": "Medidores y galgas",
+      "meters": "Medidores e indicadores",
       "inputs": "Entradas",
       "feedback": "Retroalimentación",
       "typography": "Tipografía y color"
@@ -78,17 +78,17 @@
   },
   "capability": {
     "state": {
-      "available": "Listo",
+      "available": "Disponible",
       "needs-permission": "Necesita permiso",
       "denied": "Permiso bloqueado",
       "unsupported": "No compatible con este navegador",
       "insecure-context": "Necesita una conexión segura (HTTPS)",
-      "not-detected": "No se detectó dispositivo"
+      "not-detected": "No se detectó ningún dispositivo"
     },
     "help": {
       "available": "Esta función está lista para usar.",
       "needs-permission": "El navegador pedirá permiso al iniciar la prueba.",
-      "denied": "Permite el acceso en la configuración del sitio de tu navegador y vuelve a cargar la página.",
+      "denied": "Permite el acceso en la configuración de sitios de tu navegador y vuelve a cargar la página.",
       "unsupported": "Este navegador no admite la API necesaria.",
       "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
       "not-detected": "No se detectó ningún dispositivo compatible."
@@ -150,7 +150,7 @@
       "cores": "Hilos de CPU",
       "memory": "Memoria",
       "touch": "Puntos táctiles",
-      "notReported": "No informado",
+      "notReported": "Sin informar",
       "detecting": "Detectando…",
       "threadsShort": "hilos",
       "platform": "Plataforma",
@@ -175,7 +175,7 @@
       "label": "Tu progreso",
       "tested": "Pruebas completadas",
       "testedSub": "{passed} aprobadas · {failed} fallidas · {skipped} omitidas",
-      "scoreSub": "Basado en pruebas aprobadas frente a fallidas",
+      "scoreSub": "Según las pruebas aprobadas y fallidas",
       "time": "Tiempo invertido",
       "timeSub": "Una revisión completa lleva unos {minutes} min",
       "device": "Este dispositivo"
@@ -202,9 +202,9 @@
     "stop": "Detener revisión guiada"
   },
   "toast": {
-    "passed": "{name} marcado como aprobado",
-    "failed": "{name} marcado como fallido",
-    "skipped": "{name} omitido",
+    "passed": "{name}: aprobada",
+    "failed": "{name}: fallida",
+    "skipped": "{name}: omitida",
     "accepted": "Sugerencia aplicada"
   },
   "deviceSelect": {
