@@ -30,6 +30,7 @@
             ref="padRef"
             :pressed="pressedButtons"
             :tested="testedButtons"
+            :wheel-tested="testedWheel"
             :present-buttons="presentButtons"
             :active-wheel="activeWheel"
             :hint="t('tests.mouse.buttonsHint')"
@@ -79,7 +80,25 @@
             :wheel-tested="testedWheel"
             :active-wheel="activeWheel"
             :delta-mode="deltaMode"
-          />
+          >
+            <!-- Skip sits in the tab it controls, beside the checklist item. -->
+            <template #skip>
+              <KitButton
+                v-if="presentButtons < 5"
+                variant="ghost"
+                size="sm"
+                data-testid="skip-back-forward"
+                :title="t('tests.mouse.skipHint')"
+                @click="skipBackForward"
+              >
+                {{
+                  backForwardSkipped
+                    ? t('tests.mouse.backForwardSkipped')
+                    : t('tests.mouse.skipBackForward')
+                }}
+              </KitButton>
+            </template>
+          </MouseButtonsPanel>
           <MousePolling
             v-else-if="tab === 'polling'"
             :median-hz="polling.medianHz"
@@ -110,16 +129,6 @@
 
     <template #controls>
       <div class="mouse-test__actions">
-        <KitButton
-          v-if="tab === 'buttons' && presentButtons < 5"
-          variant="ghost"
-          size="sm"
-          data-testid="skip-back-forward"
-          :title="t('tests.mouse.skipHint')"
-          @click="skipBackForward"
-        >
-          {{ backForwardSkipped ? t('tests.mouse.backForwardSkipped') : t('tests.mouse.skipBackForward') }}
-        </KitButton>
         <KitButton
           v-if="tab === 'chatter' && chatterCount > 0"
           variant="ghost"
@@ -264,10 +273,8 @@ const checks = computed<Check[]>(() => {
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
   })
-  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
   return [
     { key: 'buttons', label: t('tests.mouse.checkButtons'), done: mm.allButtons },
-    { key: 'backForward', label: t('tests.mouse.checkBackForward'), done: backForwardOk },
     { key: 'wheel', label: t('tests.mouse.checkWheel'), done: mm.wheelDirections >= 4 },
     { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null },
     {

@@ -36,6 +36,15 @@
         </div>
       </div>
     </div>
+    <!-- Back/forward is the one check a mouse may not have; the skip control
+         lives beside it rather than in a bar under the stage. -->
+    <div class="mb__backforward">
+      <span
+        class="mb__bf-label"
+        data-testid="check-backForward"
+      >{{ t('tests.mouse.checkBackForward') }}</span>
+      <slot name="skip" />
+    </div>
   </div>
 </template>
 
@@ -164,6 +173,21 @@ function tileClass(i: number): string {
   top: 2px;
   right: 4px;
   font-size: var(--fs-2xs);
+}
+.mb__backforward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+.mb__bf-label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-2);
 }
 .mb__wheel {
   display: flex;

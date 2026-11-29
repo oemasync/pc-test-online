@@ -135,4 +135,48 @@ describe('MouseTest component', () => {
     expect(progress.findAll('[data-testid^="check-"]').length).toBeGreaterThanOrEqual(5)
     wrapper.unmount()
   })
+
+  it('marks the left button tested on the SVG after mousedown/up', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    // The diagram must start untested, otherwise the assertion proves nothing.
+    expect(wrapper.find('.mpad__btn').classes().join(' ')).not.toContain('is-tested')
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    await flush()
+    // The left button is the first .mpad__btn in the diagram.
+    expect(wrapper.findAll('.mpad__btn')[0]!.classes().join(' ')).toContain('is-tested')
+    // And the metric the Readings show is fed by the same set.
+    expect(wrapper.find('[data-testid="buttons-tested"]').text()).toMatch(/1 \/ 3/)
+    wrapper.unmount()
+  })
+
+  it('marks the wheel tested on the SVG once a wheel direction fires', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    expect(wrapper.find('.mpad__wheel').classes().join(' ')).not.toContain('is-tested')
+    await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', {
+      deltaY: -100,
+      deltaX: 0,
+      deltaMode: 0,
+    })
+    await flush()
+    expect(wrapper.find('.mpad__wheel').classes().join(' ')).toContain('is-tested')
+    wrapper.unmount()
+  })
+
+  it('puts the skip control in the Buttons tab beside Back/forward', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const skip = wrapper.find('[data-testid="skip-back-forward"]')
+    expect(skip.exists()).toBe(true)
+    // It is a KitButton, not bare text: it renders a real button element.
+    expect(skip.element.tagName).toBe('BUTTON')
+    // And it sits in the Back/forward row, not in a bar under the stage.
+    const row = wrapper.find('.mb__backforward')
+    expect(row.exists()).toBe(true)
+    expect(row.find('[data-testid="skip-back-forward"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
 })

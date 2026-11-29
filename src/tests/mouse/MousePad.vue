@@ -60,6 +60,21 @@
         />
       </g>
 
+      <!-- tested tick: the monochrome accent-soft wash is subtle, so the
+           check glyph is the unambiguous tested signal -->
+      <text
+        v-if="tested.has(0)"
+        class="mpad__tick"
+        :x="bodyX + (splitX - bodyX) / 2"
+        :y="bodyY + (splitY - bodyY) / 2"
+      >✓</text>
+      <text
+        v-if="tested.has(2)"
+        class="mpad__tick"
+        :x="splitX + (bodyX + bodyW - splitX) / 2"
+        :y="bodyY + (splitY - bodyY) / 2"
+      >✓</text>
+
       <!-- centre split line -->
       <line
         class="mpad__split"
@@ -72,7 +87,7 @@
       <!-- wheel sits in the split -->
       <rect
         class="mpad__wheel"
-        :class="{ 'is-active': pressed.has(1) }"
+        :class="wheelClass()"
         :x="wheelX"
         :y="wheelY"
         :width="wheelW"
@@ -128,6 +143,9 @@ const H = 340
 const props = defineProps<{
   pressed: ReadonlySet<number>
   tested: ReadonlySet<number>
+  /** Wheel directions exercised. The wheel's tested state keys on these, not
+   *  on the middle button, so the diagram matches the Readings count. */
+  wheelTested: ReadonlySet<string>
   presentButtons: number
   activeWheel: string | null
   hint: string
@@ -193,6 +211,13 @@ function buttonClass(id: number): string {
   if (props.pressed.has(id)) parts.push('is-pressed')
   else if (props.tested.has(id)) parts.push('is-tested')
   if (id >= 3 && props.presentButtons <= 3) parts.push('is-absent')
+  return parts.join(' ')
+}
+
+function wheelClass(): string {
+  const parts = ['mpad__wheel']
+  if (props.pressed.has(1)) parts.push('is-pressed')
+  else if (props.wheelTested.size > 0) parts.push('is-tested')
   return parts.join(' ')
 }
 
@@ -376,10 +401,20 @@ onUnmounted(() => {
 .mpad__btn.is-tested {
   fill: var(--color-accent-soft);
   stroke: var(--color-accent-line);
+  stroke-width: 2;
 }
 .mpad__btn.is-pressed {
   fill: var(--color-accent);
   stroke: var(--color-accent);
+  filter: drop-shadow(0 0 6px var(--color-accent-line));
+}
+.mpad__tick {
+  fill: var(--color-accent-text);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
 }
 .mpad__btn.is-absent {
   fill: none;
@@ -398,9 +433,15 @@ onUnmounted(() => {
     fill var(--dur-1) var(--ease-out),
     stroke var(--dur-1) var(--ease-out);
 }
-.mpad__wheel.is-active {
+.mpad__wheel.is-tested {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent-line);
+  stroke-width: 2;
+}
+.mpad__wheel.is-pressed {
   fill: var(--color-accent);
   stroke: var(--color-accent);
+  filter: drop-shadow(0 0 6px var(--color-accent-line));
 }
 .mpad__arrow path {
   fill: var(--color-text-4);
