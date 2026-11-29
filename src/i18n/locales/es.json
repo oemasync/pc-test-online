@@ -28,11 +28,11 @@
     "retry": "Reintentar"
   },
   "status": {
-    "pending": "Pendiente",
+    "pending": "Sin empezar",
     "running": "En curso",
-    "passed": "Aprobado",
-    "failed": "Fallido",
-    "skipped": "Saltado"
+    "passed": "Superada",
+    "failed": "Fallida",
+    "skipped": "Omitida"
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -67,6 +67,27 @@
     "unknown": "Ocurrió un error desconocido."
   },
   "tests": {},
+  "kit": {
+    "title": "Kit de interfaz",
+    "subtitle": "Sistema de diseño de instrumento de laboratorio",
+    "theme": "Tema",
+    "swatches": "Tokens de color",
+    "typeScale": "Escala tipográfica",
+    "liveSignal": "Señal en vivo",
+    "sections": {
+      "buttons": "Botones",
+      "cards": "Tarjetas",
+      "badges": "Insignias y estado",
+      "metrics": "Métricas",
+      "meters": "Medidores y galgas",
+      "inputs": "Entradas",
+      "feedback": "Retroalimentación",
+      "typography": "Tipografía y color",
+      "emptyTitle": "No hay mando conectado",
+      "emptyBody": "Conecta un dispositivo para comenzar.",
+      "activeTab": "Pestaña activa: {active}"
+    }
+  },
   "a11y": {
     "skipToContent": "Saltar al contenido principal"
   }
