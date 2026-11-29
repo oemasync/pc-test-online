@@ -632,6 +632,12 @@ onBeforeUnmount(() => {
     border-radius: var(--radius-md);
     background: var(--color-surface-2);
 }
+
+/* The kit switch is a 20px track; keep the whole label row a 24px+ target. */
+.mic__switches :deep(.kit-switch) {
+    min-height: var(--sp-6);
+    align-items: center;
+}
 .mic__card {
     display: flex;
     flex-direction: column;
