@@ -135,16 +135,17 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--overlay-text);
+    color: #ffffff;
     text-shadow: none;
-}
+  }
 
-.pixel-cycle__overlay {
+  .pixel-cycle__overlay {
     padding: 1rem;
     text-align: center;
-    background: var(--overlay-bg);
+    background: rgba(5, 7, 10, 0.72);
     border-radius: 0.5rem;
-}
+    color: #ffffff;
+  }
 
 .pixel-cycle__hint {
     font-size: 0.875rem;

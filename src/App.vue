@@ -241,98 +241,6 @@ function exportReport(): void {
 </script>
 
 <style>
-:root {
-  --bg: #ffffff;
-  --text: #111827;
-  --text-secondary: #6b7280;
-  --border: #e5e7eb;
-  --surface: #f9fafb;
-  --color-danger: #dc2626;
-  --color-warning: #f59e0b;
-  --color-warning-bg: #fef3c7;
-  --color-success: #22c55e;
-  --color-accent: #2563eb;
-  --color-text-muted: #6b7280;
-
-  --color-on-success: #052e16;
-  --color-on-warning: #422006;
-
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-full: 9999px;
-
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --leading-tight: 1.25;
-  --leading-normal: 1.5;
-
-  --dur-fast: 120ms;
-  --dur-base: 200ms;
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-
-  --overlay-bg: rgba(17, 24, 39, 0.85);
-  --overlay-text: #ffffff;
-}
-[data-theme='dark'] {
-  --bg: #111827;
-  --text: #f9fafb;
-  --text-secondary: #9ca3af;
-  --border: #374151;
-  --surface: #1f2937;
-  --color-danger: #f87171;
-  --color-warning: #fbbf24;
-  --color-warning-bg: #422006;
-  --color-success: #4ade80;
-  --color-accent: #60a5fa;
-  --color-text-muted: #9ca3af;
-  --color-on-success: #052e16;
-  --color-on-warning: #422006;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
-
-  --overlay-bg: rgba(0, 0, 0, 0.85);
-  --overlay-text: #ffffff;
-}
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
-body {
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
 .app {
   display: flex;
   flex-direction: column;
@@ -395,7 +303,7 @@ body {
 }
 .app__link,
 .skip-link {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
 }
 .app__link:hover,
@@ -408,7 +316,7 @@ body {
   left: 0;
   padding: 0.5rem 1rem;
   background: var(--bg);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   z-index: 100;
   transition: top 0.15s ease;
 }
@@ -458,7 +366,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .app__link {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
   font-size: var(--text-sm);
 }
@@ -473,77 +381,6 @@ body {
   padding: var(--space-1) var(--space-3);
 }
 
-button {
-  font: inherit;
-  cursor: pointer;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  transition: background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease),
-    opacity var(--dur-fast) var(--ease);
-}
-button:hover:not(:disabled) {
-  background: var(--bg);
-  border-color: var(--color-accent);
-}
-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-input,
-select,
-textarea {
-  font: inherit;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  transition: border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-img,
-video,
-svg {
-  max-width: 100%;
-  height: auto;
-}
-canvas {
-  max-width: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
 
 @media (max-width: 768px) {
   .app__sidebar {
