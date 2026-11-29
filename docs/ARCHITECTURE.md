@@ -18,13 +18,13 @@ export interface Suggestion { verdict: Verdict; reasonKey: string; params?: Reco
 export type CapabilityId = 'camera' | 'microphone' | 'audioOutput' | 'outputSelection' | 'gamepad' | 'battery' | 'motionSensors' | 'genericSensors' | 'touch' | 'fullscreen' | 'vibration' | 'wakeLock' | 'webgl' | 'webgl2' | 'workers'
 export type CapabilityState = 'available' | 'needs-permission' | 'denied' | 'unsupported' | 'insecure-context' | 'not-detected'
 export interface TestResult { id: string; status: TestStatus; startedAt?: number; finishedAt?: number; durationMs: number; details: Record<string, string | number | boolean>; note?: string; activeMs?: number; visits?: number; metrics?: Metric[]; suggestion?: Suggestion }
-export interface TestModule { id: string; order: number; icon: string; titleKey: string; descriptionKey: string; component: () => Promise<Component | { default: Component }>; isSupported?: () => boolean; capability?: CapabilityId; category?: 'input' | 'av' | 'display' | 'system' | 'performance'; estimatedSeconds?: number }
+export interface TestModule { id: string; order: number; icon: Component; titleKey: string; descriptionKey: string; component: () => Promise<Component | { default: Component }>; isSupported?: () => boolean; capability?: CapabilityId; category?: 'input' | 'av' | 'display' | 'system' | 'performance'; estimatedSeconds?: number }
 ```
 
 ### Registry (`src/core/registry.ts`)
 
 ```ts
-export interface ModuleEntryRecord { id: string; module: TestModule }
+export interface ModuleEntryRecord { path: string; module: { default: TestModule } }
 export function validateModuleEntries(entries: ModuleEntryRecord[]): TestModule[]
 export function getTestModules(): TestModule[]
 export function getTestModule(id: string): TestModule | undefined
@@ -45,7 +45,8 @@ Convention keys:
 
 ### Routes
 
-`/` overview grid, `/test/:id` one test, `/summary` results. Unknown id renders 404. Prev/next follow `order`.
+`/` overview grid, `/test/:id` one test, `/report` results, `/kit` design-system gallery;
+`/summary` redirects to `/report`. Unknown id renders 404. Prev/next follow `order`.
 
 ### Results store (`src/core/results.ts`)
 
@@ -69,7 +70,7 @@ export function upsertMetric(id: string, metric: Metric): void
 export function suggest(id: string, suggestion: Suggestion | null): void
 export function concludedCount(): number
 export function progress(moduleIds: string[]): { done: number; total: number; ratio: number }
-export function useResults(): ReturnType<typeof readonly<ReturnType<typeof computed<Record<string, TestResult>>>>>
+export function useResults(): { readonly value: Record<string, TestResult> }
 ```
 
 Semantics: `enter` sets status 'running' on first visit, increments visits, sets activeSince=now, currentId=id; if already active calls leave first. `leave` accrues (now-activeSince) into activeMs, clears activeSince, and clears currentId unless called via leaveAll. `leaveAll` leaves all active tests while preserving currentId for resume. `attachVisibilityTracking` installs a visibilitychange listener (hidden → leaveAll, visible → resume currentId without incrementing visits) and returns cleanup; not called at import. `resume` is private. `start` resets to pending then enters. `pass/fail/skip` conclude with durationMs=activeTime. `setMetrics` replaces; `upsertMetric` merges by key; `suggest(null)` clears. `elapsed`/`activeTime` include the live span. `concludedCount` counts passed+failed+skipped. `progress` returns done/total/ratio among given ids. Persistence: sessionStorage key `pc-test-online:results`.
@@ -155,6 +156,7 @@ suggest('microphone', { verdict: 'pass', reasonKey: 'tests.microphone.suggest.si
 - `title: string`
 - `details?: Record<string, string | number | boolean>` passed to pass/fail/skip.
 - `canPass?: boolean` (default true) disables Pass until criteria met.
+- `metrics?: Metric[]` rendered in the aside summary.
 
 Action buttons: Pass, Fail, Skip, Retest. Fail reveals a note textarea; confirming calls `fail(id, details, note)`.
 
@@ -170,11 +172,12 @@ Action buttons: Pass, Fail, Skip, Retest. Fail reveals a note textarea; confirmi
 
 ```ts
 import type { TestModule } from '@/core/types'
+import { FlaskConical } from 'lucide-vue-next'
 
 const mod: TestModule = {
   id: 'example',
   order: 50,
-  icon: '🧪',
+  icon: FlaskConical,
   titleKey: 'tests.example.title',
   descriptionKey: 'tests.example.description',
   component: () => import('./ExampleTest.vue'),
@@ -240,35 +243,39 @@ const details = computed(() => ({ count: count.value }))
 
 - Playwright: Chromium with `--use-fake-device-for-media-stream` and `--use-fake-ui-for-media-stream`.
 - webServer: `npm run build && npm run preview` on port 4173.
-- Shell guarantees `data-testid`s: `pass-button`, `fail-button`, `skip-button`, `reset-button`, `export-button`, `retest-button`, `fail-confirm-button`, `status-light-<id>` (with `data-status`).
+- Shell guarantees `data-testid`s: `pass-button`, `fail-button`, `skip-button`, `retest-button`,
+  `fail-confirm-button`, and `status-light-<id>` (with `data-status`) from `TestRail`.
 - Reach a module at `/test/<id>`.
 - Set `E2E_PORT` env var to run on a non-default port (default 4173).
 - reuseExistingServer is false: parallel workers must not share a preview server.
 
 ## Theme tokens (only allowed colours)
 
-Light (`:root`) and dark (`[data-theme='dark']`) define the complete semantic token set. Modules may use only these variables; no alias names.
+Dark (`:root, [data-theme='dark']`) and light (`[data-theme='light']`) each define the complete
+semantic token set. Modules should use the `--color-*` names; the short aliases (`--bg`, `--text`,
+`--surface`, `--border`, `--text-secondary`, `--color-text-muted`, `--color-warning-bg`) still exist
+in `tokens.css` for not-yet-migrated modules and map onto them.
 
-- `--bg`
-- `--text`
-- `--text-secondary`
-- `--border`
-- `--surface`
+- `--color-bg`
+- `--color-text`
+- `--color-text-2`
+- `--color-border`
+- `--color-surface-1`
 - `--color-danger`
 - `--color-warning`
-- `--color-warning-bg`
+- `--color-warning-soft`
 - `--color-success`
 - `--color-accent`
-- `--color-text-muted`
+- `--color-text-3`
 
 ## Bundle and PWA
 
 ### Code splitting
 
-Non-overview routes (`/test/:id`, `/summary`, 404) are lazy-loaded via dynamic `import()` in
+Non-overview routes (`/test/:id`, `/report`, `/kit`, 404) are lazy-loaded via dynamic `import()` in
 `src/router.ts`. The overview keeps its module metadata eager through the registry, so rendering
-the grid needs no module component code. Vendor chunks (`vendor-vue`) are split in
-`vite.config.ts`.
+the grid needs no module component code. `main.ts` also lazy-loads `App.vue` and the i18n bundle so
+the entry chunk stays within budget. Vendor chunks (`vendor-vue`) are split in `vite.config.ts`.
 
 ### Service worker cache strategy and update behaviour
 
@@ -298,7 +305,7 @@ JSON file list and `__BUILD_VERSION__` placeholders with the hash.
 ### Size budget
 
 `scripts/size-check.mjs` (npm script `size-check`) reads `dist/.vite/manifest.json` to find the
-`isEntry` chunk(s) and fails if any entry chunk exceeds 27000 bytes gzip, or any file under
+`isEntry` chunk(s) and fails if any entry chunk exceeds 18720 bytes gzip, or any file under
 `dist/assets` exceeds 150 kB gzip. CI runs it after the build step.
 
 ## Testing helpers
