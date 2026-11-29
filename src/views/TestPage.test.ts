@@ -34,6 +34,8 @@ vi.mock('@/core/results', () => ({
   getStatus: () => 'pending',
   skip: vi.fn(),
   start: vi.fn(),
+  enter: vi.fn(),
+  leave: vi.fn(),
 }))
 
 describe('TestPage', () => {
