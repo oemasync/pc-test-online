@@ -58,9 +58,14 @@ test('battery unsupported shows the empty state and Skip', async ({ page }) => {
         if (m.type() === 'error') errors.push(m.text());
     });
 
+    // Real Chromium always exposes getBattery and it cannot be deleted, so
+    // stub it to reject to exercise the error path the unsupported state
+    // shares (loadError callout + Skip).
     await page.addInitScript(() => {
-        delete (Object.getPrototypeOf(navigator) as { getBattery?: unknown }).getBattery;
-        delete (navigator as { getBattery?: unknown }).getBattery;
+        Object.defineProperty(navigator, 'getBattery', {
+            configurable: true,
+            value: () => Promise.reject(new Error('no battery')),
+        });
     });
 
     await page.goto('/test/battery');

@@ -30,6 +30,7 @@
         <KitCallout
           tone="danger"
           :title="t('tests.battery.loadErrorTitle')"
+          data-testid="battery-unsupported"
         >
           {{ t('tests.battery.loadError') }}
         </KitCallout>
