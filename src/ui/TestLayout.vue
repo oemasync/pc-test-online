@@ -18,10 +18,7 @@
         </span>
       </div>
 
-      <div
-        v-if="$slots.visual"
-        class="tl__stage"
-      >
+      <div class="tl__stage">
         <div class="tl__stage-head">
           <span class="tl__live">
             <span
@@ -34,6 +31,7 @@
         </div>
         <div class="tl__stage-body">
           <slot name="visual" />
+          <slot />
         </div>
       </div>
 
@@ -42,10 +40,6 @@
         class="tl__toolbar"
       >
         <slot name="controls" />
-      </div>
-
-      <div class="tl__body">
-        <slot />
       </div>
 
       <div
