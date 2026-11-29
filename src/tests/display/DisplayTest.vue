@@ -3,112 +3,524 @@
     test-id="display"
     :title="t('tests.display.title')"
     :details="details"
+    :metrics="metrics"
     :can-pass="canPass"
+    :suggestion="suggestion"
   >
     <template #instructions>
-      {{ t('tests.display.instructions') }}
+      {{ t('tests.display.description') }}
     </template>
 
-    <PixelCyclePanel
-      @color-change="handleColorChange"
-      @defects-change="defectColors = $event"
-    />
-    <GradientPanel @update:banding="gradientBanding = $event" />
-    <UniformityPanel @update:bleed="backlightBleed = $event" />
-    <SharpnessPanel @update:defect="sharpnessDefect = $event" />
-    <RefreshRatePanel
-      @update:refresh="refreshEstimate = $event"
-      @update:jitter="jitter = $event"
-    />
-    <CapabilityPanel />
-    <StatTile
-      :label="t('tests.display.devicePixelRatio')"
-      :value="devicePixelRatio"
-    />
+    <template #visual>
+      <div class="stage">
+        <div
+          class="stage__glow"
+          aria-hidden="true"
+        />
+        <div class="stage__preview">
+          <div
+            class="preview"
+            :style="{ background: previewValue }"
+            role="img"
+            :aria-label="previewLabel"
+          />
+          <span class="stage__chip">{{ activeName }}</span>
+        </div>
+        <div class="stage__readout">
+          <span class="stage__chip stage__chip--muted">{{ resolution }}</span>
+          <span
+            class="stage__chip stage__chip--muted"
+            data-testid="display-refresh-chip"
+          >{{ refreshChip }}</span>
+          <span
+            class="stage__chip"
+            :class="defectChipClass"
+          >{{ defectChip }}</span>
+        </div>
+      </div>
+    </template>
+
+    <template #controls>
+      <KitCallout
+        v-if="!acknowledged"
+        tone="warning"
+        :title="t('tests.display.warningTitle')"
+        data-testid="photosensitivity-warning"
+      >
+        {{ t('tests.display.warning') }}
+        <template #actions>
+          <KitButton
+            variant="secondary"
+            size="sm"
+            data-testid="ack-warning"
+            @click="acknowledge"
+          >
+            {{ t('tests.display.ackWarning') }}
+          </KitButton>
+        </template>
+      </KitCallout>
+
+      <KitTabs
+        v-model="tab"
+        :tabs="tabs"
+        :label="t('tests.display.subtabsLabel')"
+      >
+        <template #panel="{ active }">
+          <DeadPixelsPanel
+            v-if="active === 'dead'"
+            @update:defects="deadDefects = $event"
+          />
+          <UniformityPanel
+            v-else-if="active === 'uniformity'"
+            @update:defects="uniformityDefects = $event"
+          />
+          <GradientPanel
+            v-else-if="active === 'gradients'"
+            @update:banding="banding = $event"
+          />
+          <SharpnessPanel
+            v-else-if="active === 'sharpness'"
+            @update:defect="sharpnessDefect = $event"
+          />
+          <RefreshRatePanel
+            v-else-if="active === 'refresh'"
+            @update:refresh="onRefresh"
+            @update:jitter="jitter = $event"
+            @update:dropped="dropped = $event"
+          />
+          <CapabilityPanel
+            v-else
+            @update:capability="capability = $event"
+          />
+        </template>
+      </KitTabs>
+    </template>
+
+    <template #aside>
+      <div class="aside">
+        <div class="aside__head">
+          <span>{{ t('tests.display.sessionTitle') }}</span>
+          <span class="count">{{ progressCount }}</span>
+        </div>
+        <p class="aside__row">
+          <span>{{ t('tests.display.deadPixels.title') }}</span>
+          <span class="aside__value">{{ deadDefects }}</span>
+        </p>
+        <p class="aside__row">
+          <span>{{ t('tests.display.uniformity.title') }}</span>
+          <span class="aside__value">{{ uniformityDefects }}</span>
+        </p>
+        <p class="aside__row">
+          <span>{{ t('tests.display.gradient.title') }}</span>
+          <span class="aside__value">{{ banding ? t('testLayout.yes') : t('testLayout.no') }}</span>
+        </p>
+        <p class="aside__row">
+          <span>{{ t('tests.display.refresh.nearest') }}</span>
+          <span class="aside__value">{{ nearestText }}</span>
+        </p>
+        <p class="aside__note">
+          {{ t('tests.display.asideNote') }}
+        </p>
+      </div>
+    </template>
+
+    <template #metrics>
+      <KitMetric
+        v-for="m in metrics"
+        :key="m.key"
+        :label="t(m.labelKey)"
+        :value="m.value as string | number | null"
+        :unit="m.unit"
+        :tone="metricTone(m.tone)"
+        size="sm"
+      />
+    </template>
   </TestLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import TestLayout from '@/ui/TestLayout.vue';
-import StatTile from '@/ui/StatTile.vue';
-import PixelCyclePanel from './PixelCyclePanel.vue';
-import GradientPanel from './GradientPanel.vue';
-import UniformityPanel from './UniformityPanel.vue';
-import SharpnessPanel from './SharpnessPanel.vue';
-import RefreshRatePanel from './RefreshRatePanel.vue';
-import CapabilityPanel from './CapabilityPanel.vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import TestLayout from '@/ui/TestLayout.vue'
+import { KitButton, KitCallout, KitMetric, KitTabs } from '@/ui/kit'
+import DeadPixelsPanel from './DeadPixelsPanel.vue'
+import UniformityPanel from './UniformityPanel.vue'
+import GradientPanel from './GradientPanel.vue'
+import SharpnessPanel from './SharpnessPanel.vue'
+import RefreshRatePanel from './RefreshRatePanel.vue'
+import CapabilityPanel from './CapabilityPanel.vue'
+import { useDisplayWarning } from './useDisplayWarning'
 import {
     buildDisplayDetails,
+    colorAt,
     displayCapabilityFromMediaQueries,
+    formatRefresh,
     normalizeDevicePixelRatio,
-} from './logic';
-import type { DisplayColor, DisplayCapability, JitterStats, RefreshRateEstimate } from './logic';
+} from './logic'
+import type { DisplayCapability, DisplayColor, RefreshRateEstimate } from './logic'
+import type { Metric, Suggestion } from '@/core/types'
+import { suggest } from '@/core/results'
 
-const { t } = useI18n();
-const currentColor = ref<DisplayColor>('black');
-const viewedColors = ref<Set<DisplayColor>>(new Set([currentColor.value]));
-const defectColors = ref<DisplayColor[]>([]);
+type TabKey = 'dead' | 'uniformity' | 'gradients' | 'sharpness' | 'refresh' | 'colour'
 
-function handleColorChange(color: DisplayColor): void {
-    currentColor.value = color;
-    viewedColors.value = new Set(viewedColors.value).add(color);
-}
-const gradientBanding = ref(false);
-const backlightBleed = ref(false);
-const sharpnessDefect = ref(false);
-const devicePixelRatio = ref(normalizeDevicePixelRatio(window.devicePixelRatio || 1));
-const fullscreenSupported = ref(typeof document.documentElement.requestFullscreen === 'function');
-const refreshEstimate = ref<RefreshRateEstimate | null>(null);
-const jitter = ref<JitterStats | null>(null);
-const capability = ref<DisplayCapability | null>(null);
+const { t, acknowledged, acknowledge } = useDisplayWarning()
+const tab = ref<TabKey>('dead')
+
+const tabs = computed(() => [
+    { value: 'dead', label: t('tests.display.deadPixels.title') },
+    { value: 'uniformity', label: t('tests.display.uniformity.title') },
+    { value: 'gradients', label: t('tests.display.gradient.title') },
+    { value: 'sharpness', label: t('tests.display.sharpness.title') },
+    { value: 'refresh', label: t('tests.display.refresh.title') },
+    { value: 'colour', label: t('tests.display.colour.title') },
+])
+
+/* ---------------- previews ---------------- */
+
+const activeIndex = ref(0)
+const activeColor = computed<DisplayColor>(() => colorAt(activeIndex.value))
+const previewValue = computed(() => {
+    switch (tab.value) {
+        case 'uniformity':
+            return '#000000'
+        case 'gradients':
+            return 'linear-gradient(90deg, #000 0%, #fff 100%)'
+        case 'sharpness':
+            return 'repeating-linear-gradient(90deg, #fff 0 1px, #000 1px 2px)'
+        case 'refresh':
+            return 'linear-gradient(180deg, var(--color-surface-2), var(--color-surface-1))'
+        case 'colour':
+            return 'linear-gradient(90deg, rgb(255 0 0) 0%, color(display-p3 1 0 0) 100%)'
+        default:
+            return activeColor.value.value
+    }
+})
+const activeName = computed(() => {
+    switch (tab.value) {
+        case 'dead':
+            return t(`tests.display.deadPixels.${activeColor.value.name}`)
+        case 'uniformity':
+            return t('tests.display.uniformity.black')
+        case 'gradients':
+            return t('tests.display.gradient.grayscale')
+        case 'sharpness':
+            return t('tests.display.sharpness.checkerboard')
+        case 'refresh':
+            return t('tests.display.refresh.title')
+        default:
+            return t('tests.display.colour.title')
+    }
+})
+const previewLabel = computed(() => `${t('tests.display.previewLabel')}: ${activeName.value}`)
+
+/* ---------------- results ---------------- */
+
+const deadDefects = ref(0)
+const uniformityDefects = ref(0)
+const banding = ref(false)
+const sharpnessDefect = ref(false)
+const refresh = ref<RefreshRateEstimate | null>(null)
+const jitter = ref(0)
+const dropped = ref(0)
+const capability = ref<DisplayCapability | null>(null)
+const dpr = ref(normalizeDevicePixelRatio(window.devicePixelRatio || 1))
+const screenSize = ref({ width: window.screen.width, height: window.screen.height })
+const fullscreenSupported = ref(typeof document.documentElement.requestFullscreen === 'function')
+
+const resolution = computed(() =>
+    `${screenSize.value.width}×${screenSize.value.height} @${dpr.value}x`,
+)
+const nearestText = computed(() =>
+    refresh.value ? `${refresh.value.nearestStandardHz} Hz` : '—',
+)
+const refreshChip = computed(() =>
+    refresh.value
+        ? `${formatRefresh(refresh.value.estimatedHz)} Hz · ${refresh.value.nearestStandardHz} Hz`
+        : t('tests.display.refresh.notMeasured'),
+)
+const totalDefects = computed(
+    () => deadDefects.value + uniformityDefects.value + (banding.value ? 1 : 0) + (sharpnessDefect.value ? 1 : 0),
+)
+const defectChip = computed(() =>
+    totalDefects.value === 0
+        ? t('tests.display.noDefects')
+        : t('tests.display.defectCount', { count: totalDefects.value }),
+)
+const defectChipClass = computed(() =>
+    totalDefects.value === 0 ? 'stage__chip--ok' : 'stage__chip--bad',
+)
 
 const canPass = computed(
-    () =>
-        capability.value !== null &&
-        defectColors.value.length === 0 &&
-        !gradientBanding.value &&
-        !backlightBleed.value &&
-        !sharpnessDefect.value
-);
+    () => totalDefects.value === 0 && refresh.value !== null && capability.value !== null,
+)
+
+const progressCount = computed(() => {
+    let n = 0
+    if (deadDefects.value > 0 || viewedDead.value) n += 1
+    if (uniformityDefects.value > 0 || viewedUniformity.value) n += 1
+    if (banding.value || viewedGradients.value) n += 1
+    if (refresh.value) n += 1
+    if (capability.value) n += 1
+    return `${n} / 5`
+})
+const viewedDead = ref(true)
+const viewedUniformity = ref(false)
+const viewedGradients = ref(false)
+
+function onRefresh(value: RefreshRateEstimate): void {
+    refresh.value = value
+}
+
+function computeSuggestion(): Suggestion | null {
+    const measured = refresh.value !== null && refresh.value.estimatedHz > 0
+    const defects = totalDefects.value
+    if (defects > 0) {
+        return { verdict: 'fail', reasonKey: 'tests.display.suggestDefects', params: { count: defects } }
+    }
+    if (measured && capability.value && (deadDefects.value > 0 || viewedDead.value)) {
+        return {
+            verdict: 'pass',
+            reasonKey: 'tests.display.suggestClean',
+            params: { hz: refresh.value?.nearestStandardHz ?? 0 },
+        }
+    }
+    return null
+}
+
+const suggestion = computed(computeSuggestion)
+
+watch(
+    suggestion,
+    (value) => {
+        suggest('display', value)
+    },
+    { immediate: true },
+)
+
+function metricTone(tone: Metric['tone']): 'success' | 'warning' | 'danger' | undefined {
+    return tone === 'success' || tone === 'warning' || tone === 'danger' ? tone : undefined
+}
+
+const metrics = computed<Metric[]>(() => [
+    {
+        key: 'refreshHz',
+        labelKey: 'tests.display.metrics.refreshHz',
+        value: refresh.value ? Number(refresh.value.estimatedHz.toFixed(1)) : null,
+        unit: refresh.value ? 'Hz' : undefined,
+        tone: refresh.value ? (refresh.value.droppedFrames > 0 ? 'warning' : 'success') : 'neutral',
+    },
+    {
+        key: 'nearestRefresh',
+        labelKey: 'tests.display.metrics.nearestRefresh',
+        value: refresh.value?.nearestStandardHz ?? null,
+        unit: refresh.value ? 'Hz' : undefined,
+    },
+    {
+        key: 'frameJitterMs',
+        labelKey: 'tests.display.metrics.frameJitterMs',
+        value: refresh.value ? Number(refresh.value.frameJitterMs.toFixed(2)) : null,
+        unit: refresh.value ? 'ms' : undefined,
+        tone: refresh.value && refresh.value.frameJitterMs > 4 ? 'warning' : 'neutral',
+    },
+    {
+        key: 'droppedFrames',
+        labelKey: 'tests.display.metrics.droppedFrames',
+        value: refresh.value?.droppedFrames ?? null,
+        tone: dropped.value > 0 ? 'warning' : refresh.value ? 'success' : 'neutral',
+    },
+    {
+        key: 'deadPixelDefects',
+        labelKey: 'tests.display.metrics.deadPixelDefects',
+        value: deadDefects.value,
+        tone: deadDefects.value > 0 ? 'danger' : 'neutral',
+    },
+    {
+        key: 'uniformityDefects',
+        labelKey: 'tests.display.metrics.uniformityDefects',
+        value: uniformityDefects.value,
+        tone: uniformityDefects.value > 0 ? 'danger' : 'neutral',
+    },
+    {
+        key: 'bandingVisible',
+        labelKey: 'tests.display.metrics.bandingVisible',
+        value: banding.value ? t('testLayout.yes') : t('testLayout.no'),
+        tone: banding.value ? 'warning' : 'neutral',
+    },
+    {
+        key: 'hdr',
+        labelKey: 'tests.display.metrics.hdr',
+        value: capability.value ? (capability.value.dynamicRange === 'high' ? t('testLayout.yes') : t('testLayout.no')) : null,
+        tone: capability.value?.dynamicRange === 'high' ? 'success' : 'neutral',
+    },
+    {
+        key: 'gamut',
+        labelKey: 'tests.display.metrics.gamut',
+        value: capability.value ? t(`tests.display.capability.${capability.value.colorGamut}`) : null,
+    },
+    {
+        key: 'resolution',
+        labelKey: 'tests.display.metrics.resolution',
+        value: resolution.value,
+    },
+])
 
 const details = computed(() =>
     buildDisplayDetails({
-        colorsTested: viewedColors.value.size,
-        defectsFound:
-            defectColors.value.length +
-            (gradientBanding.value ? 1 : 0) +
-            (backlightBleed.value ? 1 : 0) +
-            (sharpnessDefect.value ? 1 : 0),
-        defectColors: defectColors.value,
-        refresh: refreshEstimate.value ?? undefined,
-        jitter: jitter.value ?? undefined,
+        colorsTested: 9,
+        defectsFound: totalDefects.value,
+        defectColors: deadDefects.value > 0 ? [activeColor.value] : [],
+        refresh: refresh.value ?? undefined,
+        jitter: refresh.value
+            ? {
+                  count: refresh.value.sampleCount,
+                  averageMs: refresh.value.medianIntervalMs,
+                  standardDeviationMs: refresh.value.frameJitterMs,
+                  minMs: 0,
+                  maxMs: 0,
+              }
+            : undefined,
         capability: capability.value ?? undefined,
-        devicePixelRatio: devicePixelRatio.value,
+        devicePixelRatio: dpr.value,
         fullscreenSupported: fullscreenSupported.value,
-        gradientBandingObserved: gradientBanding.value,
-        backlightBleedObserved: backlightBleed.value,
+        gradientBandingObserved: banding.value,
+        backlightBleedObserved: uniformityDefects.value > 0,
         sharpnessDefectObserved: sharpnessDefect.value,
-    })
-);
+        resolution: resolution.value,
+        hdr: capability.value?.dynamicRange === 'high',
+        gamut: capability.value?.colorGamut ?? 'srgb',
+    }),
+)
 
 onMounted(() => {
-    const dynamicRangeHigh = window.matchMedia?.('(dynamic-range: high)').matches ?? false;
-    const colorGamutP3 = window.matchMedia?.('(color-gamut: p3)').matches ?? false;
-    const colorGamutRec2020 = window.matchMedia?.('(color-gamut: rec2020)').matches ?? false;
+    const dynamicRangeHigh = window.matchMedia?.('(dynamic-range: high)').matches ?? false
+    const colorGamutP3 = window.matchMedia?.('(color-gamut: p3)').matches ?? false
+    const colorGamutRec2020 = window.matchMedia?.('(color-gamut: rec2020)').matches ?? false
     capability.value = displayCapabilityFromMediaQueries({
         dynamicRangeHigh,
         colorGamutP3,
         colorGamutRec2020,
-    });
-});
+    })
+    dpr.value = normalizeDevicePixelRatio(window.devicePixelRatio || 1)
+    screenSize.value = { width: window.screen.width, height: window.screen.height }
+})
+
+/* Mark a sub-test as seen as soon as the user opens it, so progress reflects
+   coverage rather than only the results that produced a number. */
+watch(tab, (value) => {
+    if (value === 'dead') viewedDead.value = true
+    if (value === 'uniformity') viewedUniformity.value = true
+    if (value === 'gradients') viewedGradients.value = true
+}, { immediate: true })
 </script>
 
 <style scoped>
-.display-test {
+.stage {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-1);
+    overflow: hidden;
+}
+
+.stage__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, var(--color-accent-soft) 0%, transparent 62%);
+    pointer-events: none;
+}
+
+.stage__preview {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+}
+
+.preview {
+    width: min(100%, 26rem);
+    height: 9rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+}
+
+.stage__chip {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--color-accent-line);
+    border-radius: var(--radius-xs);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.stage__chip--muted {
+    border-color: var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text-3);
+}
+
+.stage__chip--ok {
+    border-color: var(--color-success-line);
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.stage__chip--bad {
+    border-color: var(--color-danger-line);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.stage__readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+}
+
+.aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.aside__head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--color-text);
+}
+
+.aside__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+
+.aside__value {
+    font-family: var(--font-mono);
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.aside__note {
+    font-size: var(--fs-xs);
+    color: var(--color-text-4);
 }
 </style>
