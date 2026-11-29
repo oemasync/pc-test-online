@@ -1,6 +1,38 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises } from '@vue/test-utils';
 import { mountWithPlugins } from '@/test-utils/mount';
 import GamepadTest from '../GamepadTest.vue';
+
+/** Run one animation frame and let Vue flush the DOM. */
+async function runFrame(): Promise<void> {
+    await new Promise<void>(resolve => {
+        requestAnimationFrame(() => resolve());
+    });
+    await flushPromises();
+    await flushPromises();
+}
+
+function fakePad(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+        index: 0,
+        id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02fd)',
+        connected: true,
+        mapping: 'standard',
+        buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false })),
+        axes: [0, 0, 0, 0],
+        timestamp: 0,
+        vibrationActuator: { playEffect: async () => 'complete' },
+        ...overrides,
+    };
+}
+
+function stubGamepads(pads: (Record<string, unknown> | null)[]): void {
+    Object.defineProperty(navigator, 'getGamepads', {
+        value: () => pads,
+        configurable: true,
+        writable: true,
+    });
+}
 
 describe('GamepadTest', () => {
     afterEach(() => {
@@ -8,14 +40,11 @@ describe('GamepadTest', () => {
     });
 
     it('shows the connect prompt when no pad is available', () => {
-        Object.defineProperty(navigator, 'getGamepads', {
-            value: () => [null],
-            configurable: true,
-            writable: true,
-        });
+        stubGamepads([null]);
 
         const wrapper = mountWithPlugins(GamepadTest);
-        expect(wrapper.text()).toContain('Press any button on your controller to connect.');
+        expect(wrapper.text()).toContain('No controller detected yet.');
+        expect(wrapper.text()).toContain('Bluetooth controllers must be paired with your PC first.');
         wrapper.unmount();
     });
 
@@ -24,11 +53,7 @@ describe('GamepadTest', () => {
         vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 42);
         const removeSpy = vi.spyOn(window, 'removeEventListener');
 
-        Object.defineProperty(navigator, 'getGamepads', {
-            value: () => [null],
-            configurable: true,
-            writable: true,
-        });
+        stubGamepads([null]);
 
         const wrapper = mountWithPlugins(GamepadTest);
         wrapper.unmount();
@@ -36,5 +61,45 @@ describe('GamepadTest', () => {
         expect(cancelSpy).toHaveBeenCalled();
         expect(removeSpy).toHaveBeenCalledWith('gamepadconnected', expect.any(Function));
         expect(removeSpy).toHaveBeenCalledWith('gamepaddisconnected', expect.any(Function));
+    });
+
+    it('renders the standard controller visual once a pad is present', async () => {
+        stubGamepads([fakePad()]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Standard mapping');
+        expect(wrapper.find('svg.cv__svg').exists()).toBe(true);
+        // Buttons tested metric reads 0 / 17 before any input.
+        expect(wrapper.text()).toMatch(/0\s*\/\s*17/);
+        wrapper.unmount();
+    });
+
+    it('falls back to the generic grid for a non-standard mapping', async () => {
+        stubGamepads([fakePad({ mapping: '', buttons: [{ pressed: false, value: 0, touched: false }] })]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Generic mapping');
+        expect(wrapper.find('.cv__grid').exists()).toBe(true);
+        expect(wrapper.find('svg.cv__svg').exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it('marks a pressed button as tested and lights it', async () => {
+        const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false }));
+        buttons[0] = { pressed: true, value: 1, touched: true };
+        stubGamepads([fakePad({ buttons })]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+        // The rAF poll is what samples the pad; drive it explicitly.
+        await runFrame();
+
+        expect(wrapper.text()).toMatch(/1\s*\/\s*17/);
+        expect(wrapper.find('.cv__tile--active').exists()).toBe(true);
+        wrapper.unmount();
     });
 });
