@@ -22,6 +22,42 @@ describe('SensorsTest', () => {
     expect(wrapper.text()).toContain('No motion sensors detected')
   })
 
+  it('offers a Skip action inside the no-sensors empty state', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountWithPlugins(SensorsTest)
+    vi.advanceTimersByTime(1200)
+    await wrapper.vm.$nextTick()
+    const skip = wrapper.find('[data-testid="no-sensors"] [data-testid="no-sensors-skip"]')
+    expect(skip.exists()).toBe(true)
+    expect(skip.text()).toContain('Skip this test')
+    await skip.trigger('click')
+    expect(getResult('sensors')?.status).toBe('skipped')
+  })
+
+  it('offers no suggestion when no motion sensors exist at all', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountWithPlugins(SensorsTest)
+    vi.advanceTimersByTime(1200)
+    await wrapper.vm.$nextTick()
+    // A desktop with no motion sensors is not a failing device.
+    expect(getResult('sensors')?.suggestion).toBeUndefined()
+    expect(wrapper.text()).not.toContain('No motion sensor reported readings')
+  })
+
+  it('omits the unit from metrics whose value is null', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountWithPlugins(SensorsTest)
+    vi.advanceTimersByTime(1200)
+    await wrapper.vm.$nextTick()
+    const stored = getResult('sensors')?.metrics ?? []
+    for (const key of ['sampleRateHz', 'gravityMagnitude']) {
+      const m = stored.find((x) => x.key === key)
+      expect(m?.value).toBeNull()
+      expect(m?.unit).toBeUndefined()
+    }
+    void wrapper
+  })
+
   it('publishes metrics through the metrics prop', async () => {
     vi.useFakeTimers()
     const wrapper = mountWithPlugins(SensorsTest)

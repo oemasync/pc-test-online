@@ -21,7 +21,17 @@
             :title="t('tests.sensors.noSensors')"
             :body="t('tests.sensors.noSensorsBody')"
             data-testid="no-sensors"
-          />
+          >
+            <template #actions>
+              <KitButton
+                variant="primary"
+                data-testid="no-sensors-skip"
+                @click="onSkip"
+              >
+                {{ t('tests.sensors.skipThisTest') }}
+              </KitButton>
+            </template>
+          </KitEmptyState>
         </div>
 
         <div
@@ -247,7 +257,10 @@ import KitCallout from '@/ui/kit/KitCallout.vue';
 import KitCard from '@/ui/kit/KitCard.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import KitSegmented from '@/ui/kit/KitSegmented.vue';
-import { suggest } from '@/core/results';
+import { suggest, skip } from '@/core/results';
+import { useGuided } from '@/ui/shell/useGuided';
+import { useModuleStates } from '@/ui/shell/useModuleStates';
+import { useRouter } from 'vue-router';
 import { Compass, ShieldQuestion, Vibrate } from 'lucide-vue-next';
 import { useSensors } from './useSensors';
 import { sensorBadgeTone } from './logic';
@@ -550,14 +563,14 @@ const metrics = computed<Metric[]>(() => [
     key: 'sampleRateHz',
     labelKey: 'tests.sensors.metrics.sampleRateHz',
     value: sampleRate.value > 0 ? Math.round(sampleRate.value) : null,
-    unit: 'Hz',
+    unit: sampleRate.value > 0 ? 'Hz' : undefined,
     tone: sampleRate.value > 0 ? 'info' : 'neutral',
   },
   {
     key: 'gravityMagnitude',
     labelKey: 'tests.sensors.metrics.gravityMagnitude',
     value: gravityMag.value === null ? null : Number(gravityMag.value.toFixed(2)),
-    unit: 'm/s²',
+    unit: gravityMag.value === null ? undefined : 'm/s²',
     tone: gravityMag.value === null ? 'neutral' : gravityOk.value ? 'success' : 'warning',
   },
   {
@@ -587,19 +600,41 @@ const metrics = computed<Metric[]>(() => [
 ]);
 
 /* ---------- suggestion ---------- */
+// A suggestion is an offer to conclude, so it only exists when there is
+// evidence for a verdict. A desktop with no motion sensors at all is not a
+// failing device — that case offers nothing and the user skips instead.
 watch(
   () => [orientationActive.value, motionActive.value, gravityOk.value, canPass.value, summary.value] as const,
   () => {
-    if (canPass.value && orientationActive.value && motionActive.value && gravityOk.value) {
+    if (summary.value === 'none-detected') {
+      suggest('sensors', null);
+    } else if (canPass.value && orientationActive.value && motionActive.value && gravityOk.value) {
       suggest('sensors', { verdict: 'pass', reasonKey: 'tests.sensors.suggestMotionOk' });
-    } else if (summary.value === 'none-detected') {
-      suggest('sensors', { verdict: 'fail', reasonKey: 'tests.sensors.suggestNoMotion' });
+    } else if (motionActive.value && !gravityOk.value) {
+      // Readings are flowing but gravity is out of the 9.3–10.3 m/s² band:
+      // the sensor is present and misbehaving, which is a real verdict.
+      suggest('sensors', { verdict: 'fail', reasonKey: 'tests.sensors.suggestGravityOff' });
     } else {
       suggest('sensors', null);
     }
   },
   { immediate: true },
 );
+
+const guided = useGuided();
+const router = useRouter();
+const { nextUp } = useModuleStates();
+
+// The empty state carries its own Skip: on a machine with no motion sensors
+// the dock's Fail suggestion would be wrong, so skipping is the way out.
+function onSkip(): void {
+  skip('sensors', details.value);
+  if (!guided.guided.value) return;
+  window.setTimeout(() => {
+    const next = nextUp('sensors');
+    void router.push(next ? `/test/${next.id}` : '/report');
+  }, 700);
+}
 
 onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility);

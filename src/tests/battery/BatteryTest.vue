@@ -244,7 +244,7 @@ const metrics = computed<Metric[]>(() => [
     key: 'level',
     labelKey: 'tests.battery.metrics.level',
     value: hasReading.value ? levelPercent.value : null,
-    unit: '%',
+    unit: hasReading.value ? '%' : undefined,
     tone: hasReading.value ? tone.value : 'neutral',
   },
   {

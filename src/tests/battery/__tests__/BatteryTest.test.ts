@@ -103,6 +103,19 @@ describe('BatteryTest', () => {
         expect(wrapper.find('[data-testid="battery-settling"]').exists()).toBe(true);
     });
 
+    it('omits the unit from the level metric when there is no reading', async () => {
+        vi.resetModules();
+        delete (navigator as { getBattery?: unknown }).getBattery;
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const results = await import('@/core/results');
+        results.reset();
+        mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        const level = (results.getResult('battery')?.metrics ?? []).find(m => m.key === 'level');
+        expect(level?.value).toBeNull();
+        expect(level?.unit).toBeUndefined();
+    });
+
     it('removes listeners on unmount', async () => {
         const BatteryTest = (await import('../BatteryTest.vue')).default;
         const wrapper = mountWithPlugins(BatteryTest);
