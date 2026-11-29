@@ -1,176 +1,144 @@
 // Framework-free logic for the touch test module.
 // No Vue imports, no src/core imports.
 
-export type PointerType = 'mouse' | 'pen' | 'touch';
+export const GRID_COLUMNS = 12;
+export const GRID_ROWS = 8;
+export const GRID_CELLS = GRID_COLUMNS * GRID_ROWS;
 
-export interface PointerSample {
-    pointerId: number;
-    x: number;
-    y: number;
-    pressure?: number;
-    tiltX?: number;
-    tiltY?: number;
-    width?: number;
-    height?: number;
-    pointerType: PointerType;
-    timestamp: number;
-}
+/** How many centre targets the precision sub-test uses (3x3). */
+export const PRECISION_TARGETS = 9;
 
 export interface NormalizedPoint {
-    x: number;
-    y: number;
-    pointerId: number;
+    readonly x: number;
+    readonly y: number;
 }
 
-export interface Cell {
-    row: number;
-    col: number;
+export interface GridShape {
+    readonly rows: number;
+    readonly cols: number;
 }
 
-export interface CoverageGrid {
-    rows: number;
-    cols: number;
-    hit: boolean[];
+export interface CoverageGrid extends GridShape {
+    readonly hit: readonly boolean[];
 }
 
 export interface CoverageState {
-    grid: CoverageGrid;
-    lastCell: Map<number, Cell>;
+    readonly grid: CoverageGrid;
+    readonly last: ReadonlyMap<number, { row: number; col: number }>;
+}
+
+export interface PointerSample {
+    readonly pointerId: number;
+    readonly x: number;
+    readonly y: number;
+    readonly pointerType: string;
+    readonly timestamp: number;
 }
 
 export interface PointerTrackerState {
-    active: Map<number, PointerSample>;
-    maxSimultaneous: number;
+    readonly active: ReadonlyMap<number, PointerSample>;
+    readonly maxSimultaneous: number;
 }
 
-// ---------- Support ----------
+export type CoverageAction =
+    | { readonly type: 'reset'; readonly rows: number; readonly cols: number }
+    | { readonly type: 'markPath'; readonly samples: readonly NormalizedPoint[] }
+    | { readonly type: 'end'; readonly pointerId: number };
 
-export function isTouchSupported(maxTouchPoints: number): boolean {
-    return maxTouchPoints > 0;
-}
-
-// ---------- Coverage grid ----------
+export type PointerAction =
+    | { readonly type: 'down'; readonly sample: PointerSample }
+    | { readonly type: 'move'; readonly sample: PointerSample }
+    | { readonly type: 'up'; readonly pointerId: number }
+    | { readonly type: 'cancel'; readonly pointerId: number }
+    | { readonly type: 'clear' };
 
 export function createCoverageGrid(rows: number, cols: number): CoverageGrid {
-    return {
-        rows,
-        cols,
-        hit: new Array<boolean>(rows * cols).fill(false),
-    };
+    const r = Math.max(0, Math.trunc(rows));
+    const c = Math.max(0, Math.trunc(cols));
+    return { rows: r, cols: c, hit: new Array<boolean>(r * c).fill(false) };
 }
 
 export function createCoverageState(rows: number, cols: number): CoverageState {
-    return {
-        grid: createCoverageGrid(rows, cols),
-        lastCell: new Map<number, Cell>(),
-    };
+    return { grid: createCoverageGrid(rows, cols), last: new Map() };
 }
 
 export function pointToCell(
     x: number,
     y: number,
     rows: number,
-    cols: number,
+    cols: number
 ): { row: number; col: number } | null {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
     if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+    if (rows <= 0 || cols <= 0) return null;
     const col = Math.min(cols - 1, Math.floor(x * cols));
     const row = Math.min(rows - 1, Math.floor(y * rows));
     return { row, col };
 }
 
+/** Every cell a straight line crosses, in order, so fast swipes leave no holes.
+ *  Coordinates are cell indices in a rows x cols grid, not fractions. */
 export function lineCells(
-    r0: number,
-    c0: number,
-    r1: number,
-    c1: number,
-): Array<[number, number]> {
-    const cells: Array<[number, number]> = [];
-    const dr = Math.abs(r1 - r0);
-    const dc = Math.abs(c1 - c0);
-    const sr = r0 < r1 ? 1 : r0 > r1 ? -1 : 0;
-    const sc = c0 < c1 ? 1 : c0 > c1 ? -1 : 0;
-    let err = dr - dc;
-    const maxSteps = dr + dc + 1;
-    let r = r0;
-    let c = c0;
-    for (let step = 0; step < maxSteps; step += 1) {
-        cells.push([r, c]);
-        if (r === r1 && c === c1) break;
-        const e2 = 2 * err;
-        if (e2 > -dc) {
-            err -= dc;
-            r += sr;
-        }
-        if (e2 < dr) {
-            err += dr;
-            c += sc;
-        }
+    from: { row: number; col: number },
+    to: { row: number; col: number },
+    rows: number,
+    cols: number
+): { row: number; col: number }[] {
+    const steps = Math.max(
+        Math.abs(to.col - from.col),
+        Math.abs(to.row - from.row),
+        1
+    );
+    const count = Math.ceil(steps * 2);
+    const cells: { row: number; col: number }[] = [];
+    for (let i = 0; i <= count; i += 1) {
+        const t = i / count;
+        const col = Math.min(cols - 1, Math.max(0, Math.round(from.col + (to.col - from.col) * t)));
+        const row = Math.min(rows - 1, Math.max(0, Math.round(from.row + (to.row - from.row) * t)));
+        cells.push({ row, col });
     }
     return cells;
 }
 
+/** Paint every cell the pointer path crosses; a path never connects two pointers. */
 export function markPath(
     state: CoverageState,
-    samples: ReadonlyArray<NormalizedPoint>,
+    samples: readonly PointerSample[]
 ): CoverageState {
     if (samples.length === 0) return state;
+    const { rows, cols } = state.grid;
+    const hit = state.grid.hit.slice();
+    const last = new Map(state.last);
 
-    const grid = { rows: state.grid.rows, cols: state.grid.cols, hit: state.grid.hit.slice() };
-    const lastCell = new Map(state.lastCell);
-
-    // Group by pointer so interpolation never crosses fingers.
-    const byId = new Map<number, NormalizedPoint[]>();
-    for (const s of samples) {
-        const existing = byId.get(s.pointerId);
-        if (existing) {
-            existing.push(s);
-        } else {
-            byId.set(s.pointerId, [s]);
+    for (const sample of samples) {
+        const cell = pointToCell(sample.x, sample.y, rows, cols);
+        if (!cell) {
+            last.delete(sample.pointerId);
+            continue;
         }
+        const previous = last.get(sample.pointerId);
+        if (previous) {
+            const path = lineCells(previous, cell, rows, cols);
+            for (const step of path) {
+                hit[step.row * cols + step.col] = true;
+            }
+        }
+        hit[cell.row * cols + cell.col] = true;
+        last.set(sample.pointerId, cell);
     }
 
-    for (const [pointerId, group] of byId) {
-        let prevCell = lastCell.get(pointerId) ?? null;
-        for (const point of group) {
-            const cell = pointToCell(point.x, point.y, grid.rows, grid.cols);
-            if (!cell) {
-                prevCell = null;
-                continue;
-            }
-            grid.hit[cell.row * grid.cols + cell.col] = true;
-            if (prevCell) {
-                const cells = lineCells(prevCell.row, prevCell.col, cell.row, cell.col);
-                for (const [r, c] of cells) {
-                    grid.hit[r * grid.cols + c] = true;
-                }
-            }
-            prevCell = cell;
-        }
-        if (prevCell) lastCell.set(pointerId, prevCell);
-    }
-    return { grid, lastCell };
+    return { grid: { rows, cols, hit }, last };
 }
 
-export function coveredCount(state: CoverageGrid | CoverageState): number {
-    const grid = 'grid' in state ? state.grid : state;
-    let count = 0;
-    for (const v of grid.hit) if (v) count += 1;
-    return count;
+export function coveredCount(grid: CoverageGrid): number {
+    return grid.hit.reduce((sum, cell) => sum + (cell ? 1 : 0), 0);
 }
 
-export function coverageRatio(state: CoverageGrid | CoverageState): number {
-    const grid = 'grid' in state ? state.grid : state;
+export function coverageRatio(grid: CoverageGrid): number {
     const total = grid.rows * grid.cols;
     if (total === 0) return 0;
     return coveredCount(grid) / total;
 }
-
-// ---------- Reducer for coverage ----------
-
-export type CoverageAction =
-    | { type: 'reset'; rows: number; cols: number }
-    | { type: 'markPath'; samples: ReadonlyArray<NormalizedPoint> }
-    | { type: 'end'; pointerId: number };
 
 export function coverageReducer(state: CoverageState, action: CoverageAction): CoverageState {
     switch (action.type) {
@@ -179,41 +147,32 @@ export function coverageReducer(state: CoverageState, action: CoverageAction): C
         case 'markPath':
             return markPath(state, action.samples);
         case 'end': {
-            const lastCell = new Map(state.lastCell);
-            lastCell.delete(action.pointerId);
-            return { grid: state.grid, lastCell };
+            if (!state.last.has(action.pointerId)) return state;
+            const last = new Map(state.last);
+            last.delete(action.pointerId);
+            return { grid: state.grid, last };
         }
-        default: {
-            const exhaustive: never = action;
-            throw new Error(`Unhandled coverage action: ${String(exhaustive)}`);
-        }
+        default:
+            return state;
     }
 }
 
-// ---------- Active pointer tracker + max simultaneous ----------
-
 export function createPointerTracker(): PointerTrackerState {
-    return { active: new Map<number, PointerSample>(), maxSimultaneous: 0 };
+    return { active: new Map(), maxSimultaneous: 0 };
 }
-
-export type PointerTrackerAction =
-    | { type: 'down'; sample: PointerSample }
-    | { type: 'move'; sample: PointerSample }
-    | { type: 'up'; pointerId: number }
-    | { type: 'cancel'; pointerId: number }
-    | { type: 'clear' };
 
 export function pointerTrackerReducer(
     state: PointerTrackerState,
-    action: PointerTrackerAction,
+    action: PointerAction
 ): PointerTrackerState {
     switch (action.type) {
         case 'down': {
             const active = new Map(state.active);
             active.set(action.sample.pointerId, action.sample);
-            const maxSimultaneous =
-                active.size > state.maxSimultaneous ? active.size : state.maxSimultaneous;
-            return { active, maxSimultaneous };
+            return {
+                active,
+                maxSimultaneous: Math.max(state.maxSimultaneous, active.size),
+            };
         }
         case 'move': {
             if (!state.active.has(action.sample.pointerId)) return state;
@@ -228,12 +187,133 @@ export function pointerTrackerReducer(
             active.delete(action.pointerId);
             return { active, maxSimultaneous: state.maxSimultaneous };
         }
-        case 'clear': {
-            return { active: new Map<number, PointerSample>(), maxSimultaneous: state.maxSimultaneous };
+        case 'clear':
+            return { active: new Map(), maxSimultaneous: state.maxSimultaneous };
+        default:
+            return state;
+    }
+}
+
+export function isTouchSupported(maxTouchPoints: number): boolean {
+    return maxTouchPoints > 0;
+}
+
+export interface TouchSample extends NormalizedPoint {
+    readonly pointerId: number;
+    readonly pointerType: string;
+    readonly pressure: number;
+    readonly tiltX: number;
+    readonly tiltY: number;
+    readonly twist: number;
+    readonly width: number;
+    readonly height: number;
+}
+
+export interface CoverageSummary {
+    readonly covered: number;
+    readonly total: number;
+    readonly ratio: number;
+    readonly deadZones: number;
+}
+
+export function coverageSummary(grid: CoverageGrid): CoverageSummary {
+    const total = grid.rows * grid.cols;
+    const covered = coveredCount(grid);
+    return {
+        covered,
+        total,
+        ratio: total === 0 ? 0 : covered / total,
+        deadZones: total - covered,
+    };
+}
+
+export interface PrecisionResult {
+    readonly averageOffset: number;
+    readonly taps: number;
+}
+
+/** Mean distance in px from each target centre to the nearest tap. */
+export function precisionOffset(
+    targets: readonly NormalizedPoint[],
+    taps: readonly NormalizedPoint[],
+    tolerance = 24
+): PrecisionResult {
+    if (targets.length === 0 || taps.length === 0) {
+        return { averageOffset: Number.NaN, taps: 0 };
+    }
+    let total = 0;
+    let counted = 0;
+    for (const target of targets) {
+        let best = Number.POSITIVE_INFINITY;
+        for (const tap of taps) {
+            const distance = Math.hypot(tap.x - target.x, tap.y - target.y);
+            if (distance < best) best = distance;
         }
-        default: {
-            const exhaustive: never = action;
-            throw new Error(`Unhandled pointer action: ${String(exhaustive)}`);
+        if (best <= tolerance) {
+            total += best;
+            counted += 1;
         }
     }
+    if (counted === 0) return { averageOffset: Number.NaN, taps: 0 };
+    return { averageOffset: total / counted, taps: counted };
+}
+
+/** 3x3 target centres as fractions of the surface. */
+export function precisionTargets(): NormalizedPoint[] {
+    const points: NormalizedPoint[] = [];
+    for (let row = 0; row < 3; row += 1) {
+        for (let column = 0; column < 3; column += 1) {
+            points.push({ x: (column + 1) / 4, y: (row + 1) / 4 });
+        }
+    }
+    return points;
+}
+
+export function hasPen(seen: readonly string[]): boolean {
+    return seen.includes('pen');
+}
+
+export interface VerdictInput {
+    readonly coverage: number;
+    readonly deadZones: number;
+    readonly maxTouches: number;
+}
+
+export interface Verdict {
+    readonly verdict: 'pass' | 'fail';
+    readonly reasonKey: string;
+    readonly params: Record<string, string | number>;
+}
+
+/** Suggest a verdict only once enough evidence exists. Never auto-concludes. */
+export function evaluateVerdict(input: VerdictInput): Verdict | null {
+    if (input.coverage >= 1 && input.deadZones === 0 && input.maxTouches >= 2) {
+        return {
+            verdict: 'pass',
+            reasonKey: 'tests.touch.verdict.pass',
+            params: {},
+        };
+    }
+    if (input.coverage >= 1 && input.deadZones > 0) {
+        return {
+            verdict: 'fail',
+            reasonKey: 'tests.touch.verdict.deadZones',
+            params: { count: input.deadZones },
+        };
+    }
+    return null;
+}
+
+/** Pointer-ring colour for a pointerId, cycling the data-series tokens. */
+export function pointerColour(pointerId: number): string {
+    const palette = [
+        'var(--color-accent)',
+        'var(--color-data-2)',
+        'var(--color-data-3)',
+        'var(--color-success)',
+        'var(--color-warning)',
+        'var(--color-data-4)',
+    ];
+    const index = Math.abs(Math.trunc(pointerId)) % palette.length;
+    return palette[index] ?? palette[0]!;
 }
