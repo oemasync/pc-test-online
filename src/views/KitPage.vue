@@ -394,13 +394,23 @@ const themeOptions = computed(() => [
 
 function applyTheme(v: 'dark' | 'light'): void {
   document.documentElement.dataset.theme = v
+  try {
+    localStorage.setItem('pc-test-online:theme', v)
+  } catch {
+    // ignore
+  }
 }
 
 watch(theme, applyTheme)
 
 onMounted(() => {
-  const current = document.documentElement.dataset.theme
-  const initial: 'dark' | 'light' = current === 'light' ? 'light' : 'dark'
+  let initial: 'dark' | 'light' = 'dark'
+  try {
+    const saved = localStorage.getItem('pc-test-online:theme')
+    if (saved === 'dark' || saved === 'light') initial = saved
+  } catch {
+    // ignore
+  }
   theme.value = initial
   applyTheme(initial)
   startSignal()
