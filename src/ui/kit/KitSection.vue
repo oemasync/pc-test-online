@@ -55,55 +55,20 @@ const headingTag = computed(() => (props.level === 3 ? 'h3' : 'h2'))
 </script>
 
 <style scoped>
-.kit-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-5);
-}
-.kit-section__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  flex-wrap: wrap;
-}
-.kit-section__title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  min-width: 0;
-}
+.kit-section { display: flex; flex-direction: column; gap: var(--sp-4); }
+.kit-section__header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+.kit-section__title-wrap { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
 .kit-section__eyebrow {
-  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
   color: var(--color-accent-text);
-  font-weight: var(--fw-medium);
-  margin: 0;
 }
-.kit-section__title {
-  font-family: var(--font-display);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--ls-tight);
-  line-height: var(--lh-tight);
-  margin: 0;
-}
-.kit-section__title:where(h2) {
-  font-size: var(--fs-3xl);
-}
-.kit-section__title:where(h3) {
-  font-size: var(--fs-xl);
-}
-.kit-section__description {
-  font-size: var(--fs-sm);
-  color: var(--color-text-3);
-  margin: 0;
-  max-width: 60ch;
-}
-.kit-section__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
+.kit-section__title { font-size: var(--fs-xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
+.kit-section__description { font-size: var(--fs-sm); color: var(--color-text-3); max-width: 70ch; }
+.kit-section__actions { display: flex; gap: var(--sp-2); align-items: center; }
+.kit-section__body { min-width: 0; }
 </style>
 

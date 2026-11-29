@@ -84,7 +84,7 @@ const fillColor = computed(() => toneColor[props.tone])
   transform-origin: 50% 50%;
 }
 .kit-ring__track {
-  stroke: var(--color-surface-3);
+  stroke: var(--color-surface-4);
 }
 .kit-ring__fill {
   transition: stroke-dashoffset var(--dur-2) var(--ease-out);

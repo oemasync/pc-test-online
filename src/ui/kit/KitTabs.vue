@@ -90,36 +90,40 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
 .kit-tabs__list {
   display: flex;
   gap: var(--sp-1);
-  border-bottom: 1px solid var(--color-border);
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .kit-tabs__tab {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1-5);
-  padding: var(--sp-2) var(--sp-3);
-  border: none;
+  height: 28px;
+  min-height: 0;
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   font: inherit;
+  font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
+  white-space: nowrap;
   cursor: pointer;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
-.kit-tabs__tab--active {
-  color: var(--color-accent-text);
+.kit-tabs__tab:hover:not(:disabled) { color: var(--color-text); background: var(--color-surface-3); }
+.kit-tabs__tab--active,
+.kit-tabs__tab--active:hover:not(:disabled) {
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-1);
 }
-.kit-tabs__underline {
-  position: absolute;
-  left: var(--sp-3);
-  right: var(--sp-3);
-  bottom: -1px;
-  height: 2px;
-  background: var(--color-accent-text);
-  border-radius: var(--radius-pill);
-}
-.kit-tabs__panel {
-  padding-top: var(--sp-4);
-}
+.kit-tabs__underline { display: none; }
+.kit-tabs__panel { padding-top: var(--sp-4); }
 </style>
 

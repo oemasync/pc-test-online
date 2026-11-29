@@ -54,65 +54,45 @@ const displayValue = computed(() => (props.value === null ? '—' : props.value)
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
+  min-width: 0;
 }
-.kit-metric--center {
-  align-items: center;
-  text-align: center;
-}
+.kit-metric--center { align-items: center; text-align: center; }
 .kit-metric__label {
   font-size: var(--fs-xs);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--color-text-3);
   font-weight: var(--fw-medium);
+  color: var(--color-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .kit-metric__value {
   display: flex;
   align-items: baseline;
-  gap: var(--sp-1-5);
-}
-.kit-metric--center .kit-metric__value {
-  justify-content: center;
+  gap: var(--sp-1);
+  min-width: 0;
 }
 .kit-metric__number {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-tight);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
   color: var(--color-text);
-}
-.kit-metric--sm .kit-metric__number {
-  font-size: var(--fs-lg);
-}
-.kit-metric--md .kit-metric__number {
-  font-size: var(--fs-2xl);
-}
-.kit-metric--lg .kit-metric__number {
-  font-size: var(--fs-3xl);
-}
-.kit-metric--xl .kit-metric__number {
-  font-size: var(--fs-4xl);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 .kit-metric__unit {
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--color-text-3);
-}
-.kit-metric--tone-accent .kit-metric__number {
-  color: var(--color-accent-text);
-}
-.kit-metric--tone-success .kit-metric__number {
-  color: var(--color-success);
-}
-.kit-metric--tone-warning .kit-metric__number {
-  color: var(--color-warning);
-}
-.kit-metric--tone-danger .kit-metric__number {
-  color: var(--color-danger);
-}
-.kit-metric__hint {
   font-size: var(--fs-xs);
   color: var(--color-text-3);
 }
+.kit-metric__hint { font-size: var(--fs-xs); color: var(--color-text-3); }
+.kit-metric--sm .kit-metric__number { font-size: var(--fs-md); }
+.kit-metric--md .kit-metric__number { font-size: var(--fs-xl); }
+.kit-metric--lg .kit-metric__number { font-size: var(--fs-stat); }
+.kit-metric--xl .kit-metric__number { font-size: var(--fs-4xl); letter-spacing: -0.04em; }
+.kit-metric--tone-accent .kit-metric__number { color: var(--color-accent-text); }
+.kit-metric--tone-success .kit-metric__number { color: var(--color-success); }
+.kit-metric--tone-warning .kit-metric__number { color: var(--color-warning); }
+.kit-metric--tone-danger .kit-metric__number { color: var(--color-danger); }
 </style>
 

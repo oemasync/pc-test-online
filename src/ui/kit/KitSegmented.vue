@@ -106,63 +106,43 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   display: inline-flex;
   width: fit-content;
   max-width: 100%;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
-  padding: 2px;
+  padding: 3px;
   gap: 2px;
-  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  overflow-x: auto;
 }
-.kit-segmented--block {
-  display: flex;
-  width: 100%;
-}
-.kit-segmented--sm {
-  height: 32px;
-}
-.kit-segmented--md {
-  height: 40px;
-}
-.kit-segmented__pill {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  transition: transform var(--dur-2) var(--ease-out);
-  pointer-events: none;
-  /* width set inline; transform moves by pill widths */
-}
+.kit-segmented--block { display: flex; width: 100%; }
+.kit-segmented--block .kit-segmented__option { flex: 1 1 0; }
+.kit-segmented--sm .kit-segmented__option { height: 24px; font-size: var(--fs-xs); padding: 0 var(--sp-2-5); }
+.kit-segmented--md .kit-segmented__option { height: 28px; font-size: var(--fs-sm); padding: 0 var(--sp-3); }
+.kit-segmented__pill { display: none; }
 .kit-segmented__option {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: var(--sp-1-5);
-  border: none;
+  min-height: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
-  border-radius: var(--radius-pill);
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   font: inherit;
   font-weight: var(--fw-medium);
+  white-space: nowrap;
   cursor: pointer;
-  padding: 0 var(--sp-3);
-  transition: color var(--dur-1) var(--ease-out);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
-.kit-segmented__option--active {
-  color: var(--color-accent-text);
+.kit-segmented__option:hover:not(:disabled) { color: var(--color-text); background: var(--color-surface-3); }
+.kit-segmented__option--active,
+.kit-segmented__option--active:hover:not(:disabled) {
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-1);
 }
-.kit-segmented__option:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-@media (prefers-reduced-motion: reduce) {
-  .kit-segmented__pill {
-    transition: none;
-  }
-}
+.kit-segmented__option:disabled { opacity: 0.45; cursor: not-allowed; }
 </style>
 

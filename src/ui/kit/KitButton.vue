@@ -93,131 +93,84 @@ defineExpose({ onClick })
 
 <style scoped>
 .kit-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
   font: inherit;
   font-weight: var(--fw-medium);
+  letter-spacing: -0.005em;
   line-height: 1;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
   text-decoration: none;
-  transition: background var(--dur-1) var(--ease-out),
-    border-color var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out),
-    box-shadow var(--dur-1) var(--ease-out),
-    transform var(--dur-1) var(--ease-out);
   white-space: nowrap;
+  user-select: none;
+  min-height: 0;
+  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-.kit-button--sm {
-  height: 32px;
-  padding: 0 var(--sp-3);
-  font-size: var(--fs-sm);
-}
-.kit-button--md {
-  height: 40px;
-  padding: 0 var(--sp-4);
-  font-size: var(--fs-md);
-}
-.kit-button--lg {
-  height: 48px;
-  padding: 0 var(--sp-5);
-  font-size: var(--fs-lg);
-}
-.kit-button--block {
-  width: 100%;
-}
-.kit-button--icon-only {
-  width: 32px;
-  padding: 0;
-}
-.kit-button--sm.kit-button--icon-only {
-  width: 32px;
-}
-.kit-button--md.kit-button--icon-only {
-  width: 40px;
-}
-.kit-button--lg.kit-button--icon-only {
-  width: 48px;
-}
+.kit-button:hover { text-decoration: none; }
+.kit-button--sm { height: var(--control-h-sm); padding: 0 var(--sp-2-5); font-size: var(--fs-xs); gap: var(--sp-1-5); }
+.kit-button--md { height: var(--control-h-md); padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+.kit-button--lg { height: var(--control-h-lg); padding: 0 var(--sp-5); font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.kit-button--block { width: 100%; }
+.kit-button--icon-only { padding: 0; }
+.kit-button--sm.kit-button--icon-only { width: var(--control-h-sm); }
+.kit-button--md.kit-button--icon-only { width: var(--control-h-md); }
+.kit-button--lg.kit-button--icon-only { width: var(--control-h-lg); }
 
 .kit-button--primary {
   background: var(--color-accent);
   color: var(--color-on-accent);
-  box-shadow: var(--glow-accent);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .kit-button--primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  box-shadow: var(--glow-accent);
 }
-.kit-button--primary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .kit-button--secondary {
-  background: var(--color-surface-2);
+  background: var(--color-surface-1);
   color: var(--color-text);
   border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-1);
 }
 .kit-button--secondary:hover:not(:disabled) {
-  border-color: var(--color-accent-text);
   background: var(--color-surface-3);
 }
-.kit-button--secondary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .kit-button--ghost {
   background: transparent;
   color: var(--color-text-2);
 }
 .kit-button--ghost:hover:not(:disabled) {
-  background: var(--color-surface-2);
+  background: var(--color-surface-3);
   color: var(--color-text);
 }
-.kit-button--ghost:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .kit-button--danger {
   background: var(--color-danger-soft);
   color: var(--color-danger);
+  border-color: var(--color-danger-line);
 }
 .kit-button--danger:hover:not(:disabled) {
   background: var(--color-danger);
+  border-color: var(--color-danger);
   color: var(--color-on-danger);
 }
-.kit-button--danger:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.kit-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.kit-button__spinner {
-  display: inline-flex;
-  animation: kit-spin 0.8s linear infinite;
-}
+.kit-button:active:not(:disabled) { transform: translateY(1px); }
+.kit-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.kit-button__leading,
+.kit-button__trailing,
+.kit-button__spinner { display: inline-flex; flex-shrink: 0; }
+.kit-button__spinner { animation: kit-spin 0.8s linear infinite; }
+.kit-button__label:empty { display: none; }
+@keyframes kit-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .kit-button__spinner {
-    animation: none;
-  }
-  .kit-button--primary:active:not(:disabled),
-  .kit-button--secondary:active:not(:disabled),
-  .kit-button--ghost:active:not(:disabled),
-  .kit-button--danger:active:not(:disabled) {
-    transform: none;
-  }
-}
-@keyframes kit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.kit-button__label:empty {
-  display: none;
+  .kit-button__spinner { animation: none; }
+  .kit-button:active:not(:disabled) { transform: none; }
 }
 </style>
 

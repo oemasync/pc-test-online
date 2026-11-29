@@ -38,54 +38,31 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1-5);
-  border-radius: var(--radius-pill);
-  font-weight: var(--fw-medium);
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
   line-height: 1;
   white-space: nowrap;
 }
-.kit-badge--sm {
-  font-size: var(--fs-xs);
-  padding: var(--sp-0-5) var(--sp-2);
-}
-.kit-badge--md {
-  font-size: var(--fs-sm);
-  padding: var(--sp-1) var(--sp-3);
-}
-.kit-badge--uppercase {
-  font-size: var(--fs-xs);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-}
+.kit-badge--sm { height: 20px; padding: 0 var(--sp-1-5); }
+.kit-badge--md { height: 22px; }
+.kit-badge--uppercase { text-transform: uppercase; letter-spacing: var(--ls-wide); font-size: 0.65rem; }
+.kit-badge--accent { color: var(--color-accent-text); background: var(--color-accent-soft); border-color: var(--color-accent-line); }
+.kit-badge--success { color: var(--color-success); background: var(--color-success-soft); border-color: var(--color-success-line); }
+.kit-badge--warning { color: var(--color-warning); background: var(--color-warning-soft); border-color: var(--color-warning-line); }
+.kit-badge--danger { color: var(--color-danger); background: var(--color-danger-soft); border-color: var(--color-danger-line); }
+.kit-badge--info { color: var(--color-info); background: var(--color-info-soft); border-color: var(--color-info-line); }
 .kit-badge__dot {
   width: 6px;
   height: 6px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: currentColor;
-}
-
-.kit-badge--neutral {
-  background: var(--color-surface-3);
-  color: var(--color-text-2);
-}
-.kit-badge--accent {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-.kit-badge--success {
-  background: var(--color-success-soft);
-  color: var(--color-success);
-}
-.kit-badge--warning {
-  background: var(--color-warning-soft);
-  color: var(--color-warning);
-}
-.kit-badge--danger {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-.kit-badge--info {
-  background: var(--color-info-soft);
-  color: var(--color-info);
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
 }
 </style>
 

@@ -12,15 +12,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  padding: var(--sp-0-5) var(--sp-1-5);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--color-text);
-  background: var(--color-surface-2);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--sp-1-5);
   border: 1px solid var(--color-border-strong);
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
   line-height: 1;
 }
 </style>

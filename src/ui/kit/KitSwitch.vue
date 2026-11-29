@@ -44,58 +44,47 @@ function toggle(): void {
 <style scoped>
 .kit-switch {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--sp-3);
   cursor: pointer;
 }
 .kit-switch__track {
   position: relative;
-  width: 40px;
-  height: 24px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-3);
-  padding: 0;
-  transition: background var(--dur-2) var(--ease-out);
   flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  min-height: 0;
+  margin-top: 1px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-4);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
-.kit-switch__track[aria-checked='true'] {
+.kit-switch__track:hover:not(:disabled) { background: var(--color-surface-4); border-color: var(--color-text-4); }
+.kit-switch__track[aria-checked='true'],
+.kit-switch__track[aria-checked='true']:hover:not(:disabled) {
   background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 .kit-switch__knob {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-1);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-text-2);
   box-shadow: var(--shadow-1);
-  transition: transform var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-spring), background var(--dur-2) var(--ease-out);
 }
 .kit-switch__track[aria-checked='true'] .kit-switch__knob {
   transform: translateX(16px);
   background: var(--color-on-accent);
 }
-.kit-switch__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-0-5);
-}
-.kit-switch__label {
-  font-size: var(--fs-md);
-  color: var(--color-text);
-  font-weight: var(--fw-medium);
-}
-.kit-switch__description {
-  font-size: var(--fs-sm);
-  color: var(--color-text-3);
-}
-@media (prefers-reduced-motion: reduce) {
-  .kit-switch__track,
-  .kit-switch__knob {
-    transition: none;
-  }
-}
+.kit-switch__text { display: flex; flex-direction: column; gap: 2px; }
+.kit-switch__label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--color-text); }
+.kit-switch__description { font-size: var(--fs-xs); color: var(--color-text-3); }
 </style>
 

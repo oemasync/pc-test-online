@@ -131,7 +131,7 @@ const formatted = computed(() => props.value.toFixed(props.decimals))
   transform-origin: 50% 50%;
 }
 .kit-gauge__track {
-  stroke: var(--color-surface-3);
+  stroke: var(--color-surface-4);
 }
 .kit-gauge__fill {
   transition: stroke-dashoffset var(--dur-3) var(--ease-out);

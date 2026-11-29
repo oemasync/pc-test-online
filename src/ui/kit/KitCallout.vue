@@ -66,81 +66,29 @@ const resolvedIcon = computed(() => props.icon ?? iconMap[props.tone])
 
 <style scoped>
 .kit-callout {
+  position: relative;
   display: flex;
   gap: var(--sp-3);
-  padding: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-info-soft);
-  position: relative;
-  overflow: hidden;
-}
-.kit-callout__bar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-}
-.kit-callout__icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.kit-callout__content {
-  flex: 1;
-  min-width: 0;
-}
-.kit-callout__title {
-  margin: 0 0 var(--sp-1) 0;
-  font-weight: var(--fw-semibold);
-  font-size: var(--fs-md);
-}
-.kit-callout__body {
-  font-size: var(--fs-sm);
-  color: var(--color-text-2);
-}
-.kit-callout__actions {
-  margin-top: var(--sp-3);
-  display: flex;
-  gap: var(--sp-2);
-}
-
-.kit-callout--info {
-  background: var(--color-info-soft);
-}
-.kit-callout--info .kit-callout__bar,
-.kit-callout--info .kit-callout__icon {
-  color: var(--color-info);
-}
-.kit-callout--success {
-  background: var(--color-success-soft);
-}
-.kit-callout--success .kit-callout__bar,
-.kit-callout--success .kit-callout__icon {
-  color: var(--color-success);
-}
-.kit-callout--warning {
-  background: var(--color-warning-soft);
-}
-.kit-callout--warning .kit-callout__bar,
-.kit-callout--warning .kit-callout__icon {
-  color: var(--color-warning);
-}
-.kit-callout--danger {
-  background: var(--color-danger-soft);
-}
-.kit-callout--danger .kit-callout__bar,
-.kit-callout--danger .kit-callout__icon {
-  color: var(--color-danger);
-}
-.kit-callout--neutral {
   background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--fs-sm);
 }
-.kit-callout--neutral .kit-callout__bar,
-.kit-callout--neutral .kit-callout__icon {
-  color: var(--color-text-3);
-}
-.kit-callout__bar {
-  background: currentColor;
-}
+.kit-callout__bar { display: none; }
+.kit-callout__icon { display: inline-flex; flex-shrink: 0; padding-top: 1px; color: var(--color-text-3); }
+.kit-callout__content { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; flex: 1; }
+.kit-callout__title { font-weight: var(--fw-semibold); color: var(--color-text); }
+.kit-callout__body { line-height: var(--lh-normal); }
+.kit-callout__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.kit-callout--info { background: var(--color-info-soft); border-color: var(--color-info-line); }
+.kit-callout--info .kit-callout__icon { color: var(--color-info); }
+.kit-callout--success { background: var(--color-success-soft); border-color: var(--color-success-line); }
+.kit-callout--success .kit-callout__icon { color: var(--color-success); }
+.kit-callout--warning { background: var(--color-warning-soft); border-color: var(--color-warning-line); }
+.kit-callout--warning .kit-callout__icon { color: var(--color-warning); }
+.kit-callout--danger { background: var(--color-danger-soft); border-color: var(--color-danger-line); }
+.kit-callout--danger .kit-callout__icon { color: var(--color-danger); }
 </style>
 

@@ -127,7 +127,7 @@ const formattedValue = computed(() => {
   position: relative;
   width: 100%;
   border-radius: var(--radius-pill);
-  background: var(--color-surface-3);
+  background: var(--color-surface-4);
   overflow: hidden;
 }
 .kit-meter--sm .kit-meter__track {
@@ -150,7 +150,7 @@ const formattedValue = computed(() => {
   flex: 1 1 0;
   height: 100%;
   border-radius: 2px;
-  background: var(--color-surface-3);
+  background: var(--color-surface-4);
   transition: background var(--dur-1) var(--ease-out);
 }
 .kit-meter__track:has(.kit-meter__cell) {

@@ -72,36 +72,26 @@ function onChange(e: Event): void {
 </script>
 
 <style scoped>
-.kit-select {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1-5);
-}
-.kit-select__label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  color: var(--color-text);
-}
-.kit-select__wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
+.kit-select { display: flex; flex-direction: column; gap: var(--sp-1-5); min-width: 0; }
+.kit-select__label { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--color-text-3); }
+.kit-select__wrap { position: relative; display: flex; align-items: center; }
 .kit-select__field {
   appearance: none;
   width: 100%;
-  padding-right: var(--sp-8);
+  height: var(--control-h-md);
+  min-height: 0;
+  padding: 0 var(--sp-8) 0 var(--sp-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
   cursor: pointer;
+  box-shadow: var(--shadow-1);
 }
-.kit-select__chevron {
-  position: absolute;
-  right: var(--sp-3);
-  pointer-events: none;
-  color: var(--color-text-3);
-}
-.kit-select__hint {
-  font-size: var(--fs-xs);
-  color: var(--color-text-3);
-}
+.kit-select__field:hover:not(:disabled) { background: var(--color-surface-3); }
+.kit-select__chevron { position: absolute; right: var(--sp-2-5); pointer-events: none; color: var(--color-text-3); }
+.kit-select__hint { font-size: var(--fs-xs); color: var(--color-text-3); }
 </style>
 
