@@ -75,5 +75,6 @@
   },
   "yes": "Yes",
   "no": "No",
-  "unsupported": "Unsupported"
+  "unsupported": "Unsupported",
+  "vibrationUnavailable": "Rumble isn't available for this controller in this browser."
 }

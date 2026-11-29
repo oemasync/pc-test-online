@@ -75,5 +75,6 @@
   },
   "yes": "Sí",
   "no": "No",
-  "unsupported": "No compatible"
+  "unsupported": "No compatible",
+  "vibrationUnavailable": "Este controlador no ofrece vibración en este navegador."
 }

@@ -50,6 +50,71 @@ export const CIRCULARITY_SECTORS = 36;
 /** Deadzone presets offered by the segmented control, as fractions. */
 export const DEADZONE_PRESETS = [0, 0.05, 0.1, 0.15] as const;
 
+/** Where a standard-mapping face button sits on the drawn controller. */
+export type FacePosition = 'top' | 'right' | 'bottom' | 'left';
+
+export interface FaceButton {
+    /** Gamepad button index. */
+    readonly index: number;
+    /** Letter printed on the cap. */
+    readonly label: string;
+    /** Position on the Xbox-style diamond. */
+    readonly position: FacePosition;
+}
+
+/**
+ * Standard mapping, Xbox-style diamond: 0 = A bottom, 1 = B right,
+ * 2 = X left, 3 = Y top. The drawn positions and the printed letters both
+ * come from this table so they can never disagree again.
+ */
+export const FACE_BUTTONS: readonly FaceButton[] = [
+    { index: 0, label: 'A', position: 'bottom' },
+    { index: 1, label: 'B', position: 'right' },
+    { index: 2, label: 'X', position: 'left' },
+    { index: 3, label: 'Y', position: 'top' },
+];
+
+/** The face button sitting at a position, if any. */
+export function faceButtonAt(position: FacePosition): FaceButton | undefined {
+    return FACE_BUTTONS.find(button => button.position === position);
+}
+
+/** The face button with a gamepad index, if it is one of the four. */
+export function faceButtonByIndex(index: number): FaceButton | undefined {
+    return FACE_BUTTONS.find(button => button.index === index);
+}
+
+/** Centre of a face-button position inside the 640x400 viewBox. */
+export interface FaceCentre {
+    readonly cx: number;
+    readonly cy: number;
+}
+
+export const FACE_CENTRES: Readonly<Record<FacePosition, FaceCentre>> = {
+    top: { cx: 512, cy: 108 },
+    right: { cx: 552, cy: 148 },
+    bottom: { cx: 512, cy: 188 },
+    left: { cx: 472, cy: 148 },
+};
+
+/**
+ * Xbox arrangement inside the 640x400 viewBox. Every group is a box the
+ * renderer can check clearance against, so nothing overlaps.
+ */
+export const CONTROLLER_LAYOUT = {
+    leftStick: { cx: 196, cy: 124, r: 44 },
+    dpad: { x: 152, y: 220, size: 116 },
+    rightStick: { cx: 404, cy: 268, r: 44 },
+    face: { cx: 512, cy: 148, r: 22 },
+    view: { x: 286, y: 126, w: 24, h: 16 },
+    menu: { x: 330, y: 126, w: 24, h: 16 },
+    guide: { cx: 320, cy: 168, r: 13 },
+    leftBumper: { x: 150, y: 40, w: 120, h: 18 },
+    rightBumper: { x: 370, y: 40, w: 120, h: 18 },
+    leftTrigger: { x: 60, y: 70, w: 16, h: 120 },
+    rightTrigger: { x: 564, y: 70, w: 16, h: 120 },
+} as const;
+
 export type DriftTone = 'neutral' | 'success' | 'warning' | 'danger';
 
 function clampUnit(value: number): number {

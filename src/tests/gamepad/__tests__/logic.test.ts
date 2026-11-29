@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+    CONTROLLER_LAYOUT,
     DEADZONE_PRESETS,
+    FACE_BUTTONS,
+    FACE_CENTRES,
     STANDARD_BUTTON_COUNT,
     applyDeadzone,
     buttonCoverage,
@@ -13,6 +16,8 @@ import {
     driftTone,
     estimatePollingHz,
     evaluateVerdict,
+    faceButtonAt,
+    faceButtonByIndex,
     rotationPolygon,
     sampledSectors,
     stickOffset,
@@ -304,5 +309,71 @@ describe('evaluateVerdict', () => {
 
     it('exposes the deadzone presets as ascending fractions', () => {
         expect(DEADZONE_PRESETS).toEqual([0, 0.05, 0.1, 0.15]);
+    });
+});
+
+describe('standard mapping face buttons', () => {
+    it('maps button indices to the Xbox diamond: 0 A bottom, 1 B right, 2 X left, 3 Y top', () => {
+        expect(FACE_BUTTONS.map(b => [b.index, b.label, b.position])).toEqual([
+            [0, 'A', 'bottom'],
+            [1, 'B', 'right'],
+            [2, 'X', 'left'],
+            [3, 'Y', 'top'],
+        ]);
+    });
+
+    it('looks a face button up by position and by index', () => {
+        expect(faceButtonAt('top')?.index).toBe(3);
+        expect(faceButtonAt('bottom')?.label).toBe('A');
+        expect(faceButtonByIndex(0)?.position).toBe('bottom');
+        expect(faceButtonByIndex(2)?.label).toBe('X');
+        expect(faceButtonByIndex(9)).toBeUndefined();
+    });
+
+    it('places each face button at its own centre with 40px between neighbours', () => {
+        const top = FACE_CENTRES.top;
+        const bottom = FACE_CENTRES.bottom;
+        const left = FACE_CENTRES.left;
+        const right = FACE_CENTRES.right;
+        expect(bottom.cy - top.cy).toBe(80);
+        expect(right.cx - left.cx).toBe(80);
+        // A is below the middle, Y above it.
+        expect(bottom.cy).toBeGreaterThan(FACE_CENTRES.right.cy);
+        expect(top.cy).toBeLessThan(FACE_CENTRES.left.cy);
+    });
+
+    it('keeps the left stick above the D-pad and the face buttons above the right stick', () => {
+        const { leftStick, dpad, rightStick, face } = CONTROLLER_LAYOUT;
+        // Left stick upper-left, D-pad lower-left: 12px clearance at least.
+        expect(leftStick.cy + leftStick.r + 12).toBeLessThanOrEqual(dpad.y);
+        expect(leftStick.cx).toBeLessThan(dpad.x + dpad.size / 2);
+        // Face buttons upper-right, right stick lower-right.
+        expect(face.cy + face.r + 12).toBeLessThanOrEqual(rightStick.cy - rightStick.r);
+        expect(face.cx).toBeGreaterThan(rightStick.cx);
+    });
+
+    it('keeps the sticks clear of the D-pad and of each other', () => {
+        const { leftStick, dpad, rightStick } = CONTROLLER_LAYOUT;
+        const dpadRight = dpad.x + dpad.size;
+        expect(leftStick.cx + leftStick.r + 12).toBeLessThanOrEqual(dpadRight);
+        expect(rightStick.cx - rightStick.r).toBeGreaterThanOrEqual(leftStick.cx + leftStick.r + 12);
+        // D-pad ends above the bottom of the shell.
+        expect(dpad.y + dpad.size).toBeLessThan(400);
+    });
+
+    it('centres View, Menu and Guide between the sticks', () => {
+        const { view, menu, guide, leftStick, rightStick } = CONTROLLER_LAYOUT;
+        expect(view.x).toBeGreaterThan(leftStick.cx);
+        expect(menu.x + menu.w).toBeLessThan(rightStick.cx);
+        expect(guide.cx).toBeGreaterThan(view.x);
+        expect(guide.cx).toBeLessThan(menu.x + menu.w);
+    });
+
+    it('puts the bumpers above the face buttons and the triggers at the outer edges', () => {
+        const { leftBumper, rightBumper, leftTrigger, rightTrigger, face } = CONTROLLER_LAYOUT;
+        expect(leftBumper.y + leftBumper.h).toBeLessThan(face.cy - face.r);
+        expect(rightBumper.y + rightBumper.h).toBeLessThan(face.cy - face.r);
+        expect(leftTrigger.x + leftTrigger.w).toBeLessThan(leftBumper.x);
+        expect(rightTrigger.x).toBeGreaterThan(rightBumper.x + rightBumper.w);
     });
 });

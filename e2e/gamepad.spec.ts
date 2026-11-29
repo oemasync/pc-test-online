@@ -160,7 +160,9 @@ test.describe('gamepad', () => {
         await page.goto('/test/gamepad')
 
         await page.locator('.kit-tabs__list').getByRole('tab', { name: /Vibration/ }).click()
-        await expect(page.locator('.kit-callout')).toContainText(/rumble/i)
+        // No actuator: the callout says so once in plain words, and no rumble
+        // buttons are offered anywhere.
+        await expect(page.locator('.gp__aside .kit-callout')).toContainText(/isn't available/i)
         await expect(page.locator('.vp__buttons')).toHaveCount(0)
     })
 

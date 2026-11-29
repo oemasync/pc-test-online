@@ -65,20 +65,32 @@
     </template>
 
     <template #controls>
-      <PadPicker
-        v-if="pads.length > 0"
-        :pads="pads"
-        :selected-index="selectedIndex"
-        @update:selected-index="selectPad"
-      />
-      <KitSegmented
-        v-if="pads.length > 0"
-        :model-value="deadzoneKey"
-        :options="deadzoneOptions"
-        size="sm"
-        :label="t('tests.gamepad.deadzone')"
-        @update:model-value="setDeadzone"
-      />
+      <div class="gp__controls">
+        <div
+          v-if="pads.length > 0"
+          class="gp__control"
+        >
+          <span class="gp__control-label">{{ t('tests.gamepad.padPicker') }}</span>
+          <PadPicker
+            :pads="pads"
+            :selected-index="selectedIndex"
+            @update:selected-index="selectPad"
+          />
+        </div>
+        <div
+          v-if="pads.length > 0"
+          class="gp__control"
+        >
+          <span class="gp__control-label">{{ t('tests.gamepad.deadzone') }}</span>
+          <KitSegmented
+            :model-value="deadzoneKey"
+            :options="deadzoneOptions"
+            size="sm"
+            :label="t('tests.gamepad.deadzone')"
+            @update:model-value="setDeadzone"
+          />
+        </div>
+      </div>
     </template>
 
     <template #aside>
@@ -95,31 +107,32 @@
               {{ mapping === 'standard' ? t('tests.gamepad.standardMapping') : t('tests.gamepad.genericMapping') }}
             </KitBadge>
             <KitBadge
-              v-if="selectedPad"
-              tone="neutral"
-              class="gp__pad-id"
-              :title="selectedPad.id"
-            >
-              {{ selectedPad.id }}
-            </KitBadge>
-            <KitBadge
               v-if="pads.length > 0"
               tone="neutral"
             >
               {{ pollingText }} {{ t('tests.gamepad.rateUnit') }}
             </KitBadge>
           </div>
+          <!-- The pad id is a long vendor/product string. It is a wrapping mono
+               line, not a chip, so it never overflows or truncates. -->
+          <p
+            v-if="selectedPad"
+            class="gp__pad-id"
+          >
+            {{ selectedPad.id }}
+          </p>
           <p class="gp__aside-note">
             {{ t('tests.gamepad.restHint') }}
           </p>
         </KitSection>
 
+        <!-- No rumble actuator: say so once, in plain words. -->
         <KitCallout
-          v-if="vibrationSupported && !vibrationTested"
-          tone="info"
+          v-if="!vibrationSupported"
+          tone="neutral"
           :title="t('tests.gamepad.vibration')"
         >
-          {{ t('tests.gamepad.vibration') }}
+          {{ t('tests.gamepad.vibrationUnavailable') }}
         </KitCallout>
       </div>
     </template>
@@ -803,6 +816,24 @@ watch(
 .gp__vibration {
     width: 100%;
 }
+.gp__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+.gp__control {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+}
+.gp__control-label {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    color: var(--color-text-3);
+}
 .gp__aside {
     min-width: 0;
     display: flex;
@@ -816,14 +847,19 @@ watch(
     margin-bottom: var(--sp-3);
     min-width: 0;
 }
-/* The pad id is long and must never push the page sideways. It wraps rather
-   than truncating, so the vendor and product ids stay readable. */
 .gp__badges :deep(.kit-badge) {
     max-width: 100%;
 }
-.gp__badges :deep(.gp__pad-id) {
-    white-space: normal;
+/* The pad id is a long vendor/product string: a wrapping mono line at the
+   smallest text size, never a chip that overflows. */
+.gp__pad-id {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-normal);
+    color: var(--color-text-2);
+    margin: 0 0 var(--sp-3);
     overflow-wrap: anywhere;
+    min-width: 0;
 }
 .gp__aside-note {
     font-size: var(--fs-xs);

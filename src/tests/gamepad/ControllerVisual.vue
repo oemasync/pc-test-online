@@ -10,25 +10,25 @@
       <!-- shell -->
       <path
         class="cv__shell"
-        d="M170 62 C120 62 96 92 88 140 L66 262 C60 300 84 322 112 318 C136 314 150 296 162 272 L186 224 L454 224 L478 272 C490 296 504 314 528 318 C556 322 580 300 574 262 L552 140 C544 92 520 62 470 62 Z"
+        d="M320 56 C206 56 150 56 122 92 C100 120 92 168 84 224 L70 300 C66 330 88 348 114 342 C140 336 154 314 166 288 L192 236 L448 236 L474 288 C486 314 500 336 526 342 C552 348 574 330 570 300 L556 224 C548 168 540 120 518 92 C490 56 434 56 320 56 Z"
       />
       <!-- grips shading -->
       <path
         class="cv__grip"
-        d="M112 318 C136 314 150 296 162 272 L186 224 L214 224 L196 286 C186 312 168 330 140 332 C126 332 116 326 112 318 Z"
+        d="M114 342 C140 336 154 314 166 288 L192 236 L222 236 L204 296 C194 322 176 340 148 342 C134 342 120 344 114 342 Z"
       />
       <path
         class="cv__grip"
-        d="M528 318 C504 314 490 296 478 272 L454 224 L426 224 L444 286 C454 312 472 330 500 332 C514 332 524 326 528 318 Z"
+        d="M526 342 C500 336 486 314 474 288 L448 236 L418 236 L436 296 C446 322 464 340 492 342 C506 342 520 344 526 342 Z"
       />
 
-      <!-- D-pad (buttons 12..15 up/down/left/right) -->
+      <!-- D-pad (buttons 12..15 up/down/left/right), lower-left -->
       <g class="cv__dpad">
         <rect
           class="cv__tile"
           :class="tileClass(12)"
-          x="118"
-          y="96"
+          :x="padX"
+          :y="padY"
           width="40"
           height="40"
           rx="8"
@@ -36,8 +36,8 @@
         <rect
           class="cv__tile"
           :class="tileClass(13)"
-          x="118"
-          y="176"
+          :x="padX"
+          :y="padY + 80"
           width="40"
           height="40"
           rx="8"
@@ -45,8 +45,8 @@
         <rect
           class="cv__tile"
           :class="tileClass(14)"
-          x="78"
-          y="136"
+          :x="padX - 40"
+          :y="padY + 40"
           width="40"
           height="40"
           rx="8"
@@ -54,157 +54,126 @@
         <rect
           class="cv__tile"
           :class="tileClass(15)"
-          x="158"
-          y="136"
+          :x="padX + 40"
+          :y="padY + 40"
           width="40"
           height="40"
           rx="8"
         />
         <path
           class="cv__glyph"
-          d="M138 108 L148 108 L143 103 Z"
+          :d="`M${padX + 20} ${padY + 12} l10 0 l-5 -5 Z`"
         />
         <path
           class="cv__glyph"
-          d="M138 204 L148 204 L143 209 Z"
+          :d="`M${padX + 20} ${padY + 108} l10 0 l-5 5 Z`"
         />
         <path
           class="cv__glyph"
-          d="M90 156 L90 146 L85 151 Z"
+          :d="`M${padX + 12} ${padY + 60} l0 -10 l-5 5 Z`"
         />
         <path
           class="cv__glyph"
-          d="M186 156 L186 146 L191 151 Z"
+          :d="`M${padX + 108} ${padY + 60} l0 -10 l5 5 Z`"
         />
       </g>
 
-      <!-- face buttons 0..3 -->
+      <!-- face buttons 0..3: index, letter and position all come from FACE_BUTTONS -->
       <g class="cv__face">
-        <circle
-          class="cv__tile cv__tile--round"
-          :class="tileClass(3)"
-          cx="512"
-          cy="112"
-          r="22"
-        />
-        <circle
-          class="cv__tile cv__tile--round"
-          :class="tileClass(0)"
-          cx="472"
-          cy="152"
-          r="22"
-        />
-        <circle
-          class="cv__tile cv__tile--round"
-          :class="tileClass(1)"
-          cx="552"
-          cy="152"
-          r="22"
-        />
-        <circle
-          class="cv__tile cv__tile--round"
-          :class="tileClass(2)"
-          cx="512"
-          cy="192"
-          r="22"
-        />
-        <text
-          class="cv__glyph cv__glyph--text"
-          x="512"
-          y="118"
-        >Y</text>
-        <text
-          class="cv__glyph cv__glyph--text"
-          x="472"
-          y="158"
-        >A</text>
-        <text
-          class="cv__glyph cv__glyph--text"
-          x="552"
-          y="158"
-        >B</text>
-        <text
-          class="cv__glyph cv__glyph--text"
-          x="512"
-          y="198"
-        >X</text>
+        <g
+          v-for="button in faceButtons"
+          :key="button.index"
+        >
+          <circle
+            class="cv__tile cv__tile--round"
+            :class="tileClass(button.index)"
+            :cx="faceCentre(button.position).cx"
+            :cy="faceCentre(button.position).cy"
+            r="22"
+          />
+          <text
+            class="cv__glyph cv__glyph--text"
+            :x="faceCentre(button.position).cx"
+            :y="faceCentre(button.position).cy + 6"
+          >{{ button.label }}</text>
+        </g>
       </g>
 
-      <!-- bumpers 4/5 and triggers 6/7 -->
+      <!-- bumpers 4/5 above, analog triggers 6/7 at the outer edges -->
       <g class="cv__shoulders">
         <rect
           class="cv__tile cv__tile--bar"
           :class="tileClass(4)"
-          x="150"
-          y="40"
-          width="120"
-          height="18"
+          :x="shoulder(4).x"
+          :y="shoulder(4).y"
+          :width="shoulder(4).w"
+          :height="shoulder(4).h"
           rx="9"
         />
         <rect
           class="cv__tile cv__tile--bar"
           :class="tileClass(5)"
-          x="370"
-          y="40"
-          width="120"
-          height="18"
+          :x="shoulder(5).x"
+          :y="shoulder(5).y"
+          :width="shoulder(5).w"
+          :height="shoulder(5).h"
           rx="9"
         />
         <text
           class="cv__glyph cv__glyph--text cv__glyph--dim"
-          x="210"
-          y="53"
+          :x="shoulder(4).x + shoulder(4).w / 2"
+          :y="shoulder(4).y + 13"
         >LB</text>
         <text
           class="cv__glyph cv__glyph--text cv__glyph--dim"
-          x="430"
-          y="53"
+          :x="shoulder(5).x + shoulder(5).w / 2"
+          :y="shoulder(5).y + 13"
         >RB</text>
 
         <!-- analog triggers fill bottom-up -->
         <rect
           class="cv__trigger-track"
-          x="60"
-          y="70"
-          width="16"
-          height="120"
+          :x="triggerTrack(6).x"
+          :y="triggerTrack(6).y"
+          :width="triggerTrack(6).w"
+          :height="triggerTrack(6).h"
           rx="8"
         />
         <rect
           class="cv__trigger-fill"
           :class="{ 'cv__trigger-fill--tested': tested[6] }"
-          x="60"
-          :y="70 + 120 * (1 - value(6))"
-          width="16"
-          :height="120 * value(6)"
+          :x="triggerTrack(6).x"
+          :y="triggerTrack(6).y + triggerTrack(6).h * (1 - value(6))"
+          :width="triggerTrack(6).w"
+          :height="triggerTrack(6).h * value(6)"
           rx="8"
         />
         <rect
           class="cv__trigger-track"
-          x="564"
-          y="70"
-          width="16"
-          height="120"
+          :x="triggerTrack(7).x"
+          :y="triggerTrack(7).y"
+          :width="triggerTrack(7).w"
+          :height="triggerTrack(7).h"
           rx="8"
         />
         <rect
           class="cv__trigger-fill"
           :class="{ 'cv__trigger-fill--tested': tested[7] }"
-          x="564"
-          :y="70 + 120 * (1 - value(7))"
-          width="16"
-          :height="120 * value(7)"
+          :x="triggerTrack(7).x"
+          :y="triggerTrack(7).y + triggerTrack(7).h * (1 - value(7))"
+          :width="triggerTrack(7).w"
+          :height="triggerTrack(7).h * value(7)"
           rx="8"
         />
         <text
           class="cv__glyph cv__glyph--text cv__glyph--dim"
-          x="52"
-          y="206"
+          :x="triggerTrack(6).x - 8"
+          :y="triggerTrack(6).y + triggerTrack(6).h + 16"
         >LT</text>
         <text
           class="cv__glyph cv__glyph--text cv__glyph--dim"
-          x="556"
-          y="206"
+          :x="triggerTrack(7).x - 8"
+          :y="triggerTrack(7).y + triggerTrack(7).h + 16"
         >RT</text>
       </g>
 
@@ -212,29 +181,29 @@
       <g class="cv__stick">
         <circle
           class="cv__well"
-          cx="236"
-          cy="152"
-          r="46"
+          :cx="stickWell(10).cx"
+          :cy="stickWell(10).cy"
+          :r="stickWell(10).r"
         />
         <circle
           class="cv__cap"
           :class="{ 'cv__cap--tested': tested[10] }"
-          :cx="236 + axis(0) * 26"
-          :cy="152 + axis(1) * 26"
-          r="30"
+          :cx="stickWell(10).cx + axis(0) * 24"
+          :cy="stickWell(10).cy + axis(1) * 24"
+          :r="stickWell(10).r * 0.65"
         />
         <circle
           class="cv__well"
-          cx="404"
-          cy="152"
-          r="46"
+          :cx="stickWell(11).cx"
+          :cy="stickWell(11).cy"
+          :r="stickWell(11).r"
         />
         <circle
           class="cv__cap"
           :class="{ 'cv__cap--tested': tested[11] }"
-          :cx="404 + axis(2) * 26"
-          :cy="152 + axis(3) * 26"
-          r="30"
+          :cx="stickWell(11).cx + axis(2) * 24"
+          :cy="stickWell(11).cy + axis(3) * 24"
+          :r="stickWell(11).r * 0.65"
         />
       </g>
 
@@ -243,33 +212,33 @@
         <rect
           class="cv__tile cv__tile--sm"
           :class="tileClass(8)"
-          x="290"
-          y="96"
-          width="24"
-          height="16"
+          :x="systemBox('view').x"
+          :y="systemBox('view').y"
+          :width="systemBox('view').w"
+          :height="systemBox('view').h"
           rx="5"
         />
         <rect
           class="cv__tile cv__tile--sm"
           :class="tileClass(9)"
-          x="326"
-          y="96"
-          width="24"
-          height="16"
+          :x="systemBox('menu').x"
+          :y="systemBox('menu').y"
+          :width="systemBox('menu').w"
+          :height="systemBox('menu').h"
           rx="5"
         />
         <circle
           class="cv__tile cv__tile--sm cv__tile--round"
           :class="tileClass(16)"
-          cx="320"
-          cy="150"
+          :cx="systemBox('guide').cx"
+          :cy="systemBox('guide').cy"
           r="13"
         />
         <circle
           class="cv__tile cv__tile--sm cv__tile--round"
           :class="tileClass(17)"
-          cx="320"
-          cy="196"
+          :cx="systemBox('stickR').cx"
+          :cy="systemBox('stickR').cy"
           r="13"
         />
       </g>
@@ -338,6 +307,13 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Check } from 'lucide-vue-next';
+import {
+    CONTROLLER_LAYOUT,
+    FACE_BUTTONS,
+    FACE_CENTRES,
+    faceButtonAt,
+} from './logic';
+import type { FaceCentre, FacePosition } from './logic';
 
 const props = defineProps<{
     mapping: string;
@@ -351,6 +327,53 @@ const { t } = useI18n();
 
 const buttons = computed(() => props.buttons);
 const axes = computed(() => props.axes);
+
+/* Face buttons and their centres come from the shared table, so the drawn
+   position and the printed letter can never disagree. */
+const faceButtons = FACE_BUTTONS;
+function faceCentre(position: FacePosition): FaceCentre {
+    return FACE_CENTRES[position];
+}
+
+const padX = CONTROLLER_LAYOUT.dpad.x;
+const padY = CONTROLLER_LAYOUT.dpad.y;
+
+/* Layout accessors: the renderer reads geometry from CONTROLLER_LAYOUT so the
+   drawn groups stay in the Xbox arrangement with clearance between them. */
+function shoulder(index: number) {
+    const box = index === 4 ? CONTROLLER_LAYOUT.leftBumper : CONTROLLER_LAYOUT.rightBumper;
+    return { x: box.x, y: box.y, w: box.w, h: box.h };
+}
+
+function triggerTrack(index: number) {
+    const box = index === 6 ? CONTROLLER_LAYOUT.leftTrigger : CONTROLLER_LAYOUT.rightTrigger;
+    return { x: box.x, y: box.y, w: box.w, h: box.h };
+}
+
+function stickWell(index: number) {
+    const box = index === 10 ? CONTROLLER_LAYOUT.leftStick : CONTROLLER_LAYOUT.rightStick;
+    return { cx: box.cx, cy: box.cy, r: box.r };
+}
+
+type SystemKey = 'view' | 'menu' | 'guide' | 'stickR';
+
+function systemBox(key: SystemKey): { x: number; y: number; w: number; h: number; cx: number; cy: number } {
+    if (key === 'view' || key === 'menu') {
+        const box = CONTROLLER_LAYOUT[key];
+        return { x: box.x, y: box.y, w: box.w, h: box.h, cx: box.x + box.w / 2, cy: box.y + box.h / 2 };
+    }
+    if (key === 'guide') {
+        const box = CONTROLLER_LAYOUT.guide;
+        return { x: box.cx - box.r, y: box.cy - box.r, w: box.r * 2, h: box.r * 2, cx: box.cx, cy: box.cy };
+    }
+    /* The right stick click sits just under the right stick well. */
+    const box = CONTROLLER_LAYOUT.rightStick;
+    const cy = box.cy + box.r + 31;
+    return { x: box.cx - 13, y: cy - 13, w: 26, h: 26, cx: box.cx, cy };
+}
+
+/* Keep the lookup referenced so the index -> position rule is checkable. */
+void faceButtonAt;
 
 function value(index: number): number {
     const raw = props.values[index] ?? 0;

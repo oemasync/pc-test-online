@@ -37,15 +37,8 @@
       />
     </template>
 
+    <!-- One Reset, in the surface's own Done/Reset/Fullscreen row. -->
     <template #controls>
-      <KitButton
-        v-if="supported"
-        size="sm"
-        variant="secondary"
-        @click="reset"
-      >
-        {{ t('tests.touch.reset') }}
-      </KitButton>
       <span
         v-if="supported"
         class="tt__control-note"
@@ -56,20 +49,14 @@
 
     <template #aside>
       <div class="tt__aside">
-        <KitSection
-          :title="t('tests.touch.tabCoverage')"
-          :level="3"
-        >
-          <p class="tt__aside-note">
-            {{ t('tests.touch.coverageHint') }}
-          </p>
-        </KitSection>
+        <!-- Pen status is stated once. The hint under the surface already
+             carries the per-tab copy, so nothing is repeated here. -->
         <KitSection
           :title="t('tests.touch.tabPen')"
           :level="3"
         >
           <p class="tt__aside-note">
-            {{ penSeen ? t('tests.touch.penHint') : t('tests.touch.penNone') }}
+            {{ penStatus }}
           </p>
         </KitSection>
       </div>
@@ -93,7 +80,6 @@ import { useI18n } from 'vue-i18n';
 import { Hand } from 'lucide-vue-next';
 import TestLayout from '@/ui/TestLayout.vue';
 import KitSection from '@/ui/kit/KitSection.vue';
-import KitButton from '@/ui/kit/KitButton.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import TouchSurface from './TouchSurface.vue';
 import { setMetrics, suggest } from '@/core/results';
@@ -145,6 +131,11 @@ const summary = computed(() => coverageSummary(grid.value));
 const activeCount = computed(() => tracker.value.active.size);
 const maxSeen = computed(() => tracker.value.maxSimultaneous);
 const penSeen = computed(() => hasPen(pointerTypes.value));
+
+/* Pen status is stated once, in the aside, so the copy cannot drift. */
+const penStatus = computed(() =>
+    penSeen.value ? t('tests.touch.penHint') : t('tests.touch.penNone'),
+);
 const penReported = computed(() => pointerTypes.value.includes('pen'));
 
 const hitTargets = computed(() => {
