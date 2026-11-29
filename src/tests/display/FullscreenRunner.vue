@@ -125,6 +125,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
+    (e: 'start'): void
     (e: 'defect', screen: string): void
     (e: 'exit'): void
     (e: 'index', index: number): void
@@ -212,6 +213,7 @@ function onClickStage(event: MouseEvent): void {
 }
 
 async function start(): Promise<void> {
+    emit('start')
     overlayVisible.value = true
     scheduleHide()
     await request()

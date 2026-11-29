@@ -15,6 +15,7 @@
       :screens="screens"
       :grid="grid"
       data-testid="uniformity"
+      @start="emit('start')"
       @defect="onDefect"
     />
     <p
@@ -34,7 +35,10 @@ import { KitSwitch } from '@/ui/kit'
 import FullscreenRunner from './FullscreenRunner.vue'
 import { UNIFORMITY_SCREENS } from './logic'
 
-const emit = defineEmits<{ (e: 'update:defects', count: number): void }>()
+const emit = defineEmits<{
+    (e: 'start'): void
+    (e: 'update:defects', count: number): void
+}>()
 
 const { t } = useI18n()
 const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)

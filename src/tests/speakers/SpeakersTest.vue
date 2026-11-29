@@ -42,7 +42,7 @@
           />
           <svg
             class="stage__svg"
-            viewBox="0 0 400 200"
+            viewBox="0 0 480 200"
             role="group"
             :aria-label="stageLabel"
           >
@@ -82,7 +82,7 @@
                 <circle
                   :cx="side.cx"
                   cy="100"
-                  :r="24 + ring * 16"
+                  :r="48 + ring * 14"
                   fill="none"
                 />
               </g>
@@ -90,56 +90,49 @@
                 class="speaker__cone"
                 :cx="side.cx"
                 cy="100"
-                r="30"
+                r="48"
               />
               <circle
                 class="speaker__cone-inner"
                 :cx="side.cx"
                 cy="100"
-                r="16"
+                r="26"
               />
               <circle
                 class="speaker__dust"
                 :cx="side.cx"
                 cy="100"
-                r="6"
+                r="9"
               />
             </g>
 
             <g class="listener">
               <circle
-                cx="200"
+                cx="240"
                 cy="100"
-                r="26"
+                r="48"
                 class="listener__head"
               />
-              <path
-                d="M200 74 a26 26 0 0 1 0 52"
-                class="listener__arc"
+              <ellipse
+                cx="240"
+                cy="70"
+                rx="9"
+                ry="6"
+                class="listener__ear"
               />
-              <circle
-                cx="192"
-                cy="96"
-                r="2.5"
-                class="listener__eye"
-              />
-              <circle
-                cx="208"
-                cy="96"
-                r="2.5"
-                class="listener__eye"
-              />
-              <path
-                d="M192 110 q8 6 16 0"
-                class="listener__mouth"
+              <ellipse
+                cx="240"
+                cy="130"
+                rx="9"
+                ry="6"
+                class="listener__ear"
               />
             </g>
           </svg>
 
           <div class="stage__readout">
             <span class="stage__chip">
-              <span data-testid="channel-playing">{{ activeSide || 'none' }}</span>
-              <span class="stage__sep">·</span>{{ activeLabel }}
+              <span data-testid="channel-playing">{{ activeLabel }}</span>
             </span>
             <span
               v-if="outputLabel"
@@ -154,16 +147,19 @@
           </div>
         </div>
 
-        <KitMeter
-          class="stage__meter"
-          :value="levelPercent"
-          :peak="peakPercent"
-          :zones="meterZones"
-          :label="t('tests.speakers.outputLevel')"
-          show-value
-          unit="dBFS"
-          height="md"
-        />
+        <div class="stage__meter">
+          <KitMeter
+            :value="levelPercent"
+            :peak="peakPercent"
+            :zones="meterZones"
+            :label="t('tests.speakers.outputLevel')"
+            height="md"
+          />
+          <span
+            class="stage__meter-value"
+            data-testid="output-level"
+          >{{ levelText }}</span>
+        </div>
       </div>
     </template>
 
@@ -483,35 +479,10 @@
 
     <template #aside>
       <div class="aside">
-        <div class="aside__head">
-          <span>{{ t('tests.speakers.sessionTitle') }}</span>
-          <span class="count">{{ progressCount }}</span>
-        </div>
-        <p class="aside__row">
-          <span>{{ t('tests.speakers.leftHeard') }}</span>
-          <span class="aside__value">{{ yesNo(leftHeard) }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.speakers.rightHeard') }}</span>
-          <span class="aside__value">{{ yesNo(rightHeard) }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.speakers.audibleRange') }}</span>
-          <span class="aside__value">{{ shortRange }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.speakers.polarityResult') }}</span>
-          <span class="aside__value">{{ polarityResult }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.speakers.outputDeviceShort') }}</span>
-          <span class="aside__value">{{ outputDeviceShort }}</span>
-        </p>
         <p class="aside__note">
           {{ t('tests.speakers.asideNote') }}
         </p>
       </div>
-    </template>
   </TestLayout>
 </template>
 
@@ -545,6 +516,7 @@ import {
   createAudibleRange,
   dbToPercent,
   detectSinkIdSupport,
+  formatDb,
   formatHz,
   frequencyAtLogPosition,
   gainRampEnvelope,
@@ -583,8 +555,8 @@ const leftHeard = computed<boolean | null>(() => heard.value.left)
 const rightHeard = computed<boolean | null>(() => heard.value.right)
 
 const sides = [
-    { key: 'left' as const, cx: 74 },
-    { key: 'right' as const, cx: 326 },
+    { key: 'left' as const, cx: 90 },
+    { key: 'right' as const, cx: 390 },
 ]
 
 const channelButtons = computed(() => [
@@ -632,10 +604,12 @@ let analyser: AnalyserNode | null = null
 let meterRaf: number | null = null
 const meterData = new Uint8Array(512)
 
-const levelDb = ref(-60)
-const peakDb = ref(-60)
-const levelPercent = computed(() => dbToPercent(levelDb.value))
-const peakPercent = computed(() => dbToPercent(peakDb.value))
+// null = silence (below the -60 dBFS floor): the meter must not read 0.0 dBFS
+const levelDb = ref<number | null>(null)
+const peakDb = ref<number | null>(null)
+const levelPercent = computed(() => (levelDb.value === null ? 0 : dbToPercent(levelDb.value)))
+const peakPercent = computed(() => (peakDb.value === null ? 0 : dbToPercent(peakDb.value)))
+const levelText = computed(() => formatDb(levelDb.value))
 const meterZones: { from: number; tone: 'success' | 'warning' | 'danger' }[] = [
     { from: 0, tone: 'success' },
     { from: 70, tone: 'warning' },
@@ -664,10 +638,15 @@ function startMeter(): void {
             const a = Math.abs(v)
             if (a > peak) peak = a
         }
+        // amplitudeToDb floors at -60, so -60 means "no signal above the floor"
         const db = amplitudeToDb(peak)
-        levelDb.value = levelDb.value * 0.7 + db * 0.3
-        if (db > peakDb.value) peakDb.value = db
-        else peakDb.value = peakDb.value * 0.995 + db * 0.005
+        if (db <= -60) {
+            levelDb.value = null
+            peakDb.value = null
+            return
+        }
+        levelDb.value = levelDb.value === null ? db : levelDb.value * 0.7 + db * 0.3
+        peakDb.value = peakDb.value === null || db > peakDb.value ? db : peakDb.value * 0.995 + db * 0.005
     }
     meterRaf = requestAnimationFrame(tick)
 }
@@ -1092,7 +1071,6 @@ const sampleRateText = computed(() =>
 
 /* ---------------- metrics / suggestion ---------------- */
 
-const yesNo = (v: Heard): string => (v === null ? '—' : v ? t('testLayout.yes') : t('testLayout.no'))
 
 const polarityResult = computed(() => {
     if (polarityChoice.value === '') return '—'
@@ -1179,14 +1157,7 @@ const anyHeard = computed(
 )
 const canPass = computed(() => bothHeard.value && hasRange.value)
 
-const progressCount = computed(() => {
-    let n = 0
-    if (leftHeard.value !== null) n += 1
-    if (rightHeard.value !== null) n += 1
-    if (hasRange.value) n += 1
-    if (polarityChoice.value !== '') n += 1
-    return `${n} / 4`
-})
+
 
 const suggestion = computed<Suggestion | null>(() => {
     if (bothHeard.value) {
@@ -1364,16 +1335,10 @@ onUnmounted(() => {
     stroke-width: 1.5;
 }
 
-.listener__arc,
-.listener__mouth {
-    fill: none;
-    stroke: var(--color-text-3);
+.listener__ear {
+    fill: var(--color-surface-2);
+    stroke: var(--color-border-strong);
     stroke-width: 1.5;
-    stroke-linecap: round;
-}
-
-.listener__eye {
-    fill: var(--color-text-2);
 }
 
 .stage__readout {
@@ -1420,7 +1385,25 @@ onUnmounted(() => {
 }
 
 .stage__meter {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
     width: 100%;
+}
+
+.stage__meter :deep(.kit-meter) {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.stage__meter-value {
+    flex: 0 0 auto;
+    min-width: 5.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-2);
+    text-align: right;
 }
 
 /* KitTabs sizes its list to fit-content and does not shrink as a flex item, so

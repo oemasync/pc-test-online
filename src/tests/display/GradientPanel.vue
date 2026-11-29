@@ -29,6 +29,7 @@
       ref="runnerRef"
       :screens="screens"
       data-testid="gradients"
+      @start="emit('start')"
       @defect="onDefect"
     />
     <p
@@ -48,7 +49,10 @@ import { KitSwitch } from '@/ui/kit'
 import FullscreenRunner from './FullscreenRunner.vue'
 import { GRADIENT_SCREENS, steppedRampGradient } from './logic'
 
-const emit = defineEmits<{ (e: 'update:banding', value: boolean): void }>()
+const emit = defineEmits<{
+    (e: 'start'): void
+    (e: 'update:banding', value: boolean): void
+}>()
 
 const { t } = useI18n()
 const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)

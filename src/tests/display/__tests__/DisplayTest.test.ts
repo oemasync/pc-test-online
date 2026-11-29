@@ -44,11 +44,29 @@ describe('DisplayTest', () => {
         wrapper.unmount()
     })
 
+    // 0 defects by default is not evidence: without running the three visual
+    // sub-tests in the fullscreen runner the suggestion must stay null.
+    it('withholds the pass suggestion until the visual sub-tests have run', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+        expect(getResult('display')?.suggestion ?? null).toBeNull()
+        wrapper.unmount()
+    })
+
     it('offers a pass suggestion once refresh and capabilities are known', async () => {
         reset()
         const wrapper = mountWithPlugins(DisplayTest)
         await flushPromises()
         const tabs = wrapper.findAll('[role="tab"]')
+
+        // Run dead pixels, uniformity and gradients in the fullscreen runner.
+        for (const index of [0, 1, 2]) {
+            await tabs[index]!.trigger('click')
+            await wrapper.find('[data-testid="runner-start"]').trigger('click')
+        }
+        expect(getResult('display')?.suggestion ?? null).toBeNull()
+
         await tabs[4]!.trigger('click')
 
         // Drive the rAF queue by hand so the 5 s window elapses in rAF time.

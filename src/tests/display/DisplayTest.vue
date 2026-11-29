@@ -20,10 +20,67 @@
         <div class="stage__preview">
           <div
             class="preview"
-            :style="{ background: previewValue }"
             role="img"
             :aria-label="previewLabel"
-          />
+          >
+            <!-- Refresh rate: the live moving-bar motion test, so the tile is
+                 never an empty box. Under reduced motion it becomes a note. -->
+            <div
+              v-if="tab === 'refresh'"
+              class="preview__motion"
+              data-testid="preview-motion"
+            >
+              <div
+                v-if="!reduced"
+                class="preview__track"
+              >
+                <span class="preview__bar" />
+              </div>
+              <p
+                v-else
+                class="preview__note"
+                data-testid="preview-motion-hidden"
+              >
+                {{ t('tests.display.refresh.motionHidden') }}
+              </p>
+            </div>
+            <!-- Uniformity: black / dark grey / mid grey zones -->
+            <div
+              v-else-if="tab === 'uniformity'"
+              class="preview__zones"
+            >
+              <span class="preview__zone preview__zone--black" />
+              <span class="preview__zone preview__zone--dark" />
+              <span class="preview__zone preview__zone--mid" />
+            </div>
+            <!-- Gradients: greyscale ramp beside the 32-band step -->
+            <div
+              v-else-if="tab === 'gradients'"
+              class="preview__ramps"
+            >
+              <span class="preview__ramp" />
+              <span class="preview__ramp preview__ramp--step" />
+            </div>
+            <!-- Sharpness: 1px checkerboard -->
+            <div
+              v-else-if="tab === 'sharpness'"
+              class="preview__checker"
+            />
+            <!-- Colour & HDR: P3 red beside sRGB red -->
+            <div
+              v-else-if="tab === 'colour'"
+              class="preview__swatches"
+            >
+              <span class="preview__swatch preview__swatch--srgb" />
+              <span class="preview__swatch preview__swatch--p3" />
+            </div>
+            <!-- Dead pixels: the solid colour under test -->
+            <div
+              v-else
+              class="preview__solid"
+              :style="{ background: activeColorValue }"
+            />
+          </div>
           <span class="stage__chip">{{ activeName }}</span>
         </div>
         <div class="stage__readout">
@@ -100,26 +157,6 @@
 
     <template #aside>
       <div class="aside">
-        <div class="aside__head">
-          <span>{{ t('tests.display.sessionTitle') }}</span>
-          <span class="count">{{ progressCount }}</span>
-        </div>
-        <p class="aside__row">
-          <span>{{ t('tests.display.deadPixels.title') }}</span>
-          <span class="aside__value">{{ deadDefects }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.display.uniformity.title') }}</span>
-          <span class="aside__value">{{ uniformityDefects }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.display.gradient.title') }}</span>
-          <span class="aside__value">{{ banding ? t('testLayout.yes') : t('testLayout.no') }}</span>
-        </p>
-        <p class="aside__row">
-          <span>{{ t('tests.display.refresh.nearest') }}</span>
-          <span class="aside__value">{{ nearestText }}</span>
-        </p>
         <p class="aside__note">
           {{ t('tests.display.asideNote') }}
         </p>
@@ -139,6 +176,7 @@ import SharpnessPanel from './SharpnessPanel.vue'
 import RefreshRatePanel from './RefreshRatePanel.vue'
 import CapabilityPanel from './CapabilityPanel.vue'
 import { useDisplayWarning } from './useDisplayWarning'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
     buildDisplayDetails,
     colorAt,
@@ -153,6 +191,7 @@ import { suggest } from '@/core/results'
 type TabKey = 'dead' | 'uniformity' | 'gradients' | 'sharpness' | 'refresh' | 'colour'
 
 const { t, acknowledged, acknowledge } = useDisplayWarning()
+const { reduced } = useReducedMotion()
 const tab = ref<TabKey>('dead')
 
 const tabs = computed(() => [
@@ -168,22 +207,7 @@ const tabs = computed(() => [
 
 const activeIndex = ref(0)
 const activeColor = computed<DisplayColor>(() => colorAt(activeIndex.value))
-const previewValue = computed(() => {
-    switch (tab.value) {
-        case 'uniformity':
-            return '#000000'
-        case 'gradients':
-            return 'linear-gradient(90deg, #000 0%, #fff 100%)'
-        case 'sharpness':
-            return 'repeating-linear-gradient(90deg, #fff 0 1px, #000 1px 2px)'
-        case 'refresh':
-            return 'linear-gradient(180deg, var(--color-surface-2), var(--color-surface-1))'
-        case 'colour':
-            return 'linear-gradient(90deg, rgb(255 0 0) 0%, color(display-p3 1 0 0) 100%)'
-        default:
-            return activeColor.value.value
-    }
-})
+const activeColorValue = computed(() => activeColor.value.value)
 const activeName = computed(() => {
     switch (tab.value) {
         case 'dead':
@@ -252,7 +276,7 @@ const progressCount = computed(() => {
     if (capability.value) n += 1
     return `${n} / 5`
 })
-const viewedDead = ref(true)
+const viewedDead = ref(false)
 const viewedUniformity = ref(false)
 const viewedGradients = ref(false)
 
@@ -266,7 +290,11 @@ function computeSuggestion(): Suggestion | null {
     if (defects > 0) {
         return { verdict: 'fail', reasonKey: 'tests.display.suggestDefects', params: { count: defects } }
     }
-    if (measured && capability.value && (deadDefects.value > 0 || viewedDead.value)) {
+    // 0 defects by default is not evidence: the pass needs the dead-pixel,
+    // uniformity and gradient sub-tests each opened in the fullscreen runner
+    // at least once, plus a completed refresh measurement.
+    const ranAll = viewedDead.value && viewedUniformity.value && viewedGradients.value
+    if (measured && ranAll && capability.value) {
         return {
             verdict: 'pass',
             reasonKey: 'tests.display.suggestClean',
@@ -431,10 +459,126 @@ watch(tab, (value) => {
 }
 
 .preview {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
     width: min(100%, 26rem);
     height: 9rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.preview__solid {
+    flex: 1 1 auto;
+}
+
+.preview__zones {
+    display: flex;
+    flex: 1 1 auto;
+}
+
+.preview__zone--black {
+    background: #000000;
+}
+
+.preview__zone--dark {
+    background: #1a1a1a;
+}
+
+.preview__zone--mid {
+    background: #808080;
+}
+
+.preview__ramps {
+    display: flex;
+    flex: 1 1 auto;
+}
+
+.preview__ramp {
+    flex: 1 1 50%;
+    background: linear-gradient(90deg, #000000 0%, #ffffff 100%);
+}
+
+.preview__ramp--step {
+    background: repeating-linear-gradient(
+        90deg,
+        #000000 0 3.125%,
+        #ffffff 3.125% 6.25%
+    );
+}
+
+.preview__checker {
+    flex: 1 1 auto;
+    background-image:
+        repeating-linear-gradient(90deg, #ffffff 0 1px, #000000 1px 2px),
+        repeating-linear-gradient(0deg, #ffffff 0 1px, #000000 1px 2px);
+    background-blend-mode: difference;
+}
+
+.preview__swatches {
+    display: flex;
+    flex: 1 1 auto;
+}
+
+.preview__swatch {
+    flex: 1 1 50%;
+}
+
+.preview__swatch--srgb {
+    background: rgb(255 0 0);
+}
+
+.preview__swatch--p3 {
+    background: color(display-p3 1 0 0);
+}
+
+.preview__motion {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    padding: var(--sp-2);
+}
+
+.preview__track {
+    position: relative;
+    width: 100%;
+    height: 1.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+    overflow: hidden;
+}
+
+.preview__bar {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 22%;
+    border-radius: var(--radius-xs);
+    background: var(--color-accent);
+    animation: preview-slide 2s linear infinite;
+}
+
+.preview__note {
+    font-size: var(--fs-2xs);
+    color: var(--color-text-2);
+    text-align: center;
+}
+
+@keyframes preview-slide {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(460%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preview__bar {
+        animation: none;
+    }
 }
 
 .stage__chip {

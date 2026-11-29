@@ -2,7 +2,7 @@
 // No Vue imports, no src/core imports.
 
 export const STANDARD_REFRESH_RATES: readonly number[] = [
-    48, 50, 60, 75, 85, 90, 100, 120, 144, 165, 240, 360,
+    24, 30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 170, 180, 200, 240, 280, 360, 480,
 ]
 
 /** 5 s measurement window for the refresh-rate probe. */

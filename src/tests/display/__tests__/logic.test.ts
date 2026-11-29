@@ -104,7 +104,7 @@ describe('refresh-rate estimation', () => {
         expect(estimate.sampleCount).toBe(0);
         expect(estimate.medianIntervalMs).toBe(0);
         expect(estimate.estimatedHz).toBe(0);
-        expect(estimate.nearestStandardHz).toBe(48);
+        expect(estimate.nearestStandardHz).toBe(24);
         expect(formatRefresh(estimate.estimatedHz)).toBe('—');
     });
 
@@ -128,8 +128,16 @@ describe('refresh-rate estimation', () => {
         expect(nearestStandardRate(143.8)).toBe(144);
         expect(nearestStandardRate(239.5)).toBe(240);
         expect(nearestStandardRate(59.94)).toBe(60);
-        expect(nearestStandardRate(0)).toBe(48);
+        expect(nearestStandardRate(0)).toBe(24);
         expect(STANDARD_REFRESH_RATES).toContain(360);
+    });
+
+    // The controller's three cases: nearest is by absolute difference, so a
+    // 29.9 Hz measurement is 30 Hz away, never 48.
+    it('picks the nearest rate by absolute difference', () => {
+        expect(nearestStandardRate(29.9)).toBe(30);
+        expect(nearestStandardRate(59.8)).toBe(60);
+        expect(nearestStandardRate(143)).toBe(144);
     });
 
     it('returns short interval lists unchanged', () => {

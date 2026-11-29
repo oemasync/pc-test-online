@@ -8,6 +8,7 @@
       :screens="screens"
       :grid="false"
       data-testid="dead-pixels"
+      @start="emit('start')"
       @defect="onDefect"
     />
     <p
