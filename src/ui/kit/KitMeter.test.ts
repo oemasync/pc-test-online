@@ -22,7 +22,9 @@ describe('KitMeter', () => {
   })
   it('zones tone', () => {
     const w = mount(KitMeter, { props: { value: 90, label: 'Level', zones: [{ from: 0, tone: 'success' }, { from: 80, tone: 'danger' }] } })
-    expect(w.html()).toContain('var(--color-danger)')
+    // The tone reaches the DOM as a class, not an inline var(): an inline
+    // `background: var(--color-danger)` never painted on the live meter.
+    expect(w.find('.kit-meter__fill').classes()).toContain('kit-meter__fill--danger')
   })
   it('segments renders cells', () => {
     const w = mount(KitMeter, { props: { value: 50, label: 'VU', segments: 4 } })

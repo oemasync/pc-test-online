@@ -13,14 +13,17 @@
           v-for="i in segments"
           :key="i"
           class="kit-meter__cell"
-          :class="{ 'kit-meter__cell--on': i <= filledCells }"
-          :style="i <= filledCells ? { background: fillColor } : {}"
+          :class="[
+            { 'kit-meter__cell--on': i <= filledCells },
+            i <= filledCells ? `kit-meter__cell--${activeTone}` : '',
+          ]"
         />
       </template>
       <div
         v-else
         class="kit-meter__fill"
-        :style="{ width: pct + '%', background: fillColor }"
+        :class="`kit-meter__fill--${activeTone}`"
+        :style="{ width: pct + '%' }"
       />
       <span
         v-if="peak !== undefined && peak !== null"
@@ -73,13 +76,6 @@ const props = withDefaults(
   },
 )
 
-const toneColor = {
-  success: 'var(--color-success)',
-  warning: 'var(--color-warning)',
-  danger: 'var(--color-danger)',
-  default: 'var(--color-accent)',
-}
-
 const pct = computed(() => {
   const range = props.max - props.min
   if (range <= 0) return 0
@@ -103,8 +99,6 @@ const activeTone = computed(() => {
   }
   return tone
 })
-
-const fillColor = computed(() => toneColor[activeTone.value])
 
 const filledCells = computed(() => {
   if (!props.segments || props.segments <= 1) return 0
@@ -151,7 +145,23 @@ const formattedValue = computed(() => {
   height: 100%;
   border-radius: 2px;
   background: var(--color-surface-4);
-  transition: background var(--dur-1) var(--ease-out);
+}
+/* Lit cells take their colour from a tone class, not an inline var(): an
+   inline `background: var(--color-success)` on a 4 Hz-updating meter never
+   paints (the value stays at the unlit colour), which made a 32-cell lit
+   meter look completely dark. No transition either: a level meter must show
+   the level it has, not the one it is easing from. */
+.kit-meter__cell--success {
+  background: var(--color-success);
+}
+.kit-meter__cell--warning {
+  background: var(--color-warning);
+}
+.kit-meter__cell--danger {
+  background: var(--color-danger);
+}
+.kit-meter__cell--default {
+  background: var(--color-accent);
 }
 .kit-meter__track:has(.kit-meter__cell) {
   display: flex;

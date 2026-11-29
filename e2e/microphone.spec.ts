@@ -29,6 +29,20 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await expect(meter).not.toContainText('Infinity');
     await expect(meter).not.toContainText('NaN');
 
+    // The VU meter must actually light. A readout of -11.3 dBFS with 40 dark
+    // cells is the exact bug this pins: the level prop and the lit cells have
+    // to agree, and the lit colour has to differ from the unlit one.
+    const lit = page.locator('.kit-meter__cell--on');
+    await expect
+        .poll(async () => lit.count(), { timeout: 20000, intervals: [100] })
+        .toBeGreaterThanOrEqual(20);
+    const litColour = await lit.first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    const unlitColour = await page
+        .locator('.kit-meter__cell:not(.kit-meter__cell--on)')
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(litColour).not.toBe(unlitColour);
+
     // The scope canvas is live and labelled.
     await expect(page.locator('.scope__canvas')).toBeVisible();
 
