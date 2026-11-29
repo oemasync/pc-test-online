@@ -1,11 +1,9 @@
 import { test, expect } from '@playwright/test'
 
-test('webcam live preview', async ({ page }) => {
+test('webcam live preview reports real frames and metrics', async ({ page }) => {
   const consoleErrors: string[] = []
   page.on('console', (message) => {
-    if (message.type() === 'error') {
-      consoleErrors.push(message.text())
-    }
+    if (message.type() === 'error') consoleErrors.push(message.text())
   })
 
   await page.goto('/test/webcam')
@@ -16,15 +14,63 @@ test('webcam live preview', async ({ page }) => {
     .poll(async () => video.evaluate((element) => element.videoWidth > 0 && element.srcObject !== null))
     .toBeTruthy()
 
-  await expect(page.getByText(/\d+ × \d+/)).toBeVisible()
+  // The live badge shows the granted geometry.
+  await expect(page.locator('.cam__res')).toContainText(/\d+×\d+/)
+  await expect(page.locator('.cam__hud')).toContainText('Live')
 
-  const measuredValue = page
-    .locator('.stat-tile', { hasText: 'Measured FPS' })
-    .locator('.stat-tile__value')
-  await expect.poll(async () => Number.parseFloat((await measuredValue.textContent()) ?? '0')).toBeGreaterThan(0)
+  // Measured FPS is a real number in the readings panel.
+  const fps = page.getByText('Measured FPS', { exact: true }).first()
+  await expect(fps).toBeVisible()
+  const fpsValue = page.locator('.tl__reading', { hasText: 'Measured FPS' }).locator('.tl__reading-value')
+  await expect.poll(async () => Number.parseFloat((await fpsValue.textContent()) ?? '0')).toBeGreaterThan(0)
 
-  await page.getByRole('button', { name: 'Pass' }).click()
-  await expect(page.locator('[data-testid="status-light-webcam"]')).toHaveAttribute('data-status', 'passed')
+  // The brightness meter is driven by the fake camera's frames.
+  const brightness = page.locator('.tl__reading', { hasText: 'Brightness' }).locator('.tl__reading-value')
+  await expect.poll(async () => Number.parseFloat((await brightness.textContent()) ?? '0')).toBeGreaterThan(0)
+
+  // Overlay toggles are real buttons with pressed state.
+  const mirror = page.getByTestId('mirror-toggle')
+  await expect(mirror).toHaveAttribute('aria-pressed', 'false')
+  await mirror.click()
+  await expect(mirror).toHaveAttribute('aria-pressed', 'true')
+  await mirror.click()
+
+  const grid = page.getByTestId('grid-toggle')
+  await grid.click()
+  await expect(page.locator('.cam__grid')).toBeVisible()
+  await grid.click()
+
+  // Snapshot produces a downloadable thumbnail.
+  await page.getByTestId('snapshot-button').click()
+  await expect(page.getByTestId('snapshot-download')).toBeVisible()
+  await expect(page.locator('.cam__thumb')).toBeVisible()
+  await page.getByTestId('snapshot-discard').click()
+  await expect(page.getByTestId('snapshot-download')).toHaveCount(0)
+
+  // Accepting the suggestion concludes the test.
+  await page.getByRole('button', { name: 'Accept' }).click()
+  await expect(page.locator('[data-testid="status-light-webcam"]')).toHaveAttribute(
+    'data-status',
+    'passed',
+  )
 
   expect(consoleErrors).toEqual([])
+})
+
+test('webcam explains a denied permission and offers a retry', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: () => Promise.reject(Object.assign(new Error('denied'), { name: 'NotAllowedError' })),
+        enumerateDevices: () => Promise.resolve([]),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      },
+    })
+  })
+  await page.goto('/test/webcam')
+  await page.getByTestId('allow-camera-button').click()
+  await expect(page.getByText('Permission denied.', { exact: false })).toBeVisible()
+  await expect(page.getByTestId('retry-camera-button')).toBeVisible()
 })
