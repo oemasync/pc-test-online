@@ -330,125 +330,127 @@
           >
             {{ t('tests.benchmark.errorBody') }}
           </KitCallout>
-
-          <!-- history -->
-          <section class="bench__history">
-            <header class="bench__history-head">
-              <h3 class="bench__history-title">
-                {{ t('tests.benchmark.historyTitle') }}
-              </h3>
-              <span class="bench__count">{{ t('tests.benchmark.historyCount', { count: history.length }) }}</span>
-            </header>
-
-            <KitEmptyState
-              v-if="history.length === 0"
-              :icon="Gauge"
-              :title="t('tests.benchmark.historyTitle')"
-              :body="t('tests.benchmark.historyEmpty')"
-            />
-
-            <div
-              v-else
-              class="bench__table-wrap"
-            >
-              <table class="bench__table">
-                <thead>
-                  <tr>
-                    <th scope="col">
-                      {{ t('tests.benchmark.historyDate') }}
-                    </th>
-                    <th scope="col">
-                      {{ t('tests.benchmark.historyMode') }}
-                    </th>
-                    <th scope="col">
-                      {{ t('tests.benchmark.historyScore') }}
-                    </th>
-                    <th
-                      scope="col"
-                      class="bench__col-trend"
-                    >
-                      {{ t('tests.benchmark.historyTrend') }}
-                    </th>
-                    <th scope="col">
-                      <span class="bench__sr">{{ t('tests.benchmark.compareLabel') }}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(h, i) in history"
-                    :key="`${h.at}-${i}`"
-                    :class="{ 'bench__row--current': i === 0 }"
-                  >
-                    <td class="bench__date">
-                      {{ formatDate(h.at) }}
-                    </td>
-                    <td>
-                      <span class="bench__mode">{{ modeLabel(h.mode) }}</span>
-                    </td>
-                    <td class="bench__score">
-                      {{ formatInt(h.overall) }}
-                      <span class="bench__delta">{{ deltaLabel(overallDelta(i)) }}</span>
-                    </td>
-                    <td class="bench__col-trend">
-                      <KitSparkline
-                        :values="trendValues"
-                        :width="88"
-                        :height="22"
-                        tone="accent"
-                        :label="t('tests.benchmark.sparkLabel')"
-                      />
-                    </td>
-                    <td>
-                      <KitButton
-                        v-if="i > 0"
-                        variant="ghost"
-                        size="sm"
-                        @click="compareIndex = i"
-                      >
-                        {{ t('tests.benchmark.compareLabel') }}
-                      </KitButton>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div
-                v-if="delta"
-                class="bench__compare"
-              >
-                <span class="bench__compare-title">{{ t('tests.benchmark.compareLabel') }}</span>
-                <ul class="bench__compare-list">
-                  <li
-                    v-for="c in compareRows"
-                    :key="c.key"
-                    class="bench__compare-item"
-                  >
-                    <span class="bench__compare-name">{{ c.label }}</span>
-                    <span
-                      class="bench__compare-value"
-                      :class="c.tone"
-                    >
-                      <TrendingUp
-                        v-if="c.dir === 'up'"
-                        :size="13"
-                      />
-                      <TrendingDown
-                        v-else-if="c.dir === 'down'"
-                        :size="13"
-                      />
-                      <Minus
-                        v-else
-                        :size="13"
-                      />
-                      {{ c.text }}
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </section>
         </div>
+
+        <!-- history -->
+        <section class="bench__history">
+          <header class="bench__history-head">
+            <h3 class="bench__history-title">
+              {{ t('tests.benchmark.historyTitle') }}
+            </h3>
+            <span class="bench__count">{{ t('tests.benchmark.historyCount', { count: history.length }) }}</span>
+          </header>
+
+          <KitEmptyState
+            v-if="history.length === 0"
+            :icon="Gauge"
+            :title="t('tests.benchmark.historyTitle')"
+            :body="t('tests.benchmark.historyEmpty')"
+          />
+
+          <div
+            v-else
+            class="bench__table-wrap"
+          >
+            <table class="bench__table">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    {{ t('tests.benchmark.historyDate') }}
+                  </th>
+                  <th scope="col">
+                    {{ t('tests.benchmark.historyMode') }}
+                  </th>
+                  <th scope="col">
+                    {{ t('tests.benchmark.historyScore') }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="bench__col-trend"
+                  >
+                    {{ t('tests.benchmark.historyTrend') }}
+                  </th>
+                  <th scope="col">
+                    <span class="bench__sr">{{ t('tests.benchmark.compareLabel') }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(h, i) in history"
+                  :key="`${h.at}-${i}`"
+                  :class="{ 'bench__row--current': i === 0 }"
+                >
+                  <td class="bench__date">
+                    {{ formatDate(h.at) }}
+                  </td>
+                  <td>
+                    <span class="bench__mode">{{ modeLabel(h.mode) }}</span>
+                  </td>
+                  <td class="bench__score">
+                    {{ formatInt(h.overall) }}
+                    <span class="bench__delta">{{ deltaLabel(overallDelta(i)) }}</span>
+                  </td>
+                  <td class="bench__col-trend">
+                    <KitSparkline
+                      :values="trendValues"
+                      :width="88"
+                      :height="22"
+                      tone="accent"
+                      :label="t('tests.benchmark.sparkLabel')"
+                    />
+                  </td>
+                  <td>
+                    <KitButton
+                      v-if="i > 0"
+                      variant="ghost"
+                      size="sm"
+                      @click="compareIndex = i"
+                    >
+                      {{ t('tests.benchmark.compareLabel') }}
+                    </KitButton>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Only once a previous run is actually chosen: comparing the
+                 newest run with itself would show a panel of zeros. -->
+            <div
+              v-if="delta && compareIndex > 0"
+              class="bench__compare"
+            >
+              <span class="bench__compare-title">{{ t('tests.benchmark.compareLabel') }}</span>
+              <ul class="bench__compare-list">
+                <li
+                  v-for="c in compareRows"
+                  :key="c.key"
+                  class="bench__compare-item"
+                >
+                  <span class="bench__compare-name">{{ c.label }}</span>
+                  <span
+                    class="bench__compare-value"
+                    :class="c.tone"
+                  >
+                    <TrendingUp
+                      v-if="c.dir === 'up'"
+                      :size="13"
+                    />
+                    <TrendingDown
+                      v-else-if="c.dir === 'down'"
+                      :size="13"
+                    />
+                    <Minus
+                      v-else
+                      :size="13"
+                    />
+                    {{ c.text }}
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
         <KitCallout
           v-if="error && !hasResult"
@@ -1003,10 +1005,12 @@ const compareRows = computed(() => {
     return rows;
 });
 
+// Each row carries its change against the run before it, so the newest row
+// shows how much the machine moved since the previous benchmark. The oldest
+// row has nothing before it and shows no delta.
 function overallDelta(index: number): number | null {
-    if (index <= 0) return null;
-    const cur = history.value[0];
-    const prev = history.value[index];
+    const cur = history.value[index];
+    const prev = history.value[index + 1];
     if (!cur || !prev) return null;
     return cur.overall - prev.overall;
 }
@@ -1058,7 +1062,7 @@ const metrics = computed<Metric[]>(() => {
     });
     list.push({
         key: 'tier',
-        labelKey: 'tests.benchmark.metricsOverall',
+        labelKey: 'tests.benchmark.metricsTier',
         value: tierLabel.value,
         tone: 'info',
     });
@@ -1090,7 +1094,12 @@ const metrics = computed<Metric[]>(() => {
             r.gpuFillRateMPixelsPerSec === null
                 ? null
                 : formatOne(r.gpuFillRateMPixelsPerSec / 1000),
-        unit: r.gpuFillRateMPixelsPerSec === null ? '' : t('tests.benchmark.unitGpu'),
+        // A null value never carries a unit: "—" with "Gpx/s" would read as a
+        // measurement of zero.
+        unit:
+            r.gpuFillRateMPixelsPerSec === null
+                ? undefined
+                : t('tests.benchmark.unitGpu'),
         tone: r.gpuFillRateMPixelsPerSec === null ? 'warning' : toneForNorm(normScores.value.gpu),
     });
     list.push({
@@ -1285,11 +1294,10 @@ function applySuggestion(r: BenchmarkResultData): void {
         return;
     }
     if (s !== null && !isStable(s)) {
-        suggest('benchmark', {
-            verdict: 'pass',
-            reasonKey: 'tests.benchmark.suggestionUnstable',
-            params: { value: formatOne(s) },
-        });
+        // A completed run is not a verdict: an unstable result is not evidence
+        // that the machine is healthy, so no Accept button is offered. The
+        // variance is reported in the metrics and the results block instead.
+        suggest('benchmark', null);
         return;
     }
     suggest('benchmark', {

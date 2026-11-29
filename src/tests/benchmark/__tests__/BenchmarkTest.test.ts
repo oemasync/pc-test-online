@@ -134,6 +134,18 @@ describe('BenchmarkTest', () => {
     expect(r!.suggestion?.verdict).toBe('pass')
   })
 
+  it('never sends a unit with a null metric value', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper, resultFixture({ gpuFillRateMPixelsPerSec: null }))
+    const metrics = getResult('benchmark')!.metrics!
+    for (const m of metrics) {
+      if (m.value === null) expect(m.unit).toBeUndefined()
+    }
+    const gpu = metrics.find(m => m.key === 'gpuFill')!
+    expect(gpu.value).toBeNull()
+    expect(gpu.unit).toBeUndefined()
+  })
+
   it('labels the overall score with a tier', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
@@ -148,14 +160,17 @@ describe('BenchmarkTest', () => {
     expect(s?.reasonKey).toBe('tests.benchmark.suggestionPass')
   })
 
-  it('does not suggest a pass when the run is unstable', async () => {
+  it('offers no verdict when the run is unstable', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(
       wrapper,
       resultFixture({ phaseSpread: { cpuSingle: 22, cpuMulti: 3, memory: 2, gpu: 1 } }),
     )
-    const s = getResult('benchmark')?.suggestion
-    expect(s?.reasonKey).toBe('tests.benchmark.suggestionUnstable')
+    // An unstable run is not evidence either way, so the dock offers no Accept
+    // button; the variance is still reported as a metric.
+    expect(getResult('benchmark')?.suggestion).toBeUndefined()
+    const stability = getResult('benchmark')!.metrics!.find(m => m.key === 'stability')
+    expect(stability?.value).toContain('%')
   })
 
   it('suggests a fail when a checksum mismatches', async () => {
@@ -224,6 +239,13 @@ describe('BenchmarkTest', () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
     await runToCompletion(wrapper, resultFixture({ singleThreadScore: 500_000 }))
+    await wrapper.vm.$nextTick()
+    // Nothing is compared until a previous run is picked: comparing the newest
+    // run with itself would render a panel of zeros.
+    expect(wrapper.find('.bench__compare').exists()).toBe(false)
+    const buttons = wrapper.findAll('.bench__table tbody tr .kit-button')
+    expect(buttons.length).toBeGreaterThan(0)
+    await buttons[0]!.trigger('click')
     await wrapper.vm.$nextTick()
     const compare = wrapper.findAll('.bench__compare-item')
     expect(compare.length).toBeGreaterThanOrEqual(4)

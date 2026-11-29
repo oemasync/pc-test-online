@@ -51,7 +51,10 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
     // Overall score gauge is on the page with a numeric value.
     const overall = page.locator('.bench__overall [role="meter"]');
     await expect(overall).toBeVisible();
-    await expect(overall).toHaveAttribute('aria-valuenow', /[1-9]\d*/);
+    // The gauge sweeps up to its value, so poll instead of reading first paint.
+    await expect
+        .poll(() => overall.getAttribute('aria-valuenow'), { timeout: 30000 })
+        .toMatch(/[1-9]\d*/);
 
     // Tier label is shown next to the gauge.
     await expect(page.locator('.bench__overall .kit-badge')).toContainText(
@@ -78,10 +81,11 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
     );
 
     // abort test: run again then abort
-    await page.locator('.bench__actions [data-testid="run-button"]').click();
+    await page.getByTestId('run-button').click();
     await page.locator('.bench__actions [data-testid="abort-button"]').click();
     await expect(page.getByTestId('abort-button')).toHaveCount(0);
-    await expect(page.locator('.bench__actions [data-testid="run-button"]')).toBeVisible();
+    // After an abort the hero returns, so the run button is the hero one.
+    await expect(page.getByTestId('run-button')).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
 });
@@ -144,10 +148,14 @@ test('benchmark reports a missing GPU without breaking the overall score', async
 
     const gpuSub = page.locator('.bench__sub').filter({ hasText: 'GPU' });
     await expect(gpuSub).toContainText('Not available');
-    // Overall is still computed, from the remaining three phases.
-    await expect(page.locator('.bench__overall [role="meter"]')).toHaveAttribute(
-        'aria-valuenow',
-        /[1-9]\d*/
-    );
+    // Overall is still computed, from the remaining three phases. The gauge
+    // fills in on the frame after the result lands, so poll for a real value
+    // rather than reading the first paint.
+    await expect
+        .poll(
+            () => page.locator('.bench__overall [role="meter"]').getAttribute('aria-valuenow'),
+            { timeout: 30000 }
+        )
+        .toMatch(/[1-9]\d*/);
     await expect(page.locator('.bench__gpu-note')).toBeVisible();
 });
