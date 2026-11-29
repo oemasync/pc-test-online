@@ -96,7 +96,9 @@
         class="mic__sr"
         aria-live="polite"
         aria-atomic="true"
-      >{{ announcement }}</p>
+      >
+        {{ announcement }}
+      </p>
     </template>
 
     <template #controls>
@@ -139,15 +141,21 @@
           <KitBadge
             :tone="appliedEcho ? 'accent' : 'neutral'"
             size="sm"
-          >EC {{ appliedEcho ? t('testLayout.yes') : t('testLayout.no') }}</KitBadge>
+          >
+            EC {{ appliedEcho ? t('testLayout.yes') : t('testLayout.no') }}
+          </KitBadge>
           <KitBadge
             :tone="appliedNoise ? 'accent' : 'neutral'"
             size="sm"
-          >NS {{ appliedNoise ? t('testLayout.yes') : t('testLayout.no') }}</KitBadge>
+          >
+            NS {{ appliedNoise ? t('testLayout.yes') : t('testLayout.no') }}
+          </KitBadge>
           <KitBadge
             :tone="appliedAgc ? 'accent' : 'neutral'"
             size="sm"
-          >AGC {{ appliedAgc ? t('testLayout.yes') : t('testLayout.no') }}</KitBadge>
+          >
+            AGC {{ appliedAgc ? t('testLayout.yes') : t('testLayout.no') }}
+          </KitBadge>
         </div>
         <p class="mic__hint">
           {{ t('tests.microphone.appliedHint') }}
@@ -348,7 +356,7 @@ const metrics = computed<Metric[]>(() => {
             key: 'processing',
             labelKey: 'tests.microphone.metrics.processing',
             value: processing.value,
-            tone: appliedEcho.value || appliedNoise.value || appliedAgc.value ? 'accent' : 'neutral',
+            tone: appliedEcho.value || appliedNoise.value || appliedAgc.value ? 'info' : 'neutral',
         },
     ];
 });

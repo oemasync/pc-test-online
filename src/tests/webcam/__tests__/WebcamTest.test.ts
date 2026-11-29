@@ -120,7 +120,8 @@ function installMedia(options: {
         addEventListener: vi.fn(),
     };
     const md = {
-        getUserMedia: vi.fn(() => {
+        getUserMedia: vi.fn((constraints?: MediaStreamConstraints) => {
+            void constraints;
             if (options.pending) return options.pending;
             if (options.error) return Promise.reject(options.error);
             return Promise.resolve(stream);

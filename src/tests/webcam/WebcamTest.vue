@@ -193,7 +193,9 @@
         class="cam__sr"
         aria-live="polite"
         aria-atomic="true"
-      >{{ announcement }}</p>
+      >
+        {{ announcement }}
+      </p>
     </template>
 
     <template #controls>

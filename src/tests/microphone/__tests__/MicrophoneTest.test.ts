@@ -225,7 +225,7 @@ describe('MicrophoneTest', () => {
         await new Promise((r) => setTimeout(r, 120));
         const text = wrapper.text();
         expect(text).toContain('Permission denied');
-        expect(wrapper.get('[data-testid="retry-mic-button"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="retry-mic-button"]').exists()).toBe(true);
         wrapper.unmount();
     });
 
