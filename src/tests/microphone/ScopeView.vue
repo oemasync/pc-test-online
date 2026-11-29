@@ -51,12 +51,11 @@ let themeObserver: MutationObserver | null = null;
 let backdrop: HTMLCanvasElement | null = null;
 let timeData = new Float32Array(0);
 let freqData = new Uint8Array(0);
-let columns = 0;
 let lastColumnAt = 0;
 let colours: string[] = [];
-let gridColour = 'rgb(35, 35, 40)';
+let gridColour = 'rgb(39, 39, 42)';
 let bgColour = 'rgb(9, 9, 11)';
-let lineColour = 'rgb(163, 230, 53)';
+let lineColour = 'rgb(250, 250, 250)';
 
 const canvasLabel = computed(() => {
     switch (props.mode) {
@@ -86,10 +85,10 @@ function tokenColor(style: CSSStyleDeclaration, name: string, fallback: [number,
 function readColors(): void {
     const style = getComputedStyle(document.documentElement);
     const bg = tokenColor(style, '--color-bg', [9, 9, 11]);
-    const cyan = tokenColor(style, '--color-data-2', [34, 211, 238]);
-    const lime = tokenColor(style, '--color-data-3', [163, 230, 53]);
-    const white = tokenColor(style, '--color-text', [255, 255, 255]);
-    const border = tokenColor(style, '--color-border', [35, 35, 40]);
+    const cyan = tokenColor(style, '--color-data-2', [161, 161, 170]);
+    const lime = tokenColor(style, '--color-data-3', [113, 113, 122]);
+    const white = tokenColor(style, '--color-text', [250, 250, 250]);
+    const border = tokenColor(style, '--color-border', [39, 39, 42]);
     RAMP.splice(0, RAMP.length, bg, cyan, lime, white);
     colours = Array.from({ length: 256 }, (_, i) => heatColor(i / 255, RAMP));
     gridColour = `rgb(${border[0]}, ${border[1]}, ${border[2]})`;
@@ -109,7 +108,6 @@ function syncSize(): void {
         canvas.width = width;
         canvas.height = height;
         backdrop = null;
-        columns = 0;
     }
 }
 
@@ -148,7 +146,6 @@ function drawSpectrogram(ctx: CanvasRenderingContext2D, w: number, h: number, no
             fresh.fillStyle = colours[0] ?? bgColour;
             fresh.fillRect(0, 0, w, h);
         }
-        columns = 0;
         lastColumnAt = 0;
     }
     const bctx = backdrop.getContext('2d');
@@ -156,10 +153,11 @@ function drawSpectrogram(ctx: CanvasRenderingContext2D, w: number, h: number, no
     if (now - lastColumnAt >= interval) {
         lastColumnAt = now;
         const columnWidth = Math.max(1, Math.round(w / 240));
-        if (columns >= w) {
-            bctx.drawImage(backdrop, -columnWidth, 0);
-            columns -= columnWidth;
-        }
+        // Scrolling waterfall: shift the whole buffer left by one column, then
+        // paint the newest column at the RIGHT edge. Before the buffer fills,
+        // the left side stays empty background.
+        bctx.drawImage(backdrop, -columnWidth, 0);
+        const x = Math.max(0, w - columnWidth);
         const bins = freqData.length;
         const rate = props.sampleRate > 0 ? props.sampleRate : 48_000;
         for (let row = 0; row < h; row += 1) {
@@ -169,9 +167,8 @@ function drawSpectrogram(ctx: CanvasRenderingContext2D, w: number, h: number, no
             const magnitude = bin < 0 ? 0 : (freqData[bin] ?? 0) / 255;
             const colour = colours[Math.min(255, Math.round(magnitude * 255))] ?? colours[0] ?? bgColour;
             bctx.fillStyle = colour;
-            bctx.fillRect(columns, row, columnWidth, 1);
+            bctx.fillRect(x, row, columnWidth, 1);
         }
-        columns += columnWidth;
     }
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(backdrop, 0, 0);
@@ -263,7 +260,6 @@ function frame(now: number): void {
 watch(
     () => props.mode,
     () => {
-        columns = 0;
         backdrop = null;
         lastDraw = 0;
     },

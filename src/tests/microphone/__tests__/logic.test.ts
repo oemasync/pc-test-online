@@ -195,6 +195,15 @@ describe('samplePeak', () => {
         expect(samplePeak(samples)).toBeGreaterThan(computeRms(samples));
     });
 
+    it('reads 0 dBFS for the fake device\'s full-scale beep', () => {
+        // Measured in Chromium with --use-fake-device-for-media-stream: the
+        // simulated beep really reaches |sample| = 1.0, so a 0 dBFS peak
+        // with zero clip events is the true reading, not a bug.
+        const beep = new Float32Array([0.5, -1, 0.25]);
+        expect(samplePeak(beep)).toBe(1);
+        expect(rmsToDbfs(samplePeak(beep))).toBe(0);
+    });
+
     it('is 0 for silence and never negative', () => {
         expect(samplePeak(new Float32Array([0, 0, 0]))).toBe(0);
         expect(samplePeak(new Float32Array([]))).toBe(0);

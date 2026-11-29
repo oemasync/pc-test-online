@@ -98,6 +98,21 @@ describe('ScopeView', () => {
         wrapper.unmount();
     });
 
+    it('scrolls the waterfall left and paints the newest column at the right edge', async () => {
+      const { default: ScopeView } = await import('../ScopeView.vue')
+      const wrapper = mountWithPlugins(ScopeView, {
+        props: { analyser: makeAnalyser(), mode: 'spectrogram', sampleRate: 48_000 },
+      })
+      await new Promise((r) => setTimeout(r, 200))
+      const xs = [...contexts.values()].flatMap((c) =>
+        c.fillRect.mock.calls.map((call) => (call[0] as number) + (call[2] as number)),
+      )
+      // Newest column sits at the right edge, not the left.
+      expect(xs.length).toBeGreaterThan(0)
+      expect(Math.max(...xs)).toBeGreaterThan(600)
+      wrapper.unmount()
+    })
+
     it('renders the spectrogram column by column', async () => {
         const wrapper = mountWithPlugins(ScopeView, {
             props: { analyser: makeAnalyser(), mode: 'spectrogram', sampleRate: 48_000 },
