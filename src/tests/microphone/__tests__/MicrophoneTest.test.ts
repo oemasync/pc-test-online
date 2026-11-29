@@ -1,24 +1,31 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountWithPlugins } from '@/test-utils/mount';
 import MicrophoneTest from '../MicrophoneTest.vue';
-import { getAudioContext } from '@/lib/audio';
+import { i18n } from '@/i18n';
+import { getAllResults } from '@/core/results';
 
 class FakeAnalyser {
     fftSize = 2048;
     frequencyBinCount = 1024;
+    smoothingTimeConstant = 0.6;
+    connect = vi.fn();
+    disconnect = vi.fn();
     getFloatTimeDomainData(arr: Float32Array) {
-        for (let i = 0; i < arr.length; i += 1) arr[i] = 0.1;
+        for (let i = 0; i < arr.length; i += 1) arr[i] = Math.sin(i / 4) * 0.4;
     }
     getByteFrequencyData(arr: Uint8Array) {
-        for (let i = 0; i < arr.length; i += 1) arr[i] = 10;
+        for (let i = 0; i < arr.length; i += 1) arr[i] = 180;
     }
-    connect() {}
-    disconnect() {}
 }
 
 const closeSpy = vi.fn();
+
 class FakeAudioContext {
     state = 'running';
+    currentTime = 0;
+    sampleRate = 48000;
+    baseLatency = 0.01;
+    destination = {};
     close = closeSpy;
     createAnalyser() {
         return new FakeAnalyser();
@@ -29,113 +36,228 @@ class FakeAudioContext {
     async resume() {}
 }
 
-class FakeMediaRecorder {
-    state = 'inactive';
-    mimeType = 'audio/webm';
-    ondataavailable: ((e: { data: Blob }) => void) | null = null;
-    onstop: (() => void) | null = null;
-    start() {
-        this.state = 'recording';
-    }
-    stop() {
-        this.state = 'inactive';
-        if (this.onstop) this.onstop();
-    }
-    static isTypeSupported() {
-        return true;
-    }
+function fakeTrack(settings: Record<string, unknown> = {}) {
+    return {
+        kind: 'audio',
+        label: 'Fake Mic',
+        getSettings: () => ({
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false,
+            sampleRate: 48000,
+            channelCount: 1,
+            deviceId: 'mic1',
+            groupId: 'grp-1',
+            ...settings,
+        }),
+        stop: vi.fn(),
+        addEventListener: vi.fn(),
+    };
+}
+
+function fakeStream(settings: Record<string, unknown> = {}) {
+    const track = fakeTrack(settings);
+    return {
+        getAudioTracks: () => [track],
+        getTracks: () => [track],
+        getVideoTracks: () => [],
+        addEventListener: vi.fn(),
+    } as unknown as MediaStream;
+}
+
+function installMedia(options: {
+    stream?: MediaStream;
+    devices?: Array<{ deviceId: string; label: string }>;
+    error?: Error;
+} = {}) {
+    const stream = options.stream ?? fakeStream();
+    const devices = options.devices ?? [{ deviceId: 'mic1', label: 'Fake Mic' }];
+    const md = {
+        getUserMedia: vi.fn(async () => {
+            if (options.error) throw options.error;
+            return stream;
+        }),
+        enumerateDevices: vi.fn(async () =>
+            devices.map((d) => ({
+                deviceId: d.deviceId,
+                label: d.label,
+                kind: 'audioinput',
+                groupId: 'grp-1',
+                toJSON: () => ({ ...d, kind: 'audioinput' }),
+            })),
+        ),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+    };
+    Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        writable: true,
+        value: md,
+    });
+    vi.stubGlobal('AudioContext', FakeAudioContext);
+    return md;
 }
 
 describe('MicrophoneTest', () => {
     beforeEach(() => {
         closeSpy.mockClear();
-        vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
-            return setTimeout(() => cb(performance.now()), 0) as unknown as number;
-        });
+        i18n.global.locale.value = 'en';
+        vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) =>
+            setTimeout(() => cb(performance.now()), 0) as unknown as number,
+        );
         vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
-        // @ts-expect-error test override
-        window.AudioContext = FakeAudioContext;
-        // @ts-expect-error test override
-        window.MediaRecorder = FakeMediaRecorder;
-        const track = { stop: vi.fn(), getSettings: () => ({}) };
-        const fakeStream = { getAudioTracks: () => [track], getTracks: () => [track] };
-        // @ts-expect-error test override
-        navigator.mediaDevices = {
-            getUserMedia: vi.fn().mockResolvedValue(fakeStream),
-            enumerateDevices: vi
-                .fn()
-                .mockResolvedValue([{ kind: 'audioinput', deviceId: 'mic1', label: 'Mic 1' }]),
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-        };
     });
 
     afterEach(() => {
+        vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
 
     it('stops a stream acquired after unmount', async () => {
-        let resolveGum: (s: unknown) => void = () => {}
-        const gumPromise = new Promise((res) => { resolveGum = res })
-        const track = { stop: vi.fn(), getSettings: () => ({}) }
-        const fakeStream = { getAudioTracks: () => [track], getTracks: () => [track] }
-        navigator.mediaDevices.getUserMedia = vi.fn().mockReturnValue(gumPromise)
-        navigator.mediaDevices.enumerateDevices = vi.fn().mockResolvedValue([{ kind: 'audioinput', deviceId: 'mic1', label: 'Mic 1' }])
-        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1)
-        const wrapper = mountWithPlugins(MicrophoneTest)
-        await new Promise((r) => setTimeout(r, 0))
-        wrapper.unmount()
-        resolveGum(fakeStream)
-        await new Promise((r) => setTimeout(r, 20))
-        expect(track.stop).toHaveBeenCalled()
-        const scheduledAnalyse = rafSpy.mock.calls.some((c) => c[0]?.name === 'analyse')
-        expect(scheduledAnalyse).toBe(false)
-        rafSpy.mockRestore()
-    })
-
-    it('mounts without crashing', () => {
+        let resolveGum: (s: unknown) => void = () => {};
+        const gumPromise = new Promise((res) => {
+            resolveGum = res;
+        });
+        const late = fakeStream();
         const md = {
-            getUserMedia: vi.fn().mockRejectedValue(new Error('denied')),
+            getUserMedia: vi.fn().mockReturnValue(gumPromise),
             enumerateDevices: vi.fn().mockResolvedValue([]),
             addEventListener: vi.fn(),
             removeEventListener: vi.fn(),
-        }
-        Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true, writable: true })
+        };
+        Object.defineProperty(navigator, 'mediaDevices', {
+            configurable: true,
+            writable: true,
+            value: md,
+        });
+        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
         const wrapper = mountWithPlugins(MicrophoneTest);
-        expect(wrapper.exists()).toBe(true);
-        wrapper.unmount()
+        await new Promise((r) => setTimeout(r, 0));
+        wrapper.unmount();
+        resolveGum(late);
+        await new Promise((r) => setTimeout(r, 20));
+        const track = late.getAudioTracks()[0] as unknown as { stop: ReturnType<typeof vi.fn> };
+        expect(track.stop).toHaveBeenCalled();
+        const scheduledAnalyse = rafSpy.mock.calls.some((c) => c[0]?.name === 'analyse');
+        expect(scheduledAnalyse).toBe(false);
+        rafSpy.mockRestore();
     });
 
-    it('does not schedule rAF when startStream fails', async () => {
-        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1)
-        const md = {
-            getUserMedia: vi.fn().mockRejectedValue(new Error('denied')),
-            enumerateDevices: vi.fn().mockResolvedValue([]),
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-        }
-        Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true, writable: true })
-        const wrapper = mountWithPlugins(MicrophoneTest)
-        await new Promise(r => setTimeout(r, 20))
-        const scheduledAnalyse = rafSpy.mock.calls.some((c) => String(c[0]).includes('peakHoldReducer'))
-        expect(scheduledAnalyse).toBe(false)
-        wrapper.unmount()
-        rafSpy.mockRestore()
-    })
+    it('shows the permission empty state before access is granted', async () => {
+        installMedia({ devices: [] });
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        const empty = wrapper.get('.kit-empty');
+        expect(empty.text()).toContain('Allow microphone access');
+        expect(empty.text()).toContain('never leaves it');
+        expect(wrapper.get('[data-testid="allow-mic-button"]').exists()).toBe(true);
+        wrapper.unmount();
+    });
 
-    it('releases tracks on unmount', async () => {
+    it('reports metrics and a pass suggestion once the level moves', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 500));
+
+        const result = getAllResults().microphone;
+        const keys = (result?.metrics ?? []).map((m) => m.key);
+        expect(keys).toContain('level');
+        expect(keys).toContain('peak');
+        expect(keys).toContain('noiseFloor');
+        expect(keys).toContain('clipEvents');
+        expect(keys).toContain('sampleRate');
+        expect(keys).toContain('processing');
+
+        for (const metric of result?.metrics ?? []) {
+            expect(metric.labelKey).toBe(`tests.microphone.metrics.${metric.key}`);
+        }
+
+        const level = result?.metrics?.find((m) => m.key === 'level');
+        expect(level?.value === null || typeof level?.value === 'number').toBe(true);
+
+        expect(result?.suggestion?.verdict).toBe('pass');
+        expect(result?.suggestion?.reasonKey).toBe('tests.microphone.suggest.signalOk');
+
+        const readout = wrapper.get('.level-meter__readout').text();
+        expect(readout).not.toContain('Infinity');
+        expect(readout).not.toContain('NaN');
+        expect(readout).toMatch(/-?\d/);
+        wrapper.unmount();
+    });
+
+    it('never renders -Infinity for the noise floor while it is unknown', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 120));
+        const text = wrapper.text();
+        expect(text).not.toContain('Infinity');
+        expect(text).not.toContain('NaN');
+        const noiseMetric = getAllResults().microphone?.metrics?.find((m) => m.key === 'noiseFloor');
+        expect(noiseMetric?.value === null || typeof noiseMetric?.value === 'number').toBe(true);
+        wrapper.unmount();
+    });
+
+    it('offers the three visualisations', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 200));
+        const text = wrapper.text();
+        expect(text).toContain('Spectrogram');
+        expect(text).toContain('Spectrum');
+        expect(text).toContain('Waveform');
+        wrapper.unmount();
+    });
+
+    it('renders the denial callout with a retry action', async () => {
+        installMedia({ error: Object.assign(new Error('denied'), { name: 'NotAllowedError' }) });
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 120));
+        const text = wrapper.text();
+        expect(text).toContain('Permission denied');
+        expect(wrapper.get('[data-testid="retry-mic-button"]').exists()).toBe(true);
+        wrapper.unmount();
+    });
+
+    it('shows the no-device empty state when nothing is connected', async () => {
+        installMedia({ devices: [], stream: fakeStream() });
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 200));
+        expect(wrapper.text()).toContain('No microphone found');
+        wrapper.unmount();
+    });
+
+    it('releases tracks and cancels animation frames on unmount', async () => {
         const cancelSpy = vi.fn();
         vi.stubGlobal('cancelAnimationFrame', cancelSpy);
-        const track = { stop: vi.fn(), getSettings: () => ({}) };
-        const fakeStream = { getAudioTracks: () => [track], getTracks: () => [track] };
-        navigator.mediaDevices.getUserMedia = vi.fn().mockResolvedValue(fakeStream);
+        const stream = fakeStream();
+        installMedia({ stream });
         const wrapper = mountWithPlugins(MicrophoneTest);
-        await new Promise(r => setTimeout(r, 10));
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 200));
+        const track = stream.getAudioTracks()[0] as unknown as { stop: ReturnType<typeof vi.fn> };
         wrapper.unmount();
-        await new Promise(r => setTimeout(r, 10));
+        await new Promise((r) => setTimeout(r, 20));
         expect(track.stop).toHaveBeenCalled();
         expect(cancelSpy).toHaveBeenCalled();
         expect(closeSpy).not.toHaveBeenCalled();
-        expect(getAudioContext()).not.toBeNull();
+    });
+
+    it('mounts without crashing when getUserMedia rejects immediately', async () => {
+        installMedia({ error: new Error('denied'), devices: [] });
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        expect(wrapper.exists()).toBe(true);
+        wrapper.unmount();
     });
 });
