@@ -21,10 +21,10 @@ test('shell flow', async ({ page }) => {
 
   await page.goto('/')
   const startOver = page.getByRole('button', { name: 'Start over' })
-  if (await startOver.isVisible()) {
-    await startOver.click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Start over' }).click()
-  }
+  await expect(startOver).toBeVisible({ timeout: 10000 })
+  await startOver.click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Start over' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
   await page.goto('/report')
-  await expect(page.locator('main').getByText('No tests run yet.')).toBeVisible()
+  await expect(page.locator('main').getByText('No tests run yet.')).toBeVisible({ timeout: 10000 })
 })

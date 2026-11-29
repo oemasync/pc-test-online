@@ -250,8 +250,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { setLocale } from '@/i18n'
-import { getTestModules } from '@/core/registry'
 import type { TestModule } from '@/core/types'
 import { getStatus, progress, attachVisibilityTracking } from '@/core/results'
 import { useCapabilities } from '@/ui/shell/useCapabilities'
@@ -266,8 +264,9 @@ import {
 } from 'lucide-vue-next'
 
 const { t, locale } = useI18n()
+let setLocale: ((l: 'en' | 'es') => void) | null = null
 const locales = ['en', 'es'] as const
-const modules = getTestModules()
+const modules = ref<TestModule[]>([])
 const route = useRoute()
 const mainRef = ref<HTMLElement | null>(null)
 
@@ -288,8 +287,10 @@ const mq = window.matchMedia('(prefers-color-scheme: dark)')
 function onMqChange() { if (theme.value === 'system') applyTheme() }
 mq.addEventListener('change', onMqChange)
 
-onMounted(() => {
-  setLocale(locale.value as 'en' | 'es')
+onMounted(async () => {
+  const m = await import('@/i18n')
+  setLocale = m.setLocale
+  setLocale!(locale.value as 'en' | 'es')
   try {
     const stored = localStorage.getItem('pc-test-online:theme')
     if (stored === 'system' || stored === 'dark' || stored === 'light') theme.value = stored as 'system' | 'dark' | 'light'
@@ -308,7 +309,7 @@ onUnmounted(() => {
   window.removeEventListener('focus', () => void caps.refresh())
 })
 
-watch(locale, (v) => setLocale(v as 'en' | 'es'))
+watch(locale, (v) => { if (setLocale) setLocale(v as 'en' | 'es') })
 watch(theme, () => {
   applyTheme()
   try { localStorage.setItem('pc-test-online:theme', theme.value) } catch { /* ignore */ }
@@ -330,10 +331,14 @@ const themeAriaLabel = computed(() => `Theme: ${theme.value}. Click to change.`)
 const isTestRoute = computed(() => route.path.startsWith('/test/'))
 const isMobile = ref(window.innerWidth < 900)
 function updateMobile() { isMobile.value = window.innerWidth < 900 }
-onMounted(() => window.addEventListener('resize', updateMobile))
+onMounted(async () => {
+  window.addEventListener('resize', updateMobile)
+  const { getTestModules } = await import('@/core/registry')
+  modules.value = getTestModules()
+})
 onUnmounted(() => window.removeEventListener('resize', updateMobile))
 
-const prog = computed(() => progress(modules.map((m) => m.id)))
+const prog = computed(() => progress(modules.value.map((m) => m.id)))
 
 const groups = computed(() => {
   const cats = [
@@ -345,7 +350,7 @@ const groups = computed(() => {
   ]
   return cats.map((c) => ({
     ...c,
-    modules: modules.filter((m) => (m.category ?? 'system') === c.category),
+    modules: modules.value.filter((m) => (m.category ?? 'system') === c.category),
   })).filter((g) => g.modules.length > 0)
 })
 
