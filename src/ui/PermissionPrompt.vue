@@ -1,32 +1,25 @@
 <template>
-  <div
+  <KitCallout
     v-if="kind"
-    class="permission-prompt"
-    role="alert"
-  >
-    <p>{{ message }}</p>
-  </div>
+    tone="warning"
+    :title="t('mediaErrors.' + kind)"
+    :icon="Lock"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { MediaErrorKind } from '@/lib/media'
+import KitCallout from '@/ui/kit/KitCallout.vue'
+import { Lock } from 'lucide-vue-next'
 
-const props = defineProps<{ kind: MediaErrorKind | null }>()
+defineProps<{ kind: MediaErrorKind | null }>()
 const { t } = useI18n()
-
-const message = computed(() =>
-  props.kind ? t(`mediaErrors.${props.kind}`) : '',
-)
 </script>
 
 <style scoped>
 .permission-prompt {
-  padding: var(--space-3);
-  color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
-  border-radius: var(--radius-md);
+  /* compatibility shim: keep class name for legacy selectors */
 }
 </style>
+EOF

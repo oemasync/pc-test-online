@@ -1,36 +1,35 @@
 <template>
-  <select
+  <KitSelect
     class="device-select"
-    :value="modelValue"
-    @change="onChange"
-  >
-    <option
-      v-for="d in devices"
-      :key="d.deviceId"
-      :value="d.deviceId"
-    >
-      {{ d.label || d.deviceId }}
-    </option>
-  </select>
+    :model-value="modelValue"
+    :options="options"
+    :label="t('deviceSelect.label')"
+    @update:model-value="emit('update:modelValue', String($event))"
+  />
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import KitSelect from '@/ui/kit/KitSelect.vue'
+
+const { t } = useI18n()
+
+const props = defineProps<{
   devices: MediaDeviceInfo[]
   modelValue: string
 }>()
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
 
-function onChange(e: Event): void {
-  const target = e.target as HTMLSelectElement
-  emit('update:modelValue', target.value)
-}
+const options = computed(() =>
+  props.devices.map((d) => ({ value: d.deviceId, label: d.label || d.deviceId })),
+)
 </script>
 
 <style scoped>
 .device-select {
-  padding: var(--space-1) var(--space-2);
-  min-height: 2rem;
+  min-width: 12rem;
 }
 </style>
+EOF
