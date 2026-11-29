@@ -81,7 +81,7 @@ export interface HealthScore { score: number | null; grade: 'A' | 'B' | 'C' | 'D
 export function computeScore(results: Record<string, TestResult>, moduleIds: string[]): HealthScore
 ```
 
-Formula: denominator = passed + failed; score = round(100 * passed / denominator) when denominator >= 1, else null; grade is null when score is null, otherwise A>=90, B>=75, C>=60, D>=40, else F. skipped/pending/running count as untested and are excluded from the denominator.
+Formula: denominator = passed + failed; score = round(100 * passed / denominator) when denominator >= 1, else null; grade is null when score is null, otherwise A>=90, B>=75, C>=60, D>=40, else F. skipped is its own count; pending and running count as untested. skipped, pending and running are excluded from the denominator.
 
 ### Environment (`src/core/environment.ts`)
 
