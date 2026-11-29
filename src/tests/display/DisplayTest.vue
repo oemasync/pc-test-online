@@ -125,25 +125,13 @@
         </p>
       </div>
     </template>
-
-    <template #metrics>
-      <KitMetric
-        v-for="m in metrics"
-        :key="m.key"
-        :label="t(m.labelKey)"
-        :value="metricValue(m.value)"
-        :unit="m.unit"
-        :tone="metricTone(m.tone)"
-        size="sm"
-      />
-    </template>
   </TestLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import TestLayout from '@/ui/TestLayout.vue'
-import { KitButton, KitCallout, KitMetric, KitTabs } from '@/ui/kit'
+import { KitButton, KitCallout, KitTabs } from '@/ui/kit'
 import DeadPixelsPanel from './DeadPixelsPanel.vue'
 import UniformityPanel from './UniformityPanel.vue'
 import GradientPanel from './GradientPanel.vue'
@@ -298,15 +286,7 @@ watch(
     { immediate: true },
 )
 
-function metricValue(value: Metric['value']): string | number | null {
-    if (value === null) return null
-    if (typeof value === 'boolean') return value ? 'Yes' : 'No'
-    return value
-}
 
-function metricTone(tone: Metric['tone']): 'success' | 'warning' | 'danger' | undefined {
-    return tone === 'success' || tone === 'warning' || tone === 'danger' ? tone : undefined
-}
 
 const metrics = computed<Metric[]>(() => [
     {
