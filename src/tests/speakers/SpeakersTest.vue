@@ -114,18 +114,22 @@
                 class="listener__head"
               />
               <ellipse
-                cx="240"
-                cy="70"
-                rx="9"
-                ry="6"
+                cx="210"
+                cy="100"
+                rx="6"
+                ry="9"
                 class="listener__ear"
               />
               <ellipse
-                cx="240"
-                cy="130"
-                rx="9"
-                ry="6"
+                cx="270"
+                cy="100"
+                rx="6"
+                ry="9"
                 class="listener__ear"
+              />
+              <path
+                d="M240 70 l6 10 h-12 z"
+                class="listener__nose"
               />
             </g>
           </svg>
@@ -1156,7 +1160,9 @@ const bothHeard = computed(() => leftHeard.value === true && rightHeard.value ==
 const anyHeard = computed(
     () => leftHeard.value !== null || rightHeard.value !== null,
 )
-const canPass = computed(() => bothHeard.value && hasRange.value)
+// Aligned with the pass suggestion: both channels confirmed IS the pass
+// evidence, so the dock's Pass button unlocks at the same moment.
+const canPass = computed(() => bothHeard.value)
 
 
 
@@ -1340,6 +1346,10 @@ onUnmounted(() => {
     fill: var(--color-surface-2);
     stroke: var(--color-border-strong);
     stroke-width: 1.5;
+}
+
+.listener__nose {
+    fill: var(--color-text-3);
 }
 
 .stage__readout {

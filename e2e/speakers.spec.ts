@@ -35,6 +35,8 @@ test('speakers module', async ({ page }) => {
     // are confirmed, and it is accepted with one click.
     await expect(page.locator('.tl__suggestion--pass')).toBeVisible();
     await expect(page.locator('.tl__suggestion--pass')).toContainText(/both speakers/i);
+    // Pass unlocks with the evidence: the dock button must not stay disabled.
+    await expect(page.getByTestId('pass-button')).toBeEnabled();
 
     // Sweep: mark the audible band, then read it back.
     await page.getByRole('tab', { name: /sweep/i }).click();

@@ -195,6 +195,26 @@ describe('SpeakersTest', () => {
         wrapper.unmount();
     });
 
+    // The dock's Pass button must unlock at the same moment the pass evidence
+    // exists, otherwise the suggestion and canPass disagree.
+    it('enables Pass as soon as both channels are confirmed', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await acknowledge(wrapper);
+
+        const pass = wrapper.find('[data-testid="pass-button"]');
+        expect(pass.attributes('disabled')).toBeDefined();
+
+        await wrapper.find('[data-testid="heard-left"]').trigger('click');
+        await wrapper.find('[data-testid="heard-right"]').trigger('click');
+        await flushPromises();
+
+        const result = (await import('@/core/results')).getResult('speakers');
+        expect(result?.suggestion?.verdict).toBe('pass');
+        expect(pass.attributes('disabled')).toBeUndefined();
+        wrapper.unmount();
+    });
+
     it('shows a pass suggestion once both channels are confirmed', async () => {
         const wrapper = mountWithPlugins(SpeakersTest);
         await flushPromises();
