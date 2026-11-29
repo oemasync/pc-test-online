@@ -15,6 +15,12 @@ export type SweepDirection = 'rising' | 'falling';
 export type Polarity = 'inPhase' | 'inverted';
 export type SinkIdSupport = 'audioContext' | 'mediaElement' | 'none';
 export type RampKind = 'set' | 'linear' | 'setTargetAtTime';
+export type Waveform = 'sine' | 'square' | 'triangle' | 'sawtooth';
+
+/** Log-spaced frequency presets offered by the tone generator. */
+export const TONE_PRESETS_HZ: readonly number[] = [60, 440, 1000, 10000];
+export const TONE_MIN_HZ = 20;
+export const TONE_MAX_HZ = 20000;
 
 export interface GainPoint {
     time: number;
@@ -209,4 +215,70 @@ export function detectSinkIdSupport(
     if (audioContextHasSetSinkId) return 'audioContext';
     if (mediaElementHasSetSinkId) return 'mediaElement';
     return 'none';
+}
+
+// ---------- Tone generator helpers ----------
+
+export function clampFrequency(hz: number): number {
+    if (!Number.isFinite(hz)) return A4_HZ;
+    if (hz < TONE_MIN_HZ) return TONE_MIN_HZ;
+    if (hz > TONE_MAX_HZ) return TONE_MAX_HZ;
+    return hz;
+}
+
+/** Slider position (0..1) for a frequency on a log axis. */
+export function logPosition(hz: number): number {
+    const clamped = clampFrequency(hz);
+    return Math.log(clamped / TONE_MIN_HZ) / Math.log(TONE_MAX_HZ / TONE_MIN_HZ);
+}
+
+/** Frequency for a log slider position (0..1). */
+export function frequencyAtLogPosition(pos: number): number {
+    const clamped = pos < 0 ? 0 : pos > 1 ? 1 : pos;
+    return clampFrequency(TONE_MIN_HZ * Math.pow(TONE_MAX_HZ / TONE_MIN_HZ, clamped));
+}
+
+// ---------- Output level meter ----------
+
+/** dBFS for a linear amplitude, floored at -60 and clamped to 0. */
+export function amplitudeToDb(amplitude: number): number {
+    if (!Number.isFinite(amplitude) || amplitude <= 0) return -60;
+    const db = 20 * Math.log10(amplitude);
+    if (db < -60) return -60;
+    if (db > 0) return 0;
+    return db;
+}
+
+/** Map dBFS (-60..0) to a 0..100 meter percentage. */
+export function dbToPercent(db: number): number {
+    if (!Number.isFinite(db)) return 0;
+    const clamped = db < -60 ? -60 : db > 0 ? 0 : db;
+    return ((clamped + 60) / 60) * 100;
+}
+
+/** Nearest preset to a frequency, or null when none is close. */
+export function nearestPreset(hz: number): number | null {
+    let best: number | null = null;
+    let bestDist = Infinity;
+    for (const p of TONE_PRESETS_HZ) {
+        const d = Math.abs(Math.log(p / hz));
+        if (d < bestDist) {
+            bestDist = d;
+            best = p;
+        }
+    }
+    return best;
+}
+
+// ---------- Formatting ----------
+
+export function formatHz(hz: number | null | undefined): string {
+    if (hz === null || hz === undefined || !Number.isFinite(hz)) return '—';
+    if (hz >= 1000) return `${(hz / 1000).toFixed(hz >= 10000 ? 0 : 1)} kHz`;
+    return `${Math.round(hz)} Hz`;
+}
+
+export function formatDb(db: number | null | undefined): string {
+    if (db === null || db === undefined || !Number.isFinite(db)) return '—';
+    return `${db.toFixed(1)} dBFS`;
 }
