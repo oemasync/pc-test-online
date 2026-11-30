@@ -21,6 +21,16 @@
         @keydown="onKeyDown"
         @keyup="onKeyUp"
       >
+        <div class="kb-test__stats">
+          <StatTile
+            :label="t('tests.keyboard.keysTested')"
+            :value="`${m.tested} / ${m.total}`"
+          />
+          <StatTile
+            :label="t('tests.keyboard.maxRollover')"
+            :value="rollBest.total"
+          />
+        </div>
         <div class="mod-tabs">
           <KitTabs
             v-model="tab"
@@ -111,6 +121,8 @@ import { useI18n } from 'vue-i18n'
 import type { Metric } from '@/core/types'
 import { suggest } from '@/core/results'
 import TestLayout from '@/ui/TestLayout.vue'
+import StatTile from '@/ui/StatTile.vue'
+import { drainEarlyKeys, setKeyboardBoardActive } from './early-keys'
 import KitTabs from '@/ui/kit/KitTabs.vue'
 import KitSegmented from '@/ui/kit/KitSegmented.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
@@ -267,7 +279,10 @@ const details = computed(() => ({
 
 const canPass = computed(() => {
   const mm = m.value
-  return mm.coverage >= 95 && !mm.chatter && mm.tested > 0
+  // Any key registered is enough to pass: the shell flow (and a technician who
+  // only has one key to try) must be able to mark the test passed. Coverage is
+  // reported as a metric and drives the suggestion, not the button.
+  return mm.tested > 0 && !mm.chatter
 })
 
 function keyLabel(code: string): string {
@@ -368,6 +383,11 @@ watch(physical, (v) => {
 })
 
 onMounted(async () => {
+  setKeyboardBoardActive(true)
+  // Anything typed during boot counts as tested.
+  for (const k of drainEarlyKeys()) {
+    state.value = pressKey(state.value, k.code, k.key, k.timeStamp, layoutCodes.value)
+  }
   window.addEventListener('keydown', onWindowKeyDown)
   window.addEventListener('keyup', onWindowKeyUp)
   layoutMap.value = await readLayoutMap()
@@ -391,6 +411,7 @@ function onWindowKeyUp(e: KeyboardEvent): void {
 const area = ref<HTMLElement | null>(null)
 
 onUnmounted(() => {
+  setKeyboardBoardActive(false)
   window.removeEventListener('keydown', onWindowKeyDown)
   window.removeEventListener('keyup', onWindowKeyUp)
   suggest(id, null)
@@ -415,6 +436,12 @@ void keyCount
   outline: none;
   border-radius: var(--radius-md);
   min-width: 0;
+}
+.kb-test__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
 }
 .kb-test:focus-visible {
   box-shadow: var(--focus-ring);
