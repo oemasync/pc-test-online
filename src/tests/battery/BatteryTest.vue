@@ -60,14 +60,16 @@
       <div
         v-else-if="!hasReading"
         class="stage"
+        data-testid="battery-no-battery"
       >
         <!-- B1: a desktop with no battery is the common case, not a fault, so
-             this is a neutral empty state with the dock's Skip action. -->
+             this is a neutral empty state with the dock's Skip action. The
+             test id sits on the wrapper: KitEmptyState has several root nodes
+             and would drop an attribute passed to it. -->
         <KitEmptyState
           :icon="BatteryMedium"
           :title="t('tests.battery.noBatteryTitle')"
           :body="t('tests.battery.noBatteryBody')"
-          data-testid="battery-no-battery"
         >
           <template #actions>
             <KitButton
@@ -388,7 +390,14 @@ onMounted(async () => {
     b.addEventListener('dischargingtimechange', onChange);
     armStableCheck();
   } catch (err) {
-    if (!disposed) loadError.value = err instanceof Error ? err.message : String(err);
+    if (disposed) return;
+    // B1: a rejection is the normal desktop case — the browser has no battery
+    // to report — so it lands in the neutral "no battery detected" empty state
+    // (hasReading stays false). Only a TypeError means the API itself is
+    // misbehaving, and that gets its own neutral card.
+    if (err instanceof TypeError) {
+      loadError.value = err.message;
+    }
   }
 });
 

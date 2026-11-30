@@ -1,11 +1,26 @@
 import { test, expect } from '@playwright/test'
 
+// Real Chromium always exposes the motion/orientation constructors, so the
+// "no sensors" branch only renders when the APIs are actually absent.
+async function removeSensorApis(page: import('@playwright/test').Page): Promise<void> {
+  await page.addInitScript(() => {
+    for (const name of ['DeviceOrientationEvent', 'DeviceMotionEvent']) {
+      Object.defineProperty(window, name, {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      })
+    }
+  })
+}
+
 test('sensors shows the no-sensors empty state on a sensorless browser', async ({ page }) => {
   const errors: string[] = []
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
 
+  await removeSensorApis(page)
   await page.goto('/test/sensors')
   await expect(page.getByTestId('no-sensors')).toBeVisible({ timeout: 5000 })
   // The empty state carries its own primary Skip; the dock's ghost Skip is
@@ -18,6 +33,7 @@ test('sensors shows the no-sensors empty state on a sensorless browser', async (
 // N1 + N2 + N4: before the user is asked, the badges read "Not requested" in a
 // neutral tone, Readings say the same thing, and no enable button is offered.
 test('sensors availability is neutral and consistent before any prompt', async ({ page }) => {
+  await removeSensorApis(page)
   await page.goto('/test/sensors')
   await expect(page.getByTestId('no-sensors')).toBeVisible({ timeout: 5000 })
 
@@ -38,6 +54,7 @@ test('sensors availability is neutral and consistent before any prompt', async (
 
 // N3: the aside card is titled "Screen orientation" and each value appears once.
 test('sensors screen orientation card is titled and shows each value once', async ({ page }) => {
+  await removeSensorApis(page)
   await page.goto('/test/sensors')
   await expect(page.getByTestId('no-sensors')).toBeVisible({ timeout: 5000 })
   const card = page.locator('.specs').first()

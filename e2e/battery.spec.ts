@@ -78,8 +78,9 @@ test('battery with no battery shows a neutral empty state and Skip', async ({ pa
     await expect(page.locator('.kit-callout--danger')).toHaveCount(0);
     // The empty state's own primary Skip.
     await expect(page.getByTestId('no-battery-skip')).toBeVisible();
-    // The dock's Skip is still there too.
-    await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
+    // The dock's Skip is still there too (the empty state's primary Skip is a
+    // second button with the same accessible name, so the locator names it).
+    await expect(page.getByTestId('skip-button')).toBeVisible();
 
     expect(errors).toEqual([]);
 });

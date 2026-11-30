@@ -47,7 +47,9 @@ test('system feature and gamut wording', async ({ page }) => {
     await page.goto('/test/system');
 
     const battery = page.locator('.features__item').filter({ hasText: /^Battery/ });
-    await expect(battery).toContainText('available');
+    // The name and the badge are separate nodes, so the item's text is
+    // "BatteryAvailable"; match the badge's own text.
+    await expect(battery).toContainText('Available');
     await expect(battery).not.toContainText('Supported');
 
     const gamut = page.locator('.rows__row').filter({ hasText: /Color gamut/i });
