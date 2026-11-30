@@ -17,20 +17,11 @@
         tabindex="0"
         role="application"
         :aria-label="t('tests.keyboard.a11y.keyboardLabel', { tested: m.tested, total: m.total })"
+        :data-ready="ready"
         data-testid="keyboard-surface"
         @keydown="onKeyDown"
         @keyup="onKeyUp"
       >
-        <div class="kb-test__stats">
-          <StatTile
-            :label="t('tests.keyboard.keysTested')"
-            :value="`${m.tested} / ${m.total}`"
-          />
-          <StatTile
-            :label="t('tests.keyboard.maxRollover')"
-            :value="rollBest.total"
-          />
-        </div>
         <div class="mod-tabs">
           <KitTabs
             v-model="tab"
@@ -121,8 +112,6 @@ import { useI18n } from 'vue-i18n'
 import type { Metric } from '@/core/types'
 import { suggest } from '@/core/results'
 import TestLayout from '@/ui/TestLayout.vue'
-import StatTile from '@/ui/StatTile.vue'
-import { drainEarlyKeys, setKeyboardBoardActive } from './early-keys'
 import KitTabs from '@/ui/kit/KitTabs.vue'
 import KitSegmented from '@/ui/kit/KitSegmented.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
@@ -182,6 +171,7 @@ const layout = computed(() => applyLayoutMap(baseLayout.value, layoutMap.value))
 const layoutCodes = computed(() => new Set(layout.value.keys.map((k) => k.code)))
 
 const state = ref(createKeyboardState())
+const ready = ref(false)
 const escState = ref<EscapeState>('idle')
 const escArmed = ref(false)
 let escArmedAt: number | null = null
@@ -383,13 +373,11 @@ watch(physical, (v) => {
 })
 
 onMounted(async () => {
-  setKeyboardBoardActive(true)
-  // Anything typed during boot counts as tested.
-  for (const k of drainEarlyKeys()) {
-    state.value = pressKey(state.value, k.code, k.key, k.timeStamp, layoutCodes.value)
-  }
   window.addEventListener('keydown', onWindowKeyDown)
   window.addEventListener('keyup', onWindowKeyUp)
+  // Readiness marker: the window listeners are attached, so a key typed now is
+  // seen. e2e waits on this instead of guessing a delay.
+  ready.value = true
   layoutMap.value = await readLayoutMap()
   layoutMapReady.value = true
 })
@@ -411,7 +399,6 @@ function onWindowKeyUp(e: KeyboardEvent): void {
 const area = ref<HTMLElement | null>(null)
 
 onUnmounted(() => {
-  setKeyboardBoardActive(false)
   window.removeEventListener('keydown', onWindowKeyDown)
   window.removeEventListener('keyup', onWindowKeyUp)
   suggest(id, null)
@@ -436,12 +423,6 @@ void keyCount
   outline: none;
   border-radius: var(--radius-md);
   min-width: 0;
-}
-.kb-test__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
 }
 .kb-test:focus-visible {
   box-shadow: var(--focus-ring);

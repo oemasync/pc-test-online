@@ -174,6 +174,27 @@ defineExpose({ board })
 .kb__key.is-pressed .kb__check {
   color: var(--color-on-accent);
 }
+/* Phone: the board keeps 1u = 28px and scrolls sideways instead of shrinking
+   the legends into unreadable specks. Tested keys read by fill/tone here; the
+   corner check glyph would sit on top of the legend at this size. */
+@media (max-width: 639px) {
+  .kb {
+    min-width: calc(var(--kb-units) * 28px);
+  }
+  .kb__key {
+    font-size: clamp(
+      10px,
+      min(
+        calc(42cqw / var(--kb-units)),
+        calc((var(--kb-w, 1) * 100cqw / var(--kb-units) - 4px) / (var(--kb-len, 1) * 0.62))
+      ),
+      13px
+    );
+  }
+  .kb__check {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .kb__key {
     transition: none;
