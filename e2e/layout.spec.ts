@@ -70,3 +70,31 @@ test('every dock button fits inside the dock at 390px', async ({ page }) => {
         expect((await page.getByTestId(id).innerText()).trim(), `${id} visible text`).not.toBe('');
     }
 });
+
+// F9: at 390px the header controls must not intersect. The tab strip used to
+// run 0.3px into the language control and the report icon touched the globe.
+test('header controls do not intersect at 390px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const route of ['/test/gamepad', '/kit']) {
+        await page.goto(route);
+        await expect(page.locator('.topbar')).toBeVisible();
+
+        const boxes = await page.evaluate(() => {
+            const sel = '.topbar .icon-btn, .topbar .lang, .topbar .tabs, .topbar .brand'
+            return [...document.querySelectorAll(sel)].map(el => {
+                const r = el.getBoundingClientRect()
+                return { cls: el.getAttribute('class') ?? '', left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+            })
+        })
+        expect(boxes.length, `control count on ${route}`).toBeGreaterThanOrEqual(4)
+
+        for (let i = 0; i < boxes.length; i += 1) {
+            for (let j = i + 1; j < boxes.length; j += 1) {
+                const a = boxes[i]!
+                const b = boxes[j]!
+                const intersects = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+                expect(intersects, `${a.cls} intersects ${b.cls} on ${route}`).toBe(false)
+            }
+        }
+    }
+});

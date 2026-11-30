@@ -637,6 +637,21 @@ onUnmounted(() => {
     padding: 0 var(--sp-2);
   }
 }
+@media (max-width: 639px) {
+  /* at 390px the tab strip ran into the language control (tabs right 256.6,
+     lang left 256.3). The wordmark stays; the decorative "online" tag and
+     the control padding are what free the room. */
+  /* the tag lives in BrandMark's own scope, so it needs :deep() from here */
+  :deep(.brand-mark__tag) {
+    display: none;
+  }
+  .lang {
+    padding-left: 0;
+  }
+  .tabs__item {
+    padding: 0 var(--sp-1-5);
+  }
+}
 @media print {
   .topbar,
   .rail,
