@@ -64,12 +64,15 @@
       </p>
     </template>
 
-    <template #controls>
+    <template
+      #controls
+      v-if="pads.length > 0"
+    >
+      <!-- The slot is conditional, not just its contents: TestLayout renders the
+           toolbar whenever the slot is provided, so an empty one shows up as a
+           bordered pill with nothing in it. -->
       <div class="gp__controls">
-        <div
-          v-if="pads.length > 0"
-          class="gp__control"
-        >
+        <div class="gp__control">
           <span class="gp__control-label">{{ t('tests.gamepad.padPicker') }}</span>
           <PadPicker
             :pads="pads"
@@ -77,10 +80,7 @@
             @update:selected-index="selectPad"
           />
         </div>
-        <div
-          v-if="pads.length > 0"
-          class="gp__control"
-        >
+        <div class="gp__control">
           <span class="gp__control-label">{{ t('tests.gamepad.deadzone') }}</span>
           <KitSegmented
             :model-value="deadzoneKey"
@@ -95,7 +95,10 @@
 
     <template #aside>
       <div class="gp__aside">
+        <!-- With no pad there is no connection to describe: a "Connection" heading
+             over nothing but the drift hint reads as a broken panel. -->
         <KitSection
+          v-if="pads.length > 0"
           :title="t('tests.gamepad.connectionTitle')"
           :level="3"
         >
@@ -138,9 +141,13 @@
     </template>
 
     <template #default>
-      <div class="gp__body">
+      <!-- The stage empty state already says "No controller detected yet." and
+           why; repeating it in a callout underneath read as two empty states. -->
+      <div
+        v-if="pads.length > 0"
+        class="gp__body"
+      >
         <KitTabs
-          v-if="pads.length > 0"
           :model-value="tab"
           :tabs="tabs"
           :label="t('tests.gamepad.title')"
@@ -198,14 +205,6 @@
             </div>
           </template>
         </KitTabs>
-
-        <KitCallout
-          v-if="pads.length === 0 && supported"
-          tone="neutral"
-          :title="t('tests.gamepad.noPad')"
-        >
-          {{ t('tests.gamepad.noPadBody') }}
-        </KitCallout>
       </div>
     </template>
   </TestLayout>

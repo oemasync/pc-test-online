@@ -39,12 +39,41 @@ describe('GamepadTest', () => {
         vi.restoreAllMocks();
     });
 
-    it('shows the connect prompt when no pad is available', () => {
+    it('shows the connect prompt once when no pad is available', () => {
         stubGamepads([null]);
 
         const wrapper = mountWithPlugins(GamepadTest);
-        expect(wrapper.text()).toContain('No controller detected yet.');
+        // The stage empty state owns this copy; a second one in a callout under
+        // the stage read as two empty states.
+        const copies = wrapper.text().split('No controller detected yet.').length - 1
+        expect(copies).toBe(1);
         expect(wrapper.text()).toContain('Bluetooth controllers must be paired with your PC first.');
+        wrapper.unmount();
+    });
+
+    it('renders no controls card and no Connection section without a pad', () => {
+        stubGamepads([null]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        // TestLayout draws the toolbar whenever the controls slot is provided, so
+        // an empty one shows up as a bordered pill with nothing in it.
+        expect(wrapper.find('.gp__controls').exists()).toBe(false);
+        expect(wrapper.find('.tl__toolbar').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('Connection');
+        expect(wrapper.text()).not.toContain('Release the stick and hold it still to record drift.');
+        wrapper.unmount();
+    });
+
+    it('renders the controls card and the Connection section once a pad is present', async () => {
+        stubGamepads([fakePad()]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+
+        expect(wrapper.find('.gp__controls').exists()).toBe(true);
+        expect(wrapper.find('.tl__toolbar').exists()).toBe(true);
+        expect(wrapper.text()).toContain('Connection');
+        expect(wrapper.text()).toContain('Release the stick and hold it still to record drift.');
         wrapper.unmount();
     });
 
