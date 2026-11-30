@@ -110,8 +110,11 @@ export const CONTROLLER_LAYOUT = {
     menu: { x: 330, y: 126, w: 24, h: 16 },
     guide: { cx: 320, cy: 168, r: 13 },
     /* Right stick click (button 17): inside the shell, 13px clear of the
-       well (404+44=448 ends the well; 474-13=461 starts the click). */
-    stickR: { cx: 474, cy: 272, r: 13 },
+       well (404+44=448 ends the well; 520-13=507 starts the click). The
+       shell's bottom-right edge runs from (448,236) to (474,288), so at
+       cy 272 the body starts at x 478: 474 was ON that edge (10 of 16
+       probe points inside), 520 leaves 20px of margin past the 8px ring. */
+    stickR: { cx: 520, cy: 272, r: 13 },
     leftBumper: { x: 150, y: 40, w: 120, h: 18 },
     rightBumper: { x: 370, y: 40, w: 120, h: 18 },
     /* Analog triggers are bars above the face cluster. The face cluster sits

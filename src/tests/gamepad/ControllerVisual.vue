@@ -202,6 +202,7 @@
           <circle
             class="cv__tile cv__tile--sm cv__tile--round"
             :class="tileClass(17)"
+            data-stick-click
             :cx="stickClick.cx"
             :cy="stickClick.cy"
             r="13"

@@ -183,7 +183,7 @@ test.describe('gamepad', () => {
             // 8px outside its own radius is still filled.
             const shell = svg.querySelector('path.cv__shell') as unknown as SVGGeometryElement
             const faceCircles = [...svg.querySelectorAll('.cv__face circle')] as unknown as SVGCircleElement[]
-            const margin = Math.min(...faceCircles.map((circle) => {
+            const ringHits = (circle: SVGCircleElement) => {
                 const cx = Number(circle.getAttribute('cx'))
                 const cy = Number(circle.getAttribute('cy'))
                 const r = Number(circle.getAttribute('r'))
@@ -195,7 +195,12 @@ test.describe('gamepad', () => {
                 }
                 const hits = Array.from({ length: 16 }, (_, i) => probe((i / 16) * Math.PI * 2))
                 return hits.reduce((sum, hit) => sum + hit, 0)
-            }))
+            }
+            const margin = Math.min(...faceCircles.map(ringHits))
+            // (1a) the right stick click (button 17) is a small disc that must
+            // also sit wholly inside the silhouette, not on its edge.
+            const click = svg.querySelector('[data-stick-click]') as unknown as SVGCircleElement
+            const clickInside = ringHits(click)
 
             // Each D-pad arm tile must carry a glyph whose box centre sits on it.
             const tiles = [...svg.querySelectorAll('.cv__dpad rect')].map(box)
@@ -206,13 +211,15 @@ test.describe('gamepad', () => {
                 return tiles.filter(tile => cx >= tile.left && cx <= tile.right && cy >= tile.top && cy <= tile.bottom).length === 1
             }).length
 
-            return { faceTrigger, insidePoints: margin, arrows: arrows.length, arrowsOnTiles }
+            return { faceTrigger, insidePoints: margin, clickInside, arrows: arrows.length, arrowsOnTiles }
         })
 
         // (f) every face button clears both trigger bars by 12px or more.
         expect(report.faceTrigger, 'closest face-button to trigger-bar gap').toBeGreaterThanOrEqual(12)
         // (c) all 16 probe points around every face button stay inside the shell.
         expect(report.insidePoints, 'face buttons fully inside the shell').toBe(16)
+        // (1a) the stick-click disc is inside the shell too, 8px clear of its edge.
+        expect(report.clickInside, 'stick-click disc fully inside the shell').toBe(16)
         // (b) four arrows, each centred on its own arm tile.
         expect(report.arrows).toBe(4)
         expect(report.arrowsOnTiles).toBe(4)
