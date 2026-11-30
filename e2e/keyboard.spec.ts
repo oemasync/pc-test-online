@@ -30,3 +30,26 @@ test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
   // Tested keys read by fill, not by the corner check glyph.
   await expect(page.locator('.kb__check').first()).toBeHidden()
 })
+
+// The 390px tested state has no glyph, so the only thing separating a tested cap
+// from an untouched one is its tone. Assert the rendered fill actually differs.
+test('keyboard at 390px fills a tested key after press and release', async ({ page }) => {
+  await page.goto('/test/keyboard')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+
+  const tested = page.getByTestId('key-KeyA')
+  const untested = page.getByTestId('key-KeyJ')
+  const fill = (locator: typeof tested) =>
+    locator.evaluate((el) => getComputedStyle(el).backgroundColor)
+
+  // Positive control: before anything is pressed the two caps match.
+  const before = await fill(tested)
+  expect(before).toBe(await fill(untested))
+
+  await page.keyboard.press('a')
+  await expect(tested).toHaveClass(/is-tested/)
+
+  // The fill is the only carrier at this width, so it must move.
+  await expect.poll(() => fill(tested)).not.toBe(before)
+  expect(await fill(tested)).not.toBe(await fill(untested))
+})

@@ -196,6 +196,16 @@ defineExpose({ board })
   .kb__check {
     display: none;
   }
+  /* The corner glyph is gone at this size, so the tested state has to read by
+     tone alone. 50% success over surface-2 is the strongest mix that still
+     clears 4.5:1 for the legend (dark 4.58:1, light 7.85:1); the fill alone is
+     3.36:1 against an untested cap in dark but only 2.26:1 in light, so the
+     1px success border carries the boundary there (10.16:1 dark, 5.48:1 light).
+     The pressed cap stays solid accent, 5.57:1 / 7.85:1 away from this fill. */
+  .kb__key.is-tested {
+    background: color-mix(in srgb, var(--color-success) 50%, var(--color-surface-2));
+    border-color: var(--color-success);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .kb__key {
