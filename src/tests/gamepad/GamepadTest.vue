@@ -129,9 +129,10 @@
           </p>
         </KitSection>
 
-        <!-- No rumble actuator: say so once, in plain words. -->
+        <!-- No rumble actuator: say so once, in plain words, but only once there
+             is a controller whose actuator could be missing. -->
         <KitCallout
-          v-if="!vibrationSupported"
+          v-if="pads.length > 0 && !vibrationSupported"
           tone="neutral"
           :title="t('tests.gamepad.vibration')"
         >
@@ -403,6 +404,10 @@ const vibrationSupported = computed(() => {
 });
 
 const vibrationText = computed(() => {
+    // No pad, no reading: every other metric shows an em dash until there is a
+    // controller to measure, and "Unsupported" next to no controller at all
+    // reads as a verdict about hardware that was never connected.
+    if (pads.value.length === 0) return '—';
     if (!vibrationSupported.value) return t('tests.gamepad.unsupported');
     return vibrationTested.value ? t('tests.gamepad.yes') : t('tests.gamepad.no');
 });

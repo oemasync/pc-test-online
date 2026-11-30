@@ -77,6 +77,52 @@ describe('GamepadTest', () => {
         wrapper.unmount();
     });
 
+    /** The Readings row for one metric, by its visible label. */
+    function reading(wrapper: ReturnType<typeof mountWithPlugins>, label: string) {
+        return wrapper.findAll('.tl__reading').find((row) => row.text().includes(label));
+    }
+
+    it('reads Vibration as an em dash and shows no vibration callout without a pad', () => {
+        stubGamepads([null]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        const row = reading(wrapper, 'Vibration');
+        expect(row, 'a Vibration reading row').toBeTruthy();
+        expect(row!.text()).toContain('—');
+        expect(row!.text()).not.toContain('Unsupported');
+        // The callout only makes sense for a connected pad with no actuator.
+        expect(wrapper.text()).not.toContain('Rumble isn’t available for this controller in this browser.');
+        expect(wrapper.text()).not.toContain("Rumble isn't available for this controller in this browser.");
+        wrapper.unmount();
+    });
+
+    it('reads Vibration as Unsupported and shows the callout for a pad with no actuator', async () => {
+        const pad = fakePad();
+        delete (pad as { vibrationActuator?: unknown }).vibrationActuator;
+        stubGamepads([pad]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+
+        const row = reading(wrapper, 'Vibration');
+        expect(row!.text()).toContain('Unsupported');
+        expect(wrapper.text()).toContain("Rumble isn't available for this controller in this browser.");
+        wrapper.unmount();
+    });
+
+    it('reads Vibration as a verdict and shows no callout for a pad with an actuator', async () => {
+        stubGamepads([fakePad()]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+
+        const row = reading(wrapper, 'Vibration');
+        expect(row!.text()).toContain('No');
+        expect(row!.text()).not.toContain('Unsupported');
+        expect(wrapper.text()).not.toContain("Rumble isn't available for this controller in this browser.");
+        wrapper.unmount();
+    });
+
     it('cancels animation-frame polling on unmount', () => {
         const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
         vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 42);
