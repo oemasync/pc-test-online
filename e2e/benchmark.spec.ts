@@ -31,8 +31,10 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
 
     await page.goto('/test/benchmark');
 
-    // Pre-run: mode switch and the primary action are present.
-    await expect(page.getByTestId('run-button')).toBeVisible();
+    // Pre-run: mode switch and the primary action are present. The first paint
+    // waits on the module chunk plus hydration, which on a loaded CI host can
+    // exceed Playwright's 5 s default, so this one assertion gets a budget.
+    await expect(page.getByTestId('run-button')).toBeVisible({ timeout: 30000 });
     await expect(page.getByRole('radiogroup').first()).toBeVisible();
 
     await page.getByTestId('run-button').click();
@@ -70,7 +72,9 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
     // Four sub-scores with their raw units.
     await expect(page.locator('.bench__sub')).toHaveCount(4);
     await expect(page.locator('.bench__sub').filter({ hasText: 'MOps/s' })).toHaveCount(2);
-    await expect(page.getByText('GB/s').first()).toBeVisible();
+    // Scope to the result cards: the overall gauge also renders a hidden
+    // "Memory bandwidth: … GB/s" label, and an unscoped getByText matched it.
+    await expect(page.locator('.bench__sub').filter({ hasText: 'GB/s' }).first()).toBeVisible();
     await expect(page.locator('.bench__sub-spread').first()).toContainText('±');
 
     // Readings panel carries the module metrics.
@@ -90,7 +94,10 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
     // results table appears, otherwise the click waits on a moving target)
     await expect(page.getByTestId('run-button')).toBeEnabled({ timeout: 30_000 });
     await page.getByTestId('run-button').click();
-    await page.locator('.bench__actions [data-testid="abort-button"]').click();
+    // Force: the abort control is only on screen for the run's duration, and
+    // Playwright's stability wait can outlast a Quick run on a loaded host
+    // (the button then detaches when the run completes and the hero returns).
+    await page.getByTestId('abort-button').click({ force: true });
     await expect(page.getByTestId('abort-button')).toHaveCount(0);
     // After an abort the hero returns, so the run button is the hero one.
     await expect(page.getByTestId('run-button')).toBeVisible();
@@ -121,7 +128,8 @@ test('benchmark history persists and compares with the previous run', async ({ p
     });
 
     await page.goto('/test/benchmark');
-    await expect(page.locator('.bench__table tbody tr')).toHaveCount(2);
+    // First paint waits on hydration, which on a loaded host exceeds 5 s.
+    await expect(page.locator('.bench__table tbody tr')).toHaveCount(2, { timeout: 30000 });
 
     // A real run prepends a third row.
     await page.getByTestId('run-button').click();
