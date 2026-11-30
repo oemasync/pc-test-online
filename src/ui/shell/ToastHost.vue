@@ -68,8 +68,19 @@ const toasts = useToasts()
   .toast-host__item { animation: none; }
 }
 .toast-host__close {
-  border: none; background: transparent; color: var(--color-text-3);
-  cursor: pointer; font-size: var(--fs-lg); line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-3);
+  cursor: pointer;
+  font-size: var(--fs-lg);
+  line-height: 1;
 }
+.toast-host__close:hover { color: var(--color-text); background: var(--color-surface-3); }
 </style>
-EOF

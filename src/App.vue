@@ -14,7 +14,9 @@
           v-if="isTestRoute && isMobile"
           type="button"
           class="icon-btn"
-          :aria-label="t('shell.openMenu')"
+          :aria-label="drawerOpen ? t('shell.closeMenu') : t('shell.openMenu')"
+          :aria-expanded="drawerOpen"
+          aria-controls="app-drawer"
           @click="openDrawer"
         >
           <Menu :size="18" />
@@ -156,6 +158,7 @@
     </div>
 
     <ToastHost />
+    <AnnouncerHost />
 
     <Transition name="fade">
       <div
@@ -167,6 +170,7 @@
     <Transition name="drawer">
       <div
         v-if="drawerOpen"
+        id="app-drawer"
         ref="drawerRef"
         class="drawer"
         role="dialog"
@@ -205,6 +209,8 @@ import BrandMark from '@/ui/shell/BrandMark.vue'
 import TestRail from '@/ui/shell/TestRail.vue'
 import { readStoredThemeMode, THEME_KEY, type ThemeMode } from '@/ui/shell/theme'
 import ToastHost from '@/ui/shell/ToastHost.vue'
+import AnnouncerHost from '@/ui/shell/AnnouncerHost.vue'
+import { getTestModule } from '@/core/registry'
 import {
   FileBarChart, Github, Globe, LayoutGrid, ListChecks, Menu, Monitor as MonitorIcon, Moon, Sun, X,
 } from 'lucide-vue-next'
@@ -307,10 +313,17 @@ watch(
     closeDrawer()
     let tries = 12
     const attempt = (): void => {
-      const heading = mainRef.value?.querySelector<HTMLElement>('h1')
+      const main = mainRef.value
+      const heading = main?.querySelector<HTMLElement>('h1')
       if (heading) {
         heading.tabIndex = -1
         heading.focus({ preventScroll: true })
+        return
+      }
+      // A page with no h1 (the "module not found" state) still has to take
+      // focus, or the reader is left on the link that navigated away.
+      if (main) {
+        main.focus({ preventScroll: true })
         return
       }
       tries -= 1
@@ -318,6 +331,26 @@ watch(
     }
     void nextTick(attempt)
   },
+)
+
+/* ---------- document title ---------- */
+const pageTitle = computed(() => {
+  if (isTestRoute.value) {
+    const mod = getTestModule(activeId.value)
+    if (mod) return t(mod.titleKey)
+  }
+  if (route.path === '/report') return t('report.title')
+  if (route.path === '/kit') return t('kit.title')
+  if (route.path === '/') return t('nav.overview')
+  return t('notFound.title')
+})
+
+watch(
+  pageTitle,
+  (title) => {
+    document.title = `${title} · ${t('app.title')}`
+  },
+  { immediate: true },
 )
 
 /* ---------- lifecycle ---------- */
@@ -515,12 +548,18 @@ onUnmounted(() => {
   padding: 0 var(--sp-2) 0 var(--sp-1);
   border: none;
   background: transparent;
-  box-shadow: none;
   color: inherit;
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   appearance: none;
   cursor: pointer;
+}
+/* the select sits flush inside .lang, so the shared ring is drawn here rather
+   than removed: `box-shadow: none` used to win over :focus-visible and left the
+   language control with no visible focus indicator at all. */
+.lang select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .lang select:hover {
   background: transparent;
