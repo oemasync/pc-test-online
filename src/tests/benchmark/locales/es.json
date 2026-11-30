@@ -80,6 +80,6 @@
   "historyChange": "Cambio",
   "compareRun": "Comparar con la anterior: ejecución del {date}, puntuación {score}",
   "metricsVariation": "Variación entre ejecuciones",
-  "variationTitle": "Los resultados variaron mucho",
+  "variationTitle": "Variación alta entre ejecuciones",
   "variationBody": "Los resultados variaron mucho entre pasadas. Cierra otras aplicaciones y pestañas, conecta el portátil y vuelve a ejecutar."
 }

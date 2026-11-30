@@ -80,6 +80,6 @@
   "historyChange": "Change",
   "compareRun": "Compare with previous: run of {date}, score {score}",
   "metricsVariation": "Run-to-run variation",
-  "variationTitle": "Results varied a lot",
+  "variationTitle": "High run-to-run variation",
   "variationBody": "Results varied a lot between passes. Close other apps and tabs, plug in your laptop, and run again."
 }
