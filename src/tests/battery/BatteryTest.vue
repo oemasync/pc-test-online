@@ -24,27 +24,64 @@
       </div>
 
       <div
-        v-else-if="loadError"
+        v-else-if="loadError !== null"
         class="stage"
       >
-        <KitCallout
-          tone="danger"
-          :title="t('tests.battery.loadErrorTitle')"
-          data-testid="battery-unsupported"
+        <!-- B1: a real API failure is distinct from "no battery", and it is not
+             an alarm: neutral card, no danger tone, no red badge. -->
+        <KitCard
+          padding="lg"
+          class="stage__note"
+          data-testid="battery-load-error"
         >
-          {{ t('tests.battery.loadError') }}
-        </KitCallout>
+          <div class="note">
+            <h3 class="note__title">
+              {{ t('tests.battery.loadErrorTitle') }}
+            </h3>
+            <p class="note__body">
+              {{ t('tests.battery.loadError') }}
+            </p>
+            <p class="note__detail">
+              {{ loadError }}
+            </p>
+            <div class="note__actions">
+              <KitButton
+                variant="primary"
+                data-testid="load-error-skip"
+                @click="onSkip"
+              >
+                {{ t('test.skipThis') }}
+              </KitButton>
+            </div>
+          </div>
+        </KitCard>
       </div>
 
       <div
         v-else-if="!hasReading"
         class="stage"
       >
+        <!-- B1: a desktop with no battery is the common case, not a fault, so
+             this is a neutral empty state with the dock's Skip action. -->
         <KitEmptyState
           :icon="BatteryMedium"
-          :title="t('tests.battery.levelLabel')"
-          :body="t('tests.battery.measuring')"
-        />
+          :title="t('tests.battery.noBatteryTitle')"
+          :body="t('tests.battery.noBatteryBody')"
+          data-testid="battery-no-battery"
+        >
+          <template #actions>
+            <KitButton
+              variant="primary"
+              data-testid="no-battery-skip"
+              @click="onSkip"
+            >
+              <template #leading>
+                <SkipForward :size="15" />
+              </template>
+              {{ t('test.skipThis') }}
+            </KitButton>
+          </template>
+        </KitEmptyState>
       </div>
 
       <div
@@ -155,11 +192,15 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
 import KitBadge from '@/ui/kit/KitBadge.vue';
-import KitCallout from '@/ui/kit/KitCallout.vue';
+import KitButton from '@/ui/kit/KitButton.vue';
+import KitCard from '@/ui/kit/KitCard.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import KitSparkline from '@/ui/kit/KitSparkline.vue';
-import { BatteryMedium } from 'lucide-vue-next';
-import { suggest } from '@/core/results';
+import { BatteryMedium, SkipForward } from 'lucide-vue-next';
+import { skip, suggest } from '@/core/results';
+import { useGuided } from '@/ui/shell/useGuided';
+import { useModuleStates } from '@/ui/shell/useModuleStates';
+import { useRouter } from 'vue-router';
 import {
   computeRatePerSecond,
   estimateEtaSeconds,
@@ -195,7 +236,12 @@ const chargingTime = ref<number | null>(null);
 const dischargingTime = ref<number | null>(null);
 const samples = ref<BatterySample[]>([]);
 const hasReading = ref(false);
-const loadError = ref(false);
+// null = no failure; a string = the message of the error the API threw, kept
+// apart from "no battery" so the two states never share copy or tone.
+const loadError = ref<string | null>(null);
+const guided = useGuided();
+const router = useRouter();
+const { nextUp } = useModuleStates();
 let disposed = false;
 let stableSince: number | null = null;
 
@@ -341,8 +387,8 @@ onMounted(async () => {
     b.addEventListener('chargingtimechange', onChange);
     b.addEventListener('dischargingtimechange', onChange);
     armStableCheck();
-  } catch {
-    if (!disposed) loadError.value = true;
+  } catch (err) {
+    if (!disposed) loadError.value = err instanceof Error ? err.message : String(err);
   }
 });
 
@@ -361,6 +407,17 @@ onUnmounted(() => {
   battery.value = null;
   suggest('battery', null);
 });
+
+// The empty state's Skip is the same action the dock's Skip performs: record the
+// skip, then follow the guided route when one is running.
+function onSkip(): void {
+  skip('battery', details.value);
+  if (!guided.guided.value) return;
+  window.setTimeout(() => {
+    const next = nextUp('battery');
+    void router.push(next ? `/test/${next.id}` : '/report');
+  }, 700);
+}
 
 const stableEnough = computed(
   () => hasReading.value && stableSince !== null && Date.now() - stableSince >= STABLE_MS,
@@ -386,6 +443,37 @@ watch(
   min-height: 220px;
   display: grid;
   place-items: center;
+}
+.stage__note {
+  width: 100%;
+  max-width: 60ch;
+}
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.note__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+.note__body {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--color-text-2);
+}
+.note__detail {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+  overflow-wrap: anywhere;
+}
+.note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
 }
 .stage--battery {
   display: grid;

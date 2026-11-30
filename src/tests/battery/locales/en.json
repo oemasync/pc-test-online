@@ -1,6 +1,6 @@
 {
   "title": "Battery Test",
-  "description": "Check battery level, charging state and estimated time remaining using the Battery Status API.",
+  "description": "Check battery level, charging state and time remaining.",
   "instructions": "Watch the level and charging state update live. Rate needs a few minutes of samples.",
   "levelLabel": "Charge level",
   "statusLabel": "Status",
@@ -12,8 +12,8 @@
   "etaLabel": "Estimated time",
   "measuring": "Measuring… (needs a few minutes)",
   "unknown": "—",
-  "loadError": "Could not read the battery. Permission denied or API failure.",
-  "loadErrorTitle": "Battery unavailable",
+  "loadError": "The browser refused the battery request. Reload the page or try another browser.",
+  "loadErrorTitle": "Battery reading failed",
   "unsupportedTitle": "Battery info is Chromium-only",
   "unsupportedMessage": "Firefox and Safari do not expose battery level or charging state to web pages. Open this test in Chrome or Edge on a laptop or phone.",
   "batteryLabel": "Battery",
@@ -32,5 +32,7 @@
   "suggestOk": "Battery reports normally",
   "suggestUnstable": "Battery readings are still settling",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "noBatteryTitle": "No battery detected",
+  "noBatteryBody": "This is normal on desktop PCs."
 }

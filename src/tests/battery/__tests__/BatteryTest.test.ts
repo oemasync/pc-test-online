@@ -79,7 +79,7 @@ describe('BatteryTest', () => {
         expect(wrapper.get('[data-testid="battery-level"]').text()).toContain('75');
     });
 
-    it('shows the unsupported empty state with a Skip action', async () => {
+    it('shows the Chromium-only empty state with a Skip action when the API is missing', async () => {
         vi.resetModules();
         delete (navigator as { getBattery?: unknown }).getBattery;
         const BatteryTest = (await import('../BatteryTest.vue')).default;
@@ -91,6 +91,68 @@ describe('BatteryTest', () => {
         await wrapper.get('[data-testid="skip-button"]').trigger('click');
         await new Promise(resolve => setTimeout(resolve, 0));
         expect(results.getStatus('battery')).toBe('skipped');
+    });
+
+    // B1: a desktop with no battery is the common case, not a fault. Neutral empty
+    // state, no danger tone, and the same Skip action the dock offers.
+    it('shows a neutral no-battery empty state when getBattery rejects', async () => {
+        vi.resetModules();
+        Object.defineProperty(navigator, 'getBattery', {
+            value: () => Promise.reject(new Error('no battery')),
+            configurable: true,
+            writable: true,
+        });
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const results = await import('@/core/results');
+        results.reset();
+        const wrapper = mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.find('[data-testid="battery-no-battery"]').exists()).toBe(true);
+        expect(wrapper.text()).toContain('No battery detected');
+        expect(wrapper.text()).toContain('This is normal on desktop PCs.');
+        // No alarm copy and no danger-toned callout for the common case.
+        expect(wrapper.text()).not.toContain('Could not read the battery.');
+        expect(wrapper.find('.kit-callout--danger').exists()).toBe(false);
+        // The empty state carries a primary Skip: the same action the dock uses.
+        const skip = wrapper.get('[data-testid="battery-no-battery"] [data-testid="no-battery-skip"]');
+        expect(skip.text()).toContain('Skip this test');
+        await skip.trigger('click');
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(results.getStatus('battery')).toBe('skipped');
+    });
+
+    // B1: a genuine API failure keeps its own, neutral-toned message.
+    it('shows a distinct neutral-toned message for a genuine API error', async () => {
+        vi.resetModules();
+        Object.defineProperty(navigator, 'getBattery', {
+            value: () => Promise.reject(new TypeError('Battery API failure')),
+            configurable: true,
+            writable: true,
+        });
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const wrapper = mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.find('[data-testid="battery-load-error"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="battery-no-battery"]').exists()).toBe(false);
+        expect(wrapper.text()).toContain('Battery reading failed');
+        // The thrown message is shown verbatim as the detail line.
+        expect(wrapper.text()).toContain('Battery API failure');
+        // Neutral tone: no danger callout, no red badge.
+        expect(wrapper.find('.kit-callout--danger').exists()).toBe(false);
+        expect(wrapper.find('.kit-badge--danger').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="load-error-skip"]').exists()).toBe(true);
+    });
+
+    // B2: the subtitle must fit on one line at 1440, so the copy is short.
+    it('keeps the description short enough for one line at 1440', async () => {
+        const en = (await import('../locales/en.json')).default;
+        const es = (await import('../locales/es.json')).default;
+        expect(en.description.length).toBeLessThanOrEqual(64);
+        expect(es.description.length).toBeLessThanOrEqual(64);
     });
 
     it('offers no suggestion while the readings are still settling', async () => {

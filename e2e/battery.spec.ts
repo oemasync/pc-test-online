@@ -53,15 +53,15 @@ test('battery readouts update from a fake battery', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('battery unsupported shows the empty state and Skip', async ({ page }) => {
+// B1: no battery (the common desktop case) is a neutral empty state, not an alarm.
+test('battery with no battery shows a neutral empty state and Skip', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', m => {
         if (m.type() === 'error') errors.push(m.text());
     });
 
-    // Real Chromium always exposes getBattery and it cannot be deleted, so
-    // stub it to reject to exercise the error path the unsupported state
-    // shares (loadError callout + Skip).
+    // Real Chromium always exposes getBattery and it cannot be deleted, so stub it
+    // to reject the way a desktop with no battery does.
     await page.addInitScript(() => {
         Object.defineProperty(navigator, 'getBattery', {
             configurable: true,
@@ -70,8 +70,42 @@ test('battery unsupported shows the empty state and Skip', async ({ page }) => {
     });
 
     await page.goto('/test/battery');
-    await expect(page.getByTestId('battery-unsupported')).toBeVisible();
+    await expect(page.getByTestId('battery-no-battery')).toBeVisible();
+    await expect(page.getByText('No battery detected')).toBeVisible();
+    await expect(page.getByText('This is normal on desktop PCs.')).toBeVisible();
+    // No alarm copy, and no danger-toned callout for the common case.
+    await expect(page.getByText('Could not read the battery.')).toHaveCount(0);
+    await expect(page.locator('.kit-callout--danger')).toHaveCount(0);
+    // The empty state's own primary Skip.
+    await expect(page.getByTestId('no-battery-skip')).toBeVisible();
+    // The dock's Skip is still there too.
     await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
+
+    expect(errors).toEqual([]);
+});
+
+// B1: a genuine API failure keeps a distinct, neutral-toned message.
+test('battery API failure shows a distinct neutral message', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', m => {
+        if (m.type() === 'error') errors.push(m.text());
+    });
+
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'getBattery', {
+            configurable: true,
+            value: () => Promise.reject(new TypeError('Battery API failure')),
+        });
+    });
+
+    await page.goto('/test/battery');
+    await expect(page.getByTestId('battery-load-error')).toBeVisible();
+    await expect(page.getByText('Battery reading failed')).toBeVisible();
+    // The thrown message is the detail line.
+    await expect(page.getByText('Battery API failure')).toBeVisible();
+    // Distinct from the no-battery state, and neutral-toned.
+    await expect(page.getByTestId('battery-no-battery')).toHaveCount(0);
+    await expect(page.locator('.kit-callout--danger')).toHaveCount(0);
 
     expect(errors).toEqual([]);
 });
