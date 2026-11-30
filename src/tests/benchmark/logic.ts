@@ -416,6 +416,14 @@ export function isStable(spread: number | null): boolean {
   return spread !== null && Number.isFinite(spread) && spread <= STABILITY_LIMIT_PERCENT;
 }
 
+/** Above this run-to-run variation the passes disagree enough that the score
+ *  needs a warning, not just an amber figure. */
+export const VARIATION_WARN_PERCENT = 25;
+
+export function variesAcrossPasses(spread: number | null): boolean {
+  return spread !== null && Number.isFinite(spread) && spread > VARIATION_WARN_PERCENT;
+}
+
 /* ----------------------------- history ----------------------------- */
 
 export const HISTORY_KEY = 'pc-test-online:bench-history';

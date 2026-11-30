@@ -75,5 +75,11 @@
   "liveRunning": "running, {percent} percent",
   "liveDone": "complete, score {score}",
   "liveAborted": "aborted",
-  "sparkLabel": "Overall score trend"
+  "sparkLabel": "Overall score trend",
+  "trendTitle": "Score trend, last {count} runs",
+  "historyChange": "Change",
+  "compareRun": "Compare with previous: run of {date}, score {score}",
+  "metricsVariation": "Run-to-run variation",
+  "variationTitle": "Results varied a lot",
+  "variationBody": "Results varied a lot between passes. Close other apps and tabs, plug in your laptop, and run again."
 }

@@ -369,6 +369,21 @@
             v-else
             class="bench__table-wrap"
           >
+            <!-- One sparkline for the whole history, not one per row: a copy in
+                 every TREND cell repeated the same picture down the column. -->
+            <div class="bench__trend">
+              <span class="bench__trend-title">
+                {{ t('tests.benchmark.trendTitle', { count: trendValues.length }) }}
+              </span>
+              <KitSparkline
+                :values="trendValues"
+                :width="220"
+                :height="28"
+                tone="accent"
+                :label="t('tests.benchmark.sparkLabel')"
+              />
+            </div>
+
             <table class="bench__table">
               <thead>
                 <tr>
@@ -381,11 +396,8 @@
                   <th scope="col">
                     {{ t('tests.benchmark.historyScore') }}
                   </th>
-                  <th
-                    scope="col"
-                    class="bench__col-trend"
-                  >
-                    {{ t('tests.benchmark.historyTrend') }}
+                  <th scope="col">
+                    {{ t('tests.benchmark.historyChange') }}
                   </th>
                   <th scope="col">
                     <span class="bench__sr">{{ t('tests.benchmark.compareLabel') }}</span>
@@ -406,29 +418,29 @@
                   </td>
                   <td class="bench__score">
                     {{ formatInt(h.overall) }}
-                    <span class="bench__delta">{{ deltaLabel(overallDelta(i)) }}</span>
                   </td>
-                  <td class="bench__col-trend">
-                    <!-- One run has nothing to compare against: say so rather
-                         than drawing an empty cell under a TREND header. -->
+                  <!-- Each run's change against the run before it. The oldest
+                       row has nothing before it, so it shows a dash. -->
+                  <td class="bench__change">
                     <span
-                      v-if="history.length < 2"
-                      class="bench__trend-empty"
+                      v-if="overallDelta(i) === null"
+                      class="bench__delta bench__delta--muted"
                     >—</span>
-                    <KitSparkline
+                    <span
                       v-else
-                      :values="trendValues"
-                      :width="88"
-                      :height="22"
-                      tone="accent"
-                      :label="t('tests.benchmark.sparkLabel')"
-                    />
+                      class="bench__delta"
+                      :class="deltaTone(overallDelta(i))"
+                    >{{ deltaLabel(overallDelta(i)) }}</span>
                   </td>
                   <td>
                     <KitButton
                       v-if="i > 0"
                       variant="ghost"
                       size="sm"
+                      :aria-label="t('tests.benchmark.compareRun', {
+                        date: formatDate(h.at),
+                        score: formatInt(h.overall),
+                      })"
                       @click="compareIndex = i"
                     >
                       {{ t('tests.benchmark.compareLabel') }}
@@ -475,6 +487,16 @@
             </div>
           </div>
         </section>
+
+        <!-- Above 25% run-to-run variation the passes disagree enough that the
+             score alone would read as a stable measurement. -->
+        <KitCallout
+          v-if="variesAcrossPasses(spread)"
+          tone="warning"
+          :title="t('tests.benchmark.variationTitle')"
+        >
+          {{ t('tests.benchmark.variationBody') }}
+        </KitCallout>
 
         <KitCallout
           v-if="error && !hasResult"
@@ -543,6 +565,7 @@ import {
     formatOne,
     HISTORY_KEY,
     isStable,
+    variesAcrossPasses,
     MODE_RUNS,
     MODE_SECONDS,
     MODE_TARGET_MS,
@@ -976,6 +999,12 @@ function deltaLabel(v: number | null): string {
     return formatDelta(v, 1);
 }
 
+/** Tone for a change value: up is success, down is danger, flat is muted. */
+function deltaTone(v: number | null): string {
+    if (v === null) return 'bench__delta--muted';
+    return v > 0 ? 'bench__delta--up' : v < 0 ? 'bench__delta--down' : 'bench__delta--muted';
+}
+
 function modeLabel(m: BenchMode): string {
     if (m === 'quick') return t('tests.benchmark.modeQuick');
     if (m === 'standard') return t('tests.benchmark.modeStandard');
@@ -1005,7 +1034,6 @@ const metrics = computed<Metric[]>(() => {
             key: 'mode',
             labelKey: 'tests.benchmark.metricsMode',
             value: modeLabel(mode.value),
-            tone: 'info',
         });
         return list;
     }
@@ -1020,7 +1048,9 @@ const metrics = computed<Metric[]>(() => {
         key: 'tier',
         labelKey: 'tests.benchmark.metricsTier',
         value: tierLabel.value,
-        tone: 'info',
+        // Same tone the tier badge uses, so the reading and the badge agree;
+        // 'accent' is not a Metric tone, so it falls back to normal text.
+        tone: tierTone.value === 'accent' ? undefined : tierTone.value,
     });
     const cpuSingle = phaseDisplay('cpuSingle', r.singleThreadScore);
     list.push({
@@ -1058,8 +1088,8 @@ const metrics = computed<Metric[]>(() => {
         tone: r.gpuFillRateMPixelsPerSec === null ? 'warning' : toneForNorm(normScores.value.gpu),
     });
     list.push({
-        key: 'stability',
-        labelKey: 'tests.benchmark.metricsStability',
+        key: 'variation',
+        labelKey: 'tests.benchmark.metricsVariation',
         value: spread.value === null ? null : `±${formatOne(spread.value)}%`,
         tone: spread.value === null ? 'neutral' : isStable(spread.value) ? 'success' : 'warning',
     });
@@ -1067,7 +1097,6 @@ const metrics = computed<Metric[]>(() => {
         key: 'mode',
         labelKey: 'tests.benchmark.metricsMode',
         value: modeLabel(mode.value),
-        tone: 'info',
     });
     return list;
 });
@@ -1905,9 +1934,24 @@ onUnmounted(() => {
     white-space: nowrap;
 }
 .bench__delta {
-    margin-left: var(--sp-2);
     font-size: var(--fs-2xs);
     font-weight: var(--fw-regular);
+}
+/* The delta is its own column now, so it needs no left margin. */
+.bench__change {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.bench__trend {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+}
+.bench__trend-title {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
 }
 .bench__compare {
     display: flex;
@@ -2014,13 +2058,9 @@ onUnmounted(() => {
 }
 
 @media (max-width: 639px) {
-    /* The trend column is the widest and the least essential on a phone: the
-       score and the delta carry the same information. */
+    /* The table keeps every column on a phone; it scrolls sideways instead. */
     .bench__table {
         min-width: 0;
-    }
-    .bench__table .bench__col-trend {
-        display: none;
     }
     .bench__table th,
     .bench__table td {

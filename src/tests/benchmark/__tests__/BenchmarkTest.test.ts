@@ -131,7 +131,7 @@ describe('BenchmarkTest', () => {
       'cpuMulti',
       'memoryBandwidth',
       'gpuFill',
-      'stability',
+      'variation',
       'mode',
     ])
     const overall = r!.metrics!.find(m => m.key === 'overallScore')!
@@ -174,7 +174,7 @@ describe('BenchmarkTest', () => {
     // An unstable run is not evidence either way, so the dock offers no Accept
     // button; the variance is still reported as a metric.
     expect(getResult('benchmark')?.suggestion).toBeUndefined()
-    const stability = getResult('benchmark')!.metrics!.find(m => m.key === 'stability')
+    const stability = getResult('benchmark')!.metrics!.find(m => m.key === 'variation')
     expect(stability?.value).toContain('%')
   })
 
@@ -382,12 +382,13 @@ describe('BenchmarkTest round 2 (copy, spacing, trend)', () => {
   })
 
   // B7: one run has nothing to compare against, so the trend cell says so.
-  it('shows a dash in the trend column until there are two runs', async () => {
+  it('shows a dash in the change column until there are two runs', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
     expect(wrapper.findAll('.bench__table tbody tr').length).toBe(1)
-    expect(wrapper.find('.bench__trend-empty').text()).toBe('—')
-    expect(wrapper.find('.bench__table .kit-sparkline').exists()).toBe(false)
+    expect(wrapper.find('.bench__change').text().trim()).toBe('—')
+    // One run is still a trend of one point, drawn once above the table.
+    expect(wrapper.findAll('.bench__trend .kit-sparkline').length).toBe(1)
   })
 })
 
@@ -410,5 +411,106 @@ describe('BenchmarkTest overall card (B4)', () => {
     const noteIdx = kids.indexOf(note!.element)
     const ringIdx = kids.findIndex(k => k.querySelector('.bench__gauge-ring, svg'))
     expect(noteIdx).toBeGreaterThan(ringIdx)
+  })
+})
+
+describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
+  // C1: one sparkline above the table, a labelled Change column, and a
+  // compare button whose aria-label names its run.
+  it('draws the trend once and labels the change column', async () => {
+    const now = Date.now()
+    const mk = (at: number, overall: number) => ({
+      at, mode: 'quick' as const, overall,
+      cpuSingle: overall - 4, cpuMulti: overall + 3, memory: overall - 2,
+      gpu: overall + 1, stability: 2.4,
+    })
+    localStorage.setItem(
+      'pc-test-online:bench-history',
+      JSON.stringify([mk(now - 7_200_000, 27), mk(now - 3_600_000, 34)])
+    )
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    expect(wrapper.findAll('.bench__table tbody tr').length).toBeGreaterThan(1)
+
+    // Exactly one sparkline, and it is outside the table.
+    const sparks = wrapper.findAll('.kit-sparkline')
+    expect(sparks.length).toBe(1)
+    expect(wrapper.find('.bench__trend').exists()).toBe(true)
+    expect(wrapper.find('.bench__trend .kit-sparkline').exists()).toBe(true)
+    expect(wrapper.find('.bench__table .kit-sparkline').exists()).toBe(false)
+    expect(wrapper.find('.bench__trend-title').text()).toMatch(/last \d+ runs/i)
+
+    // A Change header, and one delta cell per row.
+    const headers = wrapper.findAll('.bench__table thead th').map(h => h.text().trim())
+    expect(headers).toContain('Change')
+    expect(headers).not.toContain('Trend')
+    expect(wrapper.findAll('.bench__table tbody .bench__change')).toHaveLength(
+      wrapper.findAll('.bench__table tbody tr').length
+    )
+
+    // The oldest row has no previous run: dash, not a number.
+    const rows = wrapper.findAll('.bench__table tbody tr')
+    expect(rows[rows.length - 1]!.find('.bench__change').text().trim()).toBe('—')
+
+    // Compare is a labelled button naming its run.
+    const btn = wrapper.findAll('.bench__table tbody tr')[1]!.find('button')
+    expect(btn.exists()).toBe(true)
+    expect(btn.attributes('aria-label')).toMatch(/compare with previous/i)
+  })
+
+  // C2: the reading is renamed, and the callout appears only above 25%.
+  it('renames the variation reading and warns above 25%', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const labels = wrapper.findAll('.tl__reading').map(r => r.text())
+    expect(labels.some(t => /run-to-run variation/i.test(t))).toBe(true)
+    expect(labels.some(t => /stability/i.test(t))).toBe(false)
+    // The stubbed run is stable, so no callout.
+    expect(wrapper.findAll('.kit-callout').length).toBe(0)
+  })
+
+  it('shows the variation callout when passes disagree by more than 25%', async () => {
+    // 40% spread on the single-thread phase is well above the 25% threshold.
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(
+      wrapper,
+      resultFixture({ phaseSpread: { cpuSingle: 40, cpuMulti: 4, memory: 3, gpu: 2 } })
+    )
+    const callouts = wrapper.findAll('.kit-callout')
+    expect(callouts.some(c => /varied a lot/i.test(c.text()))).toBe(true)
+  })
+
+  it('keeps the callout away at or below 25%', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(
+      wrapper,
+      resultFixture({ phaseSpread: { cpuSingle: 25, cpuMulti: 4, memory: 3, gpu: 2 } })
+    )
+    expect(wrapper.findAll('.bench__callout').length).toBe(0)
+  })
+
+  // C3: Mode is normal text; Tier matches the badge tone.
+  it('leaves Mode untold and gives Tier the badge tone', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+
+    const reading = (re: RegExp) =>
+      wrapper.findAll('.tl__reading').find(r => re.test(r.find('.tl__reading-label').text()))!
+
+    // Mode: no tone at all -> the default text colour.
+    const modeVal = reading(/mode/i).find('.tl__reading-value')
+    expect(modeVal.attributes('style') ?? '').toContain('var(--color-text)')
+
+    // Tier: the same tone the badge uses.
+    const badge = wrapper.find('.bench__overall .kit-badge')
+    const badgeTone = badge.classes().map(c => c.replace('kit-badge--', '')).find(c =>
+      ['success', 'warning', 'danger'].includes(c)
+    )
+    const tierVal = reading(/tier/i).find('.tl__reading-value')
+    if (badgeTone) {
+      expect(tierVal.attributes('style') ?? '').toContain(`var(--color-${badgeTone})`)
+    } else {
+      expect(tierVal.attributes('style') ?? '').toContain('var(--color-text)')
+    }
   })
 })

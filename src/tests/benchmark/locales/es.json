@@ -75,5 +75,11 @@
   "liveRunning": "en curso, {percent} por ciento",
   "liveDone": "completada, puntuación {score}",
   "liveAborted": "abortada",
-  "sparkLabel": "Tendencia de la puntuación global"
+  "sparkLabel": "Tendencia de la puntuación global",
+  "trendTitle": "Tendencia de la puntuación, últimas {count} ejecuciones",
+  "historyChange": "Cambio",
+  "compareRun": "Comparar con la anterior: ejecución del {date}, puntuación {score}",
+  "metricsVariation": "Variación entre ejecuciones",
+  "variationTitle": "Los resultados variaron mucho",
+  "variationBody": "Los resultados variaron mucho entre pasadas. Cierra otras aplicaciones y pestañas, conecta el portátil y vuelve a ejecutar."
 }
