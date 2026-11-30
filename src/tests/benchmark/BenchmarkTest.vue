@@ -249,25 +249,28 @@
           class="bench__results"
         >
           <div class="bench__overall">
-            <KitGauge
-              :value="overall ?? 0"
-              :label="t('tests.benchmark.overallLabel')"
-              :size="184"
-              :tone="overallTone"
-            />
-            <div class="bench__overall-side">
-              <KitBadge
-                :tone="tierTone"
-                size="md"
-                uppercase
-              >
-                {{ tierLabel }}
-              </KitBadge>
-              <!-- Outside the ring: a caption inside it is clipped by the arc. -->
-              <p class="bench__overall-caption">
-                {{ overallCaption }}
-              </p>
+            <div class="bench__overall-main">
+              <KitGauge
+                :value="overall ?? 0"
+                :label="t('tests.benchmark.overallLabel')"
+                :size="184"
+                :tone="overallTone"
+              />
+              <div class="bench__overall-side">
+                <KitBadge
+                  :tone="tierTone"
+                  size="md"
+                  uppercase
+                >
+                  {{ tierLabel }}
+                </KitBadge>
+              </div>
             </div>
+            <!-- A block below the ring row, never a flex sibling of the ring: as
+                 one it started inside the ring's box and the arc struck through. -->
+            <p class="bench__overall-caption">
+              {{ overallCaption }}
+            </p>
           </div>
 
           <div class="bench__subs">
@@ -1693,15 +1696,22 @@ onUnmounted(() => {
 }
 .bench__overall {
     display: flex;
-    align-items: center;
-    gap: var(--sp-5);
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-4);
     padding: var(--sp-5);
     border-radius: var(--radius-xl);
     border: 1px solid var(--color-border);
     background:
         radial-gradient(70% 90% at 20% 0%, var(--color-accent-soft), transparent 70%),
         var(--color-surface-2);
+}
+.bench__overall-main {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    flex-wrap: wrap;
+    width: 100%;
 }
 .bench__overall-side {
     display: flex;

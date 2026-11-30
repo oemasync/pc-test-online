@@ -390,3 +390,25 @@ describe('BenchmarkTest round 2 (copy, spacing, trend)', () => {
     expect(wrapper.find('.bench__table .kit-sparkline').exists()).toBe(false)
   })
 })
+
+describe('BenchmarkTest overall card (B4)', () => {
+  // The GPU-unavailable note used to be drawn inside the ring and clipped by
+  // the arc. It must be a sibling of the ring, never a child of the gauge.
+  it('keeps the GPU note outside the overall ring', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+
+    const note = wrapper.find('.bench__overall-caption')
+    expect(note.exists()).toBe(true)
+    // Not inside the gauge/ring subtree.
+    expect(note!.find('.bench__gauge-ring').exists()).toBe(false)
+    expect(note!.find('svg').exists()).toBe(false)
+    // It is a direct child of the overall card, after the ring.
+    const card = wrapper.find('.bench__overall')
+    expect(card.element.contains(note!.element)).toBe(true)
+    const kids = [...card.element.children]
+    const noteIdx = kids.indexOf(note!.element)
+    const ringIdx = kids.findIndex(k => k.querySelector('.bench__gauge-ring, svg'))
+    expect(noteIdx).toBeGreaterThan(ringIdx)
+  })
+})
