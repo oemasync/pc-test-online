@@ -400,7 +400,7 @@
                     {{ t('tests.benchmark.historyChange') }}
                   </th>
                   <th scope="col">
-                    <span class="bench__sr">{{ t('tests.benchmark.compareLabel') }}</span>
+                    {{ t('tests.benchmark.compareColumn') }}
                   </th>
                 </tr>
               </thead>
@@ -432,19 +432,21 @@
                       :class="deltaTone(overallDelta(i))"
                     >{{ deltaLabel(overallDelta(i)) }}</span>
                   </td>
-                  <td>
+                  <td class="bench__compare-cell">
                     <KitButton
-                      v-if="i > 0"
+                      v-if="i < history.length - 1"
                       variant="ghost"
                       size="sm"
-                      :aria-label="t('tests.benchmark.compareRun', {
-                        date: formatDate(h.at),
-                        score: formatInt(h.overall),
-                      })"
-                      @click="compareIndex = i"
+                      :aria-label="t('tests.benchmark.compareRun', { date: formatDate(h.at) })"
+                      @click="compareIndex = i; compareOpen = true"
                     >
                       {{ t('tests.benchmark.compareLabel') }}
                     </KitButton>
+                    <!-- The oldest run has nothing before it to compare with. -->
+                    <span
+                      v-else
+                      class="bench__delta bench__delta--muted"
+                    >—</span>
                   </td>
                 </tr>
               </tbody>
@@ -453,7 +455,7 @@
             <!-- Only once a previous run is actually chosen: comparing the
                  newest run with itself would show a panel of zeros. -->
             <div
-              v-if="delta && compareIndex > 0"
+              v-if="compareOpen && delta"
               class="bench__compare"
             >
               <span class="bench__compare-title">{{ t('tests.benchmark.compareLabel') }}</span>
@@ -637,6 +639,7 @@ const startedAt = ref(0);
 const nowMs = ref(0);
 const history = ref<BenchHistoryEntry[]>(readHistory());
 const compareIndex = ref(0);
+const compareOpen = ref(false);
 const narrowViewport = ref(false);
 const benchEpoch = ref(0);
 
@@ -953,8 +956,10 @@ const trendValues = computed(() =>
 );
 
 const delta = computed(() => {
-    const cur = history.value[0];
-    const prev = history.value[compareIndex.value];
+    // The chosen run against the run before it, so the panel matches the
+    // button's label ("compare the 01:38 PM run with the previous run").
+    const cur = history.value[compareIndex.value];
+    const prev = history.value[compareIndex.value + 1];
     if (!cur) return null;
     return compareWithPrevious(cur, prev);
 });
@@ -1270,6 +1275,7 @@ function rememberRun(r: BenchmarkResultData): void {
     history.value = pushHistory(history.value, entry);
     writeHistory(history.value);
     compareIndex.value = 0;
+    compareOpen.value = false;
     void r;
 }
 

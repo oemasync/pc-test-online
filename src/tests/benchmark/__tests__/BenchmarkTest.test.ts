@@ -452,10 +452,53 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
     const rows = wrapper.findAll('.bench__table tbody tr')
     expect(rows[rows.length - 1]!.find('.bench__change').text().trim()).toBe('—')
 
-    // Compare is a labelled button naming its run.
-    const btn = wrapper.findAll('.bench__table tbody tr')[1]!.find('button')
+    // Compare is a real button in its own labelled column, naming its run,
+    // and the oldest row shows a dash instead.
+    const headers2 = wrapper.findAll('.bench__table thead th').map(h => h.text().trim())
+    expect(headers2).toContain('Compare')
+    const rows2 = wrapper.findAll('.bench__table tbody tr')
+    const btn = rows2[1]!.find('button')
     expect(btn.exists()).toBe(true)
-    expect(btn.attributes('aria-label')).toMatch(/compare with previous/i)
+    expect(btn.attributes('aria-label')).toMatch(/compare the .* run with the previous run/i)
+    expect(rows2[rows2.length - 1]!.find('button').exists()).toBe(false)
+    expect(rows2[rows2.length - 1]!.find('.bench__compare-cell').text().trim()).toBe('—')
+  })
+
+  // L1: an out-of-order stored history renders newest first, and each delta
+  // is against the chronologically previous run.
+  it('orders rows newest first and deltas against the previous run', async () => {
+    const at = (min: number) => 1_700_000_000_000 - min * 60_000
+    const mk = (min: number, overall: number) => ({
+      at: at(min), mode: 'quick' as const, overall,
+      cpuSingle: overall - 4, cpuMulti: overall + 3, memory: overall - 2,
+      gpu: overall + 1, stability: 2.4,
+    })
+    // Deliberately shuffled: 40, 10, 30, 20 minutes ago.
+    localStorage.setItem(
+      'pc-test-online:bench-history',
+      JSON.stringify([mk(40, 40), mk(10, 10), mk(30, 30), mk(20, 20)])
+    )
+    // Mount only: the table renders from stored history, so no run is needed
+    // and the assertions are about the stored order alone.
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.vm.$nextTick()
+
+    const rows = wrapper.findAll('.bench__table tbody tr')
+    expect(rows).toHaveLength(4)
+    const scores = rows.map(r => r.find('.bench__score').text().trim())
+    // Newest (10 min ago, score 10) first, oldest (40 min ago) last.
+    expect(scores[0]).toBe('10')
+    expect(scores[3]).toBe('40')
+
+    const changes = rows.map(r => r.find('.bench__change').text().trim())
+    // 10 vs 20, 20 vs 30, 30 vs 40 -> −10.0 each; oldest has no predecessor.
+    expect(changes[0]).toBe('−10.0')
+    expect(changes[1]).toBe('−10.0')
+    expect(changes[2]).toBe('−10.0')
+    expect(changes[3]).toBe('—')
+
+    // One trend chart, above the table.
+    expect(wrapper.findAll('.bench__trend .kit-sparkline')).toHaveLength(1)
   })
 
   // C2: the reading is renamed, and the callout appears only above 25%.

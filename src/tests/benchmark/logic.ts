@@ -470,6 +470,11 @@ export function parseHistory(raw: string | null): BenchHistoryEntry[] {
         typeof e.stability === 'number' && Number.isFinite(e.stability) ? e.stability : null,
     });
   }
+  // Insertion order is not chronological: a run can be prepended while an
+  // older-seeded entry sits behind it, and a stored list may be in any order.
+  // Every consumer (table, deltas, trend chart) needs newest first, so sort
+  // here rather than in each of them.
+  out.sort((a, b) => b.at - a.at);
   return out.slice(0, HISTORY_LIMIT);
 }
 
@@ -482,7 +487,9 @@ export function pushHistory(
   history: readonly BenchHistoryEntry[],
   entry: BenchHistoryEntry,
 ): BenchHistoryEntry[] {
-  return [entry, ...history].slice(0, HISTORY_LIMIT);
+  // Sorts newest first regardless of insertion order, then caps. A run whose
+  // clock lands behind an existing entry must not push the newest run out.
+  return [entry, ...history].sort((a, b) => b.at - a.at).slice(0, HISTORY_LIMIT);
 }
 
 /** Per-sub-score delta (current − previous) for the "compare" view. */

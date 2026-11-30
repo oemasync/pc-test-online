@@ -464,17 +464,19 @@ describe('history', () => {
     expect(parseHistory('{"a":1}')).toEqual([]);
   });
 
-  it('pushHistory prepends and drops the oldest beyond the limit', () => {
+  it('pushHistory orders by time and drops the oldest beyond the limit', () => {
+    // entry(over, at): the second argument is the timestamp.
     const start = [entry(1, 1), entry(2, 2)];
     const next = pushHistory(start, entry(3, 3));
-    expect(next.map(e => e.overall)).toEqual([3, 1, 2]);
+    expect(next.map(e => e.overall)).toEqual([3, 2, 1]);
     const full = pushHistory(
       [entry(1, 1), entry(2, 2), entry(3, 3), entry(4, 4), entry(5, 5)],
       entry(6, 6),
     );
     expect(full).toHaveLength(5);
     expect(full[0]!.overall).toBe(6);
-    expect(full[4]!.overall).toBe(4);
+    // 1 is the oldest timestamp, so it is the one dropped.
+    expect(full[4]!.overall).toBe(2);
   });
 
   it('compareWithPrevious is null without a previous run', () => {
@@ -567,5 +569,40 @@ describe('toneForScore (B3: colour follows the tier thresholds)', () => {
     expect(toneForScore(60)).toBe('accent') // Performance
     expect(toneForScore(35)).toBe('warning') // Mainstream
     expect(toneForScore(10)).toBe('danger') // Entry
+  })
+})
+
+describe('history ordering (L1)', () => {
+  const entry = (at: number, overall: number) => ({
+    at, mode: 'quick' as const, overall,
+    cpuSingle: overall - 4, cpuMulti: overall + 3, memory: overall - 2,
+    gpu: overall + 1, stability: 2.4,
+  })
+
+  it('sorts parsed history newest first regardless of stored order', () => {
+    const stored = [entry(3000, 30), entry(1000, 10), entry(2000, 20)]
+    const parsed = parseHistory(JSON.stringify(stored))
+    expect(parsed.map(e => e.at)).toEqual([3000, 2000, 1000])
+    expect(parsed.map(e => e.overall)).toEqual([30, 20, 10])
+  })
+
+  it('keeps the newest five when the stored list is unordered', () => {
+    const stored = [entry(1000, 10), entry(5000, 50), entry(3000, 30), entry(2000, 20), entry(4000, 40), entry(6000, 60)]
+    const parsed = parseHistory(JSON.stringify(stored))
+    expect(parsed.map(e => e.at)).toEqual([6000, 5000, 4000, 3000, 2000])
+  })
+
+  it('pushHistory inserts by time, not by arrival', () => {
+    const existing = [entry(3000, 30), entry(2000, 20), entry(1000, 10)]
+    // A run whose clock lands behind the newest must not displace it.
+    const pushed = pushHistory(existing, entry(2500, 25))
+    expect(pushed.map(e => e.at)).toEqual([3000, 2500, 2000, 1000])
+    expect(pushed[0]!.overall).toBe(30)
+  })
+
+  it('caps at five after sorting, keeping the newest', () => {
+    let list: BenchHistoryEntry[] = []
+    for (const at of [1000, 5000, 3000, 2000, 4000, 6000]) list = pushHistory(list, entry(at, at / 100))
+    expect(list.map(e => e.at)).toEqual([6000, 5000, 4000, 3000, 2000])
   })
 })

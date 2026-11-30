@@ -78,8 +78,9 @@
   "sparkLabel": "Tendencia de la puntuación global",
   "trendTitle": "Tendencia de la puntuación, últimas {count} ejecuciones",
   "historyChange": "Cambio",
-  "compareRun": "Comparar con la anterior: ejecución del {date}, puntuación {score}",
+  "compareRun": "Comparar la ejecución del {date} con la anterior",
   "metricsVariation": "Variación entre ejecuciones",
   "variationTitle": "Variación alta entre ejecuciones",
-  "variationBody": "Los resultados variaron mucho entre pasadas. Cierra otras aplicaciones y pestañas, conecta el portátil y vuelve a ejecutar."
+  "variationBody": "Los resultados variaron mucho entre pasadas. Cierra otras aplicaciones y pestañas, conecta el portátil y vuelve a ejecutar.",
+  "compareColumn": "Comparar"
 }

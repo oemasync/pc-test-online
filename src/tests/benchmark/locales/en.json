@@ -78,8 +78,9 @@
   "sparkLabel": "Overall score trend",
   "trendTitle": "Score trend, last {count} runs",
   "historyChange": "Change",
-  "compareRun": "Compare with previous: run of {date}, score {score}",
+  "compareRun": "Compare the {date} run with the previous run",
   "metricsVariation": "Run-to-run variation",
   "variationTitle": "High run-to-run variation",
-  "variationBody": "Results varied a lot between passes. Close other apps and tabs, plug in your laptop, and run again."
+  "variationBody": "Results varied a lot between passes. Close other apps and tabs, plug in your laptop, and run again.",
+  "compareColumn": "Compare"
 }
