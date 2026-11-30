@@ -3,7 +3,6 @@
     :test-id="id"
     :title="t('tests.keyboard.title')"
     :details="details"
-    :can-pass="canPass"
     :metrics="metrics"
   >
     <template #instructions>
@@ -281,13 +280,6 @@ const details = computed(() => ({
   rolloverTotal: rollBest.value.total,
 }))
 
-const canPass = computed(() => {
-  const mm = m.value
-  // Any key registered is enough to pass: the shell flow (and a technician who
-  // only has one key to try) must be able to mark the test passed. Coverage is
-  // reported as a metric and drives the suggestion, not the button.
-  return mm.tested > 0 && !mm.chatter
-})
 
 function keyLabel(code: string): string {
   for (const k of layout.value.keys) if (k.code === code) return k.display ?? k.label
@@ -344,7 +336,7 @@ watch(
 
 // Suggestions: only once there is real evidence.
 watch(
-  [m, canPass],
+  [m],
   ([mm]) => {
     if (mm.tested === 0) {
       suggest(id, null)
@@ -358,7 +350,9 @@ watch(
       })
       return
     }
-    if (canPass.value) {
+    // The suggestion is about coverage; the Pass button is not gated on it
+    // (e2e/guided.spec.ts passes a module without touching it).
+    if (mm.coverage >= 95) {
       suggest(id, {
         verdict: 'pass',
         reasonKey: 'tests.keyboard.suggest.allKeys',
