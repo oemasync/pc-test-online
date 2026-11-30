@@ -251,6 +251,13 @@ test.describe('gamepad', () => {
 
         for (const width of [1440, 390]) {
             await page.setViewportSize({ width, height: 900 })
+            // The label overlay is positioned in percentages of the frame, and a
+            // resize lands asynchronously: measured on the same tick the labels
+            // still carry the previous width's geometry and the gap reads ~0.
+            // Wait for the document to reach the new width and for two painted
+            // frames instead of a fixed timeout.
+            await page.waitForFunction(w => Math.abs(document.documentElement.clientWidth - w) <= 1, width)
+            await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
             const report = await page.evaluate(() => {
                 const labels = [...document.querySelectorAll<HTMLElement>('.cv__label')]
                 // every drawn control box: face buttons, bumpers, triggers, sticks, dpad
