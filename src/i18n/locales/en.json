@@ -1,11 +1,9 @@
 {
   "app": {
-    "name": "PC Test Online",
     "title": "PC Test Online"
   },
   "nav": {
     "overview": "Overview",
-    "summary": "Summary",
     "tests": "Tests",
     "report": "Report"
   },
@@ -19,13 +17,9 @@
     "fail": "Fail",
     "skip": "Skip",
     "reset": "Reset",
-    "export": "Export",
-    "print": "Print",
     "prev": "Previous",
     "next": "Next",
     "unsupported": "Not supported in this browser",
-    "confirm": "Confirm",
-    "failNote": "Failure note",
     "cancel": "Cancel",
     "retry": "Retest",
     "accept": "Accept",
@@ -39,23 +33,11 @@
     "skipped": "Skipped"
   },
   "theme": {
-    "toggle": "Toggle theme",
     "dark": "Dark",
     "light": "Light"
   },
-  "footer": {
-    "reset": "Reset",
-    "export": "Export"
-  },
-  "overview": {
-    "title": "Hardware Tests"
-  },
   "summary": {
-    "title": "Summary",
-    "empty": "No tests run yet.",
-    "test": "Test",
-    "status": "Status",
-    "duration": "Duration"
+    "empty": "No tests run yet."
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -71,13 +53,11 @@
     "unsupported": "This browser does not support the feature.",
     "unknown": "An unknown error occurred."
   },
-  "tests": {},
   "kit": {
     "title": "UI kit",
     "subtitle": "Lab instrument design system",
     "theme": "Theme",
-    "swatches": "Colour tokens",
-    "typeScale": "Type scale",
+    "swatches": "Color tokens",
     "liveSignal": "Live signal",
     "emptyTitle": "No gamepad connected",
     "emptyBody": "Connect a device to begin.",
@@ -90,10 +70,7 @@
       "meters": "Meters & gauges",
       "inputs": "Inputs",
       "feedback": "Feedback",
-      "typography": "Typography & colour",
-      "emptyTitle": "No gamepad connected",
-      "emptyBody": "Connect a device to begin.",
-      "activeTab": "Active tab: {active}"
+      "typography": "Typography & color"
     }
   },
   "a11y": {
@@ -124,7 +101,6 @@
     "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run"
   },
   "report": {
-    "eyebrow": "Report",
     "title": "Your PC health report",
     "viewReport": "View report",
     "download": "Download report",
@@ -143,7 +119,6 @@
     "sharedBanner": "You are viewing a shared report",
     "sharedInvalid": "This link is invalid or incomplete.",
     "runOwn": "Run your own check",
-    "results": "Results",
     "removeHistory": "Remove"
   },
   "categories": {
@@ -155,7 +130,6 @@
   },
   "home": {
     "eyebrow": "Runs locally · Nothing is uploaded",
-    "title": "Test every part of your PC in minutes.",
     "lead": "Keyboard, mouse, camera, microphone, speakers, display, controllers and more — checked right in your browser, with a shareable health report at the end.",
     "startFull": "Start full check",
     "chooseTest": "Choose a test",
@@ -167,8 +141,7 @@
     "filterAll": "All",
     "trust": {
       "device": "Runs 100% on your device",
-      "offline": "Works offline once loaded",
-      "noAccount": "No account, no install"
+      "offline": "Works offline once loaded"
     },
     "device": {
       "browser": "Browser",
@@ -188,8 +161,7 @@
       "note": "Read from your browser; nothing leaves this page."
     },
     "footer": {
-      "tagline": "Made for checking hardware, not collecting data.",
-      "privacy": "Privacy: everything runs in your browser; nothing is uploaded."
+      "tagline": "Made for checking hardware, not collecting data."
     },
     "startOverConfirmTitle": "Start over?",
     "startOverConfirmBody": "This clears your current results.",
@@ -217,7 +189,6 @@
     }
   },
   "test": {
-    "eyebrow": "{category} · Test {current} of {total}",
     "backToAll": "Back to all tests",
     "position": "Test {current} of {total}",
     "navLabel": "Test navigation",
@@ -264,7 +235,6 @@
     "failQuestion": "What went wrong? (optional)",
     "failPlaceholder": "e.g. the left speaker crackles",
     "markFailed": "Mark as failed",
-    "verdict": "Verdict",
     "yes": "Yes",
     "no": "No"
   }
