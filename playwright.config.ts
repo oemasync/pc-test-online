@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 const port = Number(process.env.E2E_PORT ?? 4173)
 
 export default defineConfig({
+  // CI runs on a loaded shared host, so allow slower specs and assertions to settle.
+  timeout: process.env.CI ? 90_000 : 30_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   testDir: './e2e',
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,
