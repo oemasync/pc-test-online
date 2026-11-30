@@ -203,7 +203,9 @@ describe('SensorsTest', () => {
     expect(keys).toContain('sampleRateHz')
     expect(keys).toContain('gravityMagnitude')
     expect(keys).toContain('vibration')
-    expect(keys).toContain('screenOrientation')
+    // N3: the screen orientation is shown once, in its own card, so it is no
+    // longer repeated as a Readings row.
+    expect(keys).not.toContain('screenOrientation')
     for (const m of stored) {
       expect(m.labelKey).toBe(`tests.sensors.metrics.${m.key}`)
     }

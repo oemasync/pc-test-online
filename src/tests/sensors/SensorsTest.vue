@@ -636,12 +636,7 @@ const metrics = computed<Metric[]>(() => {
             ? 'warning'
             : 'neutral',
     },
-    {
-      key: 'screenOrientation',
-      labelKey: 'tests.sensors.metrics.screenOrientation',
-      value: screenType.value || null,
-      tone: 'neutral',
-    },
+
   ];
 });
 
