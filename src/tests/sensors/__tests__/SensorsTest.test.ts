@@ -77,7 +77,11 @@ describe('SensorsTest', () => {
   })
 
   it('activates and suggests a pass when motion readings arrive', async () => {
-    vi.useRealTimers()
+    // Fake timers from the start: the composable's availability tick (200 ms)
+    // ages a reading out after windowMs = 1000 ms of wall clock, so a real
+    // sleep is a race under host load. Driving the clock forward makes the
+    // assertion deterministic.
+    vi.useFakeTimers()
     const wrapper = mountWithPlugins(SensorsTest)
 
     // happy-dom aliases DeviceMotionEvent/DeviceOrientationEvent to Event and
@@ -94,8 +98,8 @@ describe('SensorsTest', () => {
       o.gamma = -3
       window.dispatchEvent(o as unknown as Event)
     }
+    vi.advanceTimersByTime(200)
     await wrapper.vm.$nextTick()
-    await new Promise((r) => setTimeout(r, 250))
 
     expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(false)
     const suggestion = getResult('sensors')?.suggestion
