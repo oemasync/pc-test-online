@@ -56,6 +56,12 @@
             </template>
           </KitTabs>
         </div>
+        <p
+          class="kb-scroll__hint"
+          aria-hidden="true"
+        >
+          {{ t('tests.keyboard.scrollHint') }}
+        </p>
       </div>
     </template>
 
@@ -72,12 +78,6 @@
         :label="t('tests.keyboard.layoutPreset')"
         size="sm"
       />
-      <p
-        class="kb-scroll__hint"
-        aria-hidden="true"
-      >
-        {{ t('tests.keyboard.scrollHint') }}
-      </p>
       <span
         v-if="layoutMapReady"
         class="kb-test__detected chip"
@@ -477,6 +477,11 @@ void keyCount
     padding-block: 2px;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  /* The controls row itself must be allowed to wrap, or the chip is pushed
+     under the dock no matter how it behaves. */
+  .kb-test__detected {
+    flex: 1 1 100%;
   }
 }
 .kb-test__extra {
