@@ -1,8 +1,29 @@
 // Service worker for pc-test-online (hand-written, no dependencies).
+//
+// Update strategy: "clean activate, network-first navigations".
+//
+//   1. The build id (__BUILD_VERSION__, replaced at build time by
+//      vite.config.ts's precacheManifestPlugin) names both caches. A new deploy
+//      therefore gets NEW cache names, so `install` can never read or overwrite
+//      the previous deploy's entries.
+//   2. `activate` deletes every cache whose name is not one of this build's two
+//      names. Old caches are always removed on activate, so a returning user
+//      does not accumulate one cache per deploy and does not keep stale
+//      hashed assets around forever.
+//   3. A returning user is never stuck on the old build. Navigations are
+//      network-first: the request goes to the network and only falls back to
+//      the cache when the network is unavailable. `clients.claim()` in
+//      `activate` means the new worker controls the already-open page without
+//      waiting for a reload, so the next navigation is served by the new build.
+//   4. Hashed assets are cache-first and immutable by construction (the hash
+//      changes with the content), so a cache hit is always correct.
 const PRECACHE_NAME = 'pc-test-online-precache-__BUILD_VERSION__'
 const RUNTIME_NAME = 'pc-test-online-runtime-__BUILD_VERSION__'
 
 const PRECACHE_ASSETS = "__PRECACHE_MANIFEST__"
+
+// build id of the precache this worker owns, used by the activate cleanup
+const BUILD_ID = '__BUILD_VERSION__'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
