@@ -120,6 +120,17 @@ describe('TouchTest component', () => {
         // The unpainted remainder keeps the plain cell class only.
         expect(wrapper.findAll('.ts__cell').length - painted.length).toBeGreaterThan(0);
         expect(wrapper.find('.ts__cell:not(.ts__cell--painted)').exists()).toBe(true);
+
+        // The neighbour assertion the audit asked for: at least one painted cell
+        // sits directly beside an unpainted one, so the two states are adjacent
+        // in the grid rather than merely both present somewhere.
+        const flags = wrapper.findAll('.ts__cell').map((cell) => cell.classes().includes('ts__cell--painted'));
+        const hasPaintedNeighbourPair = flags.some((paintedCell, index) => {
+            if (!paintedCell) return false;
+            const next = flags[index + 1];
+            return next === false;
+        });
+        expect(hasPaintedNeighbourPair).toBe(true);
         wrapper.unmount();
     });
 
