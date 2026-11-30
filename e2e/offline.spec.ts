@@ -101,7 +101,9 @@ test('a new worker activation deletes the old build caches', async ({ page }) =>
   )
   expect(bumped, 'the new worker carries a different build id').toContain('deadbeef')
   expect(bumped).not.toContain(`precache-${firstBuild}`)
-  fs.writeFileSync(path.join('dist', 'sw-new.js'), bumped)
+  // skipWaiting() makes the new worker activate immediately instead of waiting
+  // behind the old one (which a page load would otherwise keep registered).
+  fs.writeFileSync(path.join('dist', 'sw-new.js'), `${bumped}\nself.skipWaiting()\n`)
 
   await page.evaluate(async () => {
     await navigator.serviceWorker.register('/sw-new.js', { scope: '/' })
