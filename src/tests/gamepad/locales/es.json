@@ -78,5 +78,9 @@
   "no": "No",
   "unsupported": "No compatible",
   "vibrationUnavailable": "Este controlador no ofrece vibración en este navegador.",
-  "stickClick": "Clic del stick derecho"
+  "stickClick": "Clic del stick derecho",
+  "connectTitle": "Cómo conectar un mando",
+  "connectUsb": "USB con cable: conecta el mando y pulsa cualquier botón.",
+  "connectBluetooth": "Bluetooth: empareja el mando con el PC y luego pulsa cualquier botón.",
+  "connectWake": "El navegador solo muestra un mando después de pulsar un botón en él."
 }

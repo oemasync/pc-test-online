@@ -74,7 +74,7 @@ async function waitForReading(page: Page, read: () => Promise<boolean>): Promise
 }
 
 test.describe('gamepad', () => {
-    test('empty state explains pairing and the button-press rule', async ({ page }) => {
+    test('empty state explains pairing and offers a connect disclosure', async ({ page }) => {
         await page.addInitScript(() => {
             Object.defineProperty(navigator, 'getGamepads', {
                 configurable: true,
@@ -86,7 +86,16 @@ test.describe('gamepad', () => {
 
         await expect(page.locator('.kit-empty__title')).toHaveText('No controller detected yet.')
         await expect(page.locator('.kit-empty__body')).toContainText('Bluetooth controllers must be paired')
-        await expect(page.locator('.gp__hint-ring')).toBeVisible()
+
+        // G1: the empty state is not top-heavy — it carries a real disclosure
+        // with the three ways to connect a pad, collapsed by default.
+        const summary = page.locator('.gp__connect-summary')
+        await expect(summary).toHaveText('How to connect a controller')
+        await expect(page.locator('.gp__connect-list li')).toHaveCount(3)
+        await expect(page.getByText('Wired USB: plug the pad in and press any button.')).toBeHidden()
+        await summary.click()
+        await expect(page.getByText('Wired USB: plug the pad in and press any button.')).toBeVisible()
+
         // Without a pad nothing is claimed: every reading is an em dash, never "0 / 0".
         await expect(page.locator('.tl__reading-value').filter({ hasText: '0 / 0' })).toHaveCount(0)
         await expect(page.locator('.tl__readings-list')).toContainText('—')

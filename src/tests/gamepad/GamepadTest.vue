@@ -26,18 +26,24 @@
         v-else-if="pads.length === 0"
         class="gp__stage gp__stage--empty"
       >
+        <!-- G1: the empty state is centred in the stage and carries a real
+             disclosure instead of dead space under the copy. -->
         <KitEmptyState
           :icon="Gamepad2"
           :title="t('tests.gamepad.noPad')"
           :body="t('tests.gamepad.noPadBody')"
         >
           <template #actions>
-            <span
-              class="gp__hint"
-              aria-hidden="true"
-            >
-              <span class="gp__hint-ring" />
-            </span>
+            <details class="gp__connect">
+              <summary class="gp__connect-summary">
+                {{ t('tests.gamepad.connectTitle') }}
+              </summary>
+              <ul class="gp__connect-list">
+                <li>{{ t('tests.gamepad.connectUsb') }}</li>
+                <li>{{ t('tests.gamepad.connectBluetooth') }}</li>
+                <li>{{ t('tests.gamepad.connectWake') }}</li>
+              </ul>
+            </details>
           </template>
         </KitEmptyState>
       </div>
@@ -786,29 +792,34 @@ watch(
     padding: var(--sp-2) 0;
 }
 .gp__stage--empty {
+    /* G1: the empty state is centred vertically, so the stage is not top-heavy. */
     min-height: 360px;
+    padding: var(--sp-6) 0;
 }
-.gp__hint {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
+/* G1: the connect disclosure replaces the decorative pulse ring. */
+.gp__connect {
+    max-width: 46ch;
+    text-align: left;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    padding: var(--sp-2) var(--sp-3);
 }
-.gp__hint-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-accent-line);
-    animation: gp-pulse 2.4s var(--ease-out) infinite;
+.gp__connect-summary {
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--color-text-2);
 }
-.gp__hint-ring::after {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-accent-line);
-    opacity: 0.6;
+.gp__connect-list {
+    margin: var(--sp-2) 0 0;
+    padding-left: var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-normal);
+    color: var(--color-text-3);
 }
 .gp__body {
     display: flex;
@@ -887,24 +898,5 @@ watch(
     white-space: nowrap;
     border: 0;
 }
-@keyframes gp-pulse {
-    0% {
-        transform: scale(0.85);
-        opacity: 0.9;
-    }
-    70% {
-        transform: scale(1.35);
-        opacity: 0;
-    }
-    100% {
-        transform: scale(1.35);
-        opacity: 0;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .gp__hint-ring {
-        animation: none;
-        opacity: 0.7;
-    }
-}
+/* G1: the connect disclosure is the empty state's action. */
 </style>
