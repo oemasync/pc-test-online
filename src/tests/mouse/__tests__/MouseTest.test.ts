@@ -7,6 +7,13 @@ async function flush(n = 4): Promise<void> {
   for (let i = 0; i < n; i += 1) await Promise.resolve()
 }
 
+/** The value of one Readings row, by its visible label. */
+function reading(wrapper: ReturnType<typeof mountWithPlugins>, label: string): string {
+  const rows = wrapper.findAll('.tl__reading').filter((r) => r.text().includes(label))
+  expect(rows.length, `expected one Readings row for ${label}`).toBe(1)
+  return rows[0]!.find('.tl__reading-value').text()
+}
+
 describe('MouseTest component', () => {
   afterEach(() => {
     vi.restoreAllMocks()
@@ -70,7 +77,60 @@ describe('MouseTest component', () => {
     await pad.trigger('pointerup', { button: 0, pointerId: 1 })
     await flush()
     // a mouse reports three buttons until a side button actually fires
-    expect(wrapper.find('[data-testid="buttons-tested"]').text()).toMatch(/1 \/ 3/)
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/1 \/ 3/)
+    wrapper.unmount()
+  })
+
+  // M1: the hint lived both under the pad (MousePad's `hint`) and again under
+  // the checklist row (MouseButtons' `.mb__hint`), so the sentence rendered
+  // twice on the Buttons & wheel tab.
+  it('M1: renders the buttons hint exactly once', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const hint = 'Press every button and scroll in all four directions.'
+    expect(wrapper.text().split(hint).length - 1).toBe(1)
+    expect(wrapper.find('.mb__hint').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  // M2: the aside's Wheel card repeated the Readings' "Buttons tested" count.
+  it('M2: the Wheel card has no Buttons tested row', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const legend = wrapper.find('.mouse-test__legend')
+    expect(legend.text()).not.toContain('Buttons tested')
+    expect(legend.find('[data-testid="buttons-tested"]').exists()).toBe(false)
+    // the Readings still carry the value
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/0 \/ 3/)
+    wrapper.unmount()
+  })
+
+  // M3: the checklist row showed no state -- every bullet looked the same.
+  it('M3: each check states its own state', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const items = wrapper.findAll('.mouse-test__check')
+    expect(items.length).toBe(5)
+    for (const item of items) {
+      expect(item.attributes('aria-label')).toMatch(/: (done|pending)$/)
+    }
+    // nothing is done yet: every label says pending and no tick is done
+    expect(items.every((i) => (i.attributes('aria-label') ?? '').endsWith(': pending'))).toBe(true)
+    expect(wrapper.findAll('.mouse-test__tick.is-done').length).toBe(0)
+    // once all three buttons are tested, that item alone flips to done
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    for (const button of [0, 1, 2]) {
+      await pad.trigger('pointerdown', { button, pointerId: button + 1 })
+      await pad.trigger('pointerup', { button, pointerId: button + 1 })
+    }
+    await flush()
+    const buttons = wrapper.find('[data-testid="check-buttons"]')
+    expect(buttons.attributes('aria-label')).toMatch(/: done$/)
+    // the tick itself carries no class; the done state is on the item, and the
+    // tick is styled from it (.is-done .mouse-test__tick)
+    expect(buttons.classes().join(' ')).toContain('is-done')
+    expect(buttons.find('.mouse-test__tick').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="check-wheel"]')!.attributes('aria-label')).toMatch(/: pending$/)
     wrapper.unmount()
   })
 
@@ -148,7 +208,7 @@ describe('MouseTest component', () => {
     // The left button is the first .mpad__btn in the diagram.
     expect(wrapper.findAll('.mpad__btn')[0]!.classes().join(' ')).toContain('is-tested')
     // And the metric the Readings show is fed by the same set.
-    expect(wrapper.find('[data-testid="buttons-tested"]').text()).toMatch(/1 \/ 3/)
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/1 \/ 3/)
     wrapper.unmount()
   })
 

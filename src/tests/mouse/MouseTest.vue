@@ -62,6 +62,7 @@
             class="mouse-test__check"
             :class="{ 'is-done': c.done }"
             :data-testid="`check-${c.key}`"
+            :aria-label="`${c.label}: ${c.done ? t('tests.mouse.stateDone') : t('tests.mouse.statePending')}`"
           >
             <span
               class="mouse-test__tick"
@@ -162,13 +163,6 @@
             class="mono"
             data-testid="wheel-delta-mode"
           >{{ deltaModeText }}</span>
-        </p>
-        <p class="mouse-test__legend-row">
-          <span>{{ t('tests.mouse.buttonsTested') }}:</span>
-          <span
-            class="mono"
-            data-testid="buttons-tested"
-          >{{ testedButtons.size }} / {{ presentButtons }}</span>
         </p>
       </div>
     </template>
@@ -594,11 +588,20 @@ onUnmounted(() => {
   color: var(--color-text-1);
 }
 .mouse-test__tick {
-  display: inline-block;
-  width: 1em;
-  text-align: center;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-3);
+  font-size: var(--fs-xs);
+  line-height: 1;
 }
 .mouse-test__check.is-done .mouse-test__tick {
+  background: var(--color-accent-soft);
+  border-color: transparent;
   color: var(--color-success);
 }
 .mouse-test__wheel {

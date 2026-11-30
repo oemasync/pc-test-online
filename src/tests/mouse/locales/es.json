@@ -71,6 +71,8 @@
     "surfaceHint": "Esta prueba necesita un dispositivo de puntero. Los usuarios de teclado pueden tabular hasta el área, pero las comprobaciones de botones y rueda requieren un ratón o panel táctil."
   },
   "progressLabel": "Comprobaciones completadas",
+  "stateDone": "hecho",
+  "statePending": "pendiente",
   "checkButtons": "Botones",
   "checkBackForward": "Atrás/adelante",
   "checkWheel": "Rueda",

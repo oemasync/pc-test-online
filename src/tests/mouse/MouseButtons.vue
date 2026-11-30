@@ -1,8 +1,5 @@
 <template>
   <div class="mb">
-    <p class="mb__hint">
-      {{ t('tests.mouse.buttonsHint') }}
-    </p>
     <div class="mb__buttons">
       <div
         v-for="i in 5"
@@ -122,10 +119,6 @@ function tileClass(i: number): string {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-}
-.mb__hint {
-  font-size: var(--fs-sm);
-  color: var(--color-text-2);
 }
 .mb__buttons {
   display: grid;
