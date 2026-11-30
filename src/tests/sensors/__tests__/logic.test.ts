@@ -16,6 +16,7 @@ import {
   windowPoints,
   chartPolyline,
   sensorStatusKey,
+  sensorStateKey,
   sensorBadgeTone,
   GRAVITY_NOMINAL,
 } from '../logic';
@@ -404,10 +405,21 @@ describe('wave 3 helpers: status mapping', () => {
 
   it('maps statuses to badge tones', () => {
     expect(sensorBadgeTone('active')).toBe('success');
-    expect(sensorBadgeTone('unknown')).toBe('info');
+    // N1: "not requested yet" is neutral, not an amber warning.
+    expect(sensorBadgeTone('unknown')).toBe('neutral');
     expect(sensorBadgeTone('no-data')).toBe('warning');
     expect(sensorBadgeTone('denied')).toBe('danger');
     expect(sensorBadgeTone('error')).toBe('danger');
     expect(sensorBadgeTone('api-missing')).toBe('neutral');
+  });
+
+  // N2: one vocabulary for both the availability list and the Readings rows.
+  it('maps every status to the shared state vocabulary', () => {
+    expect(sensorStateKey('active')).toBe('tests.sensors.stateActive');
+    expect(sensorStateKey('unknown')).toBe('tests.sensors.statePending');
+    expect(sensorStateKey('no-data')).toBe('tests.sensors.stateNoData');
+    expect(sensorStateKey('denied')).toBe('tests.sensors.stateDenied');
+    expect(sensorStateKey('error')).toBe('tests.sensors.stateError');
+    expect(sensorStateKey('api-missing')).toBe('tests.sensors.stateUnavailable');
   });
 });

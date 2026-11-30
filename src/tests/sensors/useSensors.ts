@@ -12,6 +12,7 @@ import {
   deviceTransform,
   windowPoints,
   clamp,
+  sensorStateKey,
   GRAVITY_NOMINAL,
 } from './logic';
 import type { ChartPoint, SensorKey, SensorStatus, Vec3 } from './logic';
@@ -94,7 +95,9 @@ export function useSensors() {
   const gravityMag = ref<number | null>(null);
   const sampleRate = ref(0);
   const screenType = ref('');
-  const screenAngle = ref(0);
+  // N3: null until the browser reports an angle, so the card shows "—" rather
+  // than a fabricated 0°.
+  const screenAngle = ref<number | null>(null);
   const vibrationSupported = ref(false);
   const vibrationResult = ref<'idle' | 'yes' | 'no' | 'unsupported'>('idle');
   const needsPermission = ref(false);
@@ -152,22 +155,15 @@ let started = false;
     }
     d.sampleRateHz = sampleRate.value;
     d.screenOrientation = screenType.value;
-    d.screenAngle = screenAngle.value;
+    d.screenAngle = screenAngle.value ?? -1;
     d.vibration = vibrationSupported.value;
     d.permission = permissionStatus.value;
     return d;
   });
 
   function statusLabel(status: SensorStatus): string {
-    const labels: Record<SensorStatus, string> = {
-      unknown: t('tests.sensors.statusPending'),
-      'api-missing': t('tests.sensors.statusApiMissing'),
-      'no-data': t('tests.sensors.statusNoData'),
-      active: t('tests.sensors.statusActive'),
-      denied: t('tests.sensors.statusDenied'),
-      error: t('tests.sensors.statusError'),
-    };
-    return labels[status];
+    // N2: one vocabulary for both the availability list and the Readings rows.
+    return t(sensorStateKey(status));
   }
 
   function trimTimestamps(): void {
@@ -254,7 +250,7 @@ let started = false;
     const so = (screen as { orientation?: { type?: string; angle?: number } }).orientation;
     if (so) {
       screenType.value = so.type ?? '';
-      screenAngle.value = so.angle ?? 0;
+      screenAngle.value = typeof so.angle === 'number' ? so.angle : null;
     }
   }
 

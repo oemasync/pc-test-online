@@ -341,15 +341,17 @@ export function sensorStatusKey(status: SensorStatus): string {
   }
 }
 
-/** KitBadge tone for a sensor status. */
+/** KitBadge tone for a sensor status.
+ *
+ *  N1: `unknown` means the user has not been asked yet, so it is neutral — the
+ *  amber "no data" and red "denied" colours are reserved for a real answer.
+ */
 export function sensorBadgeTone(
   status: SensorStatus,
-): 'success' | 'warning' | 'danger' | 'neutral' | 'info' {
+): 'success' | 'warning' | 'danger' | 'neutral' {
   switch (status) {
     case 'active':
       return 'success';
-    case 'unknown':
-      return 'info';
     case 'no-data':
       return 'warning';
     case 'denied':
@@ -357,5 +359,24 @@ export function sensorBadgeTone(
       return 'danger';
     default:
       return 'neutral';
+  }
+}
+
+/** N2: the one vocabulary for "has this sensor answered yet". Both the
+ *  availability badges and the Readings rows go through this. */
+export function sensorStateKey(status: SensorStatus): string {
+  switch (status) {
+    case 'active':
+      return 'tests.sensors.stateActive';
+    case 'denied':
+      return 'tests.sensors.stateDenied';
+    case 'error':
+      return 'tests.sensors.stateError';
+    case 'api-missing':
+      return 'tests.sensors.stateUnavailable';
+    case 'no-data':
+      return 'tests.sensors.stateNoData';
+    default:
+      return 'tests.sensors.statePending';
   }
 }

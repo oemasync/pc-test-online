@@ -55,7 +55,7 @@
   "suggestMotionOk": "Los sensores de movimiento responden",
   "suggestGravityOff": "La gravedad está fuera de la banda esperada de 9,3–10,3 m/s²",
   "statusActive": "Activo",
-  "statusPending": "Pendiente",
+  "statusPending": "Sin solicitar",
   "statusNoData": "Sin datos",
   "statusApiMissing": "No disponible",
   "statusDenied": "Denegado",
@@ -67,5 +67,12 @@
     "gravityMagnitude": "Gravedad",
     "vibration": "Vibración",
     "screenOrientation": "Orientación de pantalla"
-  }
+  },
+  "stateActive": "Activo",
+  "statePending": "Sin solicitar",
+  "stateNoData": "Sin datos",
+  "stateDenied": "Denegado",
+  "stateError": "Error",
+  "stateUnavailable": "No disponible",
+  "tiltLabel": "Inclinación"
 }
