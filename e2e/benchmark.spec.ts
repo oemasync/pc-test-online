@@ -34,7 +34,7 @@ test('benchmark quick mode runs, verifies checksums, supports abort and pass', a
     // Pre-run: mode switch and the primary action are present. The first paint
     // waits on the module chunk plus hydration, which on a loaded CI host can
     // exceed Playwright's 5 s default, so this one assertion gets a budget.
-    await expect(page.getByTestId('run-button')).toBeVisible({ timeout: 30000 });
+    await expect(page.getByTestId('run-button')).toBeVisible({ timeout: 60000 });
     await expect(page.getByRole('radiogroup').first()).toBeVisible();
 
     await page.getByTestId('run-button').click();
@@ -139,10 +139,11 @@ test('benchmark history persists and compares with the previous run', async ({ p
     // The newest row is highlighted and carries a delta against the previous run.
     const newest = page.locator('.bench__table tbody tr').first();
     await expect(newest).toHaveClass(/bench__row--current/);
-    await expect(newest.locator('.bench__delta')).not.toBeEmpty();
+    await expect(newest.locator('.bench__change .bench__delta')).not.toBeEmpty();
 
-    // The trend sparkline is drawn from the stored scores.
-    await expect(page.locator('.bench__table .kit-sparkline')).toHaveCount(3);
+    // One trend chart for the whole history, above the table (not per row).
+    await expect(page.locator('.bench__trend .kit-sparkline')).toHaveCount(1);
+    await expect(page.locator('.bench__table .kit-sparkline')).toHaveCount(0);
 
     // "Compare with previous" on the middle row shows five per-sub-score deltas.
     await page.locator('.bench__table tbody tr').nth(1).getByRole('button').click();
