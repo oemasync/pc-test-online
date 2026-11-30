@@ -82,9 +82,9 @@ async function measure(browser, viewport, route) {
   let requests = 0
   page.on('request', (req) => {
     requests++
-    const t = req.resourceType()
-    if (t === 'script') jsBytes += Number(req.headers()['content-length'] || 0)
   })
+  // Count each script response body once. The content-length header is not
+  // added on top: that double-counts every script that sends one.
   page.on('response', async (res) => {
     try {
       if (res.request().resourceType() === 'script') {
