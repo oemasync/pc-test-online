@@ -65,8 +65,8 @@
     </template>
 
     <template
-      #controls
       v-if="pads.length > 0"
+      #controls
     >
       <!-- The slot is conditional, not just its contents: TestLayout renders the
            toolbar whenever the slot is provided, so an empty one shows up as a

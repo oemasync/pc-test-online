@@ -11,22 +11,23 @@
  * but it cannot stop the wrong colour from being painted once.
  *
  * Keep this in sync with src/ui/shell/theme.ts (THEME_KEY, the accepted
- * values, and the system -> prefers-color-scheme resolution). It is plain
- * ES5 in a classic script tag because the CSP is script-src 'self'.
+ * values, and the system -> prefers-color-scheme resolution). It is a plain
+ * classic script (no modules, no build step) because the CSP is script-src
+ * 'self'.
  */
 (function () {
   var KEY = 'pc-test-online:theme'
   var mode = null
   try {
     mode = window.localStorage.getItem(KEY)
-  } catch (e) {
+  } catch {
     /* storage unavailable: fall through to the OS preference */
   }
   if (mode !== 'dark' && mode !== 'light' && mode !== 'system') mode = null
-  var prefersDark = false
+  var prefersDark
   try {
     prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  } catch (e) {
+  } catch {
     prefersDark = false
   }
   var resolved = mode === 'dark' || mode === 'light' ? mode : prefersDark ? 'dark' : 'light'
