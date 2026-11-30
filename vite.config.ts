@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { injectIntoHtml } from './src/lib/htmlInject'
+import { injectIntoHtml } from './src/lib/htmlInject.ts'
 
 function precacheManifestPlugin() {
   let outDir = 'dist'
