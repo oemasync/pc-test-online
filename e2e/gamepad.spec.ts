@@ -110,6 +110,10 @@ test.describe('gamepad', () => {
         await expect(page.locator('.cv__tile--tested')).toHaveCount(4)
 
         // Triggers are analog: the fill height tracks the value, not a boolean.
+        // The bar is 18 units tall, so 0.75 fills 13.5 of them; anything above
+        // half proves the height follows the value rather than snapping 0/1.
+        const triggerBar = await page.locator('.cv__trigger-track').first().getAttribute('height')
+        const halfBar = Number(triggerBar) / 2
         await page.evaluate(() => {
             const pad = (window as PadWindow).__pad
             if (!pad) return
@@ -118,7 +122,7 @@ test.describe('gamepad', () => {
         })
         await waitForReading(page, async () => {
             const height = await page.locator('.cv__trigger-fill').first().getAttribute('height')
-            return Number(height) > 80
+            return Number(height) > halfBar
         })
     })
 
@@ -153,6 +157,34 @@ test.describe('gamepad', () => {
         await expect(page.locator('.cv__grid')).toBeVisible()
         await expect(page.locator('svg.cv__svg')).toHaveCount(0)
         await expect(page.locator('.cv__axis')).toHaveCount(4)
+    })
+
+    test('face buttons clear the trigger bars and the labels stay legible on a phone', async ({ page }) => {
+        await installPad(page)
+        await page.goto('/test/gamepad')
+        await expect(page.locator('svg.cv__svg')).toBeVisible()
+
+        // Measured boxes in viewBox units: B (index 1) must not touch the RT bar.
+        const clearance = await page.evaluate(() => {
+            const svg = document.querySelector('svg.cv__svg')!
+            const scale = svg.getBoundingClientRect().width / 640
+            const box = (el: Element) => {
+                const r = el.getBoundingClientRect()
+                return { left: r.left / scale, right: r.right / scale, top: r.top / scale, bottom: r.bottom / scale }
+            }
+            const b = box(svg.querySelectorAll('.cv__face circle')[1]!)
+            const rt = box(svg.querySelectorAll('.cv__trigger-track')[1]!)
+            return Math.max(rt.left - b.right, b.left - rt.right, rt.top - b.bottom, b.top - rt.bottom)
+        })
+        expect(clearance).toBeGreaterThanOrEqual(12)
+
+        // The bumper and trigger labels are HTML, so they keep a real pixel
+        // size even when the 640-unit viewBox is scaled down to phone width.
+        await page.setViewportSize({ width: 390, height: 844 })
+        for (const label of ['LB', 'RB', 'LT', 'RT']) {
+            const size = await page.locator('.cv__label', { hasText: label }).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))
+            expect(size, `${label} font size`).toBeGreaterThanOrEqual(10)
+        }
     })
 
     test('vibration buttons appear only when an actuator exists', async ({ page }) => {
