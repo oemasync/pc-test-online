@@ -91,6 +91,7 @@ for (const scheme of ['light', 'dark'] as const) {
           page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 }),
           page.locator('button[data-testid="skip-button"]').first().waitFor({ state: 'visible', timeout: 10000 }),
         ]).catch(() => {})
+        await settle(page)
         const v = await runAxe(page)
         expect(v, JSON.stringify(v, null, 2)).toEqual([])
       })
