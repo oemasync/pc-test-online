@@ -107,17 +107,29 @@ describe('DisplayTest', () => {
         }
         expect(getResult('display')?.suggestion ?? null).toBeNull()
 
-        // A completed refresh measurement is the last missing ingredient. The
-        // rAF-driven variant of this is covered in DisplayPanels.test.ts; here
-        // start() + finish() is the same path the window expiry takes.
+        // A completed refresh measurement is the last missing ingredient. Drive
+        // the rAF queue by hand so the 5 s window elapses in rAF time (happy-dom
+        // never advances it on its own).
         await wrapper.findAll('[role="tab"]')[4]!.trigger('click')
+        let pending: FrameRequestCallback | null = null
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            pending = cb
+            return 1
+        })
+        vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
         const panel = wrapper.findComponent({ name: 'RefreshRatePanel' })
-        const exposed = panel.vm as unknown as {
-            start: () => void
-            finish: () => void
-        }
+        const exposed = panel.vm as unknown as { start: () => void }
+        expect(typeof exposed.start).toBe('function')
         exposed.start()
-        exposed.finish()
+        let t = 0
+        for (let i = 0; i < 400 && pending; i += 1) {
+            const cb = pending as unknown as FrameRequestCallback
+            pending = null
+            t += 16.7
+            cb(t)
+            await Promise.resolve()
+        }
         await flushPromises()
 
         const result = getResult('display')
