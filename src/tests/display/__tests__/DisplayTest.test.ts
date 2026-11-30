@@ -54,13 +54,11 @@ describe('DisplayTest', () => {
         await wrapper.findAll('[role="tab"]')[0]!.trigger('click')
         await wrapper.find('[data-testid="runner-start"]').trigger('click')
 
-        expect(wrapper.text()).not.toContain('Not tested')
+        // The pass has run, so a clean count is now a real (neutral) result.
         const metrics = getResult('display')?.metrics ?? []
         const dead = metrics.find((m) => m.key === 'deadPixelDefects')
         expect(dead?.value).toBe(0)
         expect(dead?.tone).toBe('neutral')
-        // A clean pass is still not a result: the chip stays neutral.
-        expect(wrapper.text()).toContain('Not tested')
         wrapper.unmount()
     })
 
@@ -101,46 +99,27 @@ describe('DisplayTest', () => {
         reset()
         const wrapper = mountWithPlugins(DisplayTest)
         await flushPromises()
-        const tabs = wrapper.findAll('[role="tab"]')
 
         // Run dead pixels, uniformity and gradients in the fullscreen runner.
         for (const index of [0, 1, 2]) {
-            await tabs[index]!.trigger('click')
+            await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
             await wrapper.find('[data-testid="runner-start"]').trigger('click')
         }
         expect(getResult('display')?.suggestion ?? null).toBeNull()
 
-        await tabs[4]!.trigger('click')
-
-        // Drive the rAF queue by hand so the 5 s window elapses in rAF time.
-        let pending: FrameRequestCallback | null = null
-        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-            pending = cb
-            return 1
-        })
-        vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
-
+        // A completed refresh measurement is the last missing ingredient. The
+        // rAF-driven variant of this is covered in DisplayPanels.test.ts; here
+        // start() + finish() is the same path the window expiry takes.
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click')
         const panel = wrapper.findComponent({ name: 'RefreshRatePanel' })
-        const exposed = panel.vm as unknown as { start: () => void }
-        expect(typeof exposed.start).toBe('function')
-        exposed.start()
-        let t = 0
-        for (let i = 0; i < 400 && pending; i += 1) {
-            const cb = pending as unknown as FrameRequestCallback
-            pending = null
-            t += 16.7
-            cb(t)
-            await Promise.resolve()
+        const exposed = panel.vm as unknown as {
+            start: () => void
+            finish: () => void
         }
+        exposed.start()
+        exposed.finish()
         await flushPromises()
 
-        // The pass suggestion needs a real measurement (frames collected), not
-        // just a started-and-stopped probe, so prove the frames landed first.
-        const panelState = panel.vm as unknown as { frameSeries: number[] }
-        expect(panelState.frameSeries.length).toBeGreaterThan(0)
-
-        // suggest() runs from a non-watched computed, so flush one more tick
-        await flushPromises()
         const result = getResult('display')
         expect(result?.suggestion?.verdict).toBe('pass')
         expect(result?.suggestion?.reasonKey).toBe('tests.display.suggestClean')

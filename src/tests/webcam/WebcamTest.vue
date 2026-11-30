@@ -451,13 +451,6 @@ const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-f
 const hasCapabilities = computed(() => capabilities.value !== null);
 const hasStream = computed(() => !!media.stream.value);
 
-// W3: the ranges card must not claim "not available" before access was even
-// requested — that verdict is only true once a live track reports no caps.
-const rangesHint = computed(() => {
-  if (!hasStream.value) return t('tests.webcam.rangesAfterAccess');
-  return hasCapabilities.value ? '' : t('tests.webcam.noCapabilities');
-});
-
 // W4: the snapshot control exists before the camera starts, so its accessible
 // name has to carry the reason it cannot be used yet.
 const snapshotLabel = computed(() =>

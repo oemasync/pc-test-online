@@ -126,14 +126,17 @@
           <template #panel="{ active }">
             <DeadPixelsPanel
               v-if="active === 'dead'"
+              @start="ranDead = true"
               @update:defects="deadDefects = $event"
             />
             <UniformityPanel
               v-else-if="active === 'uniformity'"
+              @start="ranUniformity = true"
               @update:defects="uniformityDefects = $event"
             />
             <GradientPanel
               v-else-if="active === 'gradients'"
+              @start="ranGradients = true"
               @update:banding="banding = $event"
             />
             <SharpnessPanel
@@ -276,14 +279,12 @@ const viewedDead = ref(false)
 const viewedUniformity = ref(false)
 const viewedGradients = ref(false)
 const viewedSharpness = ref(false)
-// D1: opening on the dead-pixels tab is not running its fullscreen pass.
-const anyTestRun = computed(
-    () =>
-        (viewedDead.value && deadDefects.value > 0) ||
-        (viewedUniformity.value && uniformityDefects.value > 0) ||
-        (viewedGradients.value && banding.value) ||
-        (viewedSharpness.value && sharpnessDefect.value),
-)
+// D1: a defect count is a result only once that sub-test's fullscreen pass has
+// actually run. Opening a tab is not running it.
+const ranDead = ref(false)
+const ranUniformity = ref(false)
+const ranGradients = ref(false)
+const anyTestRun = computed(() => ranDead.value || ranUniformity.value || ranGradients.value)
 
 function onRefresh(value: RefreshRateEstimate): void {
     refresh.value = value
@@ -351,20 +352,20 @@ const metrics = computed<Metric[]>(() => [
     {
         key: 'deadPixelDefects',
         labelKey: 'tests.display.metrics.deadPixelDefects',
-        value: viewedDead.value ? deadDefects.value : null,
-        tone: !viewedDead.value ? 'neutral' : deadDefects.value > 0 ? 'danger' : 'neutral',
+        value: ranDead.value ? deadDefects.value : null,
+        tone: !ranDead.value ? 'neutral' : deadDefects.value > 0 ? 'danger' : 'neutral',
     },
     {
         key: 'uniformityDefects',
         labelKey: 'tests.display.metrics.uniformityDefects',
-        value: viewedUniformity.value ? uniformityDefects.value : null,
-        tone: !viewedUniformity.value ? 'neutral' : uniformityDefects.value > 0 ? 'danger' : 'neutral',
+        value: ranUniformity.value ? uniformityDefects.value : null,
+        tone: !ranUniformity.value ? 'neutral' : uniformityDefects.value > 0 ? 'danger' : 'neutral',
     },
     {
         key: 'bandingVisible',
         labelKey: 'tests.display.metrics.bandingVisible',
-        value: viewedGradients.value ? (banding.value ? t('testLayout.yes') : t('testLayout.no')) : null,
-        tone: !viewedGradients.value ? 'neutral' : banding.value ? 'warning' : 'neutral',
+        value: ranGradients.value ? (banding.value ? t('testLayout.yes') : t('testLayout.no')) : null,
+        tone: !ranGradients.value ? 'neutral' : banding.value ? 'warning' : 'neutral',
     },
     {
         key: 'hdr',

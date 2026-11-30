@@ -4,6 +4,11 @@ import { mountWithPlugins } from '@/test-utils/mount';
 import { ref } from 'vue';
 import SpeakersTest from '../SpeakersTest.vue';
 
+// These specs mount a component with a real AudioContext and timers; on a
+// loaded host the default 5 s wall clock expires first (TestTimeoutError, not a
+// bad assertion). No assertion is relaxed by this.
+vi.setConfig({ testTimeout: 30_000 });
+
 interface FakeCtx {
     setSinkId: ReturnType<typeof vi.fn>;
     createAnalyser: ReturnType<typeof vi.fn>;

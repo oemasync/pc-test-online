@@ -7,6 +7,10 @@ import GradientPanel from '../GradientPanel.vue'
 import RefreshRatePanel from '../RefreshRatePanel.vue'
 import FullscreenRunner from '../FullscreenRunner.vue'
 
+// The refresh-rate spec drives a real 5 s rAF window; on a loaded host the
+// default 5 s test timeout expires first. No assertion is relaxed by this.
+vi.setConfig({ testTimeout: 30_000 })
+
 afterEach(() => {
     vi.restoreAllMocks()
 })

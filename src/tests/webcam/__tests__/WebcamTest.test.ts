@@ -101,6 +101,9 @@ function installMedia(options: {
     const track = {
         kind: 'video',
         label: 'Fake Camera',
+        readyState: 'live',
+        muted: false,
+        enabled: true,
         getSettings: () => ({
             width: 1280,
             height: 720,
