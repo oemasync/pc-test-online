@@ -81,7 +81,8 @@ test.describe('perf budgets', () => {
 
     const budget = entryBudgetGzip()
     for (const entry of entries) {
-      const size = zlib.gzipSync(fs.readFileSync(path.join('dist', 'assets', entry.file))).length
+      // The manifest's `file` is already relative to dist (e.g. "assets/index-x.js").
+      const size = zlib.gzipSync(fs.readFileSync(path.join('dist', entry.file))).length
       expect(size, `entry ${entry.file} gzip bytes (budget ${budget})`).toBeLessThanOrEqual(budget)
     }
   })

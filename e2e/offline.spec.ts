@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
 
 /**
  * Offline + service-worker update behaviour.
@@ -88,26 +90,35 @@ test('a new worker activation deletes the old build caches', async ({ page }) =>
   })
   expect(await page.evaluate(() => caches.keys())).toContain('pc-test-online-precache-0000stale')
 
-  // Registering a worker from a different script URL (the ?v= query makes the
-  // script URL distinct) installs a NEW worker for the same scope. Its
-  // `activate` runs the cleanup, which must delete every cache that is not one
-  // of this build's two names - the decoy included.
+  // Simulate a new deploy: write a worker whose build id differs from the
+  // installed one into dist/ (served by the preview server, gitignored, and
+  // rebuilt before every run) and register it. Registering byte-identical
+  // content at a new URL installs no new worker, so the bytes must differ.
+  const served = await page.evaluate(async () => (await fetch('/sw.js', { cache: 'reload' })).text())
+  const bumped = served.replace(
+    new RegExp(`pc-test-online-(precache|runtime)-${firstBuild}`, 'g'),
+    (_m, kind: string) => `pc-test-online-${kind}-deadbeef`,
+  )
+  expect(bumped, 'the new worker carries a different build id').toContain('deadbeef')
+  expect(bumped).not.toContain(`precache-${firstBuild}`)
+  fs.writeFileSync(path.join('dist', 'sw-new.js'), bumped)
+
   await page.evaluate(async () => {
-    await navigator.serviceWorker.register('/sw.js?v=newbuild', { scope: '/' })
+    await navigator.serviceWorker.register('/sw-new.js', { scope: '/' })
     await navigator.serviceWorker.ready
   })
-  // The new worker's `activate` runs the cleanup, which deletes every cache
-  // that is not one of this build's two names - the decoy included.
+
+  // The new worker's `activate` deletes every cache that is not one of ITS two
+  // names: the decoy and the previous build's precache both go.
   await expect
-    .poll(
-      () => page.evaluate(() => caches.keys()),
-      { timeout: 15000 },
-    )
+    .poll(() => page.evaluate(() => caches.keys()), { timeout: 20000 })
     .not.toContain('pc-test-online-precache-0000stale')
 
   const after = await page.evaluate(() => caches.keys())
-  const precaches = after.filter((k) => k.includes('precache-'))
-  expect(precaches, `only this build's precache remains (was ${first.join(', ')})`).toEqual([
-    `pc-test-online-precache-${firstBuild}`,
+  expect(after).not.toContain('pc-test-online-precache-0000stale')
+  expect(after).not.toContain(`pc-test-online-precache-${firstBuild}`)
+  // The only precache left is the new build's.
+  expect(after.filter((k) => k.includes('precache-'))).toEqual([
+    'pc-test-online-precache-deadbeef',
   ])
 })
