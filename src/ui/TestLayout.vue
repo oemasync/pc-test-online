@@ -704,5 +704,14 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   .tl__dock-label {
     display: none;
   }
+  /* the suggestion pill wraps to two lines instead of ellipsizing */
+  .tl__suggestion {
+    align-items: flex-start;
+  }
+  .tl__suggestion-text {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
 }
 </style>
