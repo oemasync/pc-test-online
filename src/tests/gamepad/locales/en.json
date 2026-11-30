@@ -77,5 +77,6 @@
   "yes": "Yes",
   "no": "No",
   "unsupported": "Unsupported",
-  "vibrationUnavailable": "Rumble isn't available for this controller in this browser."
+  "vibrationUnavailable": "Rumble isn't available for this controller in this browser.",
+  "stickClick": "Right stick click"
 }

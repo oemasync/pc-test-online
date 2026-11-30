@@ -112,16 +112,6 @@
             :height="shoulder(5).h"
             rx="9"
           />
-          <!-- Labels are HTML overlays, not SVG text: the 640-unit viewBox
-             scales down on a phone and 11-unit dim text rendered at ~6px. -->
-          <span
-            class="cv__label cv__label--bumper"
-            :style="labelStyle(shoulder(4))"
-          >LB</span>
-          <span
-            class="cv__label cv__label--bumper"
-            :style="labelStyle(shoulder(5))"
-          >RB</span>
 
           <!-- analog triggers fill bottom-up -->
           <rect
@@ -158,14 +148,6 @@
             :height="triggerTrack(7).h * value(7)"
             rx="8"
           />
-          <span
-            class="cv__label cv__label--trigger"
-            :style="labelStyle(triggerTrack(6))"
-          >LT</span>
-          <span
-            class="cv__label cv__label--trigger"
-            :style="labelStyle(triggerTrack(7))"
-          >RT</span>
         </g>
 
         <!-- sticks: wells + caps (axes 0/1 left, 2/3 right) -->
@@ -231,9 +213,32 @@
             :cx="stickClick.cx"
             :cy="stickClick.cy"
             r="13"
-          />
+          >
+            <title>{{ t('tests.gamepad.stickClick') }}</title>
+          </circle>
         </g>
       </svg>
+      <!-- Labels are HTML, not SVG text: a <span> inside <svg> does not render
+           at all (measured 0px wide), and SVG <text> shrinks with the viewBox
+           to ~6px on a phone. This overlay keeps a real 12px at every width. -->
+      <div class="cv__labels">
+        <span
+          class="cv__label cv__label--bumper"
+          :style="labelStyle(shoulder(4))"
+        >LB</span>
+        <span
+          class="cv__label cv__label--bumper"
+          :style="labelStyle(shoulder(5))"
+        >RB</span>
+        <span
+          class="cv__label cv__label--trigger"
+          :style="labelStyle(triggerTrack(6))"
+        >LT</span>
+        <span
+          class="cv__label cv__label--trigger"
+          :style="labelStyle(triggerTrack(7))"
+        >RT</span>
+      </div>
     </div>
 
     <!-- non-standard mapping: raw grid of buttons + axis bars -->
@@ -446,6 +451,11 @@ const ariaLabel = computed(() =>
     position: relative;
     width: 100%;
     max-width: 640px;
+}
+.cv__labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
 }
 .cv__label {
     position: absolute;

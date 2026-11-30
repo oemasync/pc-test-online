@@ -77,5 +77,6 @@
   "yes": "Sí",
   "no": "No",
   "unsupported": "No compatible",
-  "vibrationUnavailable": "Este controlador no ofrece vibración en este navegador."
+  "vibrationUnavailable": "Este controlador no ofrece vibración en este navegador.",
+  "stickClick": "Clic del stick derecho"
 }
