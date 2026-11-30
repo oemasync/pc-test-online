@@ -376,12 +376,14 @@ function systemBox(key: SystemKey): { x: number; y: number; w: number; h: number
     return { x: box.cx - box.r, y: box.cy - box.r, w: box.r * 2, h: box.r * 2, cx: box.cx, cy: box.cy };
 }
 
-/* HTML label overlay position, in percent of the 640x400 viewBox, so the
-   text keeps a real pixel size at every rendered width. */
+/* Labels sit ABOVE their element, never on it: a label centred on a bumper
+   bar rendered white-on-white, and the RT label touched the Y button. The
+   offset is in CSS pixels, so the 4px gap holds at every rendered width. */
 function labelStyle(box: { x: number; y: number; w: number; h: number }): Record<string, string> {
     return {
         left: `${((box.x + box.w / 2) / 640) * 100}%`,
-        top: `${((box.y + box.h / 2) / 400) * 100}%`,
+        top: `${(box.y / 400) * 100}%`,
+        transform: 'translate(-50%, -100%) translateY(-4px)',
     };
 }
 
@@ -459,7 +461,6 @@ const ariaLabel = computed(() =>
 }
 .cv__label {
     position: absolute;
-    transform: translate(-50%, -50%);
     font-family: var(--font-mono);
     font-size: 12px;
     line-height: 1;

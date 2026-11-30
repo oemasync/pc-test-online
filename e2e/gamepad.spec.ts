@@ -198,6 +198,70 @@ test.describe('gamepad', () => {
         await expect(page.locator('.vp__buttons')).toHaveCount(0)
     })
 
+    test('no label box touches a button, bar or stick, at 1440px and 390px', async ({ page }) => {
+        await installPad(page)
+        await page.goto('/test/gamepad')
+        await expect(page.locator('svg.cv__svg')).toBeVisible()
+
+        for (const width of [1440, 390]) {
+            await page.setViewportSize({ width, height: 900 })
+            const report = await page.evaluate(() => {
+                const labels = [...document.querySelectorAll<HTMLElement>('.cv__label')]
+                // every drawn control box: face buttons, bumpers, triggers, sticks, dpad
+                const controls = [
+                    ...document.querySelectorAll('.cv__tile'),
+                    ...document.querySelectorAll('.cv__trigger-track'),
+                    ...document.querySelectorAll('.cv__well'),
+                    ...document.querySelectorAll('.cv__cap'),
+                ]
+                const boxes = controls.map(el => el.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0)
+                const gap = (a: DOMRect, b: DOMRect) =>
+                    Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)
+                const parse = (value: string): [number, number, number, number] | null => {
+                    const m = value.match(/rgba?\(([^)]+)\)/)
+                    if (!m) return null
+                    const parts = m[1]!.split(/[,\s/]+/).filter(Boolean).map(Number)
+                    return [parts[0]!, parts[1]!, parts[2]!, parts[3] ?? 1]
+                }
+                const luminance = ([r, g, b]: number[]) => {
+                    const channel = (v: number) => {
+                        const s = v / 255
+                        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+                    }
+                    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+                }
+                // What is actually behind the label: labels are pointer-events:none,
+                // so elementFromPoint lands on the backdrop itself.
+                const backdrop = (x: number, y: number): number[] => {
+                    let el = document.elementFromPoint(x, y) as HTMLElement | null
+                    while (el) {
+                        const p = parse(getComputedStyle(el).backgroundColor)
+                        if (p && p[3] > 0.5) return p
+                        el = el.parentElement
+                    }
+                    return [0, 0, 0]
+                }
+                const worst: { label: string; gap: number; contrast: number }[] = []
+                for (const label of labels) {
+                    const r = label.getBoundingClientRect()
+                    let min = Infinity
+                    for (const b of boxes) min = Math.min(min, gap(r, b))
+                    const fg = parse(getComputedStyle(label).color)!
+                    const bg = backdrop(r.left + r.width / 2, r.top + r.height / 2)
+                    const a = luminance(fg), b2 = luminance(bg)
+                    const contrast = (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05)
+                    worst.push({ label: label.textContent ?? '', gap: Math.round(min * 10) / 10, contrast: Math.round(contrast * 100) / 100 })
+                }
+                return { count: labels.length, worst }
+            })
+            expect(report.count, `label count at ${width}px`).toBe(4)
+            for (const entry of report.worst) {
+                expect(entry.gap, `${entry.label} gap at ${width}px`).toBeGreaterThanOrEqual(4)
+                expect(entry.contrast, `${entry.label} contrast at ${width}px`).toBeGreaterThanOrEqual(4.5)
+            }
+        }
+    })
+
     test('rumble plays through the actuator and reports as tested', async ({ page }) => {
         await installPad(page)
         await page.goto('/test/gamepad')
