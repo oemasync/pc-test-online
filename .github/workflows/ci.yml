@@ -50,11 +50,6 @@ jobs:
       - name: Size check
         run: npm run size-check
 
-      - name: CSP check
-        # Serves dist/ with the headers from nginx/security-headers.conf and fails on
-        # any CSP violation, unrecognized Permissions-Policy feature, or page error.
-        run: npm run csp-check
-
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
         with:
@@ -87,6 +82,15 @@ jobs:
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+
+      - name: Build
+        # csp-check serves dist/, so the bundle must exist before it runs.
+        run: npm run build
+
+      - name: CSP check
+        # Serves dist/ with the headers from nginx/security-headers.conf and fails on
+        # any CSP violation, unrecognized Permissions-Policy feature, or page error.
+        run: npm run csp-check
 
       - name: Run E2E tests
         # playwright.config.ts already sets retries: 2 when CI is set.

@@ -1,8 +1,68 @@
 {
   "title": "Keyboard Test",
-  "description": "Test your keyboard by pressing keys and verifying they register correctly.",
-  "instructions": "Press every key. Keys stay marked once tested.",
-  "testedLabel": "Keys tested",
-  "rolloverLabel": "Max simultaneous",
-  "recentLabel": "Recent key events"
+  "description": "Test every key, rollover and switch chatter on your keyboard.",
+  "instructions": "Press each key in turn. Keys stay marked once they register.",
+  "layoutPreset": "Layout",
+  "layoutAnsi": "ANSI",
+  "layoutIso": "ISO",
+  "presets": {
+    "full": "Full (104)",
+    "tkl": "TKL (87)",
+    "75": "75%",
+    "60": "60%"
+  },
+  "detectedLayout": "Detected layout",
+  "detectedLayoutNone": "US labels (layout map unavailable)",
+  "coverage": "Coverage",
+  "keysTested": "Keys tested",
+  "maxRollover": "Max rollover",
+  "rolloverObserved": "{n}-key rollover observed",
+  "avgPress": "Avg press",
+  "fastestRepeat": "Fastest repeat",
+  "chatter": "Switch chatter",
+  "chatterSuspect": "Possible chatter",
+  "chatterClear": "None seen",
+  "extraKeys": "Also detected",
+  "eventLog": "Event log",
+  "eventClear": "Clear",
+  "eventEmpty": "No key events yet.",
+  "eventDown": "down",
+  "eventUp": "up",
+  "delta": "Δ",
+  "tabs": {
+    "keys": "Keys",
+    "rollover": "Rollover check"
+  },
+  "rolloverPrompt": "Hold these keys together and watch which register.",
+  "rolloverHeld": "Registered",
+  "rolloverNone": "none yet",
+  "rolloverResult": "Rollover result",
+  "rolloverPass": "All {n} keys registered together",
+  "rolloverPartial": "{held} of {n} registered",
+  "rolloverNotRun": "Not run yet",
+  "focusHint": "Press Esc twice to leave the keyboard area.",
+  "focusArmed": "Press Esc again to leave.",
+  "osReservedNote": "Win/Cmd, Print Screen and some F-keys may never reach the browser. They are excluded from coverage until seen.",
+  "osReserved": "OS-reserved",
+  "metrics": {
+    "keysTested": "Keys tested",
+    "coverage": "Coverage",
+    "maxRollover": "Max rollover",
+    "avgPressMs": "Avg press",
+    "fastestRepeatMs": "Fastest repeat",
+    "chatter": "Switch chatter",
+    "rollover": "Rollover check"
+  },
+  "suggest": {
+    "allKeys": "All {total} keys registered",
+    "coverageLow": "Only {coverage}% of keys registered",
+    "chatter": "Possible chatter ({ms} ms repeat)",
+    "incomplete": "Keep testing: {tested} of {total} keys"
+  },
+  "a11y": {
+    "keyboardLabel": "Interactive keyboard, {tested} of {total} keys tested",
+    "surfaceHint": "This test listens for physical key presses. Use a hardware keyboard; on-screen keyboards may not report every key.",
+    "scrollLabel": "Scrollable keyboard, use the arrow keys or swipe to see every key"
+  },
+  "scrollHint": "Scroll to see the full keyboard"
 }
