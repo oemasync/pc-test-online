@@ -48,8 +48,10 @@ test('sensors device motion activates the visuals, metrics and suggestion', asyn
   // Metric tiles reflect the live gravity reading (Readings list in TestLayout).
   await expect(page.locator('.tl__reading').filter({ hasText: /Gravity/i }).locator('.tl__reading-value').filter({ hasText: '9.79' })).toBeVisible()
 
-  // Suggestion offers a one-click pass.
-  await expect(page.getByText('Motion sensors respond')).toBeVisible({ timeout: 5000 })
+  // Suggestion offers a one-click pass. The sentence also exists in the live
+  // region that announces the same verdict, so the locator has to name the
+  // suggestion element rather than the text.
+  await expect(page.locator('.tl__suggestion-text').filter({ hasText: 'Motion sensors respond' })).toBeVisible({ timeout: 5000 })
 
   expect(errors).toEqual([])
 })
