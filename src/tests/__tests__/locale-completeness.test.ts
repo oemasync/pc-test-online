@@ -9,6 +9,9 @@ const RAW_KEY = /tests\.(sensors|battery|system)\./;
 
 describe('module locale completeness', () => {
   for (const locale of ['en', 'es']) {
+    // Mounts every module twice (en + es), and under a loaded host that can
+    // exceed the 5s default: benchmark's heavy tests carry the same explicit
+    // budget. The assertions are unchanged.
     it(`renders no raw i18n keys in ${locale}`, async () => {
       setLocale(locale as 'en' | 'es');
       for (const id of MODULES) {
@@ -20,6 +23,6 @@ describe('module locale completeness', () => {
         wrapper.unmount();
       }
       setLocale('en');
-    });
+    }, 30000);
   }
 });
