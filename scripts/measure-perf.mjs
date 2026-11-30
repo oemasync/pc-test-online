@@ -50,7 +50,7 @@ async function waitForServer(url, tries = 60) {
 }
 
 const OBSERVER = () => {
-  const w = window
+  const w = globalThis
   w.__perf = { fcp: 0, lcp: 0, cls: 0, shifts: [] }
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) {
@@ -103,7 +103,7 @@ async function measure(browser, viewport, route) {
   await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: 'load' })
   await page.locator('h1').first().waitFor({ state: 'visible' }).catch(() => {})
   await page.waitForTimeout(2000)
-  const perf = await page.evaluate(() => window.__perf)
+  const perf = await page.evaluate(() => globalThis.__perf)
   await context.close()
   return {
     route,

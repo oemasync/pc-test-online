@@ -22,9 +22,6 @@ const RUNTIME_NAME = 'pc-test-online-runtime-__BUILD_VERSION__'
 
 const PRECACHE_ASSETS = "__PRECACHE_MANIFEST__"
 
-// build id of the precache this worker owns, used by the activate cleanup
-const BUILD_ID = '__BUILD_VERSION__'
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
