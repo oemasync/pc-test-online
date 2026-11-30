@@ -10,19 +10,11 @@
         role="img"
         :aria-label="ariaLabel"
       >
-        <!-- shell -->
+        <!-- shell: one silhouette, no overlay shapes on the grips -->
         <path
           class="cv__shell"
+          transform="matrix(1.06 0 0 1 -19.2 0)"
           d="M320 56 C206 56 150 56 122 92 C100 120 92 168 84 224 L70 300 C66 330 88 348 114 342 C140 336 154 314 166 288 L192 236 L448 236 L474 288 C486 314 500 336 526 342 C552 348 574 330 570 300 L556 224 C548 168 540 120 518 92 C490 56 434 56 320 56 Z"
-        />
-        <!-- grips shading -->
-        <path
-          class="cv__grip"
-          d="M114 342 C140 336 154 314 166 288 L192 236 L222 236 L204 296 C194 322 176 340 148 342 C134 342 120 344 114 342 Z"
-        />
-        <path
-          class="cv__grip"
-          d="M526 342 C500 336 486 314 474 288 L448 236 L418 236 L436 296 C446 322 464 340 492 342 C506 342 520 344 526 342 Z"
         />
 
         <!-- D-pad (buttons 12..15 up/down/left/right), lower-left -->
@@ -339,13 +331,14 @@ function faceCentre(position: FacePosition): FaceCentre {
 const padX = CONTROLLER_LAYOUT.dpad.x;
 const padY = CONTROLLER_LAYOUT.dpad.y;
 
-/* All four D-pad arms carry an arrow; a glyph on two arms only read as a
-   rendering slip. */
+/* All four D-pad arms carry an arrow, each centred on its own arm tile:
+   up (padX+20, padY+20), down (padX+20, padY+100), left (padX-20, padY+60)
+   and right (padX+60, padY+60). */
 const dpadArms = [
-    `M${padX + 20} ${padY + 12} l10 0 l-5 -5 Z`,
-    `M${padX + 20} ${padY + 108} l10 0 l-5 5 Z`,
-    `M${padX + 12} ${padY + 60} l0 -10 l-5 5 Z`,
-    `M${padX + 108} ${padY + 60} l0 -10 l5 5 Z`,
+    `M${padX + 15} ${padY + 25} L${padX + 20} ${padY + 15} L${padX + 25} ${padY + 25} Z`,
+    `M${padX + 15} ${padY + 95} L${padX + 20} ${padY + 105} L${padX + 25} ${padY + 95} Z`,
+    `M${padX - 15} ${padY + 55} L${padX - 25} ${padY + 60} L${padX - 15} ${padY + 65} Z`,
+    `M${padX + 55} ${padY + 55} L${padX + 65} ${padY + 60} L${padX + 55} ${padY + 65} Z`,
 ];
 
 /* Layout accessors: the renderer reads geometry from CONTROLLER_LAYOUT so the
@@ -476,15 +469,11 @@ const ariaLabel = computed(() =>
     font-size: 12px;
 }
 
-/* shell: one clean silhouette, same fill and stroke on both grips */
+/* shell: one clean silhouette, same fill and stroke all the way round */
 .cv__shell {
     fill: var(--color-surface-2);
     stroke: var(--color-border-strong);
     stroke-width: 2;
-}
-.cv__grip {
-    fill: var(--color-surface-2);
-    stroke: none;
 }
 
 /* interactive tiles */
