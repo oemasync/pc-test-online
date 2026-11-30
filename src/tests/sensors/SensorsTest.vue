@@ -18,12 +18,12 @@
         <div
           v-if="summary === 'none-detected'"
           class="stage__empty"
+          data-testid="no-sensors"
         >
           <KitEmptyState
             :icon="Compass"
             :title="t('tests.sensors.noSensors')"
             :body="t('tests.sensors.noSensorsBody')"
-            data-testid="no-sensors"
           >
             <template #actions>
               <KitButton
