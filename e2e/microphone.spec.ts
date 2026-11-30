@@ -8,6 +8,9 @@ test('microphone level rises with the fake mic and the test can be accepted', as
 
     await page.goto('/test/microphone');
 
+    // The SPA renders after the initial chunk evaluates; wait for the app root.
+    await expect(page.getByRole('heading', { name: 'Microphone Test', exact: true })).toBeVisible();
+
     // Permission gate first: the empty state asks for access.
     const allow = page.getByTestId('allow-mic-button');
     await expect(allow).toBeVisible();
@@ -18,14 +21,15 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await expect(page.locator('.mic__badges')).not.toContainText('EC No');
     await expect(page.locator('.tl__reading', { hasText: 'Clip events' })).toContainText('—');
 
-    // M3: an empty level carries no unit.
-    await expect(page.locator('.level-meter__readout')).toHaveText('—');
-
     // M4: the reading list is guidance, not a keyboard note.
     await expect(page.locator('.mic__tips li')).toHaveCount(2);
     await expect(page.getByText('Every control works with Tab')).toHaveCount(0);
 
     await allow.click();
+
+    // M3: with no level yet the readout is a bare dash — no unit on an empty value.
+    await expect(page.locator('.level-meter__readout')).toHaveText('—');
+    await expect(page.locator('.level-meter__readout')).not.toContainText('dBFS');
 
     // The main readout must show a real dBFS value, never -Infinity or NaN.
     const meter = page.locator('.level-meter__readout');

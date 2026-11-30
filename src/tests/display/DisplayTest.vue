@@ -98,24 +98,28 @@
     </template>
 
     <template #controls>
-      <KitCallout
+      <div
         v-if="!acknowledged"
-        tone="warning"
-        :title="t('tests.display.warningTitle')"
+        class="display__warning"
         data-testid="photosensitivity-warning"
       >
-        {{ t('tests.display.warning') }}
-        <template #actions>
-          <KitButton
-            variant="secondary"
-            size="sm"
-            data-testid="ack-warning"
-            @click="acknowledge"
-          >
-            {{ t('tests.display.ackWarning') }}
-          </KitButton>
-        </template>
-      </KitCallout>
+        <KitCallout
+          tone="warning"
+          :title="t('tests.display.warningTitle')"
+        >
+          {{ t('tests.display.warning') }}
+          <template #actions>
+            <KitButton
+              variant="secondary"
+              size="sm"
+              data-testid="ack-warning"
+              @click="acknowledge"
+            >
+              {{ t('tests.display.ackWarning') }}
+            </KitButton>
+          </template>
+        </KitCallout>
+      </div>
 
       <div class="tabwrap">
         <KitTabs
@@ -662,6 +666,14 @@ watch(tab, (value) => {
    toolbar instead of pushing the page wide. D5: the wrapper fills the toolbar
    row so the strip and the warning above it end on the same right edge. */
 .tabwrap {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 100%;
+}
+
+/* D5: the callout is wrapped so the testid lands on a real element; the wrapper
+   has to span the toolbar like the tab strip does, or its right edge is ragged. */
+.display__warning {
     min-width: 0;
     max-width: 100%;
     flex: 1 1 100%;

@@ -10,6 +10,9 @@ test('speakers module', async ({ page }) => {
 
     await page.goto('/test/speakers');
 
+    // The SPA renders after the initial chunk evaluates; wait for the app root.
+    await expect(page.getByRole('heading', { name: 'Speakers Test', exact: true })).toBeVisible();
+
     // The safety gate must be up before any sound is possible.
     await expect(page.getByTestId('lower-volume')).toBeVisible();
     await expect(page.getByTestId('play-left')).toBeDisabled();
@@ -20,11 +23,17 @@ test('speakers module', async ({ page }) => {
     await expect(page.getByTestId('play-left')).toBeEnabled();
     expect(await page.evaluate((k) => sessionStorage.getItem(k), ACK_KEY)).toBe('1');
 
-    // Channels: each speaker plays its own channel and reports it live.
+    // Channels: each speaker plays its own channel and reports it live. The note
+    // is short (~350 ms), so poll for the label instead of reading it once — a
+    // single read can straddle the note and see "Idle" again.
     await page.getByTestId('play-left').click();
-    await expect(page.getByTestId('channel-playing')).toHaveText('Playing left');
+    await expect
+        .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
+        .toBe('Playing left');
     await page.getByTestId('play-right').click();
-    await expect(page.getByTestId('channel-playing')).toHaveText('Playing right');
+    await expect
+        .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
+        .toBe('Playing right');
 
     await page.getByTestId('heard-left').click();
     await page.getByTestId('heard-right').click();

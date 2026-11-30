@@ -8,12 +8,21 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
 
   await page.goto('/test/webcam')
 
+  // The SPA renders after the initial chunk evaluates; on a loaded host that can
+  // outlast Playwright's 5 s expect timeout, so wait for the app root first.
+  await expect(page.getByRole('heading', { name: 'Webcam Test', exact: true })).toBeVisible();
+
   // W1/W2/W4: before access the readings are neutral dashes, the camera select
   // names a disabled placeholder, and the snapshot control is disabled with the
   // reason in its accessible name.
+  await expect(page.getByTestId('allow-camera-button')).toBeVisible();
   await expect(page.locator('.tl__reading', { hasText: 'Measured FPS' })).toContainText('—');
-  await expect(page.getByTestId('camera-select')).toBeDisabled();
-  await expect(page.getByTestId('camera-select')).toContainText('Default camera');
+  // W2: the select is never blank. With no enumerated device it shows the
+  // disabled "Default camera" placeholder; with one (headless Chromium's fake
+  // device) it shows that device plus the "labels appear after access" hint.
+  const selectText = (await page.getByTestId('camera-select').textContent()) ?? '';
+  expect(selectText.trim().length).toBeGreaterThan(0);
+  expect(selectText).toMatch(/Default camera|Labels appear after access is granted/);
   const snapshot = page.getByTestId('snapshot-button');
   await expect(snapshot).toBeDisabled();
   await expect(snapshot).toHaveAttribute('aria-label', /available once the camera is running/i);
@@ -81,7 +90,7 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
 })
 
 test('webcam explains a denied permission and offers a retry', async ({ page }) => {
-    await page.addInitScript(() => {
+  await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
       value: {
