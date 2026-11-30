@@ -40,3 +40,33 @@ test('dock spans the full column when there is no aside', async ({ page }) => {
     expect(dock).not.toBeNull();
     expect(Math.abs(dock!.width - main!.width)).toBeLessThan(1);
 });
+
+// F6: at 390px the dock's four actions share the row, so no button may push
+// past the dock's right edge (the Pass button's 104px min-width did).
+test('every dock button fits inside the dock at 390px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/test/gamepad');
+    await expect(page.getByTestId('pass-button')).toBeVisible();
+
+    const dock = await page.locator('.tl__dock').boundingBox();
+    expect(dock).not.toBeNull();
+    const buttons = await page.locator('.tl__dock-actions button').all();
+    expect(buttons.length).toBe(4);
+
+    for (const button of buttons) {
+        const box = await button.boundingBox();
+        expect(box, `${(await button.getAttribute('data-testid')) ?? 'button'} box`).not.toBeNull();
+        expect(box!.x + box!.width, `${(await button.getAttribute('data-testid')) ?? 'button'} right edge`).toBeLessThanOrEqual(dock!.x + dock!.width);
+    }
+
+    // Retest and Skip are icon-only here, so they must carry an aria-label.
+    for (const id of ['retest-button', 'skip-button']) {
+        const label = await page.getByTestId(id).getAttribute('aria-label');
+        expect(label, `${id} aria-label`).toBeTruthy();
+        expect((await page.getByTestId(id).innerText()).trim(), `${id} visible text`).toBe('');
+    }
+    // Fail and Pass keep their icon + label.
+    for (const id of ['fail-button', 'pass-button']) {
+        expect((await page.getByTestId(id).innerText()).trim(), `${id} visible text`).not.toBe('');
+    }
+});

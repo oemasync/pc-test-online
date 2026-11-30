@@ -175,6 +175,7 @@
             variant="ghost"
             size="md"
             data-testid="retest-button"
+            :aria-label="t('buttons.retry')"
             @click="onRetest"
           >
             <template #leading>
@@ -186,6 +187,7 @@
             variant="ghost"
             size="md"
             data-testid="skip-button"
+            :aria-label="t('buttons.skip')"
             @click="onSkip"
           >
             <template #leading>
@@ -692,6 +694,12 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   .tl__dock-actions {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* the four actions share the row equally: the Pass button's 104px
+     min-width pushed its right edge 14px past the dock at 390px */
+  .tl__pass,
+  .tl__pass:hover:not(:disabled) {
+    min-width: 0;
   }
   .tl__dock-label {
     display: none;
