@@ -213,9 +213,11 @@ const metrics = computed<Metric[]>(() => [
     {
         key: 'deadZones',
         labelKey: 'tests.touch.metrics.deadZones',
-        value: summary.value.deadZones,
+        // Unpainted cells are only "dead" once the user has finished: before
+        // Done the sweep is still running, so the reading is an em dash.
+        value: doneMarked.value ? summary.value.deadZones : '—',
         tone:
-            summary.value.covered > 0 && summary.value.deadZones === 0
+            doneMarked.value && summary.value.covered > 0 && summary.value.deadZones === 0
                 ? ('success' as const)
                 : ('neutral' as const),
     },

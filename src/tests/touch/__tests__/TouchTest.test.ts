@@ -134,6 +134,43 @@ describe('TouchTest component', () => {
         wrapper.unmount();
     });
 
+    it('shows an em dash for dead zones until Done is pressed, then the count', async () => {
+        setMaxTouchPoints(5);
+        const wrapper = mountWithPlugins(TouchTest);
+        await flushPromises();
+        const surface = wrapper.find('.ts__surface');
+
+        // A short sweep: some cells painted, most still untouched.
+        pointerEvent(surface.element, 'pointerdown', 1, 10, 10);
+        pointerEvent(surface.element, 'pointermove', 1, 120, 200);
+        pointerEvent(surface.element, 'pointerup', 1, 120, 200);
+        await flushPromises();
+
+        const painted = wrapper.findAll('.ts__cell--painted').length;
+        expect(painted).toBeGreaterThan(0);
+        expect(painted).toBeLessThan(GRID_CELLS);
+
+        const deadZonesValue = (): string => {
+            const row = wrapper
+                .findAll('.tl__reading')
+                .find((item) => item.find('.tl__reading-label').text() === 'Dead zones');
+            if (!row) throw new Error('no Dead zones reading row');
+            return row.find('.tl__reading-value').text();
+        };
+
+        // Mid-sweep the unpainted cells are not dead yet.
+        expect(deadZonesValue()).toBe('—');
+
+        const done = wrapper.findAll('.ts__bar button').find((button) => button.text() === 'Done');
+        if (!done) throw new Error('no Done button');
+        await done.trigger('click');
+        await flushPromises();
+
+        // After Done the count is the unpainted remainder.
+        expect(deadZonesValue()).toBe(String(GRID_CELLS - painted));
+        wrapper.unmount();
+    });
+
     it('removes listeners on unmount', async () => {
         setMaxTouchPoints(5);
         const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');
