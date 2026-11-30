@@ -13,6 +13,7 @@ import {
   windowPoints,
   clamp,
   sensorStateKey,
+  sensorDisplayStatus,
   GRAVITY_NOMINAL,
 } from './logic';
 import type { ChartPoint, SensorKey, SensorStatus, Vec3 } from './logic';
@@ -134,6 +135,10 @@ let started = false;
 
   const orientationActive = computed(() => availability.value.sensors.deviceOrientation.status === 'active');
   const motionActive = computed(() => availability.value.sensors.deviceMotion.status === 'active');
+  // N1: what the badges and Readings show — a sensor nobody has asked yet is
+  // "not requested", not "no data".
+  const orientationStatus = computed(() => statusOf('deviceOrientation'));
+  const motionStatus = computed(() => statusOf('deviceMotion'));
   const gravityOk = computed(() => gravityMag.value !== null && isGravityInSpec(gravityMag.value));
 
   const bubble = computed(() => bubbleOffset({ x: accel.value.x, y: accel.value.y, z: accel.value.z }));
@@ -160,6 +165,12 @@ let started = false;
     d.permission = permissionStatus.value;
     return d;
   });
+
+  /** N1: the status a sensor shows, with a never-answered sensor reading as
+   *  "not requested" instead of "no data". */
+  function statusOf(key: SensorKey): SensorStatus {
+    return sensorDisplayStatus(availability.value.sensors[key]);
+  }
 
   function statusLabel(status: SensorStatus): string {
     // N2: one vocabulary for both the availability list and the Readings rows.
@@ -459,6 +470,9 @@ let started = false;
     canPass,
     orientationActive,
     motionActive,
+    orientationStatus,
+    motionStatus,
+    statusOf,
     gravityOk,
     bubbleStyle,
     deviceStyle,

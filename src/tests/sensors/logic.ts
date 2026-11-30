@@ -341,6 +341,20 @@ export function sensorStatusKey(status: SensorStatus): string {
   }
 }
 
+/** N1: the status a sensor should *display*.
+ *
+ *  A sensor that timed out without ever producing a reading has not been
+ *  answered — nobody has been asked anything yet — so it reads as "not
+ *  requested" (neutral) rather than "no data" (amber). Only a sensor that did
+ *  produce readings and then went quiet is genuinely "no data".
+ */
+export function sensorDisplayStatus(entry: SensorEntry): SensorStatus {
+  if (entry.status === 'no-data' && entry.lastReadingMs === null) {
+    return 'unknown';
+  }
+  return entry.status;
+}
+
 /** KitBadge tone for a sensor status.
  *
  *  N1: `unknown` means the user has not been asked yet, so it is neutral — the

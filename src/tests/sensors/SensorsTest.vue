@@ -86,51 +86,53 @@
                  stray dash. -->
             <span class="level__value">{{ tiltText }}</span>
           </div>
-        </div>
 
-        <div class="charts">
-          <div
-            v-for="chart in charts"
-            :key="chart.key"
-            class="chart"
-          >
-            <div class="chart__head">
-              <span class="chart__title">{{ chart.title }}</span>
-              <!-- N5: the axis legend is shown once, in the header. -->
-              <span class="chart__legend">
+          <!-- N4/N5: the charts belong to the live branch, so they are never
+               rendered underneath the no-sensors empty state. -->
+          <div class="charts">
+            <div
+              v-for="chart in charts"
+              :key="chart.key"
+              class="chart"
+            >
+              <div class="chart__head">
+                <span class="chart__title">{{ chart.title }}</span>
+                <!-- N5: the axis legend is shown once, in the header. -->
+                <span class="chart__legend">
+                  <span
+                    v-for="l in chart.legend"
+                    :key="l.label"
+                    class="chart__legend-item"
+                  >
+                    <span
+                      class="chart__swatch"
+                      :style="{ background: l.color }"
+                    />
+                    {{ l.label }}
+                  </span>
+                </span>
+              </div>
+              <canvas
+                :ref="(el) => setCanvas(chart.key, el)"
+                class="chart__canvas"
+                role="img"
+                :aria-label="chart.aria"
+              />
+              <!-- N5: values read "—" until a real sample arrives, and the axis
+                   letter lives only in the legend above. -->
+              <div class="chart__values">
                 <span
-                  v-for="l in chart.legend"
-                  :key="l.label"
-                  class="chart__legend-item"
+                  v-for="v in chart.values"
+                  :key="v.label"
+                  class="chart__value"
                 >
                   <span
                     class="chart__swatch"
-                    :style="{ background: l.color }"
+                    :style="{ background: v.color }"
                   />
-                  {{ l.label }}
+                  <span class="chart__value-number">{{ v.text }}</span>
                 </span>
-              </span>
-            </div>
-            <canvas
-              :ref="(el) => setCanvas(chart.key, el)"
-              class="chart__canvas"
-              role="img"
-              :aria-label="chart.aria"
-            />
-            <!-- N5: values read "—" until a real sample arrives, and the axis
-                 letter lives only in the legend above. -->
-            <div class="chart__values">
-              <span
-                v-for="v in chart.values"
-                :key="v.label"
-                class="chart__value"
-              >
-                <span
-                  class="chart__swatch"
-                  :style="{ background: v.color }"
-                />
-                <span class="chart__value-number">{{ v.text }}</span>
-              </span>
+              </div>
             </div>
           </div>
         </div>
@@ -213,11 +215,11 @@
               <span class="sensors__name">{{ sensorName(key) }}</span>
               <span :data-testid="`sensor-status-${key}`">
                 <KitBadge
-                  :tone="sensorBadgeTone(availability.sensors[key].status)"
+                  :tone="sensorBadgeTone(statusOf(key))"
                   size="sm"
                   dot
                 >
-                  {{ statusLabel(availability.sensors[key].status) }}
+                  {{ statusLabel(statusOf(key)) }}
                 </KitBadge>
               </span>
             </li>
@@ -316,6 +318,9 @@ const {
   canPass,
   orientationActive,
   motionActive,
+  orientationStatus,
+  motionStatus,
+  statusOf,
   gravityOk,
   bubbleStyle,
   deviceStyle,
@@ -586,20 +591,18 @@ function sensorName(key: string): string {
 const metrics = computed<Metric[]>(() => {
   // N2: the Readings rows are the same statuses, in the same words, as the
   // availability badges — one source of truth, no "No / Pending" contradiction.
-  const orientationStatus = availability.value.sensors.deviceOrientation.status;
-  const motionStatus = availability.value.sensors.deviceMotion.status;
   return [
     {
       key: 'orientation',
       labelKey: 'tests.sensors.metrics.orientation',
-      value: t(sensorStateKey(orientationStatus)),
-      tone: sensorBadgeTone(orientationStatus),
+      value: t(sensorStateKey(orientationStatus.value)),
+      tone: sensorBadgeTone(orientationStatus.value),
     },
     {
       key: 'motion',
       labelKey: 'tests.sensors.metrics.motion',
-      value: t(sensorStateKey(motionStatus)),
-      tone: sensorBadgeTone(motionStatus),
+      value: t(sensorStateKey(motionStatus.value)),
+      tone: sensorBadgeTone(motionStatus.value),
     },
     {
       key: 'sampleRateHz',
