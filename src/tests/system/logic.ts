@@ -218,7 +218,13 @@ export interface FeatureResult {
     id: string;
     labelKey: string;
     state: FeatureState;
+    /** i18n key for the state word. Y3: the battery row is about the API, not the hardware. */
+    supportedKey: string;
 }
+
+/** Y3: the battery entry is about the Battery Status API being present, not about
+ *  this machine having a battery, so its word is "available", never "supported". */
+const API_PRESENCE_FEATURES: ReadonlySet<string> = new Set(['battery']);
 
 export function detectFeatures(
     catalogue: readonly FeatureDef[] = FEATURE_CATALOGUE,
@@ -230,8 +236,24 @@ export function detectFeatures(
         } catch {
             ok = false;
         }
-        return { id: def.id, labelKey: def.labelKey, state: ok ? 'supported' : 'unavailable' };
+        const supportedKey = API_PRESENCE_FEATURES.has(def.id)
+            ? 'tests.system.available'
+            : 'tests.system.supported';
+        return { id: def.id, labelKey: def.labelKey, state: ok ? 'supported' : 'unavailable', supportedKey };
     });
+}
+
+/** Y4: CSS reports the gamut as `srgb` / `p3` / `rec2020`; the label is the
+ *  standard name. */
+export function formatGamut(gamut: string): string {
+    switch (gamut) {
+        case 'p3':
+            return 'Display P3';
+        case 'rec2020':
+            return 'Rec. 2020';
+        default:
+            return 'sRGB';
+    }
 }
 
 /** Plain-text spec summary for "Copy all as text". */
