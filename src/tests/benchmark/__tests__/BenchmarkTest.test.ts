@@ -343,3 +343,50 @@ describe('BenchmarkTest round 2 (single value per phase, tones)', () => {
     expect(overall.classes().join(' ')).not.toMatch(/danger/)
   })
 })
+
+describe('BenchmarkTest round 2 (copy, spacing, trend)', () => {
+  // B5: every duration string follows the selected mode, and the header
+  // subtitle is mode-neutral.
+  it('derives every duration string from the selected mode', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    const hint = () => wrapper.find('.bench__control-hint').text()
+    expect(hint()).toContain('15 s')
+    expect(hint()).toContain('2 passes')
+
+    await wrapper.findAll('[role="radio"]')[1]!.trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(hint()).toContain('45 s')
+    expect(hint()).toContain('3 passes')
+
+    // Instructions use the same number, not a hard-coded "15 seconds".
+    expect(wrapper.text()).toContain('about 45 seconds')
+    // The header subtitle is mode-neutral: no "about a minute".
+    expect(wrapper.text()).not.toMatch(/about a minute/i)
+  })
+
+  // B6: number and unit are separated, and the legend distinguishes the two
+  // reference markers by shape as well as tone.
+  it('separates number from unit and gives the markers distinct shapes', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const card = wrapper.findAll('.bench__sub-value').map(n => n.text().trim())
+    for (const t of card) expect(t).toMatch(/^\d[\d,.]* (MOps\/s|GB\/s|Gpx\/s)$/)
+
+    const laptop = wrapper.findAll('.bench__ref-marker--laptop')
+    const desktop = wrapper.findAll('.bench__ref-marker--desktop')
+    expect(laptop.length).toBeGreaterThan(0)
+    expect(desktop.length).toBeGreaterThan(0)
+    // The legend swatches carry the same two modifier classes as the markers.
+    expect(wrapper.findAll('.bench__ref-swatch--laptop').length).toBeGreaterThan(0)
+    expect(wrapper.findAll('.bench__ref-swatch--desktop').length).toBeGreaterThan(0)
+  })
+
+  // B7: one run has nothing to compare against, so the trend cell says so.
+  it('shows a dash in the trend column until there are two runs', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    expect(wrapper.findAll('.bench__table tbody tr').length).toBe(1)
+    expect(wrapper.find('.bench__trend-empty').text()).toBe('—')
+    expect(wrapper.find('.bench__table .kit-sparkline').exists()).toBe(false)
+  })
+})
