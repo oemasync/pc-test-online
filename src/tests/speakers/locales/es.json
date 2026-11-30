@@ -80,5 +80,10 @@
     "polarityCorrect": "Polaridad",
     "outputDevice": "Dispositivo de salida",
     "sampleRate": "Frecuencia de muestreo"
-  }
+  },
+  "instructions": "Baja el volumen y luego reproduce cada canal: comprueba que el sonido llega del lado correcto.",
+  "centreLabel": "Centro",
+  "sweepProgress": "Progreso del barrido",
+  "sweepIdle": "Sin empezar",
+  "asideTitle": "Antes de empezar"
 }

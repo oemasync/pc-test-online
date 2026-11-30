@@ -40,14 +40,23 @@ test('speakers module', async ({ page }) => {
 
     // Sweep: mark the audible band, then read it back.
     await page.getByRole('tab', { name: /sweep/i }).click();
+    // The sweep track is labelled and idle before it runs (S2).
+    await expect(page.getByTestId('sweep-progress')).toHaveText('Not started');
+    await expect(page.getByRole('progressbar', { name: 'Sweep progress' })).toBeVisible();
     await page.getByTestId('play-sweep').click();
     await expect(page.getByTestId('stop-sweep')).toBeEnabled();
     await page.getByTestId('mark-low').click();
     await page.getByTestId('mark-high').click();
     await expect(page.getByTestId('audible-range')).not.toHaveText('— — —');
 
-    // The output meter renders and the sample rate chip carries a real number.
-    await expect(page.getByTestId('sample-rate')).toContainText('kHz');
+    // The output meter renders; the sample rate is a reading, not a chip (S4).
+    await expect(page.locator('.stage__chip--mono')).toHaveCount(0);
+
+    // The centre of the stage is a labelled icon, not a face (S3).
+    await expect(page.locator('.listener__label')).toHaveText('Centre');
+
+    // The aside note is a callout card, not bare floating text (S5).
+    await expect(page.getByTestId('speakers-aside-note')).toBeVisible();
 
     // Metrics are on the page through the Readings panel, not hand-rolled tiles.
     await expect(page.locator('.tl__readings-list .tl__reading')).toHaveCount(7);

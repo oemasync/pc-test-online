@@ -80,5 +80,10 @@
     "polarityCorrect": "Polarity",
     "outputDevice": "Output device",
     "sampleRate": "Sample rate"
-  }
+  },
+  "instructions": "Turn your volume down, then play each channel and check the sound comes from the side it should.",
+  "centreLabel": "Centre",
+  "sweepProgress": "Sweep progress",
+  "sweepIdle": "Not started",
+  "asideTitle": "Before you start"
 }

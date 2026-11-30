@@ -11,6 +11,20 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     // Permission gate first: the empty state asks for access.
     const allow = page.getByTestId('allow-mic-button');
     await expect(allow).toBeVisible();
+
+    // M1/M2: before a track exists the card shows a dash, not three "No"
+    // badges, and clip events are not a green zero.
+    await expect(page.locator('.mic__applied-empty')).toHaveText('—');
+    await expect(page.locator('.mic__badges')).not.toContainText('EC No');
+    await expect(page.locator('.tl__reading', { hasText: 'Clip events' })).toContainText('—');
+
+    // M3: an empty level carries no unit.
+    await expect(page.locator('.level-meter__readout')).toHaveText('—');
+
+    // M4: the reading list is guidance, not a keyboard note.
+    await expect(page.locator('.mic__tips li')).toHaveCount(2);
+    await expect(page.getByText('Every control works with Tab')).toHaveCount(0);
+
     await allow.click();
 
     // The main readout must show a real dBFS value, never -Infinity or NaN.

@@ -87,13 +87,17 @@
     "rec2020": "Rec. 2020"
   },
   "runner": {
-    "step": "avanzar",
+    "step": "paso",
     "mark": "marcar",
     "exit": "salir",
-    "defects": "Defectos",
-    "unavailable": "La pantalla completa no esta disponible en este navegador; la vista previa de abajo sigue funcionando.",
-    "start": "Iniciar prueba a pantalla completa",
-    "screens": "Pantallas"
+    "markAction": "Marcar defecto",
+    "markKey": "(D)",
+    "exitAction": "Salir",
+    "exitKey": "(Esc)",
+    "defectsMarked": "Defectos marcados: {count}",
+    "unavailable": "La pantalla completa no está disponible en este navegador; la vista previa de abajo sigue funcionando.",
+    "start": "Iniciar prueba de pantalla completa",
+    "screenOf": "Pantalla {current} de {total}"
   },
   "suggestDefects": "{count} defectos marcados en el panel",
   "suggestClean": "Sin defectos a {hz} Hz",
@@ -108,5 +112,8 @@
     "hdr": "HDR",
     "gamut": "Gama",
     "resolution": "Resolucion"
-  }
+  },
+  "instructions": "Atenúa las luces y ejecuta cada prueba en pantalla completa: recorre todos los colores y marca lo que quede encendido o apagado.",
+  "notTested": "Sin probar",
+  "asideTitle": "Antes de empezar"
 }

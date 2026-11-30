@@ -4,6 +4,11 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
 import DisplayTest from '../DisplayTest.vue'
 
+// These specs drive real timers and rAF; on a loaded host the default 5 s wall
+// clock expires first (TestTimeoutError, not a bad assertion). No assertion is
+// relaxed by this.
+vi.setConfig({ testTimeout: 30_000 })
+
 describe('DisplayTest', () => {
     it('reports capability metrics and keeps the pass button gated on evidence', async () => {
         reset()
@@ -18,6 +23,44 @@ describe('DisplayTest', () => {
 
         const passButton = wrapper.find('[data-testid="pass-button"]')
         expect(passButton.attributes('disabled')).toBeDefined()
+        wrapper.unmount()
+    })
+
+    // D1: a green "No defects" chip before any fullscreen pass is a verdict
+    // with no measurement behind it.
+    it('shows a neutral not-tested chip and dash readings before any run', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+
+        const chip = wrapper.find('.stage__readout .stage__chip--muted')
+        expect(chip.exists()).toBe(true)
+        expect(wrapper.text()).toContain('Not tested')
+        expect(wrapper.text()).not.toContain('No defects')
+
+        const metrics = getResult('display')?.metrics ?? []
+        for (const key of ['deadPixelDefects', 'uniformityDefects', 'bandingVisible']) {
+            const metric = metrics.find((m) => m.key === key)
+            expect(metric?.value, key).toBeNull()
+            expect(metric?.tone, key).toBe('neutral')
+        }
+        wrapper.unmount()
+    })
+
+    it('reports real defect readings once a visual sub-test has run', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+        await wrapper.findAll('[role="tab"]')[0]!.trigger('click')
+        await wrapper.find('[data-testid="runner-start"]').trigger('click')
+
+        expect(wrapper.text()).not.toContain('Not tested')
+        const metrics = getResult('display')?.metrics ?? []
+        const dead = metrics.find((m) => m.key === 'deadPixelDefects')
+        expect(dead?.value).toBe(0)
+        expect(dead?.tone).toBe('neutral')
+        // A clean pass is still not a result: the chip stays neutral.
+        expect(wrapper.text()).toContain('Not tested')
         wrapper.unmount()
     })
 

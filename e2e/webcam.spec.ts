@@ -8,6 +8,20 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
 
   await page.goto('/test/webcam')
 
+  // W1/W2/W4: before access the readings are neutral dashes, the camera select
+  // names a disabled placeholder, and the snapshot control is disabled with the
+  // reason in its accessible name.
+  await expect(page.locator('.tl__reading', { hasText: 'Measured FPS' })).toContainText('—');
+  await expect(page.getByTestId('camera-select')).toBeDisabled();
+  await expect(page.getByTestId('camera-select')).toContainText('Default camera');
+  const snapshot = page.getByTestId('snapshot-button');
+  await expect(snapshot).toBeDisabled();
+  await expect(snapshot).toHaveAttribute('aria-label', /available once the camera is running/i);
+
+  // W3: "not available" is only claimed after access, never before it.
+  await expect(page.getByText('Available after you enable the camera')).toBeVisible();
+  await expect(page.getByText('Capabilities are not available in this browser.')).toHaveCount(0);
+
   // Access is requested from the click, never on mount.
   await page.getByTestId('allow-camera-button').click()
 
@@ -44,6 +58,7 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
   await grid.click()
 
   // Snapshot produces a downloadable thumbnail.
+  await expect(page.getByTestId('snapshot-button')).toBeEnabled();
   await page.getByTestId('snapshot-button').click()
   await expect(page.getByTestId('snapshot-download')).toBeVisible()
   await expect(page.locator('.cam__thumb')).toBeVisible()
@@ -66,7 +81,7 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
 })
 
 test('webcam explains a denied permission and offers a retry', async ({ page }) => {
-  await page.addInitScript(() => {
+    await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
       value: {

@@ -138,24 +138,32 @@
           {{ t('tests.microphone.appliedTitle') }}
         </h2>
         <div class="mic__badges">
-          <KitBadge
-            :tone="appliedEcho ? 'accent' : 'neutral'"
-            size="sm"
-          >
-            EC {{ appliedEcho ? t('testLayout.yes') : t('testLayout.no') }}
-          </KitBadge>
-          <KitBadge
-            :tone="appliedNoise ? 'accent' : 'neutral'"
-            size="sm"
-          >
-            NS {{ appliedNoise ? t('testLayout.yes') : t('testLayout.no') }}
-          </KitBadge>
-          <KitBadge
-            :tone="appliedAgc ? 'accent' : 'neutral'"
-            size="sm"
-          >
-            AGC {{ appliedAgc ? t('testLayout.yes') : t('testLayout.no') }}
-          </KitBadge>
+          <template v-if="hasTrack">
+            <KitBadge
+              :tone="appliedEcho ? 'accent' : 'neutral'"
+              size="sm"
+            >
+              EC {{ appliedEcho ? t('testLayout.yes') : t('testLayout.no') }}
+            </KitBadge>
+            <KitBadge
+              :tone="appliedNoise ? 'accent' : 'neutral'"
+              size="sm"
+            >
+              NS {{ appliedNoise ? t('testLayout.yes') : t('testLayout.no') }}
+            </KitBadge>
+            <KitBadge
+              :tone="appliedAgc ? 'accent' : 'neutral'"
+              size="sm"
+            >
+              AGC {{ appliedAgc ? t('testLayout.yes') : t('testLayout.no') }}
+            </KitBadge>
+          </template>
+          <!-- M1: before a track exists there are no granted settings to report,
+               so the card says so instead of printing three "No" badges. -->
+          <span
+            v-else
+            class="mic__applied-empty"
+          >{{ t('tests.microphone.appliedPending') }}</span>
         </div>
         <p class="mic__hint">
           {{ t('tests.microphone.appliedHint') }}
@@ -169,7 +177,6 @@
         <ul class="mic__tips">
           <li>{{ t('tests.microphone.tipSpeak') }}</li>
           <li>{{ t('tests.microphone.tipClipping') }}</li>
-          <li>{{ t('tests.microphone.tipKeyboard') }}</li>
         </ul>
       </section>
     </template>
@@ -290,6 +297,9 @@ const showNoDevice = computed(
     () => started.value && !errorKind.value && devices.devices.value.length === 0,
 );
 
+// M1: `applied*` only mean something once a live track reported its settings.
+const hasTrack = computed(() => started.value && !!stream.value && channelCount.value > 0);
+
 const announcement = ref('');
 
 const canPass = computed(() => hasSignal.value && !silent.value);
@@ -297,20 +307,24 @@ const canPass = computed(() => hasSignal.value && !silent.value);
 
 const metrics = computed<Metric[]>(() => {
     const noiseTone = noiseFloorDbfs.value === null ? 'neutral' : noiseFloorDbfs.value <= -50 ? 'success' : 'warning';
-    const clipTone = clipEvents.value === 0 ? 'success' : clipEvents.value >= 3 ? 'danger' : 'warning';
+    // M2: zero clip events is only meaningful once the meter has actually run.
+    const clipTone = !hasTrack.value
+        ? 'neutral'
+        : clipEvents.value === 0 ? 'success' : clipEvents.value >= 3 ? 'danger' : 'warning';
     return [
         {
             key: 'level',
             labelKey: 'tests.microphone.metrics.level',
             value: dbfs.value <= DBFS_FLOOR ? null : Number(dbfs.value.toFixed(1)),
-            unit: 'dBFS',
+            // M3: the unit is meaningless without a value.
+            unit: dbfs.value <= DBFS_FLOOR ? undefined : 'dBFS',
             tone: dbfs.value > -6 ? 'danger' : dbfs.value >= -30 ? 'success' : 'neutral',
         },
         {
             key: 'peak',
             labelKey: 'tests.microphone.metrics.peak',
             value: peakDbfs.value <= DBFS_FLOOR ? null : Number(peakDbfs.value.toFixed(1)),
-            unit: 'dBFS',
+            unit: peakDbfs.value <= DBFS_FLOOR ? undefined : 'dBFS',
             tone: 'neutral',
         },
         {
@@ -323,7 +337,7 @@ const metrics = computed<Metric[]>(() => {
         {
             key: 'clipEvents',
             labelKey: 'tests.microphone.metrics.clipEvents',
-            value: clipEvents.value,
+            value: hasTrack.value ? clipEvents.value : null,
             tone: clipTone,
         },
         {
@@ -624,6 +638,16 @@ onBeforeUnmount(() => {
     background: var(--color-surface-2);
 }
 
+/* M5: three switches side by side wrap one-per-line at 390px, which reads as a
+   mistake. Under 640px they stack deliberately. */
+@media (max-width: 639px) {
+    .mic__switches {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--sp-2);
+    }
+}
+
 /* The kit switch is a 20px track; keep the whole label row a 24px+ target. */
 .mic__switches :deep(.kit-switch) {
     min-height: var(--sp-6);
@@ -652,6 +676,10 @@ onBeforeUnmount(() => {
     font-size: var(--fs-xs);
     color: var(--color-text-3);
     line-height: var(--lh-normal);
+}
+.mic__applied-empty {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
 }
 .mic__tips {
     padding-left: var(--sp-4);

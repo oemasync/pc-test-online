@@ -106,31 +106,31 @@
               />
             </g>
 
-            <g class="listener">
+            <!-- S3: a labelled centre icon, not an ambiguous face-like shape. -->
+            <g
+              class="listener"
+              role="img"
+              :aria-label="t('tests.speakers.centreLabel')"
+            >
               <circle
                 cx="240"
                 cy="100"
                 r="48"
                 class="listener__head"
               />
-              <ellipse
-                cx="210"
-                cy="100"
-                rx="6"
-                ry="9"
-                class="listener__ear"
+              <Speaker
+                :x="222"
+                :y="82"
+                :size="36"
+                class="listener__icon"
+                aria-hidden="true"
               />
-              <ellipse
-                cx="270"
-                cy="100"
-                rx="6"
-                ry="9"
-                class="listener__ear"
-              />
-              <path
-                d="M240 70 l6 10 h-12 z"
-                class="listener__nose"
-              />
+              <text
+                x="240"
+                y="166"
+                class="listener__label"
+                text-anchor="middle"
+              >{{ t('tests.speakers.centreLabel') }}</text>
             </g>
           </svg>
 
@@ -138,16 +138,14 @@
             <span class="stage__chip">
               <span data-testid="channel-playing">{{ activeLabel }}</span>
             </span>
+            <!-- S4: the chips duplicated the Readings panel with different
+                 formatting, and "Locked" only restated the ack state. The
+                 stage keeps the one thing Readings does not show: what is
+                 playing right now. -->
             <span
               v-if="outputLabel"
               class="stage__chip stage__chip--muted"
             >{{ outputLabel }}</span>
-            <span
-              class="stage__chip stage__chip--mono"
-              data-testid="sample-rate"
-            >
-              {{ sampleRateText }}
-            </span>
           </div>
         </div>
 
@@ -253,7 +251,17 @@
                   {{ t('tests.speakers.stopSweep') }}
                 </KitButton>
               </div>
-              <div class="sweep-axis">
+              <!-- S2: the sweep track had no label, so its fill read as a stray
+                   progress bar. It is named and carries its value. -->
+              <div
+                class="sweep-axis"
+                role="progressbar"
+                :aria-label="t('tests.speakers.sweepProgress')"
+                :aria-valuemin="0"
+                :aria-valuemax="100"
+                :aria-valuenow="sweepPercent"
+                :aria-valuetext="sweepProgressText"
+              >
                 <div
                   class="sweep-axis__band"
                   :class="{ 'sweep-axis__band--on': hasRange }"
@@ -272,6 +280,10 @@
                   >{{ tick.label }}</span>
                 </div>
               </div>
+              <p class="panel__readout">
+                <span>{{ t('tests.speakers.sweepProgress') }}</span>
+                <span data-testid="sweep-progress">{{ sweepProgressText }}</span>
+              </p>
               <div class="panel__row">
                 <KitButton
                   variant="secondary"
@@ -482,11 +494,15 @@
     </template>
 
     <template #aside>
-      <div class="aside">
-        <p class="aside__note">
-          {{ t('tests.speakers.asideNote') }}
-        </p>
-      </div>
+      <!-- S5: same callout the microphone and webcam modules use, so the note
+           reads as guidance rather than stray floating text. -->
+      <KitCallout
+        tone="info"
+        :title="t('tests.speakers.asideTitle')"
+        data-testid="speakers-aside-note"
+      >
+        {{ t('tests.speakers.asideNote') }}
+      </KitCallout>
     </template>
   </TestLayout>
 </template>
@@ -494,7 +510,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, Music, Play, Volume2 } from 'lucide-vue-next'
+import { Check, Music, Play, Speaker, Volume2 } from 'lucide-vue-next'
 import TestLayout from '@/ui/TestLayout.vue'
 import {
   KitButton,
@@ -775,6 +791,12 @@ const bandStyle = computed(() => {
     const b = logPosition(high)
     return { left: `${a * 100}%`, width: `${(b - a) * 100}%` }
 })
+
+// S2: the sweep track needs a readable value, not just a fill.
+const sweepPercent = computed(() => Math.round(sweepProgress.value * 100))
+const sweepProgressText = computed(() =>
+    sweepRunning.value ? `${sweepPercent.value}%` : t('tests.speakers.sweepIdle'),
+)
 
 async function playSweep(): Promise<void> {
     const context = await resumeAudioContext()
@@ -1342,14 +1364,16 @@ onUnmounted(() => {
     stroke-width: 1.5;
 }
 
-.listener__ear {
-    fill: var(--color-surface-2);
-    stroke: var(--color-border-strong);
-    stroke-width: 1.5;
+.listener__icon {
+    color: var(--color-text-2);
 }
 
-.listener__nose {
+.listener__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
     fill: var(--color-text-3);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
 }
 
 .stage__readout {
@@ -1372,21 +1396,6 @@ onUnmounted(() => {
     font-weight: var(--fw-semibold);
     letter-spacing: 0.02em;
     text-transform: uppercase;
-}
-
-.stage__sep {
-    margin: 0 var(--sp-1);
-    opacity: 0.55;
-}
-
-.stage__chip--mono {
-    border-color: var(--color-border);
-    background: var(--color-surface-2);
-    color: var(--color-text-2);
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    text-transform: none;
 }
 
 .stage__chip--muted {
@@ -1575,40 +1584,6 @@ onUnmounted(() => {
 .slider__input {
     width: 100%;
     accent-color: var(--color-accent);
-}
-
-.aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-}
-
-.aside__head {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    color: var(--color-text);
-}
-
-.aside__row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
-}
-
-.aside__value {
-    font-family: var(--font-mono);
-    color: var(--color-text);
-    font-variant-numeric: tabular-nums;
-}
-
-.aside__note {
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

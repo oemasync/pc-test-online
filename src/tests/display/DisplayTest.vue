@@ -8,7 +8,7 @@
     :suggestion="suggestion"
   >
     <template #instructions>
-      {{ t('tests.display.description') }}
+      {{ t('tests.display.instructions') }}
     </template>
 
     <template #visual>
@@ -156,11 +156,14 @@
     </template>
 
     <template #aside>
-      <div class="aside">
-        <p class="aside__note">
-          {{ t('tests.display.asideNote') }}
-        </p>
-      </div>
+      <!-- D6: same callout the microphone and webcam modules use. -->
+      <KitCallout
+        tone="info"
+        :title="t('tests.display.asideTitle')"
+        data-testid="display-aside-note"
+      >
+        {{ t('tests.display.asideNote') }}
+      </KitCallout>
     </template>
   </TestLayout>
 </template>
@@ -252,14 +255,18 @@ const refreshChip = computed(() =>
 const totalDefects = computed(
     () => deadDefects.value + uniformityDefects.value + (banding.value ? 1 : 0) + (sharpnessDefect.value ? 1 : 0),
 )
-const defectChip = computed(() =>
-    totalDefects.value === 0
+// D1: a defect count is only a result once a sub-test has actually run. Until
+// then the chip says "Not tested" and the readings stay dashes.
+const defectChip = computed(() => {
+    if (!anyTestRun.value) return t('tests.display.notTested')
+    return totalDefects.value === 0
         ? t('tests.display.noDefects')
-        : t('tests.display.defectCount', { count: totalDefects.value }),
-)
-const defectChipClass = computed(() =>
-    totalDefects.value === 0 ? 'stage__chip--ok' : 'stage__chip--bad',
-)
+        : t('tests.display.defectCount', { count: totalDefects.value })
+})
+const defectChipClass = computed(() => {
+    if (!anyTestRun.value) return 'stage__chip--muted'
+    return totalDefects.value === 0 ? 'stage__chip--ok' : 'stage__chip--bad'
+})
 
 const canPass = computed(
     () => totalDefects.value === 0 && refresh.value !== null && capability.value !== null,
@@ -268,6 +275,15 @@ const canPass = computed(
 const viewedDead = ref(false)
 const viewedUniformity = ref(false)
 const viewedGradients = ref(false)
+const viewedSharpness = ref(false)
+// D1: opening on the dead-pixels tab is not running its fullscreen pass.
+const anyTestRun = computed(
+    () =>
+        (viewedDead.value && deadDefects.value > 0) ||
+        (viewedUniformity.value && uniformityDefects.value > 0) ||
+        (viewedGradients.value && banding.value) ||
+        (viewedSharpness.value && sharpnessDefect.value),
+)
 
 function onRefresh(value: RefreshRateEstimate): void {
     refresh.value = value
@@ -335,20 +351,20 @@ const metrics = computed<Metric[]>(() => [
     {
         key: 'deadPixelDefects',
         labelKey: 'tests.display.metrics.deadPixelDefects',
-        value: deadDefects.value,
-        tone: deadDefects.value > 0 ? 'danger' : 'neutral',
+        value: viewedDead.value ? deadDefects.value : null,
+        tone: !viewedDead.value ? 'neutral' : deadDefects.value > 0 ? 'danger' : 'neutral',
     },
     {
         key: 'uniformityDefects',
         labelKey: 'tests.display.metrics.uniformityDefects',
-        value: uniformityDefects.value,
-        tone: uniformityDefects.value > 0 ? 'danger' : 'neutral',
+        value: viewedUniformity.value ? uniformityDefects.value : null,
+        tone: !viewedUniformity.value ? 'neutral' : uniformityDefects.value > 0 ? 'danger' : 'neutral',
     },
     {
         key: 'bandingVisible',
         labelKey: 'tests.display.metrics.bandingVisible',
-        value: banding.value ? t('testLayout.yes') : t('testLayout.no'),
-        tone: banding.value ? 'warning' : 'neutral',
+        value: viewedGradients.value ? (banding.value ? t('testLayout.yes') : t('testLayout.no')) : null,
+        tone: !viewedGradients.value ? 'neutral' : banding.value ? 'warning' : 'neutral',
     },
     {
         key: 'hdr',
@@ -414,6 +430,7 @@ watch(tab, (value) => {
     if (value === 'dead') viewedDead.value = true
     if (value === 'uniformity') viewedUniformity.value = true
     if (value === 'gradients') viewedGradients.value = true
+    if (value === 'sharpness') viewedSharpness.value = true
 }, { immediate: true })
 </script>
 
@@ -641,11 +658,12 @@ watch(tab, (value) => {
 
 /* KitTabs sizes its list to fit-content and does not shrink as a flex item, so
    the module owns the wrapper that lets the tab strip scroll inside the
-   toolbar instead of pushing the page wide. */
+   toolbar instead of pushing the page wide. D5: the wrapper fills the toolbar
+   row so the strip and the warning above it end on the same right edge. */
 .tabwrap {
     min-width: 0;
     max-width: 100%;
-    flex: 1 1 auto;
+    flex: 1 1 100%;
 }
 
 .tabwrap :deep(.kit-tabs) {
@@ -655,6 +673,7 @@ watch(tab, (value) => {
 
 .tabwrap :deep(.kit-tabs__list) {
     max-width: 100%;
+    width: 100%;
 }
 
 .aside__note {

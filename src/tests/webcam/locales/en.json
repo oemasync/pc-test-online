@@ -10,7 +10,7 @@
   "noDeviceTitle": "No camera found",
   "noDeviceBody": "Connect a webcam and reload this page.",
   "deviceLabel": "Camera",
-  "defaultDevice": "System default",
+  "defaultDevice": "Default camera",
   "deviceHintReady": "Labels appear after access is granted.",
   "deviceHintLabels": "Grant access to see device names.",
   "mirrorLabel": "Mirror preview",
@@ -57,5 +57,7 @@
     "lowFps": "Frame rate is low: {fps} fps measured",
     "frozen": "The image is frozen",
     "tooDark": "The image is too dark: check the lighting"
-  }
+  },
+  "snapshotDisabled": "Take snapshot — available once the camera is running",
+  "rangesAfterAccess": "Available after you enable the camera."
 }

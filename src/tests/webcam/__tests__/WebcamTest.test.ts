@@ -6,6 +6,12 @@ import WebcamTest from '../WebcamTest.vue';
 import { i18n } from '@/i18n';
 import { getAllResults } from '@/core/results';
 
+// These tests drive the component's real requestAnimationFrame loop and real
+// timers; on a loaded host the default 5 s wall clock expires first, which
+// shows up as TestTimeoutError rather than a bad assertion. No assertion is
+// relaxed by this.
+vi.setConfig({ testTimeout: 30_000 });
+
 type Ctx = Record<string, unknown> & {
     getImageData: ReturnType<typeof vi.fn>;
     drawImage: ReturnType<typeof vi.fn>;
@@ -174,6 +180,64 @@ describe('WebcamTest', () => {
         expect(empty.text()).toContain('Allow camera access');
         expect(empty.text()).toContain('never leaves your device');
         expect(wrapper.find('[data-testid="allow-camera-button"]').exists()).toBe(true);
+        wrapper.unmount();
+    });
+
+    it('names the camera select placeholder instead of rendering it blank', () => {
+        installMedia({ devices: [] });
+        const wrapper = mountWithPlugins(WebcamTest);
+        const select = wrapper.get('[data-testid="camera-select"] select');
+        const options = select.findAll('option');
+        expect(options).toHaveLength(1);
+        expect(options[0]!.text()).toBe('Default camera');
+        // Nothing can be chosen before the devices are enumerated.
+        expect(select.attributes('disabled')).toBeDefined();
+        expect(options[0]!.text().trim().length).toBeGreaterThan(0);
+        wrapper.unmount();
+    });
+
+    it('keeps every pre-data reading neutral with no unit and no verdict', () => {
+        installMedia({ devices: [] });
+        const wrapper = mountWithPlugins(WebcamTest);
+        const metrics = getAllResults().webcam?.metrics ?? [];
+        const byKey = new Map(metrics.map((m) => [m.key, m]));
+        // No stream yet: nothing has been measured, so nothing may be tinted.
+        expect(byKey.get('measuredFps')?.value).toBeNull();
+        expect(byKey.get('measuredFps')?.tone).toBe('neutral');
+        expect(byKey.get('brightness')?.value).toBeNull();
+        expect(byKey.get('brightness')?.unit).toBeUndefined();
+        expect(byKey.get('brightness')?.tone).toBe('neutral');
+        expect(byKey.get('sharpness')?.tone).toBe('neutral');
+        // W1: an empty reading is a bare dash, not a coloured one.
+        expect(wrapper.text()).toContain('Measured FPS—');
+        expect(wrapper.text()).toContain('Brightness—');
+        wrapper.unmount();
+    });
+
+    it('offers the ranges only after access and never claims unavailable early', () => {
+        installMedia({ devices: [] });
+        const wrapper = mountWithPlugins(WebcamTest);
+        const card = wrapper.findAll('.cam__card').find((c) => c.text().includes('Supported ranges'));
+        expect(card).toBeTruthy();
+        expect(card!.text()).toContain('Available after you enable the camera');
+        expect(card!.text()).not.toContain('not available');
+        expect(card!.text()).not.toContain('Granted:');
+        wrapper.unmount();
+    });
+
+    it('disables the snapshot control until the stream runs, naming the reason', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        const before = wrapper.get('[data-testid="snapshot-button"]');
+        expect(before.attributes('disabled')).toBeDefined();
+        expect(before.attributes('aria-label')).toBe(
+            'Take snapshot — available once the camera is running',
+        );
+
+        await openCamera(wrapper);
+        const after = wrapper.get('[data-testid="snapshot-button"]');
+        expect(after.attributes('disabled')).toBeUndefined();
+        expect(after.attributes('aria-label')).toBe('Take snapshot');
         wrapper.unmount();
     });
 

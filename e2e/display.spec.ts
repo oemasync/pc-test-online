@@ -28,6 +28,27 @@ test('display module', async ({ page }) => {
     await expect(page.getByRole('tab')).toHaveCount(6);
     await expect(page.getByTestId('display-refresh-chip')).toBeVisible();
 
+    // D1: nothing has run yet, so the chip is neutral and the readings are dashes.
+    await expect(page.locator('.stage__readout .stage__chip--muted')).toContainText('Not tested');
+    await expect(page.locator('.tl__reading', { hasText: 'Dead pixel defects' })).toContainText('—');
+    await expect(page.locator('.tl__reading', { hasText: 'Uniformity defects' })).toContainText('—');
+
+    // D5: the warning and the tab bar both span the card, so their right edges align.
+    const edges = await page.evaluate(() => {
+        const card = document.querySelector('.tl__toolbar') as HTMLElement | null;
+        const warn = document.querySelector('[data-testid="photosensitivity-warning"]') as HTMLElement | null;
+        const list = document.querySelector('.kit-tabs__list') as HTMLElement | null;
+        if (!card || !warn || !list) return null;
+        return {
+            card: card.getBoundingClientRect().right,
+            warn: warn.getBoundingClientRect().right,
+            list: list.getBoundingClientRect().right,
+        };
+    });
+    expect(edges).not.toBeNull();
+    expect(Math.abs(edges!.card - edges!.warn)).toBeLessThan(2);
+    expect(Math.abs(edges!.card - edges!.list)).toBeLessThan(2);
+
     // Dead pixels: the fullscreen runner starts, steps and marks a defect.
     await page.getByTestId('runner-start').click();
     expect(
@@ -37,12 +58,19 @@ test('display module', async ({ page }) => {
     ).toBe(true);
     const stage = page.getByTestId('runner-stage');
     await expect(stage).toBeVisible();
-    await expect(page.getByTestId('runner-progress')).toContainText('1 / 9');
+    await expect(page.getByTestId('runner-progress')).toContainText('Screen 1 of 9');
+    // D3: one toolbar, title-case buttons that name their key.
+    await expect(page.locator('[data-testid="runner-hud"]')).toContainText('Mark defect');
+    await expect(page.locator('[data-testid="runner-hud"]')).toContainText('Defects marked: 0');
+    await expect(page.locator('[data-testid="runner-hud"]')).not.toContainText('Screens:');
     await stage.click();
-    await expect(page.getByTestId('runner-progress')).toContainText('2 / 9');
+    await expect(page.getByTestId('runner-progress')).toContainText('Screen 2 of 9');
     await page.keyboard.press('d');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('dead-pixel-defects')).not.toHaveText('0');
+
+    // D6: the aside help note is a callout card.
+    await expect(page.getByTestId('display-aside-note')).toBeVisible();
 
     // A marked defect is reported as a fail suggestion, never auto-concluded.
     await expect(page.locator('.tl__suggestion--fail')).toBeVisible();
