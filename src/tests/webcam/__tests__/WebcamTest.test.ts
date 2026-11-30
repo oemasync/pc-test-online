@@ -1,216 +1,360 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises } from '@vue/test-utils';
 
-import { mountWithPlugins } from '@/test-utils/mount'
-import WebcamTest from '../WebcamTest.vue'
+import { mountWithPlugins } from '@/test-utils/mount';
+import WebcamTest from '../WebcamTest.vue';
+import { i18n } from '@/i18n';
+import { getAllResults } from '@/core/results';
+
+type Ctx = Record<string, unknown> & {
+    getImageData: ReturnType<typeof vi.fn>;
+    drawImage: ReturnType<typeof vi.fn>;
+    save: ReturnType<typeof vi.fn>;
+    restore: ReturnType<typeof vi.fn>;
+    translate: ReturnType<typeof vi.fn>;
+    scale: ReturnType<typeof vi.fn>;
+};
+
+function installCtx(map: Map<HTMLCanvasElement, Ctx>, pixel = 90): void {
+    Object.defineProperty(HTMLCanvasElement.prototype, 'clientWidth', {
+        configurable: true,
+        get: () => 640,
+    });
+    Object.defineProperty(HTMLCanvasElement.prototype, 'clientHeight', {
+        configurable: true,
+        get: () => 360,
+    });
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+        configurable: true,
+        value: vi.fn(function (this: HTMLCanvasElement) {
+            if (!map.has(this)) {
+                map.set(this, {
+                    drawImage: vi.fn(),
+                    save: vi.fn(),
+                    restore: vi.fn(),
+                    translate: vi.fn(),
+                    scale: vi.fn(),
+                    fillRect: vi.fn(),
+                    clearRect: vi.fn(),
+                    getImageData: vi.fn(() => ({
+                        data: new Uint8ClampedArray(160 * 90 * 4).fill(pixel),
+                    })),
+                });
+            }
+            return map.get(this);
+        }),
+    });
+}
+
+function installVideo(): void {
+    Object.defineProperty(HTMLVideoElement.prototype, 'play', {
+        configurable: true,
+        writable: true,
+        value: vi.fn().mockResolvedValue(undefined),
+    });
+    Object.defineProperty(HTMLVideoElement.prototype, 'srcObject', {
+        configurable: true,
+        writable: true,
+        value: null,
+    });
+    Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, value: 1280 });
+    Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, value: 720 });
+    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', {
+        configurable: true,
+        writable: true,
+        value: vi.fn((cb: (now: number) => void) => setTimeout(() => cb(performance.now()), 16)),
+    });
+    Object.defineProperty(HTMLVideoElement.prototype, 'cancelVideoFrameCallback', {
+        configurable: true,
+        writable: true,
+        value: vi.fn(),
+    });
+    Object.defineProperty(URL, 'createObjectURL', {
+        configurable: true,
+        writable: true,
+        value: vi.fn(() => 'blob:snap'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+        configurable: true,
+        writable: true,
+        value: vi.fn(),
+    });
+    Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
+        configurable: true,
+        writable: true,
+        value: vi.fn((cb: (b: Blob) => void) => cb(new Blob(['x'], { type: 'image/png' }))),
+    });
+}
+
+function installMedia(options: {
+    devices?: Array<{ deviceId: string; label: string }>;
+    error?: Error;
+    pending?: Promise<unknown>;
+    track?: Record<string, unknown>;
+} = {}) {
+    const track = {
+        kind: 'video',
+        label: 'Fake Camera',
+        getSettings: () => ({
+            width: 1280,
+            height: 720,
+            frameRate: 30,
+            aspectRatio: 16 / 9,
+            facingMode: 'user',
+            deviceId: 'cam-1',
+            groupId: 'group-1',
+            ...(options.track ?? {}),
+        }),
+        getCapabilities: () => ({
+            width: { min: 320, max: 3840 },
+            height: { min: 240, max: 2160 },
+            frameRate: { min: 15, max: 60 },
+        }),
+        stop: vi.fn(),
+        addEventListener: vi.fn(),
+    };
+    const stream = {
+        getVideoTracks: () => [track],
+        getTracks: () => [track],
+        getAudioTracks: () => [],
+        addEventListener: vi.fn(),
+    };
+    const md = {
+        getUserMedia: vi.fn((constraints?: MediaStreamConstraints) => {
+            void constraints;
+            if (options.pending) return options.pending;
+            if (options.error) return Promise.reject(options.error);
+            return Promise.resolve(stream);
+        }),
+        enumerateDevices: vi.fn().mockResolvedValue(
+            (options.devices ?? [{ deviceId: 'cam-1', label: 'Fake Camera' }]).map((d) => ({
+                deviceId: d.deviceId,
+                label: d.label,
+                kind: 'videoinput',
+                groupId: 'group-1',
+            })),
+        ),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+    };
+    Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        writable: true,
+        value: md,
+    });
+    return { stream, track, md };
+}
+
+async function openCamera(wrapper: ReturnType<typeof mountWithPlugins>): Promise<void> {
+    await flushPromises();
+    await wrapper.get('[data-testid="allow-camera-button"]').trigger('click');
+    await flushPromises();
+    await new Promise((r) => setTimeout(r, 250));
+    await flushPromises();
+}
 
 describe('WebcamTest', () => {
-  let trackStop: ReturnType<typeof vi.fn>
+    let contexts: Map<HTMLCanvasElement, Ctx>;
 
-  beforeEach(() => {
-    trackStop = vi.fn()
-    const track = {
-      getSettings: () => ({
-        width: 640,
-        height: 480,
-        frameRate: 30,
-        aspectRatio: 4 / 3,
-        facingMode: 'user',
-        deviceId: 'cam-1',
-        groupId: 'group-1',
-      }),
-      getCapabilities: () => ({
-        width: { min: 640, max: 1280 },
-        height: { min: 480, max: 720 },
-        frameRate: { min: 15, max: 30 },
-      }),
-      stop: trackStop,
-    }
-    const stream = {
-      getVideoTracks: () => [track],
-      getTracks: () => [track],
-    }
+    beforeEach(() => {
+        i18n.global.locale.value = 'en';
+        contexts = new Map();
+        installVideo();
+        installCtx(contexts);
+    });
 
-    Object.defineProperty(navigator, 'mediaDevices', {
-      configurable: true,
-      value: {
-        getUserMedia: vi.fn().mockResolvedValue(stream),
-        enumerateDevices: vi.fn().mockResolvedValue([
-          {
-            kind: 'videoinput',
-            deviceId: 'cam-1',
-            label: 'Camera 1',
-            groupId: 'group-1',
-          },
-        ]),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      },
-    })
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
 
-    vi.spyOn(HTMLVideoElement.prototype, 'play').mockResolvedValue(undefined)
-    Object.defineProperty(HTMLVideoElement.prototype, 'srcObject', {
-      configurable: true,
-      writable: true,
-      value: null,
-    })
-    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', {
-      configurable: true,
-      value: vi.fn((callback: VideoFrameRequestCallback) => {
-        const id = 1
-        setTimeout(
-          () =>
-            callback(performance.now(), {
-              presentationTime: performance.now(),
-            } as VideoFrameCallbackMetadata),
-          0
-        )
-        return id
-      }),
-    })
-    Object.defineProperty(HTMLVideoElement.prototype, 'cancelVideoFrameCallback', {
-      configurable: true,
-      value: vi.fn(),
-    })
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-      configurable: true,
-      value: vi.fn(() => ({
-        drawImage: vi.fn(),
-        getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })),
-      })),
-    })
-  })
+    it('shows the permission empty state with the privacy sentence', () => {
+        installMedia({ devices: [] });
+        const wrapper = mountWithPlugins(WebcamTest);
+        const empty = wrapper.get('.kit-empty');
+        expect(empty.text()).toContain('Allow camera access');
+        expect(empty.text()).toContain('never leaves your device');
+        expect(wrapper.find('[data-testid="allow-camera-button"]').exists()).toBe(true);
+        wrapper.unmount();
+    });
 
-  it('cancels the animation-frame fallback on unmount', async () => {
-    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', {
-      configurable: true,
-      value: undefined,
-    })
-    const requestAnimationFrame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1)
-    const cancelAnimationFrame = vi.spyOn(window, 'cancelAnimationFrame')
+    it('reports the module metrics with the labelKey convention', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
 
-    const wrapper = mountWithPlugins(WebcamTest)
-    await flushPromises()
-    wrapper.unmount()
-    await flushPromises()
+        const metrics = getAllResults().webcam?.metrics ?? [];
+        expect(metrics.map((m) => m.key)).toEqual([
+            'resolution',
+            'measuredFps',
+            'reportedFps',
+            'aspectRatio',
+            'brightness',
+            'sharpness',
+            'facingMode',
+            'deviceCount',
+        ]);
+        for (const metric of metrics) {
+            expect(metric.labelKey).toBe(`tests.webcam.metrics.${metric.key}`);
+        }
+        expect(metrics.find((m) => m.key === 'resolution')?.value).toBe('1280×720');
+        expect(wrapper.text()).toContain('1280×720');
+        wrapper.unmount();
+    });
 
-    expect(requestAnimationFrame).toHaveBeenCalled()
-    expect(cancelAnimationFrame).toHaveBeenCalled()
+    it('shows the live badge with resolution and rate', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        expect(wrapper.get('.cam__res').text()).toContain('1280×720');
+        expect(wrapper.get('.cam__hud').text()).toContain('Live');
+        wrapper.unmount();
+    });
 
-    requestAnimationFrame.mockRestore()
-    cancelAnimationFrame.mockRestore()
-  })
+    it('offers the toolbar toggles and they change state', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
 
-  it('stops a stream acquired after unmount', async () => {
-    let resolveGum: (s: unknown) => void = () => {}
-    const gumPromise = new Promise((res) => { resolveGum = res })
-    const track = {
-      getSettings: () => ({ width: 640, height: 480, frameRate: 30, aspectRatio: 4 / 3, facingMode: 'user', deviceId: 'cam-1', groupId: 'group-1' }),
-      getCapabilities: () => ({ width: { min: 640, max: 1280 }, height: { min: 480, max: 720 }, frameRate: { min: 15, max: 30 } }),
-      stop: vi.fn(),
-    }
-    const stream = { getVideoTracks: () => [track], getTracks: () => [track] }
-    Object.defineProperty(navigator, 'mediaDevices', {
-      configurable: true,
-      value: {
-        getUserMedia: vi.fn().mockReturnValue(gumPromise),
-        enumerateDevices: vi.fn().mockResolvedValue([{ kind: 'videoinput', deviceId: 'cam-1', label: 'Camera 1', groupId: 'group-1' }]),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      },
-    })
-    vi.spyOn(HTMLVideoElement.prototype, 'play').mockResolvedValue(undefined)
-    Object.defineProperty(HTMLVideoElement.prototype, 'srcObject', { configurable: true, writable: true, value: null })
-    Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', { configurable: true, value: vi.fn(() => 1) })
-    Object.defineProperty(HTMLVideoElement.prototype, 'cancelVideoFrameCallback', { configurable: true, value: vi.fn() })
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { configurable: true, value: vi.fn(() => ({ drawImage: vi.fn(), getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })) })) })
+        const mirror = wrapper.get('[data-testid="mirror-toggle"]');
+        expect(mirror.attributes('aria-pressed')).toBe('false');
+        await mirror.trigger('click');
+        expect(wrapper.get('[data-testid="mirror-toggle"]').attributes('aria-pressed')).toBe('true');
+        expect(wrapper.get('video').classes()).toContain('cam__video--mirror');
 
-    const wrapper = mountWithPlugins(WebcamTest)
-    await new Promise((r) => setTimeout(r, 0))
-    wrapper.unmount()
-    resolveGum(stream)
-    await new Promise((r) => setTimeout(r, 20))
-    expect(track.stop).toHaveBeenCalled()
-  })
+        expect(wrapper.find('.cam__grid').exists()).toBe(false);
+        await wrapper.get('[data-testid="grid-toggle"]').trigger('click');
+        expect(wrapper.find('.cam__grid').exists()).toBe(true);
 
-  it('stops tracks and cancels the frame callback on unmount', async () => {
-    const wrapper = mountWithPlugins(WebcamTest)
-    await flushPromises()
-    await new Promise(resolve => setTimeout(resolve, 0))
-    wrapper.unmount()
-    await flushPromises()
+        await wrapper.get('[data-testid="peaking-toggle"]').trigger('click');
+        expect(wrapper.get('[data-testid="peaking-toggle"]').attributes('aria-pressed')).toBe('true');
+        wrapper.unmount();
+    });
 
-    expect(trackStop).toHaveBeenCalled()
-    expect(HTMLVideoElement.prototype.cancelVideoFrameCallback).toHaveBeenCalled()
-  })
+    it('re-requests the stream when the resolution preset changes', async () => {
+        const { md } = installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        const before = md.getUserMedia.mock.calls.length;
 
-  it('wraps mirrored snapshot transform in save/restore', async () => {
-    const save = vi.fn()
-    const restore = vi.fn()
-    const translate = vi.fn()
-    const scale = vi.fn()
-    const drawImage = vi.fn()
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-      configurable: true,
-      value: vi.fn(() => ({
-        save,
-        restore,
-        translate,
-        scale,
-        drawImage,
-        getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })),
-      })),
-    })
-    Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
-      configurable: true,
-      value: vi.fn((cb: (b: Blob) => void) => cb(new Blob(['x'], { type: 'image/png' }))),
-    })
-    Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, value: 640 })
-    Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, value: 480 })
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:u') })
-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
+        const options = wrapper.findAll('.kit-segmented__option');
+        expect(options.length).toBe(4);
+        await options[2]!.trigger('click');
+        await new Promise((r) => setTimeout(r, 200));
+        expect(md.getUserMedia.mock.calls.length).toBeGreaterThan(before);
+        const last = md.getUserMedia.mock.calls[md.getUserMedia.mock.calls.length - 1]?.[0] as
+            | { video?: { width?: { ideal?: number } } }
+            | undefined;
+        expect(last?.video?.width?.ideal).toBe(1920);
+        wrapper.unmount();
+    });
 
-    const wrapper = mountWithPlugins(WebcamTest)
-    await flushPromises()
-    const checkbox = wrapper.find('input[type="checkbox"]')
-    await checkbox.setValue(true)
-    const btn = wrapper.find('button.webcam-test__button')
-    await btn.trigger('click')
-    await flushPromises()
+    it('captures a mirrored snapshot and offers download and discard', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        await wrapper.get('[data-testid="mirror-toggle"]').trigger('click');
+        await wrapper.get('[data-testid="snapshot-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 60));
 
-    expect(save).toHaveBeenCalled()
-    expect(restore).toHaveBeenCalled()
-    const saveOrder = save.mock.invocationCallOrder[0]!
-    const translateOrder = translate.mock.invocationCallOrder[0]!
-    const restoreOrder = restore.mock.invocationCallOrder[0]!
-    expect(saveOrder).toBeLessThan(translateOrder)
-    expect(restoreOrder).toBeGreaterThan(translateOrder)
-    wrapper.unmount()
-  })
+        const probe = [...contexts.entries()].reverse().find(([, c]) => c.translate.mock.calls.length > 0);
+        const ctx = probe?.[1];
+        expect(ctx?.save).toHaveBeenCalled();
+        expect(ctx?.restore).toHaveBeenCalled();
+        const saveOrder = (ctx?.save as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0] ?? 0;
+        const translateOrder = (ctx?.translate as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0] ?? 0;
+        const restoreOrder = (ctx?.restore as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0] ?? 0;
+        expect(saveOrder).toBeLessThan(translateOrder);
+        expect(restoreOrder).toBeGreaterThan(translateOrder);
 
-  it('defers revokeObjectURL until after click', async () => {
-    const revoke = vi.fn()
-    const create = vi.fn(() => 'blob:u')
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: create })
-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revoke })
-    Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
-      configurable: true,
-      value: vi.fn((cb: (b: Blob) => void) => cb(new Blob(['x'], { type: 'image/png' }))),
-    })
-    Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, value: 640 })
-    Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, value: 480 })
-    const ctx = { save: vi.fn(), restore: vi.fn(), translate: vi.fn(), scale: vi.fn(), drawImage: vi.fn(), getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) })) }
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { configurable: true, value: vi.fn(() => ctx) })
+        expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(true);
+        await wrapper.get('[data-testid="snapshot-discard"]').trigger('click');
+        expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(false);
+        wrapper.unmount();
+    });
 
-    const wrapper = mountWithPlugins(WebcamTest)
-    await new Promise(r => setTimeout(r, 0))
-    const checkbox = wrapper.find('input[type="checkbox"]')
-    await checkbox.setValue(true)
-    const btn = wrapper.find('button.webcam-test__button')
-    await btn.trigger('click')
-    expect(revoke).not.toHaveBeenCalled()
-    await new Promise(r => setTimeout(r, 0))
-    expect(revoke).toHaveBeenCalledWith('blob:u')
-    wrapper.unmount()
-  })
-})
+    it('revokes the previous snapshot url when a new one replaces it', async () => {
+        const revoke = vi.fn();
+        Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: revoke });
+        installMedia();
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        await wrapper.get('[data-testid="snapshot-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 40));
+        await wrapper.get('[data-testid="snapshot-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 40));
+        expect(revoke).toHaveBeenCalledWith('blob:snap');
+        wrapper.unmount();
+    });
+
+    it('renders the denial callout with a retry action', async () => {
+        installMedia({ error: Object.assign(new Error('denied'), { name: 'NotAllowedError' }) });
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        expect(wrapper.text()).toContain('Permission denied');
+        expect(wrapper.find('[data-testid="retry-camera-button"]').exists()).toBe(true);
+        wrapper.unmount();
+    });
+
+    it('shows the no-camera empty state when the device is missing', async () => {
+        installMedia({ devices: [], error: Object.assign(new Error('x'), { name: 'NotFoundError' }) });
+        const wrapper = mountWithPlugins(WebcamTest);
+        await flushPromises();
+        await wrapper.get('[data-testid="allow-camera-button"]').trigger('click');
+        await flushPromises();
+        await new Promise((r) => setTimeout(r, 60));
+        expect(wrapper.text()).toContain('No camera found');
+        wrapper.unmount();
+    });
+
+    it('stops tracks and cancels the frame callback on unmount', async () => {
+        const { track } = installMedia();
+        const cancel = vi.fn();
+        Object.defineProperty(HTMLVideoElement.prototype, 'cancelVideoFrameCallback', {
+            configurable: true,
+            writable: true,
+            value: cancel,
+        });
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        wrapper.unmount();
+        await flushPromises();
+        expect(track.stop).toHaveBeenCalled();
+        expect(cancel).toHaveBeenCalled();
+    });
+
+    it('cancels the animation-frame fallback on unmount', async () => {
+        Object.defineProperty(HTMLVideoElement.prototype, 'requestVideoFrameCallback', {
+            configurable: true,
+            writable: true,
+            value: undefined,
+        });
+        installMedia();
+        const raf = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+        const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        wrapper.unmount();
+        await flushPromises();
+        expect(raf).toHaveBeenCalled();
+        expect(cancel).toHaveBeenCalled();
+        raf.mockRestore();
+        cancel.mockRestore();
+    });
+
+    it('stops a stream acquired after unmount', async () => {
+        let resolveGum: (s: unknown) => void = () => {};
+        const gum = new Promise((res) => {
+            resolveGum = res;
+        });
+        installMedia({ pending: gum });
+        const wrapper = mountWithPlugins(WebcamTest);
+        await new Promise((r) => setTimeout(r, 0));
+        await wrapper.get('[data-testid="allow-camera-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 0));
+        wrapper.unmount();
+        const late = installMedia();
+        resolveGum(late.stream);
+        await new Promise((r) => setTimeout(r, 30));
+        expect(late.track.stop).toHaveBeenCalled();
+    });
+});
