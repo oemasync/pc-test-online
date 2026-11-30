@@ -159,24 +159,63 @@ test.describe('gamepad', () => {
         await expect(page.locator('.cv__axis')).toHaveCount(4)
     })
 
-    test('face buttons clear the trigger bars and the labels stay legible on a phone', async ({ page }) => {
+    test('face buttons clear the trigger bars, sit inside the shell, and the D-pad shows four arrows', async ({ page }) => {
         await installPad(page)
         await page.goto('/test/gamepad')
         await expect(page.locator('svg.cv__svg')).toBeVisible()
 
-        // Measured boxes in viewBox units: B (index 1) must not touch the RT bar.
-        const clearance = await page.evaluate(() => {
+        // Every face button against both trigger bars, in viewBox units.
+        const report = await page.evaluate(() => {
             const svg = document.querySelector('svg.cv__svg')!
             const scale = svg.getBoundingClientRect().width / 640
             const box = (el: Element) => {
                 const r = el.getBoundingClientRect()
                 return { left: r.left / scale, right: r.right / scale, top: r.top / scale, bottom: r.bottom / scale }
             }
-            const b = box(svg.querySelectorAll('.cv__face circle')[1]!)
-            const rt = box(svg.querySelectorAll('.cv__trigger-track')[1]!)
-            return Math.max(rt.left - b.right, b.left - rt.right, rt.top - b.bottom, b.top - rt.bottom)
+            const gap = (a: { left: number; right: number; top: number; bottom: number }, b: { left: number; right: number; top: number; bottom: number }) =>
+                Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)
+
+            const faces = [...svg.querySelectorAll('.cv__face circle')].map(box)
+            const triggers = [...svg.querySelectorAll('.cv__trigger-track')].map(box)
+            const faceTrigger = Math.min(...faces.flatMap(face => triggers.map(trigger => gap(face, trigger))))
+
+            // The shell is one path; a face button is inside it only if a ring
+            // 8px outside its own radius is still filled.
+            const shell = svg.querySelector('path.cv__shell') as unknown as SVGGeometryElement
+            const faceCircles = [...svg.querySelectorAll('.cv__face circle')] as unknown as SVGCircleElement[]
+            const margin = Math.min(...faceCircles.map((circle) => {
+                const cx = Number(circle.getAttribute('cx'))
+                const cy = Number(circle.getAttribute('cy'))
+                const r = Number(circle.getAttribute('r'))
+                const probe = (angle: number) => {
+                    const point = svg.createSVGPoint()
+                    point.x = cx + Math.cos(angle) * (r + 8)
+                    point.y = cy + Math.sin(angle) * (r + 8)
+                    return shell.isPointInFill(point) ? 1 : 0
+                }
+                const hits = Array.from({ length: 16 }, (_, i) => probe((i / 16) * Math.PI * 2))
+                return hits.reduce((sum, hit) => sum + hit, 0)
+            }))
+
+            // Each D-pad arm tile must carry a glyph whose box centre sits on it.
+            const tiles = [...svg.querySelectorAll('.cv__dpad rect')].map(box)
+            const arrows = [...svg.querySelectorAll('.cv__dpad path')].map(box)
+            const arrowsOnTiles = arrows.filter((arrow) => {
+                const cx = (arrow.left + arrow.right) / 2
+                const cy = (arrow.top + arrow.bottom) / 2
+                return tiles.filter(tile => cx >= tile.left && cx <= tile.right && cy >= tile.top && cy <= tile.bottom).length === 1
+            }).length
+
+            return { faceTrigger, insidePoints: margin, arrows: arrows.length, arrowsOnTiles }
         })
-        expect(clearance).toBeGreaterThanOrEqual(12)
+
+        // (f) every face button clears both trigger bars by 12px or more.
+        expect(report.faceTrigger, 'closest face-button to trigger-bar gap').toBeGreaterThanOrEqual(12)
+        // (c) all 16 probe points around every face button stay inside the shell.
+        expect(report.insidePoints, 'face buttons fully inside the shell').toBe(16)
+        // (b) four arrows, each centred on its own arm tile.
+        expect(report.arrows).toBe(4)
+        expect(report.arrowsOnTiles).toBe(4)
 
         // The bumper and trigger labels are HTML, so they keep a real pixel
         // size even when the 640-unit viewBox is scaled down to phone width.

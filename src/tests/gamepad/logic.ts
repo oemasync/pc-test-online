@@ -91,10 +91,10 @@ export interface FaceCentre {
 }
 
 export const FACE_CENTRES: Readonly<Record<FacePosition, FaceCentre>> = {
-    top: { cx: 512, cy: 108 },
-    right: { cx: 552, cy: 148 },
-    bottom: { cx: 512, cy: 188 },
-    left: { cx: 472, cy: 148 },
+    top: { cx: 470, cy: 104 },
+    right: { cx: 510, cy: 144 },
+    bottom: { cx: 470, cy: 184 },
+    left: { cx: 430, cy: 144 },
 };
 
 /**
@@ -104,19 +104,19 @@ export const FACE_CENTRES: Readonly<Record<FacePosition, FaceCentre>> = {
 export const CONTROLLER_LAYOUT = {
     leftStick: { cx: 196, cy: 124, r: 44 },
     dpad: { x: 152, y: 220, size: 116 },
-    rightStick: { cx: 404, cy: 256, r: 44 },
-    face: { cx: 512, cy: 148, r: 22 },
+    rightStick: { cx: 404, cy: 272, r: 44 },
+    face: { cx: 470, cy: 144, r: 22 },
     view: { x: 286, y: 126, w: 24, h: 16 },
     menu: { x: 330, y: 126, w: 24, h: 16 },
     guide: { cx: 320, cy: 168, r: 13 },
     /* Right stick click (button 17): inside the shell, 13px clear of the
        well (404+44=448 ends the well; 474-13=461 starts the click). */
-    stickR: { cx: 474, cy: 256, r: 13 },
+    stickR: { cx: 474, cy: 272, r: 13 },
     leftBumper: { x: 150, y: 40, w: 120, h: 18 },
     rightBumper: { x: 370, y: 40, w: 120, h: 18 },
-    /* Analog triggers are bars above the face cluster. At x 564 the right
-       bar's measured span (564..580) ran into B's circle (490..534); the
-       bars now sit over the shoulders, clear of every face button. */
+    /* Analog triggers are bars above the face cluster. The face cluster sits
+       at x 430..510, so the right bar (508..548) clears every button by 16px
+       in x and 34px in y; the left bar mirrors it over the left shoulder. */
     leftTrigger: { x: 92, y: 70, w: 40, h: 18 },
     rightTrigger: { x: 508, y: 70, w: 40, h: 18 },
 } as const;

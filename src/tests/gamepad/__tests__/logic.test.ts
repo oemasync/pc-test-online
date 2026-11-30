@@ -391,26 +391,47 @@ describe('standard mapping face buttons', () => {
     });
 
     it('keeps every pair of drawn elements 12px apart, trigger bars included', () => {
-        type Box = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
-        const box = (cx: number, cy: number, r: number): Box => ({ x: cx - r, y: cy - r, w: r * 2, h: r * 2 });
+        // The face buttons are four circles, so the clearance set carries four
+        // of them. The gap is the real geometric one: centre distance minus
+        // radii for two circles, centre-to-box distance minus the radius for a
+        // circle against a bar. An axis-aligned box gap would report -4 for two
+        // diagonal buttons that are in fact 12.6px apart.
+        type Shape =
+            | { readonly kind: 'circle'; readonly cx: number; readonly cy: number; readonly r: number }
+            | { readonly kind: 'rect'; readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+        const circle = (cx: number, cy: number, r: number): Shape => ({ kind: 'circle', cx, cy, r });
+        const rect = (x: number, y: number, w: number, h: number): Shape => ({ kind: 'rect', x, y, w, h });
         const { leftStick, dpad, rightStick, face, leftBumper, rightBumper, leftTrigger, rightTrigger, stickR } =
             CONTROLLER_LAYOUT;
-        const elements: readonly Box[] = [
-            box(leftStick.cx, leftStick.cy, leftStick.r),
-            box(rightStick.cx, rightStick.cy, rightStick.r),
-            box(face.cx, face.cy, face.r),
-            { x: dpad.x, y: dpad.y, w: dpad.size, h: dpad.size },
-            { x: leftBumper.x, y: leftBumper.y, w: leftBumper.w, h: leftBumper.h },
-            { x: rightBumper.x, y: rightBumper.y, w: rightBumper.w, h: rightBumper.h },
-            { x: leftTrigger.x, y: leftTrigger.y, w: leftTrigger.w, h: leftTrigger.h },
-            { x: rightTrigger.x, y: rightTrigger.y, w: rightTrigger.w, h: rightTrigger.h },
-            box(stickR.cx, stickR.cy, stickR.r),
+        const shapes: readonly Shape[] = [
+            circle(leftStick.cx, leftStick.cy, leftStick.r),
+            circle(rightStick.cx, rightStick.cy, rightStick.r),
+            ...Object.values(FACE_CENTRES).map(centre => circle(centre.cx, centre.cy, face.r)),
+            rect(dpad.x, dpad.y, dpad.size, dpad.size),
+            rect(leftBumper.x, leftBumper.y, leftBumper.w, leftBumper.h),
+            rect(rightBumper.x, rightBumper.y, rightBumper.w, rightBumper.h),
+            rect(leftTrigger.x, leftTrigger.y, leftTrigger.w, leftTrigger.h),
+            rect(rightTrigger.x, rightTrigger.y, rightTrigger.w, rightTrigger.h),
+            circle(stickR.cx, stickR.cy, stickR.r),
         ];
-        const gap = (a: Box, b: Box): number =>
-            Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
-        for (let i = 0; i < elements.length; i += 1) {
-            for (let j = i + 1; j < elements.length; j += 1) {
-                expect(gap(elements[i]!, elements[j]!), `elements ${i} and ${j}`).toBeGreaterThanOrEqual(12);
+        const gap = (a: Shape, b: Shape): number => {
+            if (a.kind === 'circle' && b.kind === 'circle') {
+                return Math.hypot(a.cx - b.cx, a.cy - b.cy) - a.r - b.r;
+            }
+            if (a.kind === 'circle' && b.kind === 'rect') {
+                const dx = Math.max(b.x - a.cx, 0, a.cx - (b.x + b.w));
+                const dy = Math.max(b.y - a.cy, 0, a.cy - (b.y + b.h));
+                return Math.hypot(dx, dy) - a.r;
+            }
+            if (a.kind === 'rect' && b.kind === 'circle') return gap(b, a);
+            if (a.kind === 'rect' && b.kind === 'rect') {
+                return Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
+            }
+            return 0;
+        };
+        for (let i = 0; i < shapes.length; i += 1) {
+            for (let j = i + 1; j < shapes.length; j += 1) {
+                expect(gap(shapes[i]!, shapes[j]!), `shapes ${i} and ${j}`).toBeGreaterThanOrEqual(12);
             }
         }
     });
