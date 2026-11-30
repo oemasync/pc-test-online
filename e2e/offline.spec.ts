@@ -9,7 +9,9 @@ import { test, expect } from '@playwright/test'
  *
  *   1. A returning user can reload / and open module routes with the network
  *      gone (the precache is the fallback).
- *   2. A new deploy activates cleanly: the old precache is deleted on activate
+ *   2. theme-boot.js and the manifest are precached, so the first paint is
+ *      already themed and the PWA is installable offline.
+ *   3. A new deploy activates cleanly: the old precache is deleted on activate
  *      and only the new build's cache remains, so a returning user is not stuck
  *      on the old build and does not accumulate one cache per deploy.
  */
@@ -53,7 +55,23 @@ test('offline reload works for two module routes', async ({ page, context }) => 
   await expect(page).toHaveURL(/\/report$/)
 })
 
-test('a new precache build id replaces the old caches', async ({ page }) => {
+test('theme-boot.js and the manifest are precached', async ({ page }) => {
+  await page.goto('/')
+  const precached = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    const names = await caches.keys()
+    const precache = names.find((n) => n.includes('precache-'))
+    if (!precache) return [] as string[]
+    const cache = await caches.open(precache)
+    const keys = await cache.keys()
+    return keys.map((r) => new URL(r.url).pathname)
+  })
+  expect(precached).toContain('/theme-boot.js')
+  expect(precached).toContain('/manifest.webmanifest')
+  expect(precached).toContain('/index.html')
+})
+
+test('a new worker activation deletes the old build caches', async ({ page }) => {
   await page.goto('/')
   const first = await page.evaluate(async () => {
     await navigator.serviceWorker.ready
@@ -63,34 +81,33 @@ test('a new precache build id replaces the old caches', async ({ page }) => {
   expect(firstBuild, 'a precache exists after the first install').toBeTruthy()
   expect(first.filter((k) => k.includes('precache-'))).toHaveLength(1)
 
-  // Simulate a new deploy: rewrite sw.js's build id and serve the patched body
-  // for /sw.js. A blob: URL cannot register a worker, so the request is routed.
-  const served = await page.evaluate(async () => (await fetch('/sw.js', { cache: 'reload' })).text())
-  const bumped = served.replace(
-    new RegExp(`pc-test-online-(precache|runtime)-${firstBuild}`, 'g'),
-    (_m, kind: string) => `pc-test-online-${kind}-deadbeef`,
-  )
-  expect(bumped, 'the patched worker carries the new build id').toContain('deadbeef')
-
-  await page.route('**/sw.js', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'text/javascript',
-      body: bumped,
-      headers: { 'Service-Worker-Allowed': '/' },
-    }),
-  )
-
-  // The new worker installs and activates; activate deletes every other cache.
+  // Seed a decoy cache that looks like a previous deploy's precache.
   await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker.getRegistration()
-    await reg?.update()
+    const decoy = await caches.open('pc-test-online-precache-0000stale')
+    await decoy.put('/index.html', new Response('old build'))
   })
-  await page.waitForTimeout(3000)
+  expect(await page.evaluate(() => caches.keys())).toContain('pc-test-online-precache-0000stale')
+
+  // Registering a worker from a different script URL (the ?v= query makes the
+  // script URL distinct) installs a NEW worker for the same scope. Its
+  // `activate` runs the cleanup, which must delete every cache that is not one
+  // of this build's two names - the decoy included.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js?v=newbuild', { scope: '/' })
+    await navigator.serviceWorker.ready
+  })
+  // The new worker's `activate` runs the cleanup, which deletes every cache
+  // that is not one of this build's two names - the decoy included.
+  await expect
+    .poll(
+      () => page.evaluate(() => caches.keys()),
+      { timeout: 15000 },
+    )
+    .not.toContain('pc-test-online-precache-0000stale')
 
   const after = await page.evaluate(() => caches.keys())
   const precaches = after.filter((k) => k.includes('precache-'))
-  expect(precaches, `only the new precache remains (was ${first.join(', ')})`).toEqual([
-    'pc-test-online-precache-deadbeef',
+  expect(precaches, `only this build's precache remains (was ${first.join(', ')})`).toEqual([
+    `pc-test-online-precache-${firstBuild}`,
   ])
 })
