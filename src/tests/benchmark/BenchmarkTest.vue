@@ -111,13 +111,8 @@
                   :size="gaugeSize"
                   :tone="g.tone"
                   :decimals="0"
-                  :zones="g.zones"
                 />
                 <span class="bench__gauge-ring-text">{{ g.ringText }}</span>
-                <span
-                  v-if="g.state === 'running'"
-                  class="bench__gauge-live"
-                >{{ t('tests.benchmark.statusRunning') }}</span>
               </div>
               <div class="bench__gauge-foot">
                 <span class="bench__gauge-label">{{ g.label }}</span>
@@ -125,8 +120,13 @@
                   {{ g.display }}<span
                     v-if="g.unit"
                     class="bench__gauge-unit"
-                  >{{ g.unit }}</span>
+                  >{{ ' ' }}{{ g.unit }}</span>
                 </span>
+                <!-- Below the label, never over the arc. -->
+                <span
+                  v-if="g.state === 'running'"
+                  class="bench__gauge-live"
+                >{{ t('tests.benchmark.statusRunning') }}</span>
               </div>
             </div>
           </div>
@@ -252,18 +252,22 @@
             <KitGauge
               :value="overall ?? 0"
               :label="t('tests.benchmark.overallLabel')"
-              :caption="overallCaption"
               :size="184"
               :tone="overallTone"
-              :zones="overallZones"
             />
-            <KitBadge
-              :tone="tierTone"
-              size="md"
-              uppercase
-            >
-              {{ tierLabel }}
-            </KitBadge>
+            <div class="bench__overall-side">
+              <KitBadge
+                :tone="tierTone"
+                size="md"
+                uppercase
+              >
+                {{ tierLabel }}
+              </KitBadge>
+              <!-- Outside the ring: a caption inside it is clipped by the arc. -->
+              <p class="bench__overall-caption">
+                {{ overallCaption }}
+              </p>
+            </div>
           </div>
 
           <div class="bench__subs">
@@ -286,7 +290,7 @@
                 <span
                   v-if="s.unit"
                   class="bench__sub-unit"
-                >{{ s.unit }}</span>
+                >{{ ' ' }}{{ s.unit }}</span>
               </p>
               <div
                 class="bench__ref"
@@ -402,7 +406,14 @@
                     <span class="bench__delta">{{ deltaLabel(overallDelta(i)) }}</span>
                   </td>
                   <td class="bench__col-trend">
+                    <!-- One run has nothing to compare against: say so rather
+                         than drawing an empty cell under a TREND header. -->
+                    <span
+                      v-if="history.length < 2"
+                      class="bench__trend-empty"
+                    >—</span>
                     <KitSparkline
+                      v-else
                       :values="trendValues"
                       :width="88"
                       :height="22"
@@ -540,6 +551,7 @@ import {
     referencePercent,
     stabilityPercent,
     tierFor,
+    toneForScore,
     type BenchHistoryEntry,
     type BenchMode,
     type BenchSubScores,
@@ -548,11 +560,6 @@ import {
 
 type PhaseState = 'waiting' | 'running' | 'done' | 'skipped';
 
-interface GaugeZone {
-    from: number;
-    tone: 'success' | 'warning' | 'danger';
-}
-
 interface GaugeView {
     key: keyof BenchSubScores;
     label: string;
@@ -560,7 +567,6 @@ interface GaugeView {
     display: string;
     unit: string;
     tone: 'accent' | 'success' | 'warning' | 'danger';
-    zones: GaugeZone[];
     state: PhaseState;
     /** Text inside the ring: the sub-score number, or a dash before data. */
     ringText: string;
@@ -575,20 +581,27 @@ const result = ref<BenchmarkResultData | null>(null);
 const error = ref<string | null>(null);
 const progress = ref(0);
 const activePhase = ref<BenchmarkPhase | null>(null);
-// Value a phase reports in the list: CPU in k-scalar/s, memory in GB/s, GPU in
-// Gpx/s. The units match the gauges so the two read the same way.
-function formatPhaseValue(key: BenchmarkPhase, value: number): string {
-    if (key === 'memory') return `${formatOne(value / 1024)} GB/s`;
-    if (key === 'gpu') return `${formatOne(value / 1000)} Gpx/s`;
-    return `${formatOne(value / 1000)}k`;
+// Value a phase reports, in the scored unit: CPU in MOps/s, memory in GB/s,
+// GPU in Gpx/s. Every display of a phase result (ring foot, phase list, Readings
+// metric, result card) goes through phaseDisplay() so the strings cannot drift.
+function phaseDisplay(key: BenchmarkPhase, raw: number): { value: string; unit: string } {
+    if (key === 'memory') return { value: formatOne(raw / 1024), unit: t('tests.benchmark.unitMemory') };
+    if (key === 'gpu') return { value: formatOne(raw / 1000), unit: t('tests.benchmark.unitGpu') };
+    return { value: formatInt(raw), unit: t('tests.benchmark.unitCpu') };
 }
 
-/** The median figure a finished run reports for one phase. */
-function phaseResultValue(key: BenchmarkPhase, r: BenchmarkResultData): number {
-    if (key === 'cpuSingle') return r.singleThreadScore;
-    if (key === 'cpuMulti') return r.multiThreadThroughput;
-    if (key === 'memory') return r.memoryBandwidthMiBps;
-    return r.gpuFillRateMPixelsPerSec ?? 0;
+/** The scored raw value for a phase: the run's median once finished, else the
+ *  value the worker reported when that phase completed. */
+function phaseRaw(key: BenchmarkPhase): number | null {
+    const r = result.value;
+    if (r) {
+        if (key === 'cpuSingle') return r.singleThreadScore;
+        if (key === 'cpuMulti') return r.multiThreadThroughput;
+        if (key === 'memory') return r.memoryBandwidthMiBps;
+        return r.gpuFillRateMPixelsPerSec;
+    }
+    const live = phaseDone.value[key];
+    return typeof live === 'number' ? live : null;
 }
 
 const phaseProgress = ref(0);
@@ -683,20 +696,10 @@ const tierLabel = computed(() => {
 const tierTone = computed<'accent' | 'success' | 'warning' | 'danger'>(() => {
     const o = overall.value;
     if (o === null) return 'accent';
-    if (o >= 75) return 'success';
-    if (o >= 55) return 'accent';
-    if (o >= 30) return 'warning';
-    return 'danger';
+    return toneForScore(o);
 });
 
 const overallTone = computed<'accent' | 'success' | 'warning' | 'danger'>(() => tierTone.value);
-
-const overallZones = computed<GaugeZone[]>(() => [
-    { from: 75, tone: 'success' },
-    { from: 55, tone: 'warning' },
-    { from: 30, tone: 'warning' },
-    { from: 0, tone: 'danger' },
-]);
 
 const overallCaption = computed(() =>
     gpuUnavailable.value
@@ -746,14 +749,13 @@ function phaseState(key: BenchmarkPhase): PhaseState {
 const phases = computed(() =>
     phaseDefs.map(p => {
         const state = phaseState(p.key);
-        // Live: the value the worker reported when this phase finished. After the
-        // run: the median from the final result.
+        // The same scored value and the same formatter the ring uses, so the
+        // number under the progress bar can never disagree with the ring.
+        const raw = phaseRaw(p.key);
         let score: string | null = null;
-        const live = phaseDone.value[p.key];
-        const r = result.value;
-        if (state === 'done') {
-            if (typeof live === 'number') score = formatPhaseValue(p.key, live);
-            else if (r) score = formatPhaseValue(p.key, phaseResultValue(p.key, r));
+        if (state === 'done' && raw !== null) {
+            const shown = phaseDisplay(p.key, raw);
+            score = `${shown.value} ${shown.unit}`;
         }
         return {
             key: p.key,
@@ -776,94 +778,50 @@ const gaugeSize = computed(() => {
 });
 const gaugeColumnWidth = ref(GAUGE_MAX);
 
+/** The sub-score for a phase: the run's normalised score once it exists, else
+ *  the score derived from the value that phase already reported. Without this a
+ *  finished phase would read 0 until the whole run completed. */
+function normFor(key: keyof BenchSubScores): number {
+    const final = normScores.value[key];
+    if (final !== null && final > 0) return final;
+    const raw = phaseRaw(key);
+    if (raw === null) return 0;
+    const scaled = key === 'memory' ? raw / 1024 : key === 'gpu' ? raw / 1000 : raw;
+    const ref = REFERENCE_POINTS;
+    const floor = key === 'memory' ? ref.floor.memory : key === 'gpu' ? ref.floor.gpu : ref.floor[key];
+    const desk = key === 'memory' ? ref.desktop.memory : key === 'gpu' ? ref.desktop.gpu : ref.desktop[key];
+    return normaliseScore(scaled, floor, desk);
+}
+
 const gauges = computed<GaugeView[]>(() => {
-    const r = result.value;
-    const defs: {
-        key: keyof BenchSubScores;
-        label: string;
-        raw: number | null;
-        display: string;
-        unit: string;
-        tone: GaugeView['tone'];
-    }[] = [
-        {
-            key: 'cpuSingle',
-            label: t('tests.benchmark.cpuSingleLabel'),
-            raw: r ? r.singleThreadScore : null,
-            display: r ? formatInt(r.singleThreadScore) : '—',
-            unit: t('tests.benchmark.unitCpu'),
-            tone: 'accent',
-        },
-        {
-            key: 'cpuMulti',
-            label: t('tests.benchmark.cpuMultiLabel'),
-            raw: r ? r.multiThreadThroughput : null,
-            display: r ? formatInt(r.multiThreadThroughput) : '—',
-            unit: t('tests.benchmark.unitCpu'),
-            tone: 'accent',
-        },
-        {
-            key: 'memory',
-            label: t('tests.benchmark.memoryLabel'),
-            raw: r ? r.memoryBandwidthMiBps / 1024 : null,
-            display: r ? formatOne(r.memoryBandwidthMiBps / 1024) : '—',
-            unit: t('tests.benchmark.unitMemory'),
-            tone: 'accent',
-        },
-        {
-            key: 'gpu',
-            label: t('tests.benchmark.gpuLabel'),
-            raw: r && r.gpuFillRateMPixelsPerSec !== null ? r.gpuFillRateMPixelsPerSec / 1000 : null,
-            display:
-                r && r.gpuFillRateMPixelsPerSec !== null
-                    ? formatOne(r.gpuFillRateMPixelsPerSec / 1000)
-                    : r
-                      ? t('tests.benchmark.gpuUnavailable')
-                      : '—',
-            unit: r && r.gpuFillRateMPixelsPerSec !== null ? t('tests.benchmark.unitGpu') : '',
-            tone: 'accent',
-        },
+    const defs: { key: keyof BenchSubScores; label: string }[] = [
+        { key: 'cpuSingle', label: t('tests.benchmark.cpuSingleLabel') },
+        { key: 'cpuMulti', label: t('tests.benchmark.cpuMultiLabel') },
+        { key: 'memory', label: t('tests.benchmark.memoryLabel') },
+        { key: 'gpu', label: t('tests.benchmark.gpuLabel') },
     ];
     return defs.map(d => {
         const state = phaseState(d.key);
+        const raw = phaseRaw(d.key);
+        const shown = raw === null ? null : phaseDisplay(d.key, raw);
         const value =
-            state === 'done' || state === 'skipped' ? (normScores.value[d.key] ?? 0) : liveGaugeValue(d.key);
+            state === 'done' || state === 'skipped' ? normFor(d.key) : liveGaugeValue(d.key);
+        const noData = shown === null;
         return {
             key: d.key,
             label: d.label,
             value,
-            // Below the ring: the raw measurement and its unit, always. The ring
-            // carries the sub-score number only.
-            display: d.display,
-            unit: d.unit,
-            // Inside the ring: the sub-score, or a dash until there is one. A 0
-            // before the first phase reports reads as a broken measurement.
-            // No GPU: a dash, never a 0 that reads as a broken measurement.
-            ringText: d.key === 'gpu' && r && r.gpuFillRateMPixelsPerSec === null ? '—' : ringTextFor(state, value),
-            tone: d.tone,
-            zones: [
-                { from: 75, tone: 'success' },
-                { from: 45, tone: 'warning' },
-                { from: 0, tone: 'danger' },
-            ],
+            // Below the ring: the raw measurement and its unit, always.
+            display: shown ? shown.value : '—',
+            unit: shown ? shown.unit : '',
+            // Inside the ring: the sub-score, or a dash until there is one.
+            ringText: noData || !(value > 0) ? '—' : `${Math.round(value)}`,
+            tone: toneForScore(value),
             state,
-            ariaLabel: `${d.label}: ${
-                state === 'done' || state === 'skipped'
-                    ? d.display
-                    : ringTextFor(state, value)
-            }`,
+            ariaLabel: `${d.label}: ${shown ? `${shown.value} ${shown.unit}` : t('tests.benchmark.statusQueued')}`,
         };
     });
 });
-
-/** Ring text: a dash until the phase is under way, then the sub-score number.
- *  A 0 before a phase reports reads as a broken measurement, not a slow one. */
-function ringTextFor(state: string, value: number): string {
-    // Waiting, or running but not yet reporting: a dash. 0 would read as a
-    // broken measurement rather than one that has not started.
-    if (state === 'waiting' || !(value > 0)) return '—';
-    return `${Math.round(value)}`;
-}
 
 /** While a phase is in flight the gauge sweeps toward a provisional value. */
 function liveGaugeValue(key: keyof BenchSubScores): number {
@@ -879,7 +837,7 @@ interface SubRow {
     label: string;
     value: string;
     unit: string;
-    tone: 'default' | 'success' | 'warning' | 'danger';
+    tone: 'default' | 'success' | 'accent' | 'warning' | 'danger';
     spread: string;
     fillPct: number;
     laptopPct: number;
@@ -924,19 +882,14 @@ const subScoreRows = computed<SubRow[]>(() => {
                 : key === 'cpuMulti'
                   ? r.multiThreadThroughput
                   : key === 'memory'
-                    ? r.memoryBandwidthMiBps / 1024
-                    : (r.gpuFillRateMPixelsPerSec ?? 0) / 1000;
-        const unit =
-            key === 'memory'
-                ? t('tests.benchmark.unitMemory')
-                : key === 'gpu'
-                  ? t('tests.benchmark.unitGpu')
-                  : t('tests.benchmark.unitCpu');
-        const value =
-            key === 'memory' || key === 'gpu' ? formatOne(raw) : formatInt(raw);
+                    ? r.memoryBandwidthMiBps
+                    : (r.gpuFillRateMPixelsPerSec ?? 0);
+        // Same formatter as the ring foot, the phase list and Readings.
+        const shown = phaseDisplay(key, raw);
+        const unit = shown.unit;
+        const value = shown.value;
         const spreadPct = r.phaseSpread[key];
-        const tone: SubRow['tone'] =
-            norm === null ? 'default' : norm >= 55 ? 'success' : norm >= 30 ? 'warning' : 'danger';
+        const tone: SubRow['tone'] = norm === null ? 'default' : toneForScore(norm);
         const laptopPct = refPercent(key, 'laptop');
         const desktopPct = refPercent(key, 'desktop');
         rows.push({
@@ -1066,40 +1019,39 @@ const metrics = computed<Metric[]>(() => {
         value: tierLabel.value,
         tone: 'info',
     });
+    const cpuSingle = phaseDisplay('cpuSingle', r.singleThreadScore);
     list.push({
         key: 'cpuSingle',
         labelKey: 'tests.benchmark.metricsCpuSingle',
-        value: formatInt(r.singleThreadScore),
-        unit: t('tests.benchmark.unitCpu'),
+        value: cpuSingle.value,
+        unit: cpuSingle.unit,
         tone: toneForNorm(normScores.value.cpuSingle),
     });
+    const cpuMulti = phaseDisplay('cpuMulti', r.multiThreadThroughput);
     list.push({
         key: 'cpuMulti',
         labelKey: 'tests.benchmark.metricsCpuMulti',
-        value: formatInt(r.multiThreadThroughput),
-        unit: t('tests.benchmark.unitCpu'),
+        value: cpuMulti.value,
+        unit: cpuMulti.unit,
         tone: toneForNorm(normScores.value.cpuMulti),
     });
+    const memory = phaseDisplay('memory', r.memoryBandwidthMiBps);
     list.push({
         key: 'memoryBandwidth',
         labelKey: 'tests.benchmark.metricsMemory',
-        value: formatOne(r.memoryBandwidthMiBps / 1024),
-        unit: t('tests.benchmark.unitMemory'),
+        value: memory.value,
+        unit: memory.unit,
         tone: toneForNorm(normScores.value.memory),
     });
+    const gpu =
+        r.gpuFillRateMPixelsPerSec === null ? null : phaseDisplay('gpu', r.gpuFillRateMPixelsPerSec);
     list.push({
         key: 'gpuFill',
         labelKey: 'tests.benchmark.metricsGpu',
-        value:
-            r.gpuFillRateMPixelsPerSec === null
-                ? null
-                : formatOne(r.gpuFillRateMPixelsPerSec / 1000),
+        value: gpu ? gpu.value : null,
         // A null value never carries a unit: "—" with "Gpx/s" would read as a
         // measurement of zero.
-        unit:
-            r.gpuFillRateMPixelsPerSec === null
-                ? undefined
-                : t('tests.benchmark.unitGpu'),
+        unit: gpu ? gpu.unit : undefined,
         tone: r.gpuFillRateMPixelsPerSec === null ? 'warning' : toneForNorm(normScores.value.gpu),
     });
     list.push({
@@ -1553,9 +1505,7 @@ onUnmounted(() => {
     color: var(--color-accent-text);
 }
 .bench__gauge-live {
-    position: absolute;
-    right: -2px;
-    bottom: 2px;
+    /* In the foot, below the label: clear of the ring's arc. */
     padding: 0 var(--sp-1);
     border-radius: var(--radius-pill);
     background: var(--color-accent);
@@ -1753,6 +1703,20 @@ onUnmounted(() => {
         radial-gradient(70% 90% at 20% 0%, var(--color-accent-soft), transparent 70%),
         var(--color-surface-2);
 }
+.bench__overall-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    min-width: 0;
+    flex: 1 1 14rem;
+}
+.bench__overall-caption {
+    margin: 0;
+    max-width: 34ch;
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
 .bench__subs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1804,8 +1768,24 @@ onUnmounted(() => {
     height: 14px;
     border-radius: 1px;
 }
-.bench__ref-marker--laptop { background: var(--color-data-2); }
-.bench__ref-marker--desktop { background: var(--color-data-4); }
+/* Distinct shapes as well as tones: the laptop marker is a hollow ring, the
+   desktop marker a filled diamond, so the legend can match them exactly. */
+.bench__ref-marker--laptop {
+    width: 8px;
+    height: 8px;
+    top: 0;
+    border: 2px solid var(--color-data-2);
+    border-radius: 50%;
+    background: transparent;
+}
+.bench__ref-marker--desktop {
+    width: 8px;
+    height: 8px;
+    top: 0;
+    border-radius: 1px;
+    background: var(--color-data-4);
+    transform: rotate(45deg);
+}
 .bench__ref-legend {
     display: flex;
     flex-direction: column;
@@ -1823,11 +1803,20 @@ onUnmounted(() => {
 .bench__ref-swatch {
     display: inline-block;
     width: 8px;
-    height: 2px;
+    height: 8px;
     margin-left: var(--sp-1);
 }
-.bench__ref-swatch--laptop { background: var(--color-data-2); }
-.bench__ref-swatch--desktop { background: var(--color-data-4); }
+/* Same shapes as the markers above, so the key is readable. */
+.bench__ref-swatch--laptop {
+    border: 2px solid var(--color-data-2);
+    border-radius: 50%;
+    background: transparent;
+}
+.bench__ref-swatch--desktop {
+    border-radius: 1px;
+    background: var(--color-data-4);
+    transform: rotate(45deg);
+}
 .bench__gpu-note { margin: 0; }
 
 .bench__history {

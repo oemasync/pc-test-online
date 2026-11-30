@@ -1,6 +1,6 @@
 {
   "title": "Benchmark",
-  "description": "Measure CPU, memory and GPU performance in about a minute.",
+  "description": "Measure CPU, memory and GPU performance on this device.",
   "instructions": "Close other tabs, then run the benchmark — it takes about {seconds} seconds.",
   "modeLabel": "Run length",
   "ready": "Ready",

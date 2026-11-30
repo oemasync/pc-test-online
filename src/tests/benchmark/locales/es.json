@@ -1,6 +1,6 @@
 {
   "title": "Prueba de rendimiento",
-  "description": "Mide el rendimiento de la CPU, la memoria y la GPU en aproximadamente un minuto.",
+  "description": "Mide el rendimiento de la CPU, la memoria y la GPU en este dispositivo.",
   "instructions": "Cierra otras pestañas y ejecuta la prueba: tarda unos {seconds} segundos.",
   "modeLabel": "Duración de la prueba",
   "ready": "Listo",

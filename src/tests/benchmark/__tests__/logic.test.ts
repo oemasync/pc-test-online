@@ -19,6 +19,7 @@ import {
   MODE_RUNS,
   MODE_TARGET_MS,
   normaliseScore,
+  toneForScore,
   overallScore,
   weightedMean,
   tierFor,
@@ -540,3 +541,31 @@ describe('documented reference points and weights', () => {
     expect(isStable(11)).toBe(false);
   });
 });
+
+describe('toneForScore (B3: colour follows the tier thresholds)', () => {
+  it('is success at enthusiast, accent at performance, warning at mainstream, danger at entry', () => {
+    expect(toneForScore(100)).toBe('success')
+    expect(toneForScore(75)).toBe('success')
+    expect(toneForScore(74)).toBe('accent')
+    expect(toneForScore(55)).toBe('accent')
+    expect(toneForScore(54)).toBe('warning')
+    expect(toneForScore(30)).toBe('warning')
+    expect(toneForScore(29)).toBe('danger')
+    expect(toneForScore(0)).toBe('danger')
+  })
+
+  it('never returns danger for a score that has a passing tier', () => {
+    for (const t of TIER_THRESHOLDS) {
+      if (t.tier === 'entry') continue
+      expect(toneForScore(t.min)).not.toBe('danger')
+    }
+  })
+
+  it('agrees with the tier label at every threshold', () => {
+    // The ring colour and the tier badge must never contradict each other.
+    expect(toneForScore(87)).toBe('success') // Enthusiast
+    expect(toneForScore(60)).toBe('accent') // Performance
+    expect(toneForScore(35)).toBe('warning') // Mainstream
+    expect(toneForScore(10)).toBe('danger') // Entry
+  })
+})

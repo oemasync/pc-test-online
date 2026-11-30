@@ -360,6 +360,33 @@ export const TIER_THRESHOLDS: ReadonlyArray<{ tier: BenchTier; min: number }> = 
   { tier: 'entry', min: 0 },
 ];
 
+/**
+ * Colour tone for a 0..100 score, using the SAME thresholds as the tier label
+ * so a ring and its tier badge never disagree. A good score is never red.
+ */
+export type ScoreTone = 'success' | 'accent' | 'warning' | 'danger';
+
+export function toneForScore(score: number): ScoreTone {
+  if (score >= 75) return 'success';
+  if (score >= 55) return 'accent';
+  if (score >= 30) return 'warning';
+  return 'danger';
+}
+
+/**
+ * Gauge zones for a 0..100 score. KitGauge resolves the zone by the LAST match,
+ * so the list must ascend: a descending list makes the 0 entry always win and
+ * every ring renders red.
+ */
+export function scoreZones(): { from: number; tone: ScoreTone }[] {
+  return [
+    { from: 0, tone: 'danger' },
+    { from: 30, tone: 'warning' },
+    { from: 55, tone: 'accent' },
+    { from: 75, tone: 'success' },
+  ];
+}
+
 export function tierFor(score: number): BenchTier {
   for (const t of TIER_THRESHOLDS) {
     if (score >= t.min) return t.tier;

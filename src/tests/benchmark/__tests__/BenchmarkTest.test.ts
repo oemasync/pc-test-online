@@ -278,3 +278,68 @@ describe('BenchmarkTest', () => {
     expect(text).not.toMatch(/NaN|undefined|-Infinity/)
   })
 })
+describe('BenchmarkTest round 2 (single value per phase, tones)', () => {
+  // B1: the ring foot, the phase list, the Readings panel and the result card
+  // must all print the SAME string for a phase.
+  it('shows one identical value per phase across ring, list, readings and card', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const text = wrapper.text()
+
+    // Readings panel (metrics prop) and result card both render "value unit".
+    for (const expected of ['412,000 MOps/s', '18.2 GB/s', '3.1 Gpx/s']) {
+      expect(text).toContain(expected)
+    }
+    // The phase list must not use the old k-suffix formatting.
+    expect(text).not.toContain('0.4k')
+    expect(text).not.toContain('17.8k')
+
+    // Each phase's foot, list row and metric agree character for character.
+    const foot = wrapper.findAll('.bench__gauge-value').map(n => n.text().trim())
+    const list = wrapper.findAll('.bench__phase--done .bench__phase-score').map(n => n.text().trim())
+    expect(foot).toEqual(list)
+  })
+
+  it('never shows a unit with no number, or a number with no unit', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    for (const n of wrapper.findAll('.bench__gauge-value')) {
+      const t = n.text().trim()
+      expect(t).toMatch(/^\d[\d,.]* (MOps\/s|GB\/s|Gpx\/s)$/)
+    }
+  })
+
+  // B2: a phase that has finished shows its score in the ring immediately.
+  it('fills a ring as soon as its phase reports done, before the run ends', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.find('[data-testid="run-button"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    const w = instances[0]!
+    w.onmessage?.({ data: { type: 'phase', phase: 'cpuSingle', index: 0 } } as MessageEvent)
+    w.onmessage?.({ data: { type: 'phase-done', phase: 'cpuSingle', value: 412_000 } } as MessageEvent)
+    // The worker then starts the next phase, which is what flips cpuSingle to done.
+    w.onmessage?.({ data: { type: 'phase', phase: 'cpuMulti', index: 1 } } as MessageEvent)
+    await wrapper.vm.$nextTick()
+
+    const rings = wrapper.findAll('.bench__gauge-ring-text').map(n => n.text().trim())
+    expect(rings[0]).not.toBe('—')
+    // Still waiting: a dash, not a 0.
+    expect(rings[1]).toBe('—')
+    // The running badge sits in the foot, clear of the arc.
+    expect(wrapper.find('.bench__gauge-ring .bench__gauge-live').exists()).toBe(false)
+    expect(wrapper.find('.bench__gauge-foot .bench__gauge-live').exists()).toBe(true)
+  })
+
+  // B3: colour follows the tier thresholds, so a good score is never red.
+  it('colours a good score success/accent, never danger', async () => {
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await runToCompletion(wrapper)
+    const tones = wrapper.findAll('.bench__gauge-kit').map(n => n.classes())
+    for (const cls of tones) {
+      expect(cls).not.toContain('bench__gauge-kit--danger')
+    }
+    // The overall ring is not danger either at this fixture's score.
+    const overall = wrapper.find('.bench__overall .kit-gauge')
+    expect(overall.classes().join(' ')).not.toMatch(/danger/)
+  })
+})
