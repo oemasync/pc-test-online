@@ -162,13 +162,9 @@
           </template>
           <template v-else>
             <StatusLight :status="status" />
-            <span
-              class="tl__status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {{ t(`status.${status}`) }}
-            </span>
+            <!-- Not a live region: the verdict is announced once by the toast
+                 (role=status) so a screen reader hears it a single time. -->
+            <span class="tl__status">{{ t(`status.${status}`) }}</span>
           </template>
         </div>
 
@@ -309,6 +305,13 @@ function formatValue(value: Metric['value']): string {
   return value
 }
 
+function focusFailButton(): void {
+  // failBtnRef is a component instance and KitButton exposes no focus(); the
+  // DOM lookup is the real target, the ref only covers a detached tree.
+  const el = document.querySelector<HTMLElement>('[data-testid="fail-button"]') ?? failBtnRef.value
+  el?.focus?.()
+}
+
 function onPass(): void {
   if (!props.canPass) return
   pass(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
@@ -324,10 +327,7 @@ function onFail(): void {
 function cancelFail(): void {
   failing.value = false
   note.value = ''
-  void nextTick(() => {
-    const el = document.querySelector<HTMLElement>('[data-testid="fail-button"]')
-    ;(failBtnRef.value ?? el)?.focus()
-  })
+  void nextTick(focusFailButton)
 }
 
 function confirmFail(): void {
@@ -343,10 +343,7 @@ function confirmFail(): void {
   // The panel disappears with the confirm button inside it; without this the
   // keyboard user is dropped back to <body> when there is no next test to
   // advance to.
-  void nextTick(() => {
-    const el = document.querySelector<HTMLElement>('[data-testid="fail-button"]')
-    ;(failBtnRef.value ?? el)?.focus()
-  })
+  void nextTick(focusFailButton)
   scheduleAdvance()
 }
 

@@ -1,5 +1,9 @@
 <template>
-  <div class="visually-hidden">
+  <div
+    class="visually-hidden"
+    aria-live="polite"
+    aria-atomic="true"
+  >
     <span
       :key="message.id"
       class="announcer__message"

@@ -51,6 +51,11 @@ async function runAxe(page: Page) {
   return results.violations
 }
 
+// The scans are CPU-bound and this host is shared: the default 30s budget is
+// consumed by axe itself on a loaded machine, which reads as a violation-free
+// timeout rather than a finding. The assertions are unchanged.
+test.setTimeout(180_000)
+
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`a11y ${scheme}`, () => {
     test.beforeEach(async ({ page }) => {

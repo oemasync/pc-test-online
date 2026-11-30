@@ -311,7 +311,10 @@ watch(
   () => route.fullPath,
   () => {
     closeDrawer()
-    let tries = 12
+    // The h1 appears as soon as the route component renders, which on a slow
+    // device (or a loaded one) can be well after the navigation tick: keep
+    // looking for ~2s before giving up and leaving focus where it was.
+    let tries = 40
     const attempt = (): void => {
       const main = mainRef.value
       const heading = main?.querySelector<HTMLElement>('h1')
@@ -327,7 +330,7 @@ watch(
         return
       }
       tries -= 1
-      if (tries > 0) window.setTimeout(attempt, 25)
+      if (tries > 0) window.setTimeout(attempt, 50)
     }
     void nextTick(attempt)
   },
@@ -553,13 +556,6 @@ onUnmounted(() => {
   font-weight: var(--fw-semibold);
   appearance: none;
   cursor: pointer;
-}
-/* the select sits flush inside .lang, so the shared ring is drawn here rather
-   than removed: `box-shadow: none` used to win over :focus-visible and left the
-   language control with no visible focus indicator at all. */
-.lang select:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 .lang select:hover {
   background: transparent;

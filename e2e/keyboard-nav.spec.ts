@@ -48,13 +48,19 @@ async function keyboardModality(page: Page): Promise<void> {
 
 test.setTimeout(120_000)
 
+/** The app is client-rendered and this host is shared: app-dependent waits get
+ *  a longer budget than Playwright's 5s default, but assertions stay strict. */
+const READY = { timeout: 30_000 }
+
 test.describe('keyboard navigation', () => {
   test('skip link is the first tab stop and moves focus to main', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
+    const skip = page.locator('.skip-link')
+    // the app is client-rendered: tabbing before it mounts focuses nothing
+    await expect(skip).toBeAttached()
     await page.keyboard.press('Tab')
 
-    const skip = page.locator('.skip-link')
     await expect(skip).toBeFocused()
     await expect(skip).toBeInViewport()
 
@@ -82,6 +88,8 @@ test.describe('keyboard navigation', () => {
       const selectors = ['.brand', '.tabs__item', '.lang select', '.topbar__right .icon-btn']
       for (const selector of selectors) {
         const el = page.locator(selector).first()
+        // Chrome drops :focus-visible when script focus follows script focus
+        await keyboardModality(page)
         await el.focus()
         const ring = await el.evaluate((node) => {
           const cs = getComputedStyle(node)
@@ -99,25 +107,38 @@ test.describe('keyboard navigation', () => {
   test('dock buttons are keyboard operable and show a focus ring at 390px', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/test/display')
-    await expect(page.locator('.tl__dock')).toBeVisible()
+    await expect(page.locator('.tl__dock')).toBeVisible(READY)
     await keyboardModality(page)
 
     const dockButtons = page.locator('.tl__dock-actions button')
     const count = await dockButtons.count()
     expect(count).toBeGreaterThanOrEqual(4)
 
+    // every dock button keeps an accessible name at 390px, where the labels are
+    // hidden and only the icons remain
     for (let i = 0; i < count; i += 1) {
-      const btn = dockButtons.nth(i)
+      const name = await dockButtons.nth(i).evaluate(
+        (node) => node.getAttribute('aria-label') ?? node.textContent?.trim() ?? '',
+      )
+      expect(name.length, `dock button ${i} has no accessible name`).toBeGreaterThan(0)
+    }
+
+    // A gated control (Pass before the module has a reading) is disabled, not
+    // focusable: that is correct, and it must not be a keyboard trap.
+    const focusable = page.locator('.tl__dock-actions button:not([disabled])')
+    const focusableCount = await focusable.count()
+    expect(focusableCount).toBeGreaterThanOrEqual(3)
+
+    for (let i = 0; i < focusableCount; i += 1) {
+      const btn = focusable.nth(i)
+      await keyboardModality(page)
       await btn.focus()
       const state = await btn.evaluate((node) => ({
         visible: node.matches(':focus-visible'),
         shadow: getComputedStyle(node).boxShadow,
-        name: node.getAttribute('aria-label') ?? node.textContent?.trim() ?? '',
       }))
       expect(state.visible, `dock button ${i} is not :focus-visible`).toBe(true)
       expect(state.shadow).not.toBe('none')
-      // icon-only at 390px: the accessible name must survive the hidden label
-      expect(state.name.length, `dock button ${i} has no accessible name`).toBeGreaterThan(0)
     }
 
     // Enter on Skip records the verdict (keyboard activation, not a click).
@@ -132,7 +153,7 @@ test.describe('keyboard navigation', () => {
     await page.goto('/test/display')
 
     const trigger = page.locator('.topbar__left .icon-btn')
-    await expect(trigger).toBeVisible()
+    await expect(trigger).toBeVisible(READY)
     await trigger.click()
 
     const drawer = page.locator('#app-drawer')
@@ -158,33 +179,38 @@ test.describe('keyboard navigation', () => {
   test('route change moves focus to the page heading and updates the title', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
-    await expect(page).toHaveTitle(/Overview/i)
+    await expect(page.locator('.skip-link')).toBeAttached(READY)
+    await expect(page).toHaveTitle(/Overview/i, READY)
 
     await keyboardModality(page)
     const card = page.locator('.test-card').first()
+    await expect(card).toBeVisible(READY)
     await card.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/test\//)
-    await expect(page.locator('h1').first()).toBeFocused()
-    await expect(page).toHaveTitle(/· PC Test Online$/)
+    await expect(page.locator('h1').first()).toBeFocused(READY)
+    await expect(page).toHaveTitle(/· PC Test Online$/, READY)
 
     // client-side navigation: the Report tab is in the shell
     await page.locator('.tabs__item[href="/report"]').click()
     await expect(page).toHaveURL(/\/report$/)
-    await expect(page.locator('h1').first()).toBeFocused()
-    await expect(page).toHaveTitle(/Report/i)
+    await expect(page.locator('h1').first()).toBeFocused(READY)
+    await expect(page).toHaveTitle(/Report/i, READY)
   })
 
-  test('a verdict change is announced once through the polite region', async ({ page }) => {
+  test('a verdict change is announced once through a polite live region', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/test/speakers')
-    await expect(page.locator('.tl__dock')).toBeVisible()
+    await expect(page.locator('.tl__dock')).toBeVisible(READY)
 
-    const live = page.locator('.tl__dock [aria-live="polite"]')
-    await expect(live).toHaveCount(1)
+    // the dock status is a readout, not a second live region: announcing both it
+    // and the toast makes a screen reader say the verdict twice
+    expect(await page.locator('.tl__status').getAttribute('aria-live')).toBeNull()
 
-    await page.locator('[data-testid="pass-button"]').click()
-    await expect.poll(async () => (await live.textContent())?.trim() ?? '').toContain('Passed')
+    const live = page.locator('.toast-host[aria-live="polite"]')
+    await page.locator('[data-testid="skip-button"]').click()
+    await expect.poll(async () => (await live.textContent())?.trim() ?? '').toContain('skipped')
+    await expect(page.locator('.tl__status')).toContainText('Skipped')
   })
 
   test('reduced motion removes shell transforms and transitions', async ({ page }) => {

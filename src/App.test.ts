@@ -65,22 +65,27 @@ describe('App shell a11y', () => {
 })
 
 describe('TestLayout a11y', () => {
-  it('announces status changes via a live region', async () => {
+  it('announces a verdict exactly once, through the toast status region', async () => {
     const { reset } = await import('@/core/results')
+    const { useToasts } = await import('@/ui/toast')
     reset()
+    useToasts().value = []
     const wrapper = mount(TestLayout, {
       props: { testId: 'keyboard', title: 'Keyboard', canPass: true },
       global: { plugins: [i18n] },
       attachTo: document.body,
     })
-    const live = wrapper.find('[aria-live="polite"]')
-    expect(live.exists()).toBe(true)
-    expect(live.text()).toContain('Not started')
+    // the dock status is a plain readout: it must not be a second live region
+    expect(wrapper.find('.tl__status').attributes('aria-live')).toBeUndefined()
+    expect(wrapper.text()).toContain('Not started')
     const passBtn = wrapper.findAll('button').find((b) => b.text() === 'Pass')
     await passBtn?.trigger('click')
     await nextTick()
     await flushPromises()
-    expect(live.text()).toContain('Passed')
+    expect(wrapper.find('.tl__status').text()).toContain('Passed')
+    // one polite announcement for the verdict, not one per region
+    const messages = useToasts().value.map((toast) => toast.message)
+    expect(messages.filter((message) => /passed/i.test(message))).toHaveLength(1)
     wrapper.unmount()
   })
 })
