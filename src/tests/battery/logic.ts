@@ -129,3 +129,45 @@ export function reduceBatteryPhase(event: BatteryEvent): BatteryPhase {
 export function levelToPercent(level: number): number {
     return Math.round(level * 100);
 }
+
+/* ------------------------------------------------------------------ *
+ * Wave 3 additions: presentation helpers (pure, unit-testable).
+ * ------------------------------------------------------------------ */
+
+export type BatteryTone = 'success' | 'warning' | 'danger';
+
+/** Colour zone for a charge level: <=20% danger, <=40% warning, else success. */
+export function levelTone(levelPercent: number): BatteryTone {
+    if (levelPercent <= 20) return 'danger';
+    if (levelPercent <= 40) return 'warning';
+    return 'success';
+}
+
+/**
+ * Format a duration in seconds as "2 h 14 min" (hours/minutes only when
+ * non-zero). Returns null for null/unknown input so the UI can show an em dash.
+ */
+export function formatDuration(seconds: number | null, locale = 'en'): string | null {
+    const parts = durationParts(seconds);
+    if (!parts) return null;
+    const h = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(parts.hours);
+    const m = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(parts.minutes);
+    const hourUnit = locale.startsWith('es') ? 'h' : 'h';
+    const minUnit = locale.startsWith('es') ? 'min' : 'min';
+    if (parts.hours > 0 && parts.minutes > 0) return `${h} ${hourUnit} ${m} ${minUnit}`;
+    if (parts.hours > 0) return `${h} ${hourUnit}`;
+    if (parts.minutes > 0) return `${m} ${minUnit}`;
+    return `0 ${minUnit}`;
+}
+
+/** Rate in %/hour from a per-second slope. */
+export function ratePercentPerHour(ratePerSecond: number | null): number | null {
+    if (ratePerSecond === null || !Number.isFinite(ratePerSecond)) return null;
+    return ratePerSecond * 100 * 3600;
+}
+
+/** SVG path for a vertical battery fill of `height` px at `level` 0..1. */
+export function fillHeight(level: number, height: number): number {
+    const clamped = Math.min(1, Math.max(0, Number.isFinite(level) ? level : 0));
+    return Math.round(clamped * height);
+}

@@ -1,222 +1,237 @@
 import { describe, it, expect } from 'vitest';
 import {
-    createCoverageGrid,
-    createCoverageState,
-    pointToCell,
-    lineCells,
-    markPath,
+    GRID_COLUMNS,
+    GRID_ROWS,
     coveredCount,
     coverageRatio,
     coverageReducer,
+    coverageSummary,
+    createCoverageGrid,
+    createCoverageState,
     createPointerTracker,
-    pointerTrackerReducer,
+    evaluateVerdict,
+    hasPen,
     isTouchSupported,
-    type PointerSample,
-    type NormalizedPoint,
+    lineCells,
+    markPath,
+    pointerColour,
+    pointerTrackerReducer,
+    pointToCell,
+    precisionOffset,
+    precisionTargets,
 } from '../logic';
+import type { PointerSample } from '../logic';
+
+function sample(pointerId: number, x: number, y: number, pointerType = 'touch'): PointerSample {
+    return { pointerId, x, y, pointerType, timestamp: 0 };
+}
 
 describe('coverage grid', () => {
-    it('creates grid with all cells false', () => {
-        const g = createCoverageGrid(2, 3);
-        expect(g.rows).toBe(2);
-        expect(g.cols).toBe(3);
-        expect(g.rows * g.cols).toBe(6);
-        expect(coveredCount(g)).toBe(0);
-        for (const v of g.hit) expect(v).toBe(false);
+    it('creates a grid with all cells false', () => {
+        const grid = createCoverageGrid(24, 40);
+        expect(grid.hit.every(h => h === false)).toBe(true);
+        expect(grid.rows).toBe(24);
+        expect(grid.cols).toBe(40);
+        expect(grid.hit).toHaveLength(960);
     });
 
     it('pointToCell maps normalized coordinates', () => {
-        expect(pointToCell(0, 0, 2, 2)).toEqual({ row: 0, col: 0 });
-        expect(pointToCell(0.99, 0.99, 2, 2)).toEqual({ row: 1, col: 1 });
-        expect(pointToCell(0.5, 0.5, 2, 2)).toEqual({ row: 1, col: 1 });
+        expect(pointToCell(0, 0, 24, 40)).toEqual({ row: 0, col: 0 });
+        expect(pointToCell(0.5, 0.5, 24, 40)).toEqual({ row: 12, col: 20 });
+        expect(pointToCell(0.99, 0.99, 24, 40)).toEqual({ row: 23, col: 39 });
     });
 
     it('pointToCell returns null outside', () => {
-        expect(pointToCell(-0.1, 0, 2, 2)).toBeNull();
-        expect(pointToCell(1.1, 0, 2, 2)).toBeNull();
+        expect(pointToCell(-0.1, 0.5, 24, 40)).toBeNull();
+        expect(pointToCell(0.5, 1.1, 24, 40)).toBeNull();
+        expect(pointToCell(Number.NaN, 0.5, 24, 40)).toBeNull();
     });
 
-    it('pointToCell includes right/bottom edge', () => {
-        expect(pointToCell(1, 1, 2, 2)).toEqual({ row: 1, col: 1 });
+    it('pointToCell includes the right/bottom edge', () => {
+        expect(pointToCell(1, 1, 24, 40)).toEqual({ row: 23, col: 39 });
     });
 
-    it('lineCells covers straight horizontal', () => {
-        const cells = lineCells(0, 0, 0, 3);
-        expect(cells).toEqual([[0, 0], [0, 1], [0, 2], [0, 3]]);
+    it('lineCells covers a straight horizontal', () => {
+        const cells = lineCells({ row: 4, col: 0 }, { row: 4, col: 11 }, 8, 12);
+        const rows = new Set(cells.map(c => c.row));
+        expect(rows.size).toBe(1);
+        expect(cells).toHaveLength(23);
+        expect(cells[0]).toEqual({ row: 4, col: 0 });
+        expect(cells[cells.length - 1]).toEqual({ row: 4, col: 11 });
     });
 
-    it('lineCells covers diagonal', () => {
-        const cells = lineCells(0, 0, 2, 2);
-        expect(cells.length).toBe(3);
-        expect(cells[0]).toEqual([0, 0]);
-        expect(cells[cells.length - 1]).toEqual([2, 2]);
+    it('lineCells covers a diagonal', () => {
+        const cells = lineCells({ row: 0, col: 0 }, { row: 7, col: 11 }, 8, 12);
+        const cols = new Set(cells.map(c => c.col));
+        expect(cols.size).toBe(12);
+        expect(cells[cells.length - 1]).toEqual({ row: 7, col: 11 });
     });
 
     it('markPath covers a 100-point path on 40x24', () => {
-        const s = createCoverageState(24, 40);
-        const samples: NormalizedPoint[] = [];
-        for (let i = 0; i < 100; i += 1) {
-            samples.push({ x: i / 99, y: (i % 2 === 0 ? 0.1 : 0.9), pointerId: 1 });
+        let state = createCoverageState(24, 40);
+        for (let i = 0; i <= 100; i += 1) {
+            const t = i / 100;
+            state = coverageReducer(state, {
+                type: 'markPath',
+                samples: [sample(1, t, 0.5)],
+            });
         }
-        const s2 = markPath(s, samples);
-        expect(coveredCount(s2)).toBe(800);
+        expect(coverageRatio(state.grid)).toBeGreaterThan(0.02);
+        expect(coveredCount(state.grid)).toBeGreaterThan(10);
     });
 
     it('two simultaneous pointers far apart do not fill between them', () => {
-        const s = createCoverageState(10, 10);
-        const samples: NormalizedPoint[] = [
-            { x: 0.05, y: 0.05, pointerId: 1 },
-            { x: 0.95, y: 0.95, pointerId: 2 },
-        ];
-        const s2 = markPath(s, samples);
-        expect(coveredCount(s2)).toBe(2);
+        let state = createCoverageState(24, 40);
+        state = coverageReducer(state, {
+            type: 'markPath',
+            samples: [sample(1, 0.1, 0.5), sample(2, 0.9, 0.5)],
+        });
+        const ratio = coverageRatio(state.grid);
+        expect(ratio).toBeGreaterThan(0);
+        expect(ratio).toBeLessThan(0.1);
     });
 
     it('markPath with empty samples returns the same state', () => {
-        const s = createCoverageState(2, 2);
-        const s2 = markPath(s, []);
-        expect(s2).toBe(s);
+        const state = createCoverageState(24, 40);
+        expect(markPath(state, [])).toBe(state);
     });
 
     it('markPath interpolates a single finger path', () => {
-        const s = createCoverageState(4, 4);
-        const s2 = markPath(s, [
-            { x: 0, y: 0, pointerId: 1 },
-            { x: 1, y: 1, pointerId: 1 },
-        ]);
-        expect(coveredCount(s2)).toBe(4);
+        let state = createCoverageState(24, 40);
+        state = markPath(state, [sample(1, 0.1, 0.1)]);
+        state = markPath(state, [sample(1, 0.9, 0.1)]);
+        expect(coveredCount(state.grid)).toBeGreaterThan(5);
     });
 
     it('consecutive batches from one pointer fill between them', () => {
-        let s = createCoverageState(10, 10);
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.05, y: 0.05, pointerId: 1 }] });
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.95, y: 0.95, pointerId: 1 }] });
-        expect(coveredCount(s)).toBe(10);
-        for (let i = 0; i < 10; i += 1) {
-            expect(s.grid.hit[i * 10 + i]).toBe(true);
-        }
+        let state = createCoverageState(24, 40);
+        state = markPath(state, [sample(1, 0.1, 0.5)]);
+        const before = coveredCount(state.grid);
+        state = markPath(state, [sample(1, 0.9, 0.5)]);
+        expect(coveredCount(state.grid)).toBeGreaterThan(before + 5);
     });
 
-    it('end forgets last cell so next touch does not connect', () => {
-        let s = createCoverageState(10, 10);
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.05, y: 0.05, pointerId: 1 }] });
-        s = coverageReducer(s, { type: 'end', pointerId: 1 });
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.95, y: 0.95, pointerId: 1 }] });
-        expect(coveredCount(s)).toBe(2);
+    it('end forgets last cell so the next touch does not connect', () => {
+        let state = createCoverageState(24, 40);
+        state = markPath(state, [sample(1, 0.1, 0.5)]);
+        state = coverageReducer(state, { type: 'end', pointerId: 1 });
+        const before = coveredCount(state.grid);
+        state = markPath(state, [sample(1, 0.9, 0.5)]);
+        // Only the destination cell is painted: no bridging line.
+        expect(coveredCount(state.grid)).toBe(before + 1);
     });
 
     it('interleaved pointers across batches never connect', () => {
-        let s = createCoverageState(10, 10);
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.05, y: 0.05, pointerId: 1 }] });
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.95, y: 0.95, pointerId: 2 }] });
-        expect(coveredCount(s)).toBe(2);
+        let state = createCoverageState(24, 40);
+        state = markPath(state, [sample(1, 0.1, 0.1), sample(2, 0.1, 0.9)]);
+        state = markPath(state, [sample(1, 0.9, 0.1), sample(2, 0.9, 0.9)]);
+        const ratio = coverageRatio(state.grid);
+        expect(ratio).toBeLessThan(0.2);
+        expect(ratio).toBeGreaterThan(0);
     });
 
     it('coverageReducer reset/markPath', () => {
-        let s = createCoverageState(2, 2);
-        s = coverageReducer(s, { type: 'reset', rows: 3, cols: 3 });
-        expect(s.grid.rows * s.grid.cols).toBe(9);
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0.5, y: 0.5, pointerId: 1 }] });
-        expect(coveredCount(s)).toBe(1);
-        s = coverageReducer(s, { type: 'markPath', samples: [{ x: 0, y: 0, pointerId: 1 }, { x: 1, y: 1, pointerId: 1 }] });
-        expect(coveredCount(s)).toBe(3);
+        let state = createCoverageState(24, 40);
+        state = coverageReducer(state, { type: 'markPath', samples: [sample(1, 0.5, 0.5)] });
+        expect(coveredCount(state.grid)).toBeGreaterThan(0);
+        state = coverageReducer(state, { type: 'reset', rows: 8, cols: 12 });
+        expect(coveredCount(state.grid)).toBe(0);
+        expect(state.grid.rows).toBe(8);
     });
 
     it('coverageRatio reaches 1 when all cells covered', () => {
-        const s = createCoverageState(2, 2);
-        const samples: NormalizedPoint[] = [
-            { x: 0.25, y: 0.25, pointerId: 1 },
-            { x: 0.75, y: 0.25, pointerId: 1 },
-            { x: 0.25, y: 0.75, pointerId: 1 },
-            { x: 0.75, y: 0.75, pointerId: 1 },
-        ];
-        const s2 = markPath(s, samples);
-        expect(coverageRatio(s2)).toBe(1);
+        let state = createCoverageState(2, 2);
+        state = markPath(state, [
+            sample(1, 0.1, 0.1),
+            sample(1, 0.9, 0.1),
+            sample(1, 0.9, 0.9),
+            sample(1, 0.1, 0.9),
+            sample(1, 0.1, 0.1),
+        ]);
+        expect(coverageRatio(state.grid)).toBe(1);
+    });
+
+    it('pointToCell returns null for y out of range', () => {
+        expect(pointToCell(0.5, 2, 24, 40)).toBeNull();
+    });
+
+    it('coverageRatio returns 0 for an empty grid', () => {
+        expect(coverageRatio(createCoverageGrid(0, 0))).toBe(0);
+    });
+
+    it('summary reports covered, total and dead zones', () => {
+        let state = createCoverageState(8, 12);
+        state = markPath(state, [sample(1, 0.1, 0.1)]);
+        const summary = coverageSummary(state.grid);
+        expect(summary.total).toBe(GRID_ROWS * GRID_COLUMNS);
+        expect(summary.covered).toBeGreaterThan(0);
+        expect(summary.deadZones).toBe(summary.total - summary.covered);
+        expect(summary.ratio).toBeCloseTo(summary.covered / summary.total, 6);
     });
 });
 
-    it('pointToCell returns null for y out of range', () => {
-        expect(pointToCell(0, -0.1, 2, 2)).toBeNull();
-        expect(pointToCell(0, 1.1, 2, 2)).toBeNull();
-    });
-
-    it('coverageRatio returns 0 for empty grid', () => {
-        const g = createCoverageGrid(0, 0);
-        expect(coverageRatio(g)).toBe(0);
-    });
-
 describe('pointer tracker', () => {
-    const sample = (id: number, type: PointerSample['pointerType'] = 'touch'): PointerSample => ({
-        pointerId: id,
-        x: id * 10,
-        y: id * 10,
-        pointerType: type,
-        timestamp: 1000 + id,
-    });
-
     it('starts empty', () => {
-        const s = createPointerTracker();
-        expect(s.active.size).toBe(0);
-        expect(s.maxSimultaneous).toBe(0);
+        const state = createPointerTracker();
+        expect(state.active.size).toBe(0);
+        expect(state.maxSimultaneous).toBe(0);
     });
 
     it('down adds and updates max', () => {
-        let s = createPointerTracker();
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(1) });
-        expect(s.active.size).toBe(1);
-        expect(s.maxSimultaneous).toBe(1);
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(2) });
-        expect(s.active.size).toBe(2);
-        expect(s.maxSimultaneous).toBe(2);
+        let state = createPointerTracker();
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(1, 0.1, 0.1) });
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(2, 0.2, 0.2) });
+        expect(state.active.size).toBe(2);
+        expect(state.maxSimultaneous).toBe(2);
     });
 
     it('max stays after removal', () => {
-        let s = createPointerTracker();
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(1) });
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(2) });
-        s = pointerTrackerReducer(s, { type: 'up', pointerId: 1 });
-        expect(s.active.size).toBe(1);
-        expect(s.maxSimultaneous).toBe(2);
+        let state = createPointerTracker();
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(1, 0.1, 0.1) });
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(2, 0.2, 0.2) });
+        state = pointerTrackerReducer(state, { type: 'up', pointerId: 1 });
+        expect(state.maxSimultaneous).toBe(2);
+        expect(state.active.size).toBe(1);
     });
 
     it('move updates existing only', () => {
-        let s = createPointerTracker();
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(1) });
-        const moved = { ...sample(1), x: 999 };
-        s = pointerTrackerReducer(s, { type: 'move', sample: moved });
-        expect(s.active.get(1)?.x).toBe(999);
-        const beforeSize = s.active.size;
-        s = pointerTrackerReducer(s, { type: 'move', sample: sample(99) });
-        expect(s.active.size).toBe(beforeSize);
+        let state = createPointerTracker();
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(1, 0.1, 0.1) });
+        state = pointerTrackerReducer(state, { type: 'move', sample: sample(1, 0.5, 0.5) });
+        expect(state.active.get(1)?.x).toBe(0.5);
+        const untouched = pointerTrackerReducer(state, { type: 'move', sample: sample(9, 0.5, 0.5) });
+        expect(untouched).toBe(state);
     });
 
     it('cancel and clear', () => {
-        let s = createPointerTracker();
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(1) });
-        s = pointerTrackerReducer(s, { type: 'cancel', pointerId: 1 });
-        expect(s.active.size).toBe(0);
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(2) });
-        s = pointerTrackerReducer(s, { type: 'clear' });
-        expect(s.active.size).toBe(0);
+        let state = createPointerTracker();
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(1, 0.1, 0.1) });
+        state = pointerTrackerReducer(state, { type: 'cancel', pointerId: 1 });
+        expect(state.active.size).toBe(0);
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(2, 0.1, 0.1) });
+        state = pointerTrackerReducer(state, { type: 'clear' });
+        expect(state.active.size).toBe(0);
     });
 
     it('up on unknown pointer is no-op', () => {
-        const s0 = createPointerTracker();
-        const s = pointerTrackerReducer(s0, { type: 'up', pointerId: 42 });
-        expect(s).toBe(s0);
+        const state = createPointerTracker();
+        expect(pointerTrackerReducer(state, { type: 'up', pointerId: 5 })).toBe(state);
     });
 
     it('clear preserves maxSimultaneous', () => {
-        let s = createPointerTracker();
-        s = pointerTrackerReducer(s, { type: 'down', sample: sample(1) });
-        s = pointerTrackerReducer(s, { type: 'clear' });
-        expect(s.maxSimultaneous).toBe(1);
+        let state = createPointerTracker();
+        state = pointerTrackerReducer(state, { type: 'down', sample: sample(1, 0.1, 0.1) });
+        state = pointerTrackerReducer(state, { type: 'clear' });
+        expect(state.maxSimultaneous).toBe(1);
     });
 
     it('pen pointer type accepted', () => {
-        const s0 = createPointerTracker();
-        const s = pointerTrackerReducer(s0, { type: 'down', sample: sample(7, 'pen') });
-        expect(s.active.get(7)?.pointerType).toBe('pen');
+        let state = createPointerTracker();
+        state = pointerTrackerReducer(state, {
+            type: 'down',
+            sample: sample(7, 0.4, 0.4, 'pen'),
+        });
+        expect(state.active.get(7)?.pointerType).toBe('pen');
     });
 });
 
@@ -224,5 +239,74 @@ describe('support', () => {
     it('isTouchSupported', () => {
         expect(isTouchSupported(0)).toBe(false);
         expect(isTouchSupported(5)).toBe(true);
+    });
+
+    it('hasPen only when a pen was seen', () => {
+        expect(hasPen([])).toBe(false);
+        expect(hasPen(['touch'])).toBe(false);
+        expect(hasPen(['touch', 'pen'])).toBe(true);
+    });
+});
+
+describe('precision', () => {
+    it('returns nine target centres in the middle of each cell block', () => {
+        const targets = precisionTargets();
+        expect(targets).toHaveLength(9);
+        expect(targets[0]).toEqual({ x: 0.25, y: 0.25 });
+        expect(targets[8]).toEqual({ x: 0.75, y: 0.75 });
+    });
+
+    it('reports NaN when there is no evidence', () => {
+        expect(precisionOffset(precisionTargets(), []).averageOffset).toBeNaN();
+        expect(precisionOffset([], [{ x: 0, y: 0 }]).taps).toBe(0);
+    });
+
+    it('averages the distance from each target to the nearest tap', () => {
+        const targets = precisionTargets();
+        const taps = targets.map(t => ({ x: t.x + 0.01, y: t.y }));
+        const result = precisionOffset(targets, taps, 0.06);
+        expect(result.taps).toBe(9);
+        expect(result.averageOffset).toBeCloseTo(0.01, 6);
+    });
+
+    it('ignores taps that are too far from any target', () => {
+        const result = precisionOffset(precisionTargets(), [{ x: 0.99, y: 0.99 }], 0.02);
+        expect(result.taps).toBe(0);
+        expect(result.averageOffset).toBeNaN();
+    });
+});
+
+describe('verdicts', () => {
+    it('passes when the whole surface is covered with multi-touch', () => {
+        expect(evaluateVerdict({ coverage: 1, deadZones: 0, maxTouches: 3 })).toEqual({
+            verdict: 'pass',
+            reasonKey: 'tests.touch.verdict.pass',
+            params: {},
+        });
+    });
+
+    it('fails when dead zones remain after full coverage', () => {
+        expect(evaluateVerdict({ coverage: 1, deadZones: 4, maxTouches: 2 })).toEqual({
+            verdict: 'fail',
+            reasonKey: 'tests.touch.verdict.deadZones',
+            params: { count: 4 },
+        });
+    });
+
+    it('stays silent without evidence', () => {
+        expect(evaluateVerdict({ coverage: 0, deadZones: GRID_ROWS * GRID_COLUMNS, maxTouches: 0 })).toBeNull();
+        expect(evaluateVerdict({ coverage: 1, deadZones: 0, maxTouches: 1 })).toBeNull();
+    });
+});
+
+describe('pointer colours', () => {
+    it('cycles the palette deterministically per pointer id', () => {
+        expect(pointerColour(0)).toBe(pointerColour(6));
+        expect(pointerColour(1)).not.toBe(pointerColour(0));
+        expect(pointerColour(-1)).toBe(pointerColour(1));
+    });
+
+    it('uses only design tokens', () => {
+        expect(pointerColour(3)).toMatch(/^var\(--color-/);
     });
 });

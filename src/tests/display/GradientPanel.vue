@@ -1,64 +1,133 @@
 <template>
-  <section class="gradient-panel">
-    <h3>{{ t('tests.display.gradient.title') }}</h3>
-    <p>{{ t('tests.display.gradient.description') }}</p>
-    <div class="gradient-panel__samples">
-      <div class="gradient-panel__sample gradient-panel__sample--horizontal" />
-      <div class="gradient-panel__sample gradient-panel__sample--vertical" />
-      <div class="gradient-panel__sample gradient-panel__sample--radial" />
-    </div>
-    <label class="gradient-panel__toggle">
-      <input
-        v-model="banding"
-        type="checkbox"
+  <div class="panel">
+    <p class="panel__hint">
+      {{ t('tests.display.gradient.hint') }}
+    </p>
+    <div class="ramps">
+      <div
+        v-for="ramp in ramps"
+        :key="ramp.name"
+        class="ramps__item"
       >
-      {{ t('tests.display.gradient.markBanding') }}
-    </label>
-  </section>
+        <div
+          class="ramps__bar"
+          :style="{ background: ramp.value }"
+          role="img"
+          :aria-label="ramp.label"
+        />
+        <span class="ramps__label">{{ ramp.label }}</span>
+      </div>
+    </div>
+    <div class="panel__row">
+      <KitSwitch
+        :model-value="banding"
+        :label="t('tests.display.gradient.markBanding')"
+        @update:model-value="banding = $event"
+      />
+    </div>
+    <FullscreenRunner
+      ref="runnerRef"
+      :screens="screens"
+      data-testid="gradients"
+      @start="emit('start')"
+      @defect="onDefect"
+    />
+    <p
+      v-if="banding"
+      class="panel__readout"
+      data-testid="banding-visible"
+    >
+      {{ t('tests.display.gradient.marked') }}
+    </p>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { GRADIENT_STOPS } from './logic';
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { KitSwitch } from '@/ui/kit'
+import FullscreenRunner from './FullscreenRunner.vue'
+import { GRADIENT_SCREENS, steppedRampGradient } from './logic'
 
-const emit = defineEmits<{ (e: 'update:banding', value: boolean): void }>();
+const emit = defineEmits<{
+    (e: 'start'): void
+    (e: 'update:banding', value: boolean): void
+}>()
 
-const { t } = useI18n();
-const banding = ref(false);
+const { t } = useI18n()
+const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)
+const banding = ref(false)
 
-watch(banding, value => emit('update:banding', value));
+const STEPS = 32
+
+const ramps = computed(() =>
+    GRADIENT_SCREENS.map((g) => ({
+        name: g.name,
+        value: g.stepped ? steppedRampGradient(STEPS) : g.value,
+        label: t(`tests.display.gradient.${g.name}`),
+    })),
+)
+
+const screens = computed(() =>
+    GRADIENT_SCREENS.map((g) => ({
+        name: t(`tests.display.gradient.${g.name}`),
+        value: g.stepped ? steppedRampGradient(STEPS) : g.value,
+    })),
+)
+
+function onDefect(): void {
+    banding.value = true
+    emit('update:banding', true)
+}
+
+defineExpose({ banding })
 </script>
 
 <style scoped>
-.gradient-panel__samples {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: 0.5rem;
-    margin: 0.5rem 0;
-}
-
-.gradient-panel__sample {
-    height: 6rem;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-}
-
-.gradient-panel__sample--horizontal {
-    background: v-bind('GRADIENT_STOPS.horizontal');
-}
-
-.gradient-panel__sample--vertical {
-    background: v-bind('GRADIENT_STOPS.vertical');
-}
-
-.gradient-panel__sample--radial {
-    background: v-bind('GRADIENT_STOPS.radial');
-}
-
-.gradient-panel__toggle {
+.panel {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.panel__hint {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+
+.panel__row {
+    display: flex;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+}
+
+.panel__readout {
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
+    color: var(--color-warning);
+}
+
+.ramps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--sp-2);
+}
+
+.ramps__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+}
+
+.ramps__bar {
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.ramps__label {
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+    font-family: var(--font-mono);
 }
 </style>

@@ -1,83 +1,84 @@
 <template>
-  <section class="uniformity-panel">
-    <h3>{{ t('tests.display.uniformity.title') }}</h3>
-    <p>{{ t('tests.display.uniformity.description') }}</p>
-    <div
-      ref="stageRef"
-      class="uniformity-panel__stage"
-      :class="{ 'uniformity-panel__stage--active': active }"
+  <div class="panel">
+    <p class="panel__hint">
+      {{ t('tests.display.uniformity.hint') }}
+    </p>
+    <div class="panel__row">
+      <KitSwitch
+        :model-value="grid"
+        :label="t('tests.display.uniformity.grid')"
+        @update:model-value="grid = $event"
+      />
+    </div>
+    <FullscreenRunner
+      ref="runnerRef"
+      :screens="screens"
+      :grid="grid"
+      data-testid="uniformity"
+      @start="emit('start')"
+      @defect="onDefect"
     />
     <p
-      v-if="fullscreenUnavailable"
-      class="uniformity-panel__fullscreen-status"
-      role="status"
+      v-if="defects.length"
+      class="panel__readout"
+      data-testid="uniformity-defects"
     >
-      {{ t('tests.display.uniformity.fullscreenUnavailable') }}
+      {{ t('tests.display.uniformity.marked') }}: {{ defectNames }}
     </p>
-    <div class="uniformity-panel__actions">
-      <button
-        type="button"
-        @click="showBlack"
-      >
-        {{ t('tests.display.uniformity.startFullscreen') }}
-      </button>
-    </div>
-    <label class="uniformity-panel__toggle">
-      <input
-        v-model="bleed"
-        type="checkbox"
-      >
-      {{ t('tests.display.uniformity.markBleed') }}
-    </label>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { UNIFORMITY_BLACK } from './logic';
-import { useFullscreen } from './useFullscreen';
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { KitSwitch } from '@/ui/kit'
+import FullscreenRunner from './FullscreenRunner.vue'
+import { UNIFORMITY_SCREENS } from './logic'
 
-const emit = defineEmits<{ (e: 'update:bleed', value: boolean): void }>();
+const emit = defineEmits<{
+    (e: 'start'): void
+    (e: 'update:defects', count: number): void
+}>()
 
-const { t } = useI18n();
-const stageRef = ref<HTMLElement | null>(null);
-const active = ref(false);
-const bleed = ref(false);
-const { unavailable: fullscreenUnavailable, request: requestFullscreen } = useFullscreen(stageRef);
+const { t } = useI18n()
+const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)
+const grid = ref(false)
+const defects = ref<string[]>([])
+const screens = UNIFORMITY_SCREENS
 
-async function showBlack(): Promise<void> {
-    const element = stageRef.value;
-    if (!element) return;
-    active.value = true;
-    await requestFullscreen();
+const defectNames = computed(() => defects.value.join(', '))
+
+function onDefect(name: string): void {
+    if (!name || defects.value.includes(name)) return
+    defects.value = [...defects.value, name]
+    emit('update:defects', defects.value.length)
 }
 
-watch(bleed, value => emit('update:bleed', value));
-
-defineExpose({ stageRef })
+defineExpose({ defects })
 </script>
 
 <style scoped>
-.uniformity-panel__stage {
-    height: 8rem;
-    margin: 0.5rem 0;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    background: var(--surface);
-}
-
-.uniformity-panel__stage--active {
-    background: v-bind('UNIFORMITY_BLACK');
-}
-
-.uniformity-panel__actions {
-    margin-bottom: 0.5rem;
-}
-
-.uniformity-panel__toggle {
+.panel {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.panel__hint {
+    font-size: var(--fs-xs);
+    color: var(--color-text-3);
+}
+
+.panel__row {
+    display: flex;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+}
+
+.panel__readout {
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
+    color: var(--color-text-2);
+    font-variant-numeric: tabular-nums;
 }
 </style>

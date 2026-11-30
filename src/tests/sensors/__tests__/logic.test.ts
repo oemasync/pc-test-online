@@ -8,6 +8,16 @@ import {
   availabilityReducer,
   reduceSensorList,
   sensorSummary,
+  clamp,
+  vectorMagnitude,
+  isGravityInSpec,
+  bubbleOffset,
+  deviceTransform,
+  windowPoints,
+  chartPolyline,
+  sensorStatusKey,
+  sensorBadgeTone,
+  GRAVITY_NOMINAL,
 } from '../logic';
 import type { SensorKey } from '../logic';
 
@@ -284,5 +294,120 @@ describe('availability reducer', () => {
     const s = initialAvailabilityState();
     expect(Object.prototype.hasOwnProperty.call(s.sensors, 'screenOrientation')).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(s.sensors, 'vibration')).toBe(false);
+  });
+});
+
+describe('wave 3 helpers: clamp / magnitude / gravity', () => {
+  it('clamp bounds values and handles NaN', () => {
+    expect(clamp(5, 0, 10)).toBe(5);
+    expect(clamp(-5, 0, 10)).toBe(0);
+    expect(clamp(50, 0, 10)).toBe(10);
+    expect(clamp(Number.NaN, 0, 10)).toBe(0);
+  });
+
+  it('vectorMagnitude computes the euclidean norm', () => {
+    expect(vectorMagnitude({ x: 3, y: 4, z: 0 })).toBeCloseTo(5, 6);
+    expect(vectorMagnitude({ x: 0, y: 0, z: 0 })).toBe(0);
+  });
+
+  it('isGravityInSpec accepts the 9.3–10.3 band only', () => {
+    expect(isGravityInSpec(9.8)).toBe(true);
+    expect(isGravityInSpec(9.3)).toBe(true);
+    expect(isGravityInSpec(10.3)).toBe(true);
+    expect(isGravityInSpec(9.29)).toBe(false);
+    expect(isGravityInSpec(10.31)).toBe(false);
+    expect(isGravityInSpec(Number.NaN)).toBe(false);
+  });
+
+  it('bubbleOffset is zero for a zero vector', () => {
+    expect(bubbleOffset({ x: 0, y: 0, z: 0 })).toEqual({ x: 0, y: 0 });
+  });
+
+  it('bubbleOffset points down (positive y) when gravity pulls up on y', () => {
+    const b = bubbleOffset({ x: 0, y: -GRAVITY_NOMINAL, z: 0 });
+    expect(b.x).toBeCloseTo(0, 6);
+    expect(b.y).toBeCloseTo(1, 6);
+  });
+
+  it('bubbleOffset clamps to the unit disc', () => {
+    expect(bubbleOffset({ x: 100, y: 0, z: 0 }).x).toBe(1);
+  });
+});
+
+describe('wave 3 helpers: device transform', () => {
+  it('builds rotateX/rotateY/rotateZ from beta/alpha/gamma', () => {
+    expect(deviceTransform(10, 20, 30)).toBe(
+      'rotateX(20.00deg) rotateY(30.00deg) rotateZ(-10.00deg)',
+    );
+  });
+
+  it('falls back to zero for non-finite input', () => {
+    expect(deviceTransform(Number.NaN, Number.POSITIVE_INFINITY, 0)).toBe(
+      'rotateX(0.00deg) rotateY(0.00deg) rotateZ(0.00deg)',
+    );
+  });
+});
+
+describe('wave 3 helpers: chart geometry', () => {
+  it('windowPoints keeps only samples inside the window', () => {
+    const pts = [
+      { t: 0, value: 1 },
+      { t: 5000, value: 2 },
+      { t: 10000, value: 3 },
+    ];
+    expect(windowPoints(pts, 10000, 5000)).toEqual([
+      { t: 5000, value: 2 },
+      { t: 10000, value: 3 },
+    ]);
+  });
+
+  it('chartPolyline is empty with no points', () => {
+    expect(chartPolyline([], 100, 50, 100, 50, 0, 1)).toBe('');
+    expect(chartPolyline([{ t: 100, value: 1 }], 100, 50, 0, 50, 0, 1)).toBe('');
+  });
+
+  it('chartPolyline maps oldest to the left and newest to the right', () => {
+    const out = chartPolyline(
+      [
+        { t: 50, value: 0 },
+        { t: 100, value: 1 },
+      ],
+      100,
+      50,
+      100,
+      50,
+      0,
+      1,
+    );
+    const coords = out.split(' ').map((p) => p.split(',').map(Number));
+    expect(coords[0]![0]).toBeCloseTo(0, 1);
+    expect(coords[1]![0]).toBeCloseTo(100, 1);
+    expect(coords[1]![1]).toBeCloseTo(0, 1);
+  });
+
+  it('chartPolyline clamps values outside the domain', () => {
+    const out = chartPolyline([{ t: 100, value: 5 }], 100, 50, 100, 50, 0, 1);
+    const coords = out.split(' ').map((p) => p.split(',').map(Number));
+    expect(coords[0]![1]).toBeCloseTo(0, 1);
+  });
+});
+
+describe('wave 3 helpers: status mapping', () => {
+  it('maps statuses to i18n keys', () => {
+    expect(sensorStatusKey('active')).toBe('tests.sensors.statusActive');
+    expect(sensorStatusKey('api-missing')).toBe('tests.sensors.statusApiMissing');
+    expect(sensorStatusKey('no-data')).toBe('tests.sensors.statusNoData');
+    expect(sensorStatusKey('denied')).toBe('tests.sensors.statusDenied');
+    expect(sensorStatusKey('error')).toBe('tests.sensors.statusError');
+    expect(sensorStatusKey('unknown')).toBe('tests.sensors.statusPending');
+  });
+
+  it('maps statuses to badge tones', () => {
+    expect(sensorBadgeTone('active')).toBe('success');
+    expect(sensorBadgeTone('unknown')).toBe('info');
+    expect(sensorBadgeTone('no-data')).toBe('warning');
+    expect(sensorBadgeTone('denied')).toBe('danger');
+    expect(sensorBadgeTone('error')).toBe('danger');
+    expect(sensorBadgeTone('api-missing')).toBe('neutral');
   });
 });

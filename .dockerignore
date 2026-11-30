@@ -11,6 +11,11 @@ dist
 coverage
 playwright-report
 test-results
+blob-report
+
+# Local scratch / worktree metadata
+.hermes
+*.tsbuildinfo
 
 # Docs and meta
 *.md
