@@ -29,7 +29,7 @@ export default [
     },
   },
   {
-    files: ['public/sw.js'],
+    files: ['public/sw.js', 'public/theme-boot.js'],
     languageOptions: {
       globals: { ...globals.serviceworker, ...globals.browser },
     },

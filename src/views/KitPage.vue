@@ -386,7 +386,11 @@ import { Mic, Plus } from 'lucide-vue-next'
 
 const { t } = useI18n()
 
-const theme = ref<'dark' | 'light'>('dark')
+// Start from the theme the shell already resolved (system, stored or toggled)
+// rather than a hardcoded 'dark' corrected in onMounted: the correction landed
+// a tick after mount and animated the control from the wrong option to the
+// right one on every load of /kit.
+const theme = ref<'dark' | 'light'>(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 const themeOptions = computed(() => [
   { value: 'dark', label: t('theme.dark') },
   { value: 'light', label: t('theme.light') },
@@ -404,10 +408,6 @@ function applyTheme(v: 'dark' | 'light'): void {
 watch(theme, applyTheme)
 
 onMounted(() => {
-  // Follow whatever theme the shell already resolved (system, stored or toggled).
-  // Defaulting to dark here repainted the whole app — and pinned it in localStorage.
-  const active = document.documentElement.dataset.theme
-  theme.value = active === 'light' ? 'light' : 'dark'
   startSignal()
 })
 

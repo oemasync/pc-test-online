@@ -1,46 +1,106 @@
 <template>
   <div class="recorder">
     <div class="recorder__actions">
-      <button
-        type="button"
+      <KitButton
+        v-if="!recording"
+        variant="primary"
+        size="sm"
         data-testid="record-button"
-        @click="toggleRecord"
+        :disabled="!stream"
+        @click="startRecording"
       >
-        {{
-          recording
-            ? t('tests.microphone.stopRecordLabel')
-            : t('tests.microphone.recordLabel')
-        }}
-      </button>
-      <button
-        type="button"
+        <template #leading>
+          <Circle :size="14" />
+        </template>
+        {{ t('tests.microphone.recordLabel') }}
+      </KitButton>
+      <KitButton
+        v-else
+        variant="danger"
+        size="sm"
+        data-testid="stop-button"
+        @click="stopRecording"
+      >
+        <template #leading>
+          <Square :size="14" />
+        </template>
+        {{ t('tests.microphone.stopRecordLabel') }}
+      </KitButton>
+
+      <span
+        v-if="recording"
+        class="recorder__timer"
+        data-testid="record-timer"
+      >{{ elapsedText }}</span>
+
+      <KitButton
+        variant="secondary"
+        size="sm"
         data-testid="play-button"
         :disabled="!audioUrl"
-        @click="play"
+        @click="togglePlay"
       >
-        {{ t('tests.microphone.playLabel') }}
-      </button>
+        <template #leading>
+          <component
+            :is="playing ? Pause : Play"
+            :size="14"
+          />
+        </template>
+        {{ playing ? t('tests.microphone.pauseLabel') : t('tests.microphone.playLabel') }}
+      </KitButton>
     </div>
-    <p
+
+    <div
+      v-if="recording || audioUrl"
+      class="recorder__take"
+    >
+      <canvas
+        ref="waveRef"
+        class="recorder__wave"
+        role="img"
+        :aria-label="t('tests.microphone.takeCanvas')"
+      />
+      <div
+        v-if="audioUrl"
+        class="recorder__progress"
+      >
+        <span
+          class="recorder__progress-fill"
+          :style="{ width: progressPct + '%' }"
+        />
+      </div>
+      <span class="recorder__time">{{ takeTimeText }}</span>
+    </div>
+
+    <KitCallout
       v-if="recorderError"
-      class="recorder__error"
-      role="alert"
+      tone="danger"
+      :title="t('tests.microphone.recordFailed')"
     >
       {{ recorderError }}
-    </p>
+    </KitCallout>
+
     <audio
       v-if="audioUrl"
       ref="audioEl"
       :src="audioUrl"
+      preload="auto"
+      @timeupdate="onTimeUpdate"
+      @ended="onEnded"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import KitButton from '@/ui/kit/KitButton.vue';
+import KitCallout from '@/ui/kit/KitCallout.vue';
+import { Circle, Pause, Play, Square } from 'lucide-vue-next';
 
 defineOptions({ name: 'AudioRecorder' });
+
+const MAX_SECONDS = 10;
 
 const props = defineProps<{
     stream: MediaStream | null;
@@ -56,76 +116,260 @@ const recording = ref(false);
 const audioUrl = ref<string | null>(null);
 const mimeType = ref('');
 const recorderError = ref('');
+const playing = ref(false);
+const elapsedMs = ref(0);
+const durationMs = ref(0);
+const positionMs = ref(0);
+
+const audioEl = ref<HTMLAudioElement | null>(null);
+const waveRef = ref<HTMLCanvasElement | null>(null);
+
 let recorder: MediaRecorder | null = null;
-const chunks: Blob[] = [];
-let audioEl = ref<HTMLAudioElement | null>(null);
+let chunks: Blob[] = [];
+let startedAt = 0;
+let tickId = 0;
+let rafId = 0;
+let liveWave: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(0));
+let liveAnalyser: AnalyserNode | null = null;
+
+const elapsedText = computed(() => {
+    const total = Math.max(0, Math.floor(elapsedMs.value / 1000));
+    return `${total}s / ${MAX_SECONDS}s`;
+});
+
+const takeTimeText = computed(() => {
+    const total = Math.max(0, Math.round((recording.value ? elapsedMs.value : positionMs.value) / 1000));
+    return `${total}s`;
+});
+
+const progressPct = computed(() => {
+    const base = recording.value ? elapsedMs.value : positionMs.value;
+    const span = durationMs.value > 0 ? durationMs.value : MAX_SECONDS * 1000;
+    return Math.min(100, Math.max(0, (base / span) * 100));
+});
 
 function pickMimeType(): string {
-    const candidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/ogg;codecs=opus',
-        'audio/mp4',
-    ];
-    for (const c of candidates) {
-        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(c)) {
-            return c;
+    const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+    for (const candidate of candidates) {
+        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(candidate)) {
+            return candidate;
         }
     }
     return '';
 }
 
-function toggleRecord(): void {
-    if (recording.value) {
-        recorder?.stop();
+function drawLiveWave(): void {
+    rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(drawLiveWave) : 0;
+    const canvas = waveRef.value;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+    const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+    }
+    const mid = height / 2;
+    ctx.clearRect(0, 0, width, height);
+    ctx.strokeStyle = 'var(--color-accent)';
+    ctx.lineWidth = Math.max(1, dpr);
+    ctx.beginPath();
+    const analyser = liveAnalyser;
+    if (analyser) {
+        if (liveWave.length !== analyser.fftSize) {
+            liveWave = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+        }
+        analyser.getByteTimeDomainData(liveWave);
+    }
+    for (let x = 0; x < width; x += 1) {
+        const index = Math.min(liveWave.length - 1, Math.floor((x / width) * liveWave.length));
+        const value = liveWave.length > 0 ? ((liveWave[index] ?? 128) - 128) / 128 : 0;
+        const y = mid - value * mid * 0.9;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+}
+
+function attachLiveAnalyser(stream: MediaStream): void {
+    liveAnalyser = null;
+    try {
+        const Ctor = window.AudioContext;
+        if (!Ctor) return;
+        const ctx = new Ctor();
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        source.connect(analyser);
+        liveAnalyser = analyser;
+    } catch {
+        liveAnalyser = null;
+    }
+}
+
+function tick(): void {
+    if (!recording.value) return;
+    elapsedMs.value = performance.now() - startedAt;
+    if (elapsedMs.value >= MAX_SECONDS * 1000) {
+        stopRecording();
         return;
     }
-    if (!props.stream) return;
+    tickId = window.setTimeout(tick, 100);
+}
+
+function startRecording(): void {
+    if (!props.stream || recording.value) return;
     const type = pickMimeType();
     mimeType.value = type;
     recorderError.value = '';
+    chunks = [];
     try {
-        recorder = type
-            ? new MediaRecorder(props.stream, { mimeType: type })
-            : new MediaRecorder(props.stream);
+        recorder = type ? new MediaRecorder(props.stream, { mimeType: type }) : new MediaRecorder(props.stream);
     } catch (err) {
-        recorderError.value = err instanceof Error ? err.message : String(err);
-        recorder = new MediaRecorder(props.stream);
+        recorderError.value = err instanceof Error ? err.message : t('tests.microphone.recordFailed');
+        recorder = null;
+        return;
     }
-    chunks.length = 0;
-    recorder.ondataavailable = (e: BlobEvent) => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
+    recorder.ondataavailable = (event: BlobEvent) => {
+        if (event.data && event.data.size > 0) chunks.push(event.data);
     };
     recorder.onstop = () => {
         recording.value = false;
+        if (tickId) window.clearTimeout(tickId);
+        tickId = 0;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        rafId = 0;
+        liveAnalyser = null;
         const blob = new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' });
         if (audioUrl.value) URL.revokeObjectURL(audioUrl.value);
         audioUrl.value = URL.createObjectURL(blob);
+        durationMs.value = elapsedMs.value;
+        positionMs.value = 0;
         emit('recorded', mimeType.value);
         recorder = null;
     };
     recorder.start();
     recording.value = true;
+    startedAt = performance.now();
+    elapsedMs.value = 0;
+    positionMs.value = 0;
+    attachLiveAnalyser(props.stream);
+    tick();
+    drawLiveWave();
 }
 
-function play(): void {
-    audioEl.value?.play();
+function stopRecording(): void {
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
 }
+
+function togglePlay(): void {
+    const el = audioEl.value;
+    if (!el) return;
+    if (playing.value) {
+        el.pause();
+        playing.value = false;
+        return;
+    }
+    void el.play().then(
+        () => {
+            playing.value = true;
+        },
+        () => {
+            playing.value = false;
+        },
+    );
+}
+
+function onTimeUpdate(): void {
+    const el = audioEl.value;
+    if (el) positionMs.value = el.currentTime * 1000;
+}
+
+function onEnded(): void {
+    playing.value = false;
+    positionMs.value = 0;
+    const el = audioEl.value;
+    if (el) el.currentTime = 0;
+}
+
+function reset(): void {
+    if (audioUrl.value) URL.revokeObjectURL(audioUrl.value);
+    audioUrl.value = null;
+    durationMs.value = 0;
+    positionMs.value = 0;
+    elapsedMs.value = 0;
+}
+
+watch(
+    () => props.stream,
+    () => {
+        reset();
+    },
+);
 
 onBeforeUnmount(() => {
-    if (recorder && recorder.state !== 'inactive') {
-        recorder.stop();
-    }
-    if (audioUrl.value) {
-        URL.revokeObjectURL(audioUrl.value);
-        audioUrl.value = null;
-    }
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    if (tickId) window.clearTimeout(tickId);
+    if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+    if (audioUrl.value) URL.revokeObjectURL(audioUrl.value);
 });
+
+defineExpose({ reset, playing, audioUrl });
 </script>
 
 <style scoped>
+.recorder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    width: 100%;
+}
 .recorder__actions {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+.recorder__timer {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-sm);
+    color: var(--color-accent-text);
+}
+.recorder__take {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1-5);
+    padding: var(--sp-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+}
+.recorder__wave {
+    display: block;
+    width: 100%;
+    height: 54px;
+}
+.recorder__progress {
+    position: relative;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-4);
+    overflow: hidden;
+}
+.recorder__progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+}
+.recorder__time {
+    align-self: flex-end;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
 }
 </style>

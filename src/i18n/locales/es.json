@@ -1,11 +1,9 @@
 {
   "app": {
-    "name": "PC Test Online",
     "title": "PC Test Online"
   },
   "nav": {
     "overview": "Resumen general",
-    "summary": "Resumen",
     "tests": "Pruebas",
     "report": "Informe"
   },
@@ -19,43 +17,27 @@
     "fail": "Fallar",
     "skip": "Saltar",
     "reset": "Reiniciar",
-    "export": "Exportar",
-    "print": "Imprimir",
     "prev": "Anterior",
     "next": "Siguiente",
     "unsupported": "No compatible con este navegador",
-    "confirm": "Confirmar",
-    "failNote": "Nota de fallo",
     "cancel": "Cancelar",
     "retry": "Reintentar",
     "accept": "Aceptar",
     "copy": "Copiar"
   },
   "status": {
-    "pending": "Sin empezar",
+    "pending": "Pendiente",
     "running": "En curso",
     "passed": "Superada",
     "failed": "Fallida",
     "skipped": "Omitida"
   },
   "theme": {
-    "toggle": "Cambiar tema",
     "dark": "Oscuro",
     "light": "Claro"
   },
-  "footer": {
-    "reset": "Reiniciar",
-    "export": "Exportar"
-  },
-  "overview": {
-    "title": "Pruebas de hardware"
-  },
   "summary": {
-    "title": "Resumen",
-    "empty": "Aún no se han ejecutado pruebas.",
-    "test": "Prueba",
-    "status": "Estado",
-    "duration": "Duración"
+    "empty": "Aún no se han ejecutado pruebas."
   },
   "notFound": {
     "title": "Esta página no existe",
@@ -71,13 +53,11 @@
     "unsupported": "Este navegador no admite la función.",
     "unknown": "Ocurrió un error desconocido."
   },
-  "tests": {},
   "kit": {
     "title": "Kit de interfaz",
-    "subtitle": "Sistema de diseño de instrumento de laboratorio",
+    "subtitle": "Sistema de diseño de instrumentos de laboratorio",
     "theme": "Tema",
     "swatches": "Tokens de color",
-    "typeScale": "Escala tipográfica",
     "liveSignal": "Señal en vivo",
     "emptyTitle": "No hay mando conectado",
     "emptyBody": "Conecta un dispositivo para comenzar.",
@@ -87,13 +67,10 @@
       "cards": "Tarjetas",
       "badges": "Insignias y estado",
       "metrics": "Métricas",
-      "meters": "Medidores y galgas",
+      "meters": "Medidores e indicadores",
       "inputs": "Entradas",
       "feedback": "Retroalimentación",
-      "typography": "Tipografía y color",
-      "emptyTitle": "No hay mando conectado",
-      "emptyBody": "Conecta un dispositivo para comenzar.",
-      "activeTab": "Pestaña activa: {active}"
+      "typography": "Tipografía y color"
     }
   },
   "a11y": {
@@ -101,20 +78,20 @@
   },
   "capability": {
     "state": {
-      "available": "Listo",
+      "available": "Disponible",
       "needs-permission": "Necesita permiso",
       "denied": "Permiso bloqueado",
       "unsupported": "No compatible con este navegador",
       "insecure-context": "Necesita una conexión segura (HTTPS)",
-      "not-detected": "No se detectó dispositivo"
+      "not-detected": "No se detectó ningún dispositivo"
     },
     "help": {
-      "available": "Esta capacidad está lista para usarse.",
+      "available": "Esta función está lista para usar.",
       "needs-permission": "El navegador pedirá permiso al iniciar la prueba.",
-      "denied": "Permite el acceso en la configuración del sitio del navegador y recarga.",
-      "unsupported": "Este navegador no admite la API requerida.",
+      "denied": "Permite el acceso en la configuración de sitios de tu navegador y vuelve a cargar la página.",
+      "unsupported": "Este navegador no admite la API necesaria.",
       "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
-      "not-detected": "No se detectó un dispositivo compatible."
+      "not-detected": "No se detectó ningún dispositivo compatible."
     }
   },
   "score": {
@@ -124,7 +101,6 @@
     "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar"
   },
   "report": {
-    "eyebrow": "Informe",
     "title": "Informe de salud de tu PC",
     "viewReport": "Ver informe",
     "download": "Descargar informe",
@@ -143,7 +119,6 @@
     "sharedBanner": "Estás viendo un informe compartido",
     "sharedInvalid": "Este enlace no es válido o está incompleto.",
     "runOwn": "Ejecutar tu propia revisión",
-    "results": "Resultados",
     "removeHistory": "Quitar"
   },
   "categories": {
@@ -155,7 +130,6 @@
   },
   "home": {
     "eyebrow": "Se ejecuta en local · No se sube nada",
-    "title": "Prueba cada parte de tu PC en minutos.",
     "lead": "Teclado, ratón, cámara, micrófono, altavoces, pantalla, mandos y más — comprobados directamente en tu navegador, con un informe de salud para compartir al final.",
     "startFull": "Iniciar revisión completa",
     "chooseTest": "Elegir una prueba",
@@ -167,8 +141,7 @@
     "filterAll": "Todas",
     "trust": {
       "device": "Funciona 100% en tu dispositivo",
-      "offline": "Funciona sin conexión una vez cargado",
-      "noAccount": "Sin cuenta, sin instalación"
+      "offline": "Funciona sin conexión una vez cargado"
     },
     "device": {
       "browser": "Navegador",
@@ -177,7 +150,7 @@
       "cores": "Hilos de CPU",
       "memory": "Memoria",
       "touch": "Puntos táctiles",
-      "notReported": "No informado",
+      "notReported": "Sin informar",
       "detecting": "Detectando…",
       "threadsShort": "hilos",
       "platform": "Plataforma",
@@ -188,8 +161,7 @@
       "note": "Leído de tu navegador; nada sale de esta página."
     },
     "footer": {
-      "tagline": "Hecho para comprobar hardware, no para recoger datos.",
-      "privacy": "Privacidad: todo se ejecuta en tu navegador; nada se sube."
+      "tagline": "Hecho para comprobar hardware, no para recoger datos."
     },
     "startOverConfirmTitle": "¿Empezar de nuevo?",
     "startOverConfirmBody": "Esto borra tus resultados actuales.",
@@ -203,7 +175,7 @@
       "label": "Tu progreso",
       "tested": "Pruebas completadas",
       "testedSub": "{passed} aprobadas · {failed} fallidas · {skipped} omitidas",
-      "scoreSub": "Basado en pruebas aprobadas frente a fallidas",
+      "scoreSub": "Según las pruebas aprobadas y fallidas",
       "time": "Tiempo invertido",
       "timeSub": "Una revisión completa lleva unos {minutes} min",
       "device": "Este dispositivo"
@@ -217,7 +189,6 @@
     }
   },
   "test": {
-    "eyebrow": "{category} · Prueba {current} de {total}",
     "backToAll": "Volver a todas las pruebas",
     "position": "Prueba {current} de {total}",
     "navLabel": "Navegación de pruebas",
@@ -231,9 +202,9 @@
     "stop": "Detener revisión guiada"
   },
   "toast": {
-    "passed": "{name} marcado como aprobado",
-    "failed": "{name} marcado como fallido",
-    "skipped": "{name} omitido",
+    "passed": "{name}: aprobada",
+    "failed": "{name}: fallida",
+    "skipped": "{name}: omitida",
     "accepted": "Sugerencia aplicada"
   },
   "deviceSelect": {
@@ -264,7 +235,6 @@
     "failQuestion": "¿Qué salió mal? (opcional)",
     "failPlaceholder": "p. ej. el altavoz izquierdo crepita",
     "markFailed": "Marcar como fallida",
-    "verdict": "Veredicto",
     "yes": "Sí",
     "no": "No"
   }

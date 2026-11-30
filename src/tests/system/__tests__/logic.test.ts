@@ -6,6 +6,9 @@ import {
     formatBytes,
     physicalPixelCount,
     reduceSystemPhase,
+    detectFeatures,
+    specSummary,
+    FEATURE_CATALOGUE,
 } from '../logic';
 
 describe('system logic', () => {
@@ -148,5 +151,39 @@ describe('system logic', () => {
         expect(reduceSystemPhase('collecting', { type: 'failure' })).toBe('error');
         expect(reduceSystemPhase('ready', { type: 'reset' })).toBe('idle');
         expect(() => reduceSystemPhase('idle', { type: 'bogus' } as never)).toThrow();
+    });
+
+    it('detectFeatures returns one result per catalogue entry', () => {
+        const results = detectFeatures();
+        expect(results).toHaveLength(FEATURE_CATALOGUE.length);
+        for (const r of results) {
+            expect(r.state === 'supported' || r.state === 'unavailable').toBe(true);
+        }
+    });
+
+    it('detectFeatures honours a custom catalogue and never throws', () => {
+        const results = detectFeatures([
+            { id: 'yes', labelKey: 'k.yes', probe: () => true },
+            { id: 'no', labelKey: 'k.no', probe: () => false },
+            {
+                id: 'boom',
+                labelKey: 'k.boom',
+                probe: () => {
+                    throw new Error('nope');
+                },
+            },
+        ]);
+        expect(results.map(r => r.state)).toEqual(['supported', 'unavailable', 'unavailable']);
+    });
+
+    it('specSummary renders a heading and label/value lines', () => {
+        const text = specSummary(
+            [
+                { label: 'CPU', value: '8 threads' },
+                { label: 'GPU', value: 'RTX 3060' },
+            ],
+            'System Test',
+        );
+        expect(text).toBe('System Test\n\nCPU: 8 threads\nGPU: RTX 3060');
     });
 });
