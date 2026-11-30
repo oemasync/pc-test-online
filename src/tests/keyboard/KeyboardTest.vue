@@ -29,13 +29,21 @@
             :label="t('tests.keyboard.title')"
           >
             <template #panel="{ active }">
-              <KeyboardBoard
+              <div
                 v-if="active === 'keys'"
-                :layout="layout"
-                :pressed="state.pressed"
-                :tested="state.tested"
-                :label="boardAriaLabel"
-              />
+                class="kb-scroll"
+                tabindex="0"
+                role="group"
+                :aria-label="t('tests.keyboard.a11y.scrollLabel')"
+                data-testid="keyboard-scroll"
+              >
+                <KeyboardBoard
+                  :layout="layout"
+                  :pressed="state.pressed"
+                  :tested="state.tested"
+                  :label="boardAriaLabel"
+                />
+              </div>
               <KeyboardRollover
                 v-else
                 :combos="combos"
@@ -64,6 +72,12 @@
         :label="t('tests.keyboard.layoutPreset')"
         size="sm"
       />
+      <p
+        class="kb-scroll__hint"
+        aria-hidden="true"
+      >
+        {{ t('tests.keyboard.scrollHint') }}
+      </p>
       <span
         v-if="layoutMapReady"
         class="kb-test__detected chip"
@@ -427,8 +441,43 @@ void keyCount
 .kb-test:focus-visible {
   box-shadow: var(--focus-ring);
 }
+.kb-scroll__hint {
+  display: none;
+}
 .kb-test__detected {
   margin-left: auto;
+}
+/* Phone: the board keeps 1u = 28px and scrolls sideways; say so, and let the
+   detected-layout chip wrap inside its row instead of running under the dock. */
+@media (max-width: 639px) {
+  .kb-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    /* Edge fade: a visible cue that there is more board to the right. */
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 14px,
+      #000 calc(100% - 14px),
+      transparent 100%
+    );
+  }
+  .kb-scroll__hint {
+    display: block;
+    margin: var(--sp-2) 0 0;
+    font-size: var(--fs-xs);
+    color: var(--color-text-2);
+  }
+  .kb-test__detected {
+    margin-left: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 22px;
+    padding-block: 2px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 .kb-test__extra {
   display: flex;

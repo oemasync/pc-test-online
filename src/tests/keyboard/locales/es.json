@@ -61,6 +61,8 @@
   },
   "a11y": {
     "keyboardLabel": "Teclado interactivo, {tested} de {total} teclas probadas",
-    "surfaceHint": "Esta prueba escucha pulsaciones físicas. Usa un teclado físico; los teclados en pantalla pueden no informar de todas las teclas."
-  }
+    "surfaceHint": "Esta prueba escucha pulsaciones físicas. Usa un teclado físico; los teclados en pantalla pueden no informar de todas las teclas.",
+    "scrollLabel": "Teclado desplazable, usa las flechas o desliza para ver todas las teclas"
+  },
+  "scrollHint": "Desplázate para ver el teclado completo"
 }

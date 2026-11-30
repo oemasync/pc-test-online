@@ -61,6 +61,8 @@
   },
   "a11y": {
     "keyboardLabel": "Interactive keyboard, {tested} of {total} keys tested",
-    "surfaceHint": "This test listens for physical key presses. Use a hardware keyboard; on-screen keyboards may not report every key."
-  }
+    "surfaceHint": "This test listens for physical key presses. Use a hardware keyboard; on-screen keyboards may not report every key.",
+    "scrollLabel": "Scrollable keyboard, use the arrow keys or swipe to see every key"
+  },
+  "scrollHint": "Scroll to see the full keyboard"
 }

@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test'
+
+// Phone width: the board must stay legible and scroll instead of shrinking.
+test.use({ viewport: { width: 390, height: 844 } })
+
+test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
+  await page.goto('/test/keyboard')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+
+  const scroller = page.locator('[data-testid="keyboard-scroll"]')
+  await expect(scroller).toBeVisible()
+
+  // The strip scrolls sideways rather than squeezing the caps.
+  const scrolls = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)
+  expect(scrolls).toBe(true)
+
+  // Every cap is at least 28px wide, and no legend is smaller than 10px.
+  const keys = await page.locator('.kb__key').evaluateAll((els) =>
+    els.map((el) => ({
+      w: el.getBoundingClientRect().width,
+      font: Number.parseFloat(getComputedStyle(el).fontSize),
+    })),
+  )
+  expect(keys.length).toBeGreaterThan(40)
+  for (const k of keys) {
+    expect(k.w, `key width ${k.w}`).toBeGreaterThanOrEqual(28)
+    expect(k.font, `legend font ${k.font}`).toBeGreaterThanOrEqual(10)
+  }
+
+  // Tested keys read by fill, not by the corner check glyph.
+  await expect(page.locator('.kb__check').first()).toBeHidden()
+})

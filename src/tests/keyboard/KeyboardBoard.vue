@@ -178,8 +178,10 @@ defineExpose({ board })
    the legends into unreadable specks. Tested keys read by fill/tone here; the
    corner check glyph would sit on top of the legend at this size. */
 @media (max-width: 639px) {
+  /* 30px per unit, not 28: keyStyle takes 2px off each cap for the gap, so a
+     1u key lands on exactly 28px of rendered width. */
   .kb {
-    min-width: calc(var(--kb-units) * 28px);
+    min-width: calc(var(--kb-units) * 30px);
   }
   .kb__key {
     font-size: clamp(
