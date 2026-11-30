@@ -127,18 +127,21 @@
       </div>
     </template>
 
-    <template #controls>
-      <div class="mouse-test__actions">
-        <KitButton
-          v-if="tab === 'chatter' && chatterCount > 0"
-          variant="ghost"
-          size="sm"
-          data-testid="ack-chatter"
-          @click="ackChatter"
-        >
-          {{ chatterAcked ? t('tests.mouse.chatterAcked') : t('tests.mouse.acknowledgeChatter') }}
-        </KitButton>
-      </div>
+    <!-- The controls slot is only provided when there is a control to show:
+         TestLayout draws a bordered toolbar for any provided controls slot, so
+         an always-present wrapper renders as an empty card under the stage. -->
+    <template
+      v-if="showChatterAck"
+      #controls
+    >
+      <KitButton
+        variant="ghost"
+        size="sm"
+        data-testid="ack-chatter"
+        @click="ackChatter"
+      >
+        {{ chatterAcked ? t('tests.mouse.chatterAcked') : t('tests.mouse.acknowledgeChatter') }}
+      </KitButton>
     </template>
 
     <template #aside>
@@ -255,6 +258,11 @@ const deltaModeText = computed(() => {
 })
 
 const chatterCount = computed(() => clickTimeline.value.chatter.length)
+
+// The Acknowledge-chatter control only exists on the Double-click tab once
+// chatter has been recorded; every other state has nothing to put in the
+// TestLayout controls slot.
+const showChatterAck = computed(() => tab.value === 'chatter' && chatterCount.value > 0)
 
 interface Check {
   key: string
@@ -610,11 +618,6 @@ onUnmounted(() => {
 .mod-tabs > * {
   min-width: 0;
   max-width: 100%;
-}
-.mouse-test__actions {
-  display: flex;
-  gap: var(--sp-2);
-  flex-wrap: wrap;
 }
 .mouse-test__panels {
   min-width: 0;

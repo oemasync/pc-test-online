@@ -166,6 +166,45 @@ describe('MouseTest component', () => {
     wrapper.unmount()
   })
 
+  it('renders no controls container when there is nothing to show', async () => {
+    const wrapper = mountWithPlugins(MouseTest, { attachTo: document.body })
+    await flush()
+    // TestLayout draws a bordered toolbar for ANY provided controls slot, so an
+    // always-present wrapper renders as an empty card under the stage.
+    expect(wrapper.find('.tl__toolbar').exists()).toBe(false)
+    expect(wrapper.find('.mouse-test__actions').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="ack-chatter"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('renders the controls toolbar only once chatter needs acknowledging', async () => {
+    // Two clicks at the same timestamp are chatter by definition; pin
+    // performance.now (happy-dom stamps events from it) so a loaded host cannot
+    // space the two clicks past the 30 ms threshold and make this flake.
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const tabs = wrapper.findAll('[role="tab"]')
+    const chatterTab = tabs.find((tb) => tb.text().includes('Double-click'))
+    await chatterTab!.trigger('click')
+    await flush()
+    // On the chatter tab with no chatter recorded there is still nothing to show.
+    expect(wrapper.find('.tl__toolbar').exists()).toBe(false)
+    const target = wrapper.find('[data-testid="chatter-target"]')
+    await target.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await target.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await flush()
+    const ack = wrapper.find('[data-testid="ack-chatter"]')
+    expect(ack.exists()).toBe(true)
+    expect(wrapper.find('.tl__toolbar').exists()).toBe(true)
+    // The ack button stays, showing the acknowledged state.
+    await ack.trigger('click')
+    await flush()
+    expect(wrapper.find('[data-testid="ack-chatter"]').text()).toMatch(/acknowledged/i)
+    expect(wrapper.find('.tl__toolbar').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('puts the skip control in the Buttons tab beside Back/forward', async () => {
     const wrapper = mountWithPlugins(MouseTest)
     await flush()
