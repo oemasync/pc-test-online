@@ -1,6 +1,6 @@
 {
   "title": "Prueba de batería",
-  "description": "Comprueba el nivel de batería, el estado de carga y el tiempo restante estimado mediante la API de estado de batería.",
+  "description": "Comprueba el nivel, la carga y el tiempo restante.",
   "instructions": "Observa cómo el nivel y el estado de carga se actualizan en vivo. La tasa necesita unos minutos de muestras.",
   "levelLabel": "Nivel de carga",
   "statusLabel": "Estado",
@@ -12,8 +12,8 @@
   "etaLabel": "Tiempo estimado",
   "measuring": "Midiendo… (requiere unos minutos)",
   "unknown": "—",
-  "loadError": "No se pudo leer la batería. Permiso denegado o fallo de la API.",
-  "loadErrorTitle": "Batería no disponible",
+  "loadError": "El navegador rechazó la solicitud de batería. Recarga la página o prueba otro navegador.",
+  "loadErrorTitle": "Falló la lectura de la batería",
   "unsupportedTitle": "La información de batería solo existe en Chromium",
   "unsupportedMessage": "Firefox y Safari no exponen el nivel de batería ni el estado de carga a las páginas web. Abre esta prueba en Chrome o Edge en un portátil o teléfono.",
   "batteryLabel": "Batería",
@@ -32,5 +32,7 @@
   "suggestOk": "La batería informa con normalidad",
   "suggestUnstable": "Las lecturas de la batería aún se están estabilizando",
   "yes": "Sí",
-  "no": "No"
+  "no": "No",
+  "noBatteryTitle": "No se detectó batería",
+  "noBatteryBody": "Es lo normal en ordenadores de sobremesa."
 }

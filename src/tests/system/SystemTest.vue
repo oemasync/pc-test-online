@@ -24,37 +24,51 @@
         </div>
 
         <template v-else>
-          <KitCard
-            class="hero"
-            padding="lg"
-          >
-            <div class="hero__grid">
-              <div class="hero__cell">
-                <span class="hero__label">{{ t('tests.system.coresLabel') }}</span>
-                <span class="hero__value">{{ cores }}</span>
+          <div class="stage__hero">
+            <KitCard
+              class="hero"
+              padding="lg"
+            >
+              <div class="hero__grid">
+                <div class="hero__cell">
+                  <span class="hero__label">{{ t('tests.system.coresLabel') }}</span>
+                  <span class="hero__value">{{ cores }}</span>
+                </div>
+                <div class="hero__cell">
+                  <span class="hero__label">{{ t('tests.system.deviceMemoryLabel') }}</span>
+                  <span class="hero__value">{{ deviceMemoryText }}</span>
+                  <span
+                    v-if="deviceMemory !== null && deviceMemory >= 8"
+                    class="hero__hint"
+                  >{{ t('tests.system.deviceMemoryHint') }}</span>
+                </div>
+                <div class="hero__cell hero__cell--wide">
+                  <span class="hero__label">{{ t('tests.system.gpuRendererLabel') }}</span>
+                  <span class="hero__value hero__value--gpu">{{ gpuRenderer }}</span>
+                </div>
+                <div class="hero__cell">
+                  <span class="hero__label">{{ t('tests.system.osLabel') }}</span>
+                  <span class="hero__value">{{ osText }}</span>
+                </div>
+                <div class="hero__cell">
+                  <span class="hero__label">{{ t('tests.system.browserLabel') }}</span>
+                  <span class="hero__value">{{ browserText }}</span>
+                </div>
               </div>
-              <div class="hero__cell">
-                <span class="hero__label">{{ t('tests.system.deviceMemoryLabel') }}</span>
-                <span class="hero__value">{{ deviceMemoryText }}</span>
-                <span
-                  v-if="deviceMemory !== null && deviceMemory >= 8"
-                  class="hero__hint"
-                >{{ t('tests.system.deviceMemoryHint') }}</span>
-              </div>
-              <div class="hero__cell hero__cell--wide">
-                <span class="hero__label">{{ t('tests.system.gpuRendererLabel') }}</span>
-                <span class="hero__value hero__value--gpu">{{ gpuRenderer }}</span>
-              </div>
-              <div class="hero__cell">
-                <span class="hero__label">{{ t('tests.system.osLabel') }}</span>
-                <span class="hero__value">{{ osText }}</span>
-              </div>
-              <div class="hero__cell">
-                <span class="hero__label">{{ t('tests.system.browserLabel') }}</span>
-                <span class="hero__value">{{ browserText }}</span>
-              </div>
-            </div>
-          </KitCard>
+            </KitCard>
+            <!-- Y6: "Copy all as text" is a secondary action in the stage
+                 toolbar row, not a lone full-width card. -->
+            <KitButton
+              variant="secondary"
+              data-testid="copy-all"
+              @click="copyAll"
+            >
+              <template #leading>
+                <Copy :size="15" />
+              </template>
+              {{ copied ? t('tests.system.copied') : t('tests.system.copySpecs') }}
+            </KitButton>
+          </div>
 
           <div class="groups">
             <KitCard
@@ -65,15 +79,16 @@
               <template #header>
                 <span class="group__title">{{ group.title }}</span>
               </template>
+              <!-- Y5: the copy button sits next to the label, so it never crowds
+                   a wrapped value. -->
               <dl class="rows">
                 <div
                   v-for="row in group.rows.filter((r) => !isEmptyValue(r.value))"
                   :key="row.label"
                   class="rows__row"
                 >
-                  <dt>{{ row.label }}</dt>
-                  <dd class="rows__value">
-                    <span class="rows__text">{{ row.value }}</span>
+                  <dt class="rows__label">
+                    <span>{{ row.label }}</span>
                     <KitButton
                       v-if="row.copy"
                       variant="ghost"
@@ -87,6 +102,9 @@
                         <Copy :size="14" />
                       </template>
                     </KitButton>
+                  </dt>
+                  <dd class="rows__value">
+                    <span class="rows__text">{{ row.value }}</span>
                   </dd>
                 </div>
               </dl>
@@ -114,7 +132,7 @@
                 >
                   {{
                     f.state === 'supported'
-                      ? t('tests.system.supported')
+                      ? t(f.supportedKey)
                       : t('tests.system.notAvailableShort')
                   }}
                 </KitBadge>
@@ -123,20 +141,6 @@
           </KitCard>
         </template>
       </div>
-    </template>
-
-    <template #controls>
-      <KitButton
-        v-if="ready"
-        variant="secondary"
-        data-testid="copy-all"
-        @click="copyAll"
-      >
-        <template #leading>
-          <Copy :size="15" />
-        </template>
-        {{ copied ? t('tests.system.copied') : t('tests.system.copySpecs') }}
-      </KitButton>
     </template>
   </TestLayout>
 </template>
@@ -159,6 +163,7 @@ import {
   formatBytes,
   physicalPixelCount,
   detectFeatures,
+  formatGamut,
   specSummary,
   type FeatureResult,
 } from './logic';
@@ -330,47 +335,32 @@ const groups = computed<Group[]>(() => [
   },
 ]);
 
+// Y1: Readings is a short summary, not a third copy of every detail card. The
+// hero and the detail cards carry the full facts; these four rows are the
+// at-a-glance summary.
 const metrics = computed<Metric[]>(() => [
   {
     key: 'cpuThreads',
     labelKey: 'tests.system.metrics.cpuThreads',
     value: cores.value || null,
-    tone: cores.value > 0 ? 'info' : 'neutral',
+    tone: 'neutral',
   },
   {
     key: 'memoryGb',
     labelKey: 'tests.system.metrics.memoryGb',
     value: deviceMemory.value === null ? null : deviceMemoryText.value,
-    tone: deviceMemory.value === null ? 'neutral' : 'info',
+    tone: 'neutral',
   },
   {
     key: 'gpu',
     labelKey: 'tests.system.metrics.gpu',
     value: ready.value ? gpuRenderer.value : null,
-    tone: ready.value ? 'info' : 'neutral',
-  },
-  {
-    key: 'os',
-    labelKey: 'tests.system.metrics.os',
-    value: ready.value ? osText.value : null,
     tone: 'neutral',
   },
   {
     key: 'browser',
     labelKey: 'tests.system.metrics.browser',
     value: ready.value ? browserName.value : null,
-    tone: 'neutral',
-  },
-  {
-    key: 'screen',
-    labelKey: 'tests.system.metrics.screen',
-    value: ready.value ? screenSize.value : null,
-    tone: 'neutral',
-  },
-  {
-    key: 'webgpu',
-    labelKey: 'tests.system.metrics.webgpu',
-    value: ready.value ? (webgpuInfo.value !== na() && webgpuInfo.value !== t('tests.system.unknown')) : null,
     tone: 'neutral',
   },
 ]);
@@ -499,9 +489,10 @@ async function collect(): Promise<void> {
   screenHeight.value = window.screen?.height ?? 0;
   dpr.value = window.devicePixelRatio ?? 1;
   colorDepth.value = window.screen?.colorDepth ?? 0;
-  colorGamut.value =
+  colorGamut.value = formatGamut(
     ['rec2020', 'p3', 'srgb'].find((g) => window.matchMedia(`(color-gamut: ${g})`).matches) ??
-    'srgb';
+    'srgb',
+  );
   dynamicRange.value = window.matchMedia('(dynamic-range: high)').matches ? 'high' : 'standard';
 
   if (navigator.storage?.estimate) {
@@ -575,7 +566,17 @@ onUnmounted(() => {
 }
 
 /* ---------- hero ---------- */
+.stage__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  min-width: 0;
+}
 .hero {
+  flex: 1 1 340px;
+  min-width: 0;
   background:
     radial-gradient(120% 140% at 0% 0%, var(--color-accent-soft), transparent 60%),
     var(--color-surface-1);
@@ -655,6 +656,14 @@ onUnmounted(() => {
   font-size: var(--fs-xs);
   color: var(--color-text-3);
   white-space: nowrap;
+}
+/* Y5: the copy control lives with the label, so a long wrapped value keeps the
+   full row width to itself. */
+.rows__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
 }
 .rows__value {
   display: inline-flex;

@@ -40,7 +40,8 @@ export function median(values: readonly number[]): number {
   return (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-// Sample standard deviation (Bessel's correction, n-1). Used for run statistics.
+// Sample standard deviation (Bessel's correction, n-1).
+// TEST-ONLY: the UI reports phaseSpread, never a standard deviation.
 export function stddev(values: readonly number[]): number {
   if (values.length <= 1) {
     return 0;
@@ -51,6 +52,7 @@ export function stddev(values: readonly number[]): number {
   return Math.sqrt(variance);
 }
 
+/** TEST-ONLY: kept for the unit tests; nothing in the app reports a summary. */
 export function summarizeRuns(values: readonly number[], partial = false): RunSummary {
   if (values.length === 0) {
     return { count: 0, median: 0, stddev: 0, min: 0, max: 0, partial };
