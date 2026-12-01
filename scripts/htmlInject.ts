@@ -8,6 +8,9 @@ import fs from 'node:fs'
  * in `closeBundle`, after the assets are emitted and before the precache
  * manifest is computed, so the injected tags are themselves precached.
  *
+ * This is a build-time helper: it is imported by vite.config.ts and never
+ * shipped to the browser.
+ *
  * Returns the number of tags injected (0 when there was nothing to do).
  */
 export function injectIntoHtml(htmlPath: string, placeholder: string, tags: string[]): number {
