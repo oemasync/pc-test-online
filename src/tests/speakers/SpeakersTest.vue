@@ -8,7 +8,7 @@
     :suggestion="suggestion"
   >
     <template #instructions>
-      {{ t('tests.speakers.description') }}
+      {{ t('tests.speakers.instructions') }}
     </template>
 
     <template #visual>
