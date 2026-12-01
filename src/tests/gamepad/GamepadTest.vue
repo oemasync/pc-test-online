@@ -228,7 +228,7 @@ import KitSection from '@/ui/kit/KitSection.vue';
 import KitBadge from '@/ui/kit/KitBadge.vue';
 import KitCallout from '@/ui/kit/KitCallout.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
-import { setMetrics, suggest } from '@/core/results';
+import { suggest } from '@/core/results';
 import type { Metric, Tone } from '@/core/types';
 import ControllerVisual from './ControllerVisual.vue';
 import StickPanel from './StickPanel.vue';
@@ -761,7 +761,8 @@ function refreshSuggestion(): void {
 }
 
 function syncMetrics(): void {
-    setMetrics(id, metrics.value);
+    // R15: TestLayout already publishes props.metrics via setMetrics, so the
+    // module must not write the same key a second time.
     refreshSuggestion();
 }
 

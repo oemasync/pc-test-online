@@ -46,6 +46,33 @@ describe('SensorsTest', () => {
     expect(getResult('sensors')?.status).toBe('skipped')
   })
 
+  // R5: the guided-advance timer must be cancelled on unmount, otherwise it
+  // fires later and navigates the user off whatever page they opened next.
+  it('cancels the pending guided advance on unmount', async () => {
+    vi.useFakeTimers()
+    const { useGuided } = await import('@/ui/shell/useGuided')
+    useGuided().start()
+
+    const wrapper = mount()
+    const router = wrapper.vm.$router
+    const push = vi.spyOn(router, 'push')
+    vi.advanceTimersByTime(1200)
+    await wrapper.vm.$nextTick()
+
+    const skip = wrapper.find('[data-testid="no-sensors"] [data-testid="no-sensors-skip"]')
+    await skip.trigger('click')
+    // The guided advance is armed but has not fired yet (700 ms).
+    expect(push).not.toHaveBeenCalled()
+
+    // Unmount before it elapses: the pending advance must be cancelled, so no
+    // navigation happens however far the clock moves afterwards.
+    wrapper.unmount()
+    vi.advanceTimersByTime(2000)
+    expect(push).not.toHaveBeenCalled()
+
+    useGuided().stop()
+  })
+
   it('offers no suggestion when no motion sensors exist at all', async () => {
     vi.useFakeTimers()
     const wrapper = mount()

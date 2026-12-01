@@ -28,8 +28,17 @@ describe('BatteryTest', () => {
                 listeners[t]?.delete(cb);
             },
         };
+        // BUG: a real `getBattery` is brand-checked. Detaching it (const g =
+        // navigator.getBattery; g()) throws "Illegal invocation", so the stub
+        // asserts the receiver too — every test in this file then fails if the
+        // component ever calls it unbound again.
         Object.defineProperty(navigator, 'getBattery', {
-            value: async () => fakeBattery,
+            value: async function (this: unknown) {
+                if (this !== navigator) {
+                    throw new TypeError("Illegal invocation");
+                }
+                return fakeBattery;
+            },
             configurable: true,
             writable: true,
         });
@@ -38,6 +47,17 @@ describe('BatteryTest', () => {
 
     afterEach(() => {
         delete (navigator as { getBattery?: unknown }).getBattery;
+    });
+
+    // BUG: the page showed "Failed to execute 'getBattery' on 'Navigator':
+    // Illegal invocation" in headless Chromium, where the battery API works.
+    it('calls getBattery bound to navigator', async () => {
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const wrapper = mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        // No error card, and a real level on the readout.
+        expect(wrapper.find('[data-testid="battery-load-error"]').exists()).toBe(false);
+        expect(wrapper.get('[data-testid="battery-level"]').text()).toContain('50');
     });
 
     it('renders the charge level in the big readout', async () => {
@@ -58,6 +78,23 @@ describe('BatteryTest', () => {
             expect(m.labelKey).toBe(`tests.battery.metrics.${m.key}`);
         }
         void wrapper;
+    });
+
+    // R6: Infinity serialises to null in JSON, so the key vanished from the
+    // published details. -1 is the "unknown" sentinel etaSeconds already uses.
+    it('publishes -1, never Infinity, for unknown charge times', async () => {
+        const BatteryTest = (await import('../BatteryTest.vue')).default;
+        const wrapper = mountWithPlugins(BatteryTest);
+        await new Promise(r => setTimeout(r, 0));
+        // details are published with the verdict, so record one.
+        await wrapper.get('[data-testid="skip-button"]').trigger('click');
+        const details = getResult('battery')?.details ?? {};
+        expect(details.chargingTimeSeconds).toBe(100);
+        expect(details.dischargingTimeSeconds).toBe(-1);
+        // The whole payload must survive a JSON round trip with the keys intact.
+        const round = JSON.parse(JSON.stringify(details)) as Record<string, unknown>;
+        expect(Object.keys(round)).toContain('dischargingTimeSeconds');
+        expect(round.dischargingTimeSeconds).toBe(-1);
     });
 
     it('registers all four battery event listeners', async () => {

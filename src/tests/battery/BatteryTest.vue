@@ -218,6 +218,11 @@ import {
 } from './logic';
 import type { Metric } from '@/core/types';
 
+// The DOM lib in this TS version has no getBattery, so the receiver is typed
+// here. The call stays a property access on navigator, which is what keeps it
+// bound (a detached reference throws "Illegal invocation").
+type BatteryNavigator = Navigator & { getBattery: () => Promise<BatteryManagerLike> };
+
 interface BatteryManagerLike {
   charging: boolean;
   chargingTime: number;
@@ -343,8 +348,11 @@ const details = computed<Record<string, string | number | boolean>>(() => ({
   supported: isSupported,
   levelPercent: levelPercent.value,
   charging: charging.value,
-  chargingTimeSeconds: chargingTime.value ?? Infinity,
-  dischargingTimeSeconds: dischargingTime.value ?? Infinity,
+  // R6: -1, not Infinity. Infinity serialises to null in JSON, so the key
+  // silently vanished from the published details; -1 is the same "unknown"
+  // sentinel etaSeconds already uses.
+  chargingTimeSeconds: chargingTime.value ?? -1,
+  dischargingTimeSeconds: dischargingTime.value ?? -1,
   ratePerSecond: rate.value ?? 0,
   etaSeconds: eta.value ?? -1,
   sampleCount: samples.value.length,
@@ -376,10 +384,10 @@ onMounted(async () => {
   if (!isSupported) return;
   disposed = false;
   try {
-    const getBattery = (
-      navigator as unknown as { getBattery: () => Promise<BatteryManagerLike> }
-    ).getBattery;
-    const b = await getBattery();
+    // BUG: getBattery must stay bound to navigator. Detaching it (const g =
+    // navigator.getBattery; g()) throws "Illegal invocation" in Chromium, so
+    // the page reported a reading failure on a browser whose battery API works.
+    const b = await (navigator as BatteryNavigator).getBattery();
     if (disposed) return;
     battery.value = b;
     syncFromBattery(b);

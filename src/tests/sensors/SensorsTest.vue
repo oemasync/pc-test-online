@@ -668,10 +668,24 @@ const { nextUp } = useModuleStates();
 
 // The empty state carries its own Skip: on a machine with no motion sensors
 // the dock's Fail suggestion would be wrong, so skipping is the way out.
+// R5: the guided-advance timer is held so it can be cancelled. A pending
+// timeout that fires after the component unmounts navigates the user away from
+// whatever page they have since opened.
+let advanceTimer: number | null = null;
+
+function clearAdvanceTimer(): void {
+  if (advanceTimer !== null) {
+    window.clearTimeout(advanceTimer);
+    advanceTimer = null;
+  }
+}
+
 function onSkip(): void {
   skip('sensors', details.value);
   if (!guided.guided.value) return;
-  window.setTimeout(() => {
+  clearAdvanceTimer();
+  advanceTimer = window.setTimeout(() => {
+    advanceTimer = null;
     const next = nextUp('sensors');
     void router.push(next ? `/test/${next.id}` : '/report');
   }, 700);
@@ -700,6 +714,8 @@ onUnmounted(() => {
   mo?.disconnect();
   mo = null;
   stopLoop();
+  // R5: a pending guided advance must not outlive the component.
+  clearAdvanceTimer();
   suggest('sensors', null);
 });
 </script>
