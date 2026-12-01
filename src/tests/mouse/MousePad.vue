@@ -251,6 +251,8 @@ interface TrailPoint {
 let trail: TrailPoint[] = []
 const TRAIL_MS = 900
 const MAX_POINTS = 400
+/** True while a frame is armed; the loop clears it when it stops itself. */
+let frameArmed = false
 
 function readAccent(): void {
   const cs = getComputedStyle(document.documentElement)
@@ -268,8 +270,15 @@ function resize(): void {
   c.style.height = `${p.clientHeight}px`
 }
 
-function draw(now: number): void {
+/** Arm exactly one frame; a second call while one is armed is a no-op. */
+function arm(): void {
+  if (frameArmed) return
   raf = requestAnimationFrame(draw)
+  frameArmed = true
+}
+
+function draw(now: number): void {
+  frameArmed = false
   if (!running) return
   const c = canvas.value
   if (!c) return
@@ -281,6 +290,10 @@ function draw(now: number): void {
 
   trail = trail.filter((p) => now - p.t <= TRAIL_MS).slice(-MAX_POINTS)
 
+  // An empty trail has nothing left to fade: stop here instead of repainting a
+  // blank canvas at display rate. addPoints() re-arms on the next sample.
+  if (trail.length === 0) return
+
   if (reduced.value) {
     const last = trail[trail.length - 1]
     if (last) {
@@ -289,28 +302,29 @@ function draw(now: number): void {
       ctx.arc(last.x, last.y, 4, 0, Math.PI * 2)
       ctx.fill()
     }
-    return
+  } else {
+    for (let i = 1; i < trail.length; i += 1) {
+      const a = trail[i - 1]!
+      const b = trail[i]!
+      const alpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS)
+      ctx.strokeStyle = hexAlpha(accent, alpha * 0.75)
+      ctx.lineWidth = 2
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.stroke()
+    }
+    const head = trail[trail.length - 1]
+    if (head) {
+      ctx.fillStyle = accent
+      ctx.beginPath()
+      ctx.arc(head.x, head.y, 3.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 
-  for (let i = 1; i < trail.length; i += 1) {
-    const a = trail[i - 1]!
-    const b = trail[i]!
-    const alpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS)
-    ctx.strokeStyle = hexAlpha(accent, alpha * 0.75)
-    ctx.lineWidth = 2
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(a.x, a.y)
-    ctx.lineTo(b.x, b.y)
-    ctx.stroke()
-  }
-  const head = trail[trail.length - 1]
-  if (head) {
-    ctx.fillStyle = accent
-    ctx.beginPath()
-    ctx.arc(head.x, head.y, 3.5, 0, Math.PI * 2)
-    ctx.fill()
-  }
+  arm()
 }
 
 function hexAlpha(hex: string, alpha: number): string {
@@ -327,18 +341,27 @@ function hexAlpha(hex: string, alpha: number): string {
 function addPoints(points: { x: number; y: number }[], now: number): void {
   for (const p of points) trail.push({ x: p.x, y: p.y, t: now })
   if (trail.length > MAX_POINTS) trail = trail.slice(-MAX_POINTS)
+  // The loop stops itself once the trail fades out; the first sample of a new
+  // stroke starts it again.
+  if (running) arm()
 }
 
 defineExpose({ addPoints })
 
 function onVisibility(): void {
   running = !document.hidden
+  if (!running) {
+    cancelAnimationFrame(raf)
+    frameArmed = false
+  } else if (trail.length > 0) {
+    arm()
+  }
 }
 
 onMounted(() => {
   readAccent()
   resize()
-  raf = requestAnimationFrame(draw)
+  arm()
   ro = new ResizeObserver(resize)
   if (pad.value) ro.observe(pad.value)
   themeObs = new MutationObserver(readAccent)
@@ -351,6 +374,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelAnimationFrame(raf)
+  frameArmed = false
   ro?.disconnect()
   themeObs?.disconnect()
   document.removeEventListener('visibilitychange', onVisibility)
