@@ -7,6 +7,10 @@ import GradientPanel from '../GradientPanel.vue'
 import RefreshRatePanel from '../RefreshRatePanel.vue'
 import FullscreenRunner from '../FullscreenRunner.vue'
 
+// The refresh-rate spec drives a real 5 s rAF window; on a loaded host the
+// default 5 s test timeout expires first. No assertion is relaxed by this.
+vi.setConfig({ testTimeout: 30_000 })
+
 afterEach(() => {
     vi.restoreAllMocks()
 })
@@ -17,13 +21,13 @@ describe('FullscreenRunner', () => {
             props: { screens: [{ name: 'black', value: '#000000' }, { name: 'white', value: '#ffffff' }] },
         })
         const stage = wrapper.find('[data-testid="runner-stage"]')
-        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('1 / 2')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 2')
 
         await stage.trigger('click')
-        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('2 / 2')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 2')
 
         await stage.trigger('click')
-        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('1 / 2')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 2')
         wrapper.unmount()
     })
 
@@ -32,8 +36,26 @@ describe('FullscreenRunner', () => {
             props: { screens: [{ name: 'black', value: '#000000' }] },
         })
         await wrapper.find('[data-testid="runner-mark"]').trigger('click')
-        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('1 / 1')
+        expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 1')
         expect(wrapper.emitted('defect')).toBeTruthy()
+        wrapper.unmount()
+    })
+
+    // D3: one toolbar, title-case buttons that name their key, no dev-panel
+    // duplicate of the screen count and no lowercase button labels.
+    it('renders one clean toolbar with title-case actions and a defect count', async () => {
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'black', value: '#000000' }] },
+        })
+        const hud = wrapper.get('[data-testid="runner-hud"]').text()
+        expect(hud).toContain('Screen 1 of 1')
+        expect(hud).toContain('black')
+        expect(hud).toContain('Mark defect')
+        expect(hud).toContain('(D)')
+        expect(hud).toContain('Exit')
+        expect(hud).toContain('(Esc)')
+        expect(hud).toContain('Defects marked: 0')
+        expect(hud).not.toContain('Screens:')
         wrapper.unmount()
     })
 

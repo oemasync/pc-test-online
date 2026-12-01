@@ -18,15 +18,42 @@ test('display module', async ({ page }) => {
 
     await page.goto('/test/display');
 
+    // The SPA renders after the initial chunk evaluates; wait for the app root.
+    await expect(page.getByRole('heading', { name: 'Display Test', exact: true })).toBeVisible();
+
     // The photosensitivity warning gates the first fullscreen run. It is held
     // in memory (never persisted), so a reload asks again.
     await expect(page.getByTestId('photosensitivity-warning')).toBeVisible();
+    // D5: the warning and the tab bar both span the card, so their right edges
+    // align. Measured while the warning is still up.
+    const edges = await page.evaluate(() => {
+        const bar = document.querySelector('.tl__toolbar') as HTMLElement | null;
+        const warn = document.querySelector('[data-testid="photosensitivity-warning"]') as HTMLElement | null;
+        const list = document.querySelector('.kit-tabs__list') as HTMLElement | null;
+        if (!bar || !warn || !list) return null;
+        // The toolbar has padding, so compare against its content box.
+        const inner = bar.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(bar).paddingRight);
+        return {
+            inner,
+            warn: warn.getBoundingClientRect().right,
+            list: list.getBoundingClientRect().right,
+        };
+    });
+    expect(edges).not.toBeNull();
+    expect(Math.abs(edges!.inner - edges!.warn)).toBeLessThan(2);
+    expect(Math.abs(edges!.inner - edges!.list)).toBeLessThan(2);
+
     await page.getByTestId('ack-warning').click();
     await expect(page.getByTestId('photosensitivity-warning')).toHaveCount(0);
 
     // Six sub-tests, each with a preview and a start button.
     await expect(page.getByRole('tab')).toHaveCount(6);
     await expect(page.getByTestId('display-refresh-chip')).toBeVisible();
+
+    // D1: nothing has run yet, so the chip is neutral and the readings are dashes.
+    await expect(page.locator('.stage__readout .stage__chip--muted', { hasText: 'Not tested' })).toBeVisible();
+    await expect(page.locator('.tl__reading', { hasText: 'Dead pixel defects' })).toContainText('—');
+    await expect(page.locator('.tl__reading', { hasText: 'Uniformity defects' })).toContainText('—');
 
     // Dead pixels: the fullscreen runner starts, steps and marks a defect.
     await page.getByTestId('runner-start').click();
@@ -37,12 +64,19 @@ test('display module', async ({ page }) => {
     ).toBe(true);
     const stage = page.getByTestId('runner-stage');
     await expect(stage).toBeVisible();
-    await expect(page.getByTestId('runner-progress')).toContainText('1 / 9');
+    await expect(page.getByTestId('runner-progress')).toContainText('Screen 1 of 9');
+    // D3: one toolbar, title-case buttons that name their key.
+    await expect(page.locator('[data-testid="runner-hud"]')).toContainText('Mark defect');
+    await expect(page.locator('[data-testid="runner-hud"]')).toContainText('Defects marked: 0');
+    await expect(page.locator('[data-testid="runner-hud"]')).not.toContainText('Screens:');
     await stage.click();
-    await expect(page.getByTestId('runner-progress')).toContainText('2 / 9');
+    await expect(page.getByTestId('runner-progress')).toContainText('Screen 2 of 9');
     await page.keyboard.press('d');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('dead-pixel-defects')).not.toHaveText('0');
+
+    // D6: the aside help note is a callout card.
+    await expect(page.getByTestId('display-aside-note')).toBeVisible();
 
     // A marked defect is reported as a fail suggestion, never auto-concluded.
     await expect(page.locator('.tl__suggestion--fail')).toBeVisible();

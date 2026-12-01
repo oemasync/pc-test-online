@@ -90,10 +90,14 @@
     "step": "step",
     "mark": "mark",
     "exit": "exit",
-    "defects": "Defects",
+    "markAction": "Mark defect",
+    "markKey": "(D)",
+    "exitAction": "Exit",
+    "exitKey": "(Esc)",
+    "defectsMarked": "Defects marked: {count}",
     "unavailable": "Fullscreen is unavailable in this browser; the preview below still works.",
     "start": "Start fullscreen test",
-    "screens": "Screens"
+    "screenOf": "Screen {current} of {total}"
   },
   "suggestDefects": "{count} defects marked on the panel",
   "suggestClean": "No defects found at {hz} Hz",
@@ -108,5 +112,8 @@
     "hdr": "HDR",
     "gamut": "Gamut",
     "resolution": "Resolution"
-  }
+  },
+  "instructions": "Dim the lights, then run each test in fullscreen: step through every colour and mark anything that stays lit or dark.",
+  "notTested": "Not tested",
+  "asideTitle": "Before you start"
 }

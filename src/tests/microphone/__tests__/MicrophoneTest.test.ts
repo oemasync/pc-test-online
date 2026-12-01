@@ -270,4 +270,57 @@ describe('MicrophoneTest', () => {
         expect(wrapper.exists()).toBe(true);
         wrapper.unmount();
     });
+
+    it('reports no applied processing and no clip verdict before a track exists', async () => {
+        installMedia({ devices: [] });
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+
+        // M1: the toggles are preferences, the card reports what was granted.
+        const card = wrapper.findAll('.mic__card').find((c) => c.text().includes('Applied processing'));
+        expect(card).toBeTruthy();
+        expect(card!.text()).toContain('—');
+        expect(card!.text()).not.toContain('EC No');
+        expect(card!.text()).not.toContain('NS No');
+        expect(card!.text()).not.toContain('AGC No');
+
+        // M2: clip events are neutral, not a green zero.
+        const metrics = getAllResults().microphone?.metrics ?? [];
+        const clips = metrics.find((m) => m.key === 'clipEvents');
+        expect(clips?.value).toBeNull();
+        expect(clips?.tone).toBe('neutral');
+
+        // M3: an empty level/peak carries no unit.
+        const level = metrics.find((m) => m.key === 'level');
+        const peak = metrics.find((m) => m.key === 'peak');
+        expect(level?.value).toBeNull();
+        expect(level?.unit).toBeUndefined();
+        expect(peak?.value).toBeNull();
+        expect(peak?.unit).toBeUndefined();
+
+        // M4: the reading list is guidance, not a keyboard note.
+        const tips = wrapper.findAll('.mic__tips li').map((li) => li.text());
+        expect(tips).toHaveLength(2);
+        expect(wrapper.text()).not.toContain('Every control works with Tab');
+        wrapper.unmount();
+    });
+
+    it('reports the granted processing from the track settings once it runs', async () => {
+        installMedia();
+        const wrapper = mountWithPlugins(MicrophoneTest);
+        await new Promise((r) => setTimeout(r, 20));
+        await wrapper.get('[data-testid="allow-mic-button"]').trigger('click');
+        await new Promise((r) => setTimeout(r, 400));
+
+        const card = wrapper.findAll('.mic__card').find((c) => c.text().includes('Applied processing'));
+        expect(card!.text()).toContain('EC Yes');
+        expect(card!.text()).toContain('NS Yes');
+        expect(card!.text()).toContain('AGC No');
+
+        const metrics = getAllResults().microphone?.metrics ?? [];
+        const level = metrics.find((m) => m.key === 'level');
+        expect(level?.unit).toBe('dBFS');
+        expect(typeof level?.value === 'number' || level?.value === null).toBe(true);
+        wrapper.unmount();
+    });
 });
