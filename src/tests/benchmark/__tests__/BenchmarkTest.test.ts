@@ -557,3 +557,24 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
     }
   })
 })
+
+describe('BenchmarkTest worker failures (item 3)', () => {
+  // A throwing Worker constructor (CSP, no module workers) must not leave the
+  // page stuck in the running state with no worker and no clock.
+  it('recovers when the Worker constructor throws', async () => {
+    // @ts-expect-error test override
+    globalThis.Worker = class {
+      constructor() {
+        throw new Error('Worker blocked by CSP');
+      }
+    }
+    const wrapper = mountWithPlugins(BenchmarkTest)
+    await wrapper.find('[data-testid="run-button"]').trigger('click')
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.text()).toContain('Worker blocked by CSP')
+    // Not stuck: the run control is available again.
+    expect(wrapper.find('[data-testid="run-button"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="run-button"]').attributes('disabled')).toBeUndefined()
+  })
+})
