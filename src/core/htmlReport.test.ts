@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  escapeHtml,
-  renderHtmlReport,
-  downloadHtmlReport,
-  detailLabel,
-  detailValueText,
-} from '@/core/htmlReport'
+import { escapeHtml, renderHtmlReport, downloadHtmlReport } from '@/core/htmlReport'
+import { detailLabel, detailValueText } from '@/core/reportDetails'
 import { buildReportV2 } from '@/core/report'
 import { start, pass } from '@/core/results'
 

@@ -455,7 +455,10 @@ import { getTestModules } from '@/core/registry'
 import type { ReportV2 } from '@/core/report'
 import type { HistoryEntry } from '@/core/history'
 import type { Metric, TestResult } from '@/core/types'
-import { detailLabel, detailValueText, MAX_DETAIL_ROWS } from '@/core/htmlReport'
+// The details cap lives in its own module so the page does not statically
+// import htmlReport (that would defeat the dynamic import below and pull the
+// whole exporter into the main chunk).
+import { MAX_DETAIL_ROWS, detailLabel, detailValueText } from '@/core/reportDetails'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
