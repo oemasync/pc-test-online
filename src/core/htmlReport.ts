@@ -25,6 +25,44 @@ function formatDate(iso: string, locale: string): string {
 
 import type { ReportV2 } from './report'
 
+/** Cap on rendered details rows per card (report page and HTML export agree). */
+export const MAX_DETAIL_ROWS = 8
+
+/** Human labels for `details` keys: camelCase split into words, then i18n if known. */
+export function detailLabel(key: string, t?: (k: string) => string): string {
+  const i18nKey = `report.details.${key}`
+  if (t) {
+    const v = t(i18nKey)
+    if (v && v !== i18nKey) return v
+  }
+  const words = key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_.-]+/g, ' ')
+    .trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** Compact value text for a details leaf. Booleans go through `t` (yes/no). */
+export function detailValueText(
+  value: string | number | boolean,
+  locale: string,
+  t?: (key: string) => string,
+): string {
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return '—'
+    const digits = Number.isInteger(value) ? 0 : Math.abs(value) < 10 ? 2 : 1
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
+  }
+  if (typeof value === 'boolean') {
+    const key = value ? 'testLayout.yes' : 'testLayout.no'
+    const v = t ? t(key) : ''
+    return v && v !== key ? v : value
+      ? 'Yes'
+      : 'No'
+  }
+  return value.trim() === '' ? '—' : value
+}
+
 export function renderHtmlReport(
   report: ReportV2,
   t: (key: string, params?: Record<string, unknown>) => string,
@@ -85,11 +123,23 @@ export function renderHtmlReport(
         })
         .join('')
       const metricsTable = metricsRows ? `<table class="metrics"><tbody>${metricsRows}</tbody></table>` : ''
+      const detailsRows = Object.entries(r.details ?? {})
+        .slice(0, MAX_DETAIL_ROWS)
+        .map(([key, value]) => {
+          const label = escapeHtml(detailLabel(key, t))
+          const val = escapeHtml(detailValueText(value, locale, t))
+          return `<tr><td>${label}</td><td>${val}</td></tr>`
+        })
+        .join('')
+      const detailsTable = detailsRows
+        ? `<h3 class="details-title">${escapeHtml(t('report.detailsTitle'))}</h3><table class="metrics details"><tbody>${detailsRows}</tbody></table>`
+        : ''
       const note = r.note ? `<p class="note">${escapeHtml(r.note)}</p>` : ''
       return `<article class="card">
         <header><h2>${escapeHtml(t(r.titleKey))}</h2><span class="status status-${escapeHtml(r.status)}">${escapeHtml(statusLabel(r.status))}</span></header>
         <p class="time">${escapeHtml(formatMs(r.activeMs ?? r.durationMs ?? 0))}</p>
         ${metricsTable}
+        ${detailsTable}
         ${note}
       </article>`
     })
@@ -126,6 +176,8 @@ export function renderHtmlReport(
   .metrics { width: 100%; border-collapse: collapse; font-size: 13px; }
   .metrics td { padding: 4px 0; }
   .metrics td:last-child { text-align: right; }
+  .details-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #9aa3ad; margin: 12px 0 4px; }
+  .metrics.details td:last-child { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
   .note { color: #ff5d5d; font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
   @media print {
     body { background: #fff; color: #000; }

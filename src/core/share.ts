@@ -64,8 +64,11 @@ function stripEnv(env: unknown): unknown {
 
 import type { EnvironmentInfo } from './environment'
 import type { HealthScore } from './score'
-import type { MetricValue, TestResult, Tone } from './types'
+import type { MetricValue, TestResult, TestStatus, Tone } from './types'
 import type { ReportV2 } from './report'
+import { getTestModules } from './registry'
+
+const VALID_STATUSES: readonly TestStatus[] = ['pending', 'running', 'passed', 'failed', 'skipped']
 
 function validateEnvironment(value: unknown): EnvironmentInfo | null {
   if (value === null) return null
@@ -146,6 +149,73 @@ function validateMetricTuple(value: unknown, id: string): { key: string; labelKe
   return out
 }
 
+/**
+ * A per-key whitelist for the share payload: only number / string / boolean
+ * leaves, strings capped, and a hard cap on the encoded size of one result's
+ * details. Anything else is dropped rather than shipped.
+ */
+const DETAIL_KEY_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,47}$/
+const MAX_DETAIL_STRING = 120
+const MAX_DETAIL_STRING_BYTES = 240
+const MAX_DETAIL_ENTRIES = 24
+const MAX_DETAIL_TOTAL_CHARS = 600
+
+function isLeaf(value: unknown): value is string | number | boolean {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+}
+
+function encodeDetailValue(value: string | number | boolean): string | number | boolean | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value === 'boolean') return value
+  if (value.length > MAX_DETAIL_STRING) return null
+  if (new TextEncoder().encode(value).length > MAX_DETAIL_STRING_BYTES) return null
+  return value
+}
+
+/** Whitelist + bound one result's details for the share payload (null = drop). */
+function packDetails(details: unknown): Record<string, string | number | boolean> | null {
+  if (details === null || typeof details !== 'object' || Array.isArray(details)) return null
+  const out: Record<string, string | number | boolean> = {}
+  let total = 0
+  let count = 0
+  for (const [key, raw] of Object.entries(details as Record<string, unknown>)) {
+    if (count >= MAX_DETAIL_ENTRIES) break
+    if (!DETAIL_KEY_RE.test(key)) continue
+    if (!isLeaf(raw)) continue
+    const value = encodeDetailValue(raw)
+    if (value === null) continue
+    total += key.length + String(value).length
+    if (total > MAX_DETAIL_TOTAL_CHARS) break
+    out[key] = value
+    count += 1
+  }
+  return count > 0 ? out : null
+}
+
+function validateDetails(value: unknown): Record<string, string | number | boolean> {
+  if (value === undefined || value === null) return {}
+  if (typeof value !== 'object' || Array.isArray(value)) throw new Error('details')
+  const raw = value as Record<string, unknown>
+  const out: Record<string, string | number | boolean> = {}
+  let total = 0
+  let count = 0
+  for (const [key, leaf] of Object.entries(raw)) {
+    if (count >= MAX_DETAIL_ENTRIES) break
+    if (!DETAIL_KEY_RE.test(key)) throw new Error('details')
+    if (!isLeaf(leaf)) throw new Error('details')
+    if (typeof leaf === 'number' && !Number.isFinite(leaf)) throw new Error('details')
+    if (typeof leaf === 'string') {
+      if (leaf.length > MAX_DETAIL_STRING) throw new Error('details')
+      if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES) throw new Error('details')
+    }
+    total += key.length + String(leaf).length
+    if (total > MAX_DETAIL_TOTAL_CHARS) throw new Error('details')
+    out[key] = leaf
+    count += 1
+  }
+  return out
+}
+
 export async function encodeShare(report: ReportV2): Promise<string> {
   const compact = {
     schema: report.schema,
@@ -153,12 +223,16 @@ export async function encodeShare(report: ReportV2): Promise<string> {
     createdAt: report.createdAt,
     environment: stripEnv(report.environment),
     score: report.score,
-    results: report.results.map((r) => ({
-      id: r.id,
-      s: STATUS_TO_LETTER[r.status] ?? 'p',
-      a: Math.round(((r.activeMs ?? 0) as number) / 100) * 100,
-      m: (r.metrics ?? []).map((m) => [m.key, m.value, m.unit ?? null, m.tone ?? null]),
-    })),
+    results: report.results.map((r) => {
+      const details = packDetails(r.details)
+      return {
+        id: r.id,
+        s: STATUS_TO_LETTER[r.status] ?? 'p',
+        a: Math.round(((r.activeMs ?? 0) as number) / 100) * 100,
+        m: (r.metrics ?? []).map((m) => [m.key, m.value, m.unit ?? null, m.tone ?? null]),
+        ...(details ? { d: details } : {}),
+      }
+    }),
   }
   const json = JSON.stringify(compact)
   return gzipString(json)
@@ -176,13 +250,19 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
     const environment = validateEnvironment(p.environment)
     const score = validateScore(p.score)
     if (!Array.isArray(p.results)) return null
-    const results: Array<TestResult & { titleKey: string }> = p.results.map((item) => {
+    // Only registered module ids and known statuses survive: a hand-crafted or
+    // corrupted payload must not conjure cards for tests that do not exist.
+    const knownIds = new Set(getTestModules().map((m) => m.id))
+    const results: Array<TestResult & { titleKey: string }> = []
+    for (const item of p.results) {
       if (typeof item !== 'object' || item === null || Array.isArray(item)) throw new Error('result')
       const r = item as Record<string, unknown>
       if (typeof r.id !== 'string') throw new Error('result')
       if (typeof r.s !== 'string' || !(r.s in LETTER_TO_STATUS)) throw new Error('result')
       if (typeof r.a !== 'number') throw new Error('result')
-      const status = LETTER_TO_STATUS[r.s] as TestResult['status']
+      const status = LETTER_TO_STATUS[r.s] as TestStatus
+      if (!VALID_STATUSES.includes(status)) throw new Error('result')
+      if (!knownIds.has(r.id)) continue
       const activeMs = r.a
       const metricsRaw = r.m
       if (metricsRaw !== undefined && !Array.isArray(metricsRaw)) throw new Error('result')
@@ -200,13 +280,13 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
         id: r.id,
         status,
         durationMs: activeMs,
-        details: {},
+        details: validateDetails(r.d),
         activeMs,
         titleKey: `tests.${r.id as string}.title`,
       }
       if (metrics) out.metrics = metrics as TestResult['metrics']
-      return out
-    })
+      results.push(out)
+    }
     return {
       schema: 2,
       appVersion: p.appVersion,
