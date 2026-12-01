@@ -96,7 +96,8 @@
     "title": "Health score",
     "grade": "Grade {grade}",
     "noData": "Run at least one test to get a score",
-    "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run"
+    "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run",
+    "noScore": "No score yet"
   },
   "report": {
     "title": "Your PC health report",

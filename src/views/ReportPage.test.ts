@@ -6,6 +6,8 @@ import { fail, pass, reset, setMetrics, start } from '@/core/results'
 import { clearHistory } from '@/core/history'
 import ReportPage from './ReportPage.vue'
 
+const t = (k: string) => i18n.global.t(k)
+
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
@@ -110,6 +112,18 @@ describe('ReportPage', () => {
     const wrapper = await mountLoaded()
     expect(wrapper.get('.score-hero__nodata-value').text()).toBe('—')
     expect(wrapper.find('.score-hero__grade').exists()).toBe(false)
+    // the ring itself: an empty track and an em dash, never "0"
+    const ring = wrapper.get('.score-hero__gauge')
+    expect(ring.get('.kit-gauge__value').text()).toBe('—')
+    expect(ring.find('.kit-gauge__fill').exists()).toBe(false)
+    expect(ring.get('svg').attributes('aria-valuetext')).toBe(t('score.noScore'))
+  })
+
+  it('R2: a concluded result draws a real ring', async () => {
+    pass('keyboard')
+    const wrapper = await mountLoaded()
+    expect(wrapper.find('.score-hero__gauge').exists()).toBe(false)
+    expect(wrapper.get('.kit-gauge__value').text()).toBe('100')
   })
 
   it('R2: a concluded result replaces the dash with a grade', async () => {

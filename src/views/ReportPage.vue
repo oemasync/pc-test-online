@@ -157,8 +157,42 @@
       v-if="currentReport"
       class="report-page__score surface"
     >
+      <!-- R2: no score at all until a test concludes, so the ring reads "—" and
+           stays empty rather than showing a 0 the user could read as a real
+           score. KitGauge has no empty state of its own (kit is shared), so the
+           unscored ring is marked up here with the same classes. -->
+      <div
+        v-if="currentReport.score.score === null"
+        class="kit-gauge score-hero__gauge"
+        :style="{ width: '200px', height: '200px' }"
+      >
+        <svg
+          width="200"
+          height="200"
+          viewBox="0 0 200 200"
+          role="meter"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="t('score.title')"
+          :aria-valuetext="t('score.noScore')"
+        >
+          <circle
+            class="kit-gauge__track"
+            cx="100"
+            cy="100"
+            r="91"
+            stroke-width="10"
+            fill="none"
+          />
+        </svg>
+        <div class="kit-gauge__center">
+          <span class="kit-gauge__value">—</span>
+          <span class="kit-gauge__label">{{ t('score.title') }}</span>
+        </div>
+      </div>
       <KitGauge
-        :value="currentReport.score.score ?? 0"
+        v-else
+        :value="currentReport.score.score"
         :min="0"
         :max="100"
         :size="200"

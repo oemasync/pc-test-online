@@ -96,7 +96,8 @@
     "title": "Puntuación de salud",
     "grade": "Grado {grade}",
     "noData": "Ejecuta al menos una prueba para obtener una puntuación",
-    "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar"
+    "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar",
+    "noScore": "Sin puntuación"
   },
   "report": {
     "title": "Informe de salud de tu PC",
