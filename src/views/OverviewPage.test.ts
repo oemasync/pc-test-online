@@ -126,7 +126,7 @@ describe('OverviewPage test cards', () => {
   })
 
   /* ---------- H4: filter row scrolls instead of clipping ---------- */
-  it('H4: the filter row is flagged scrollable at 390px', async () => {
+  it('H4: the filter row is flagged scrollable at 390px when it overflows', async () => {
     const mm = {
       matches: true,
       addEventListener: vi.fn(),
@@ -134,10 +134,34 @@ describe('OverviewPage test cards', () => {
     }
     vi.stubGlobal('matchMedia', vi.fn(() => mm))
     const wrapper = await mountPage()
+    // happy-dom lays nothing out, so the overflow is stubbed on the segmented
+    // control (the element that scrolls) and the viewport change is replayed
+    // through the media-query listener
+    const seg = wrapper.get('.tests__filter .kit-segmented').element
+    Object.defineProperty(seg, 'scrollWidth', { value: 400 })
+    Object.defineProperty(seg, 'clientWidth', { value: 200 })
+    // several components register matchMedia listeners; replay all of them
+    for (const [type, fn] of mm.addEventListener.mock.calls) {
+      if (type === 'change') (fn as (e: MediaQueryListEvent) => void)({ matches: true } as MediaQueryListEvent)
+    }
+    await nextTick()
     expect(wrapper.get('.tests__filter').classes()).toContain('tests__filter--scroll')
     expect(wrapper.get('.tests__filter-hint').text()).toBe('Scroll for more filters')
     wrapper.unmount()
     expect(mm.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+    vi.unstubAllGlobals()
+  })
+
+  it('H4: a narrow viewport that fits shows no fade or hint', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })))
+    const wrapper = await mountPage()
+    // scrollWidth === clientWidth: nothing to scroll, so no affordance
+    expect(wrapper.get('.tests__filter').classes()).not.toContain('tests__filter--scroll')
+    expect(wrapper.find('.tests__filter-hint').exists()).toBe(false)
     vi.unstubAllGlobals()
   })
 
@@ -215,8 +239,10 @@ describe('OverviewPage test cards', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/views/OverviewPage.vue'), 'utf8')
     const rule = /\.test-card__desc\s*\{([^}]*)\}/.exec(source)
     expect(rule).not.toBeNull()
-    expect(rule![1]).toMatch(/-webkit-line-clamp:\s*2/)
-    expect(rule![1]).toMatch(/line-clamp:\s*2/)
+    expect(rule![1]).toMatch(/-webkit-line-clamp:\s*3/)
+    expect(rule![1]).toMatch(/line-clamp:\s*3/)
+    // the clamp is a floor too: a one-line description still reserves two lines
+    expect(rule![1]).toMatch(/min-height:\s*calc\(var\(--fs-sm\) \* 1\.5 \* 2\)/)
     for (const d of descs) {
       expect(d.classes()).toContain('test-card__desc')
     }

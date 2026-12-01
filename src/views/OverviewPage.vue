@@ -190,6 +190,7 @@
           <!-- The chip row scrolls horizontally under 640px (with an edge fade as
                the affordance) instead of clipping mid-word. -->
           <div
+            ref="filterRow"
             class="tests__filter"
             :class="{ 'tests__filter--scroll': filterScrollable }"
           >
@@ -371,12 +372,29 @@ const resetTrigger = ref<HTMLElement | null>(null)
 const dialogRef = ref<HTMLElement | null>(null)
 const dialogTitleId = useId()
 
-/** The chip row scrolls (rather than clips) below this viewport width. */
+/**
+ * The chip row scrolls (rather than clips) below this viewport width — but only
+ * when it actually overflows: at 390px in a wide font the row can still fit, and
+ * a fade with nothing to scroll is a lie. `filterQuery` is the viewport test,
+ * `measureFilter` the overflow test.
+ */
 const SCROLL_QUERY = '(max-width: 640px)'
 const filterScrollable = ref(false)
+const filterRow = ref<HTMLElement | null>(null)
 let filterQuery: MediaQueryList | null = null
 const onFilterQuery = (e: MediaQueryListEvent): void => {
-  filterScrollable.value = e.matches
+  measureFilter(e.matches)
+}
+/**
+ * Overflow is only possible when the row is a scroller (narrow viewport), and
+ * the element that actually scrolls is the segmented control inside it (the kit
+ * owns its overflow) — so that is what gets measured. The fade and the hint are
+ * then rendered on the row.
+ */
+function measureFilter(narrow: boolean): void {
+  const row = filterRow.value
+  const seg = row?.querySelector<HTMLElement>('.kit-segmented')
+  filterScrollable.value = narrow && !!seg && seg.scrollWidth > seg.clientWidth + 1
 }
 
 const totalMinutes = Math.max(1, Math.round(modules.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60))
@@ -470,13 +488,26 @@ const deviceRows = computed(() => {
   ]
 })
 
-/** "x86_64" / "arm64" from the platform string; "—" when it says nothing. */
+/**
+ * The CPU architecture ("x86" / "arm"), which is what the dropped Platform row
+ * used to hint at. `navigator.platform` is only a rough hint (it is "Linux" on
+ * Linux, which would repeat the OS row), so the user-agent data and the UA
+ * string are consulted first and the platform string is the last resort.
+ */
 function cpuArchitecture(e: EnvironmentInfo): string {
+  const uaData = (typeof navigator !== 'undefined'
+    ? (navigator as { userAgentData?: { architecture?: string } }).userAgentData
+    : undefined)
+  const arch = uaData?.architecture?.trim()
+  if (arch) return /arm/i.test(arch) ? 'arm' : 'x86'
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  if (/aarch64|arm64|armv|aarch/i.test(ua)) return 'arm'
+  if (/x86_64|x64|amd64|i[3-6]86|Win64|WOW64/i.test(ua)) return 'x86'
   const p = e.platform.trim()
-  if (!p) return '—'
-  if (/arm|aarch/i.test(p)) return p
-  if (/win32|win64|x64|x86|amd64|i[3-6]86/i.test(p)) return 'x86'
-  return p
+  if (/arm|aarch/i.test(p)) return 'arm'
+  if (/x64|x86|amd64|i[3-6]86/i.test(p)) return 'x86'
+  // Nothing usable: say so rather than repeating the OS row.
+  return '—'
 }
 
 function startOrContinue(): void {
@@ -535,7 +566,8 @@ onMounted(async () => {
   // probe below can never leave a listener behind.
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     filterQuery = window.matchMedia(SCROLL_QUERY)
-    filterScrollable.value = filterQuery.matches
+    await nextTick()
+    measureFilter(filterQuery.matches)
     filterQuery.addEventListener('change', onFilterQuery)
   }
   try {
@@ -549,6 +581,8 @@ onMounted(async () => {
 onUnmounted(() => {
   filterQuery?.removeEventListener('change', onFilterQuery)
   filterQuery = null
+  // the row is gone with the page; a stale flag would re-add the fade on remount
+  filterScrollable.value = false
 })
 </script>
 
@@ -956,11 +990,15 @@ onUnmounted(() => {
   font-weight: var(--fw-semibold);
 }
 .test-card__desc {
-  /* Two lines everywhere, Battery included: the clamp is a floor, not a cap. */
+  /* H3: one shared clamp for every card, and it is a floor as well as a cap —
+     the min-height reserves the same two lines even for a one-line description,
+     so the Battery copy (three lines at desktop width) wraps instead of
+     truncating while its neighbours show two. */
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-height: calc(var(--fs-sm) * 1.5 * 2);
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--color-text-3);
