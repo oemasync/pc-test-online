@@ -80,7 +80,7 @@ async function measure(browser, viewport, route) {
   const page = await context.newPage()
   let jsBytes = 0
   let requests = 0
-  page.on('request', (req) => {
+  page.on('request', () => {
     requests++
   })
   // Count each script response body once. The content-length header is not
