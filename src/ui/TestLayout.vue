@@ -758,6 +758,11 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   border-color: var(--color-success);
   color: var(--color-on-success);
   min-width: 104px;
+  /* U5: colour must not animate on this button. It is disabled on some
+     modules, so it paints one colour and then switches to the neutral
+     disabled look on mount — a colour transition on the first frames, which
+     theme-boot forbids. Keep the hover lift, drop the colour tween. */
+  transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .tl__pass:disabled,
 .tl__pass:disabled:hover {
@@ -768,6 +773,10 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   box-shadow: none;
   cursor: not-allowed;
   transform: none;
+  /* U5: the disabled look is not a state change to animate — without this the
+     button paints enabled (success) and then transitions to neutral on mount,
+     which is a colour transition on the first frames (theme-boot asserts none). */
+  transition: none;
 }
 .tl__pass:hover:not(:disabled) {
   box-shadow: 0 8px 24px -8px var(--color-success);
