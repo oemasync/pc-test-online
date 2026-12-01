@@ -24,27 +24,66 @@
       </div>
 
       <div
-        v-else-if="loadError"
+        v-else-if="loadError !== null"
         class="stage"
       >
-        <KitCallout
-          tone="danger"
-          :title="t('tests.battery.loadErrorTitle')"
-          data-testid="battery-unsupported"
+        <!-- B1: a real API failure is distinct from "no battery", and it is not
+             an alarm: neutral card, no danger tone, no red badge. -->
+        <KitCard
+          padding="lg"
+          class="stage__note"
+          data-testid="battery-load-error"
         >
-          {{ t('tests.battery.loadError') }}
-        </KitCallout>
+          <div class="note">
+            <h3 class="note__title">
+              {{ t('tests.battery.loadErrorTitle') }}
+            </h3>
+            <p class="note__body">
+              {{ t('tests.battery.loadError') }}
+            </p>
+            <p class="note__detail">
+              {{ loadError }}
+            </p>
+            <div class="note__actions">
+              <KitButton
+                variant="primary"
+                data-testid="load-error-skip"
+                @click="onSkip"
+              >
+                {{ t('test.skipThis') }}
+              </KitButton>
+            </div>
+          </div>
+        </KitCard>
       </div>
 
       <div
         v-else-if="!hasReading"
         class="stage"
+        data-testid="battery-no-battery"
       >
+        <!-- B1: a desktop with no battery is the common case, not a fault, so
+             this is a neutral empty state with the dock's Skip action. The
+             test id sits on the wrapper: KitEmptyState has several root nodes
+             and would drop an attribute passed to it. -->
         <KitEmptyState
           :icon="BatteryMedium"
-          :title="t('tests.battery.levelLabel')"
-          :body="t('tests.battery.measuring')"
-        />
+          :title="t('tests.battery.noBatteryTitle')"
+          :body="t('tests.battery.noBatteryBody')"
+        >
+          <template #actions>
+            <KitButton
+              variant="primary"
+              data-testid="no-battery-skip"
+              @click="onSkip"
+            >
+              <template #leading>
+                <SkipForward :size="15" />
+              </template>
+              {{ t('test.skipThis') }}
+            </KitButton>
+          </template>
+        </KitEmptyState>
       </div>
 
       <div
@@ -155,11 +194,15 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
 import KitBadge from '@/ui/kit/KitBadge.vue';
-import KitCallout from '@/ui/kit/KitCallout.vue';
+import KitButton from '@/ui/kit/KitButton.vue';
+import KitCard from '@/ui/kit/KitCard.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import KitSparkline from '@/ui/kit/KitSparkline.vue';
-import { BatteryMedium } from 'lucide-vue-next';
-import { suggest } from '@/core/results';
+import { BatteryMedium, SkipForward } from 'lucide-vue-next';
+import { skip, suggest } from '@/core/results';
+import { useGuided } from '@/ui/shell/useGuided';
+import { useModuleStates } from '@/ui/shell/useModuleStates';
+import { useRouter } from 'vue-router';
 import {
   computeRatePerSecond,
   estimateEtaSeconds,
@@ -174,6 +217,11 @@ import {
   type BatterySample,
 } from './logic';
 import type { Metric } from '@/core/types';
+
+// The DOM lib in this TS version has no getBattery, so the receiver is typed
+// here. The call stays a property access on navigator, which is what keeps it
+// bound (a detached reference throws "Illegal invocation").
+type BatteryNavigator = Navigator & { getBattery: () => Promise<BatteryManagerLike> };
 
 interface BatteryManagerLike {
   charging: boolean;
@@ -195,7 +243,12 @@ const chargingTime = ref<number | null>(null);
 const dischargingTime = ref<number | null>(null);
 const samples = ref<BatterySample[]>([]);
 const hasReading = ref(false);
-const loadError = ref(false);
+// null = no failure; a string = the message of the error the API threw, kept
+// apart from "no battery" so the two states never share copy or tone.
+const loadError = ref<string | null>(null);
+const guided = useGuided();
+const router = useRouter();
+const { nextUp } = useModuleStates();
 let disposed = false;
 let stableSince: number | null = null;
 
@@ -295,8 +348,11 @@ const details = computed<Record<string, string | number | boolean>>(() => ({
   supported: isSupported,
   levelPercent: levelPercent.value,
   charging: charging.value,
-  chargingTimeSeconds: chargingTime.value ?? Infinity,
-  dischargingTimeSeconds: dischargingTime.value ?? Infinity,
+  // R6: -1, not Infinity. Infinity serialises to null in JSON, so the key
+  // silently vanished from the published details; -1 is the same "unknown"
+  // sentinel etaSeconds already uses.
+  chargingTimeSeconds: chargingTime.value ?? -1,
+  dischargingTimeSeconds: dischargingTime.value ?? -1,
   ratePerSecond: rate.value ?? 0,
   etaSeconds: eta.value ?? -1,
   sampleCount: samples.value.length,
@@ -328,10 +384,10 @@ onMounted(async () => {
   if (!isSupported) return;
   disposed = false;
   try {
-    const getBattery = (
-      navigator as unknown as { getBattery: () => Promise<BatteryManagerLike> }
-    ).getBattery;
-    const b = await getBattery();
+    // BUG: getBattery must stay bound to navigator. Detaching it (const g =
+    // navigator.getBattery; g()) throws "Illegal invocation" in Chromium, so
+    // the page reported a reading failure on a browser whose battery API works.
+    const b = await (navigator as BatteryNavigator).getBattery();
     if (disposed) return;
     battery.value = b;
     syncFromBattery(b);
@@ -341,8 +397,15 @@ onMounted(async () => {
     b.addEventListener('chargingtimechange', onChange);
     b.addEventListener('dischargingtimechange', onChange);
     armStableCheck();
-  } catch {
-    if (!disposed) loadError.value = true;
+  } catch (err) {
+    if (disposed) return;
+    // B1: a rejection is the normal desktop case — the browser has no battery
+    // to report — so it lands in the neutral "no battery detected" empty state
+    // (hasReading stays false). Only a TypeError means the API itself is
+    // misbehaving, and that gets its own neutral card.
+    if (err instanceof TypeError) {
+      loadError.value = err.message;
+    }
   }
 });
 
@@ -361,6 +424,17 @@ onUnmounted(() => {
   battery.value = null;
   suggest('battery', null);
 });
+
+// The empty state's Skip is the same action the dock's Skip performs: record the
+// skip, then follow the guided route when one is running.
+function onSkip(): void {
+  skip('battery', details.value);
+  if (!guided.guided.value) return;
+  window.setTimeout(() => {
+    const next = nextUp('battery');
+    void router.push(next ? `/test/${next.id}` : '/report');
+  }, 700);
+}
 
 const stableEnough = computed(
   () => hasReading.value && stableSince !== null && Date.now() - stableSince >= STABLE_MS,
@@ -386,6 +460,37 @@ watch(
   min-height: 220px;
   display: grid;
   place-items: center;
+}
+.stage__note {
+  width: 100%;
+  max-width: 60ch;
+}
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.note__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+.note__body {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--color-text-2);
+}
+.note__detail {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+  overflow-wrap: anywhere;
+}
+.note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
 }
 .stage--battery {
   display: grid;

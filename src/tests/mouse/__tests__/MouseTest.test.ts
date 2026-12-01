@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult } from '@/core/results'
 import MouseTest from '../MouseTest.vue'
+import MousePad from '../MousePad.vue'
 
 async function flush(n = 4): Promise<void> {
   for (let i = 0; i < n; i += 1) await Promise.resolve()
@@ -12,6 +13,66 @@ function reading(wrapper: ReturnType<typeof mountWithPlugins>, label: string): s
   const rows = wrapper.findAll('.tl__reading').filter((r) => r.text().includes(label))
   expect(rows.length, `expected one Readings row for ${label}`).toBe(1)
   return rows[0]!.find('.tl__reading-value').text()
+}
+
+/**
+ * A manual requestAnimationFrame: the test decides when a frame runs, so an
+ * "is the loop still alive?" assertion cannot be satisfied by the host's own
+ * frame scheduling.
+ */
+function installManualRaf(): { frame: (now: number) => void; pending: () => number } {
+  let next = 1
+  let cb: FrameRequestCallback | null = null
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
+    cb = fn
+    return next++
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+    cb = null
+  })
+  return {
+    frame: (now: number) => {
+      const fn = cb
+      cb = null
+      fn?.(now)
+    },
+    pending: () => (cb === null ? 0 : 1),
+  }
+}
+
+const PAD_PROPS = {
+  pressed: new Set<number>(),
+  tested: new Set<number>(),
+  wheelTested: new Set<string>(),
+  presentButtons: 3,
+  activeWheel: null,
+  hint: '',
+  canvasLabel: '',
+  diagramLabel: '',
+  hasInteracted: false,
+}
+
+/**
+ * happy-dom's canvas has no 2D context, so draw() would return before it ever
+ * re-arms. A recording stub lets the loop run its real path.
+ */
+function stubCanvas2d(): { clearRect: ReturnType<typeof vi.fn> } {
+  const clearRect = vi.fn()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    setTransform: vi.fn(),
+    clearRect,
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'round',
+  } as unknown as CanvasRenderingContext2D)
+  return { clearRect }
 }
 
 describe('MouseTest component', () => {
@@ -277,5 +338,83 @@ describe('MouseTest component', () => {
     expect(row.exists()).toBe(true)
     expect(row.find('[data-testid="skip-back-forward"]').exists()).toBe(true)
     wrapper.unmount()
+  })
+
+  it('clears the wheel-flash timer on unmount', async () => {
+    vi.useFakeTimers()
+    try {
+      const clearSpy = vi.spyOn(window, 'clearTimeout')
+      const wrapper = mountWithPlugins(MouseTest)
+      await flush()
+      await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', {
+        deltaY: -100,
+        deltaX: 0,
+        deltaMode: 0,
+      })
+      // The flash is armed: the tile is still lit before the 140 ms elapses.
+      expect(wrapper.find('[data-testid="wheel-up"]').classes().join(' ')).toContain(
+        'is-active',
+      )
+      wrapper.unmount()
+      // Unmount must hand the pending timer back, not leave it to fire later.
+      expect(clearSpy).toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('MousePad trail loop', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('stops the rAF loop when the trail is empty and restarts on the first sample', async () => {
+    const canvas = stubCanvas2d()
+    const raf = installManualRaf()
+    const wrapper = mountWithPlugins(MousePad, { props: PAD_PROPS })
+    await flush()
+    // Mount arms exactly one frame; with no samples the trail is empty.
+    expect(vi.mocked(window.requestAnimationFrame).mock.calls.length).toBe(1)
+    expect(raf.pending()).toBe(1)
+    raf.frame(1000)
+    // The loop painted once and returned without re-arming: an idle pad keeps
+    // no frame callback alive.
+    expect(canvas.clearRect.mock.calls.length).toBe(1)
+    expect(raf.pending()).toBe(0)
+    raf.frame(1016)
+    raf.frame(1032)
+    expect(raf.pending()).toBe(0)
+    // No further painting happened while idle.
+    expect(canvas.clearRect.mock.calls.length).toBe(1)
+
+    // The first sample of a new stroke restarts the loop.
+    const pad = wrapper.vm as unknown as {
+      addPoints: (p: { x: number; y: number }[], t: number) => void
+    }
+    pad.addPoints([{ x: 10, y: 10 }], 2000)
+    expect(raf.pending()).toBe(1)
+    // A live trail keeps the loop armed across frames.
+    raf.frame(2016)
+    expect(raf.pending()).toBe(1)
+    raf.frame(2100)
+    expect(raf.pending()).toBe(1)
+    // Once the trail fades out (older than TRAIL_MS) the loop stops again.
+    raf.frame(2016 + 1000)
+    expect(raf.pending()).toBe(0)
+    wrapper.unmount()
+  })
+
+  it('cancels the frame and the visibility listener on unmount', async () => {
+    stubCanvas2d()
+    const raf = installManualRaf()
+    const removeSpy = vi.spyOn(document, 'removeEventListener')
+    const wrapper = mountWithPlugins(MousePad, { props: PAD_PROPS })
+    await flush()
+    expect(raf.pending()).toBe(1)
+    wrapper.unmount()
+    expect(raf.pending()).toBe(0)
+    expect(removeSpy.mock.calls.some(([type]) => type === 'visibilitychange')).toBe(true)
   })
 })

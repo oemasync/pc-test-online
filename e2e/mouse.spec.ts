@@ -24,8 +24,14 @@ test('mouse module', async ({ page }) => {
   await expect(page.getByTestId('mouse-button-1')).toHaveClass(/is-tested/)
   await expect(page.getByTestId('mouse-button-2')).toHaveClass(/is-tested/)
 
-  // the metric tile counts the buttons it saw
-  await expect(page.getByTestId('mouse-button-0')).toHaveClass(/is-tested/)
+  // The Readings row is fed by the module's metrics prop, so it must count the
+  // three buttons the clicks above marked tested. Reading the tile's own class
+  // again would only re-assert line 23.
+  const buttonsTested = page.locator('.tl__reading').filter({
+    has: page.locator('.tl__reading-label', { hasText: 'Buttons tested' }),
+  })
+  await expect(buttonsTested).toHaveCount(1)
+  await expect(buttonsTested.locator('.tl__reading-value')).toHaveText('3 / 3')
 
   // contextmenu suppressed inside the pad only
   const ctx = await pad.evaluate((el) => {
