@@ -63,17 +63,23 @@ a:hover { text-decoration: underline; }
   color: var(--color-text);
 }
 
-:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
+/* The focus indicator must survive component styles. A component that sets its
+   own box-shadow (the active tab, the language select, a kit control) would
+   otherwise win over the shared ring and leave that control with no visible
+   focus at all, so the ring is asserted with !important. [tabindex='-1'] is
+   excluded: route-change focus lands on the h1 and must not draw a ring. */
+a:focus-visible,
+button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-button:focus-visible,
-a:focus-visible {
+[tabindex]:not([tabindex='-1']):focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus-ring) !important;
+  /* the ring must be painted at full strength on the next frame: a transitioned
+     box-shadow is interpolated from `none` and is invisible for the first
+     frames, which is exactly when a keyboard user is looking for it */
+  transition: none !important;
 }
 [tabindex='-1']:focus {
   outline: none;

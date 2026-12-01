@@ -14,9 +14,9 @@ import {
     multiThreadThroughput,
     scalingEfficiency,
     median,
+    type BenchMode,
 } from './logic';
 
-export type BenchmarkMode = 'quick' | 'full';
 
 /** The four measured phases, in the order the scheduler runs them. */
 export type BenchmarkPhase = 'cpuSingle' | 'cpuMulti' | 'memory' | 'gpu';
@@ -29,7 +29,10 @@ export const BENCHMARK_PHASES: readonly BenchmarkPhase[] = [
 ];
 
 export interface BenchmarkConfig {
-    mode: BenchmarkMode;
+    /** The UI's mode. The worker derives everything from runs/targetMs, so this
+     *  is carried for diagnostics only — typed as BenchMode so a 'standard' or
+     *  'extended' value cannot silently fall through a narrower union. */
+    mode: BenchMode;
     runs: number;
     targetMs: number;
 }
@@ -192,32 +195,67 @@ function spawnCpuWorker(): Worker {
     return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 }
 
-async function runMultiThread(
+/** Hard ceiling for one multi-thread phase. A child that dies without posting
+ *  `cpu-result` would otherwise leave the phase pending forever. */
+const MULTI_PHASE_TIMEOUT_MS = 30_000;
+
+export async function runMultiThread(
     repeats: number,
-    onTick?: (fraction: number) => void
+    onTick?: (fraction: number) => void,
+    timeoutMs: number = MULTI_PHASE_TIMEOUT_MS
 ): Promise<{ durationMs: number; checksums: CpuWorkerResult['checksums'] }> {
     const hw = navigator.hardwareConcurrency || 1;
     const workers = Array.from({ length: hw }, () => spawnCpuWorker());
     const results: CpuWorkerResult[] = [];
-    await Promise.all(
-        workers.map(
-            w =>
-                new Promise<void>(resolve => {
-                    w.onmessage = (ev: MessageEvent) => {
-                        if (ev.data && ev.data.type === 'cpu-result') {
-                            results.push(ev.data.result as CpuWorkerResult);
-                            if (onTick) onTick(results.length / workers.length);
-                            resolve();
-                        }
-                    };
-                    w.postMessage({ type: 'cpu', repeats });
-                })
-        )
-    );
-    workers.forEach(w => w.terminate());
-    const durationMs = results.reduce((m, r) => Math.max(m, r.durationMs), 0);
-    const checksums = results[0]?.checksums ?? { intHash: 0, primeSieve: 0, matrix: 0 };
-    return { durationMs, checksums };
+    const killAll = () => workers.forEach(w => w.terminate());
+
+    // The timeout settles the same race the children settle, so a child that
+    // fails to evaluate fails the phase instead of hanging it.
+    let failPhase: (err: Error) => void = () => {};
+    const guard = new Promise<void>((_, reject) => {
+        failPhase = reject;
+    });
+    const timer = setTimeout(() => {
+        killAll();
+        failPhase(new Error('multi-thread phase timed out'));
+    }, timeoutMs);
+
+    try {
+        await Promise.race([
+            Promise.all(
+                workers.map(
+                    w =>
+                        new Promise<void>((resolve, reject) => {
+                            w.onmessage = (ev: MessageEvent) => {
+                                if (ev.data && ev.data.type === 'cpu-result') {
+                                    results.push(ev.data.result as CpuWorkerResult);
+                                    if (onTick) onTick(results.length / workers.length);
+                                    resolve();
+                                }
+                            };
+                            // Without this a failed child never posts
+                            // cpu-result, so its siblings' promises never settle.
+                            w.onerror = (ev: ErrorEvent) => {
+                                killAll();
+                                reject(new Error(ev.message || 'multi-thread worker failed'));
+                            };
+                            w.postMessage({ type: 'cpu', repeats });
+                        })
+                )
+            ),
+            guard,
+        ]);
+        killAll();
+        return {
+            durationMs: results.reduce((m, r) => Math.max(m, r.durationMs), 0),
+            checksums: results[0]?.checksums ?? { intHash: 0, primeSieve: 0, matrix: 0 },
+        };
+    } catch (err) {
+        killAll();
+        throw err;
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 async function runBenchmark(config: BenchmarkConfig): Promise<void> {
@@ -280,9 +318,20 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
         // multi-thread
         post({ type: 'phase', phase: 'cpuMulti', index: 1, total: BENCHMARK_PHASES.length });
         const phaseStartMulti = now();
-        const multi = await runMultiThread(singleRepeats, f =>
-            post({ type: 'phase-progress', fraction: f })
-        );
+        let multi: Awaited<ReturnType<typeof runMultiThread>>;
+        try {
+            multi = await runMultiThread(singleRepeats, f =>
+                post({ type: 'phase-progress', fraction: f })
+            );
+        } catch (err) {
+            // A failed child must reach the UI as the module's normal error,
+            // not a dead worker the page waits on forever.
+            post({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'multi-thread phase failed',
+            });
+            return;
+        }
         phaseMs.cpuMulti = (phaseMs.cpuMulti ?? 0) + (now() - phaseStartMulti);
         const tp = multiThreadThroughput(singleRepeats * hw, multi.durationMs);
         post({ type: 'phase-done', phase: 'cpuMulti', value: tp });
