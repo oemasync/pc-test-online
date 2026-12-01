@@ -252,8 +252,6 @@ interface TrailPoint {
 let trail: TrailPoint[] = []
 const TRAIL_MS = 900
 const MAX_POINTS = 400
-/** True while a frame is armed; the loop clears it when it stops itself. */
-let frameArmed = false
 
 function readAccent(): void {
   const cs = getComputedStyle(document.documentElement)
@@ -273,13 +271,12 @@ function resize(): void {
 
 /** Arm exactly one frame; a second call while one is armed is a no-op. */
 function arm(): void {
-  if (frameArmed) return
+  if (raf !== 0) return
   raf = requestAnimationFrame(draw)
-  frameArmed = true
 }
 
 function draw(now: number): void {
-  frameArmed = false
+  raf = 0
   if (!mounted || !running) return
   const c = canvas.value
   if (!c) return
@@ -353,7 +350,7 @@ function onVisibility(): void {
   running = !document.hidden
   if (!running) {
     cancelAnimationFrame(raf)
-    frameArmed = false
+    raf = 0
   } else if (trail.length > 0) {
     arm()
   }
@@ -377,7 +374,7 @@ onMounted(() => {
 onUnmounted(() => {
   mounted = false
   cancelAnimationFrame(raf)
-  frameArmed = false
+  raf = 0
   ro?.disconnect()
   themeObs?.disconnect()
   document.removeEventListener('visibilitychange', onVisibility)

@@ -351,10 +351,8 @@ describe('MousePad trail loop', () => {
     const raf = installManualRaf()
     const wrapper = mountWithPlugins(MousePad, { props: PAD_PROPS })
     await flush()
-    // The rAF spies must be the ones the component captured at mount; a
-    // double-mount (strict-mode style) would leave the recorded callback stale.
+    // Mount arms exactly one frame; with no samples the trail is empty.
     expect(vi.mocked(window.requestAnimationFrame).mock.calls.length).toBe(1)
-    // Mount arms one frame; with no samples the trail is empty.
     expect(raf.pending()).toBe(1)
     raf.frame(1000)
     // The loop returned without re-arming: nothing is left running while idle.
@@ -369,8 +367,10 @@ describe('MousePad trail loop', () => {
     }
     pad.addPoints([{ x: 10, y: 10 }], 2000)
     expect(raf.pending()).toBe(1)
+    // A live trail keeps the loop armed across frames.
     raf.frame(2016)
-    // A non-empty trail keeps the loop alive.
+    expect(raf.pending()).toBe(1)
+    raf.frame(2100)
     expect(raf.pending()).toBe(1)
     // Once the trail fades out (older than TRAIL_MS) the loop stops again.
     raf.frame(2016 + 1000)
