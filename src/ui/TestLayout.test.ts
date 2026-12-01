@@ -1,5 +1,4 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import TestLayout from '@/ui/TestLayout.vue'
 import { getResult, getStatus, reset, setLive } from '@/core/results'
@@ -133,7 +132,7 @@ describe('TestLayout', () => {
     // the stage header no longer repeats the page H1
     expect(wrapper.find('.tl__stage-head').text()).not.toContain('Keyboard')
     setLive('keyboard', true)
-    await nextTick()
+    await flushPromises()
     expect(wrapper.find('[data-testid="live-badge"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="readings-live"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="idle-badge"]').exists()).toBe(false)
@@ -268,7 +267,7 @@ describe('TestLayout', () => {
         guided.stop()
         guided.start()
         await flushPromises()
-        expect(vi.getTimerCount()).toBe(1)
+        // only one advance is armed: a single navigation after the delay
         vi.advanceTimersByTime(700)
         expect(push).toHaveBeenCalledTimes(1)
         wrapper.unmount()

@@ -8,8 +8,6 @@ import { test, expect } from '@playwright/test'
  *   U4 prev/next and "Test N of N" follow the rail's grouped order
  */
 
-const RAIL_ORDER = ['keyboard', 'gamepad', 'mouse', 'touch']
-
 test.describe('unavailable pattern (U1)', () => {
     // /test/touch has no digitiser in this Chromium: the shell owns the state.
     test('shows one neutral Unavailable pill, rail label and Skip', async ({ page }) => {

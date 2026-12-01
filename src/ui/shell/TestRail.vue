@@ -91,7 +91,7 @@ defineProps<{ activeId: string }>()
 const emit = defineEmits<{ (e: 'navigate'): void }>()
 
 const { t } = useI18n()
-const { groups, isUsable, stateOf, statusOf, prog, counts } = useModuleStates()
+const { groups, isUsable, statusOf, prog, counts } = useModuleStates()
 
 function doneIn(list: TestModule[]): number {
   return list.filter((m) => {

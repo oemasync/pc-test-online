@@ -51,6 +51,13 @@ export default defineConfig({
     },
   },
   test: {
+    // V10: measured on this host. 'vmThreads' was tried and REJECTED: vitest
+    // itself reports happy-dom creation as 47% of tracked time (84 envs, 975s)
+    // and recommends vmThreads, which keeps per-file isolation (a fresh VM
+    // context per test file). But measured wall time for the full suite was
+    // forks 1306s vs vmThreads >2873s (still running when the host load average
+    // passed 260) — vmThreads was slower here, so the default 'forks' is kept
+    // and this comment records the measurement.
     // CI runs on a loaded shared host, so allow slower tests to finish instead of flaking.
     testTimeout: process.env.CI ? 20000 : 5000,
     environment: 'happy-dom',

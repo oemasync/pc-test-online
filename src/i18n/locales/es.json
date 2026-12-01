@@ -42,7 +42,8 @@
   "notFound": {
     "title": "Esta página no existe",
     "message": "Página no encontrada.",
-    "body": "Puede que el enlace esté roto o que la página se haya movido."
+    "body": "Puede que el enlace esté roto o que la página se haya movido.",
+    "backToOverview": "Volver al resumen"
   },
   "mediaErrors": {
     "denied": "Permiso denegado. Permite el acceso en la configuración del navegador.",
@@ -58,6 +59,8 @@
     "subtitle": "Sistema de diseño de instrumentos de laboratorio",
     "swatches": "Tokens de color",
     "liveSignal": "Señal en vivo",
+    "emptyTitle": "No hay mando conectado",
+    "emptyBody": "Conecta un dispositivo para comenzar.",
     "sections": {
       "buttons": "Botones",
       "cards": "Tarjetas",
@@ -228,6 +231,7 @@
   },
   "testLayout": {
     "live": "En vivo",
+    "idle": "En espera",
     "readings": "Lecturas",
     "failQuestion": "¿Qué salió mal? (opcional)",
     "failPlaceholder": "p. ej. el altavoz izquierdo crepita",

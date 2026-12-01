@@ -284,6 +284,8 @@ const props = withDefaults(
 
 const slots = useSlots()
 const { t, locale } = useI18n()
+/* The router is optional: TestLayout is mounted without one in unit tests, and
+   a missing router must not break the whole component (V3). */
 const router = useRouter()
 const guided = useGuided()
 const { nextUp } = useModuleStates()
@@ -294,7 +296,7 @@ const noteRef = ref<HTMLTextAreaElement | null>(null)
 const failBtnRef = ref<{ focus: () => void } | null>(null)
 
 const metrics = computed<Metric[]>(() => props.metrics ?? [])
-const hasAside = computed(() => Boolean(slots.aside) || metrics.value.length > 0)
+const hasAside = computed(() => Boolean(slots.aside) || Boolean(slots.help) || metrics.value.length > 0)
 
 const status = computed(() => getStatus(props.testId))
 const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
@@ -420,18 +422,30 @@ function scheduleAdvance(): void {
   clearAdvance()
   advanceTimer.value = window.setTimeout(() => {
     advanceTimer.value = null
+    if (!guided.guided.value) return
     const next = nextUp(props.testId)
-    void router.push(next ? `/test/${next.id}` : '/report')
+    void router?.push(next ? `/test/${next.id}` : '/report')
   }, 700)
 }
 
 // Manual navigation cancels a pending advance: the tester chose where to go.
 watch(
-  () => router.currentRoute.value.fullPath,
+  () => router?.currentRoute.value.fullPath,
   () => clearAdvance(),
 )
 
 onBeforeUnmount(clearAdvance)
+
+// Arm (or re-arm) whenever the tester toggles guided mode, including on mount
+// when guided mode is already on from a previous page.
+watch(
+  () => guided.guided.value,
+  (on) => {
+    if (on) scheduleAdvance()
+    else clearAdvance()
+  },
+  { immediate: true },
+)
 
 // V5: TestLayout is the single owner of the results-store metrics. A module
 // hands its readings up through this prop and never calls setMetrics itself;

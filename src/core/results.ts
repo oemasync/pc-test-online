@@ -142,7 +142,8 @@ export function enter(id: string): void {
 export function markStarted(id: string): void {
   const wasStarted = interacted.has(id)
   interacted.add(id)
-  const r = ensure(id)
+  // read the live store, not a pre-write snapshot
+  const r = results.value[id] ?? ensure(id)
   if (!wasStarted && r.status === 'pending') {
     const updated: TestResult = { ...r, status: 'running', startedAt: r.startedAt ?? Date.now() }
     results.value = { ...results.value, [id]: updated }
@@ -214,8 +215,8 @@ export function activeTime(id: string): number {
 }
 
 export function start(id: string): void {
-  results.value = { ...results.value, [id]: { id, status: 'pending', durationMs: 0, details: {} } }
   interacted.add(id)
+  results.value = { ...results.value, [id]: { id, status: 'pending', durationMs: 0, details: {} } }
   enter(id)
   markStarted(id)
 }

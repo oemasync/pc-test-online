@@ -42,7 +42,8 @@
   "notFound": {
     "title": "This page doesn't exist",
     "message": "Page not found.",
-    "body": "The link may be broken or the page was moved."
+    "body": "The link may be broken or the page was moved.",
+    "backToOverview": "Back to overview"
   },
   "mediaErrors": {
     "denied": "Permission denied. Allow access in browser settings.",
@@ -58,6 +59,8 @@
     "subtitle": "Lab instrument design system",
     "swatches": "Color tokens",
     "liveSignal": "Live signal",
+    "emptyTitle": "No gamepad connected",
+    "emptyBody": "Connect a device to begin.",
     "sections": {
       "buttons": "Buttons",
       "cards": "Cards",
@@ -228,6 +231,7 @@
   },
   "testLayout": {
     "live": "Live",
+    "idle": "Idle",
     "readings": "Readings",
     "failQuestion": "What went wrong? (optional)",
     "failPlaceholder": "e.g. the left speaker crackles",

@@ -95,7 +95,9 @@
         <KitBadge
           tone="neutral"
           data-testid="unavailable-pill"
-        >{{ t('capability.unavailable') }}</KitBadge>
+        >
+          {{ t('capability.unavailable') }}
+        </KitBadge>
         <h2 class="tp-blocked__title">
           {{ t(`capability.state.${state}`) }}
         </h2>
@@ -261,10 +263,12 @@ function skipModule(): void {
   flex-direction: column;
   gap: var(--sp-5);
   /* K5: the shared page container, so the content starts at the same x as
-     every other page (overview / kit / report) instead of 8px left of it. */
+     every other page (overview / kit / report) instead of 8px left of it.
+     --sp-4 matches the kit/overview container padding (they are narrower than
+     --content-max at 1440, so their padding is what sets the content edge). */
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--sp-5) var(--sp-6) 0;
+  padding: var(--sp-5) var(--sp-4) 0;
 }
 
 /* ---------- header ---------- */

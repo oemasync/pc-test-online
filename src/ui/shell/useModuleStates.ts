@@ -1,12 +1,9 @@
 import { computed } from 'vue'
 import { getTestModules } from '@/core/registry'
 import { getStatus, isLive, markStarted, progress } from '@/core/results'
-import type { CapabilityState, ModuleCategory, TestModule, TestStatus } from '@/core/types'
+import type { CapabilityState, TestModule, TestStatus } from '@/core/types'
 import { useCapabilities } from './useCapabilities'
-import { CATEGORY_ORDER, groupModules, orderedModules } from '@/core/order'
-
-export type { ModuleCategory } from '@/core/types'
-export { CATEGORY_ORDER } from '@/core/order'
+import { groupModules, orderedModules } from '@/core/order'
 
 const USABLE: readonly CapabilityState[] = ['available', 'needs-permission', 'not-detected']
 
