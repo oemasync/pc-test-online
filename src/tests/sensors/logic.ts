@@ -348,8 +348,15 @@ export function sensorStatusKey(status: SensorStatus): string {
  *  requested" (neutral) rather than "no data" (amber). Only a sensor that did
  *  produce readings and then went quiet is genuinely "no data".
  */
-export function sensorDisplayStatus(entry: SensorEntry): SensorStatus {
+export function sensorDisplayStatus(entry: SensorEntry, permissionAsked = false): SensorStatus {
   if (entry.status === 'no-data' && entry.lastReadingMs === null) {
+    return 'unknown';
+  }
+  // N1: a denial or an error only means something once the user has actually
+  // been asked. Chromium's generic Accelerometer/Gyroscope constructors throw
+  // NotAllowedError on page load without any prompt, so reporting that as a red
+  // "Denied" would claim a denial that never happened.
+  if (!permissionAsked && (entry.status === 'denied' || entry.status === 'error')) {
     return 'unknown';
   }
   return entry.status;

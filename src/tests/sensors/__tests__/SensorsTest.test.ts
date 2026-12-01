@@ -70,6 +70,24 @@ describe('SensorsTest', () => {
     expect(badge.find('.kit-badge--neutral').exists()).toBe(true);
   })
 
+  // N1: the generic accelerometer/gyroscope constructors throw unprompted in
+  // Chromium; neither badge may claim a denial.
+  it('shows Not requested for the generic sensors before any prompt', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount()
+    vi.advanceTimersByTime(1200)
+    await wrapper.vm.$nextTick()
+    for (const key of ['accelerometer', 'gyroscope']) {
+      const badge = wrapper.get(`[data-testid="sensor-status-${key}"]`)
+      // happy-dom exposes neither generic API, so the badge reads "Not
+      // available"; the invariant is that nothing claims a denial or an error.
+      expect(badge.text()).not.toContain('Denied')
+      expect(badge.text()).not.toContain('Error')
+      expect(badge.find('.kit-badge--danger').exists()).toBe(false)
+      expect(badge.find('.kit-badge--neutral').exists()).toBe(true)
+    }
+  })
+
   // N2: Readings and Availability speak the same words about the same sensor.
   it('uses one vocabulary for the Readings rows and the availability badges', async () => {
     vi.useFakeTimers()

@@ -169,7 +169,10 @@ let started = false;
   /** N1: the status a sensor shows, with a never-answered sensor reading as
    *  "not requested" instead of "no data". */
   function statusOf(key: SensorKey): SensorStatus {
-    return sensorDisplayStatus(availability.value.sensors[key]);
+    return sensorDisplayStatus(
+      availability.value.sensors[key],
+      permissionStatus.value !== 'not-required',
+    );
   }
 
   function statusLabel(status: SensorStatus): string {

@@ -219,6 +219,34 @@ describe('availability reducer', () => {
     expect(sensorStateKey(shown)).toBe('tests.sensors.statePending');
   });
 
+  it('N1: an unprompted denial or error reads as not requested', () => {
+    // Chromium's generic Accelerometer constructor throws NotAllowedError on
+    // load, with no prompt. That must not be shown as a red "Denied".
+    const denied = availabilityReducer(initialAvailabilityState(), {
+      type: 'error',
+      sensor: 'accelerometer',
+      errorName: 'NotAllowedError',
+    });
+    expect(denied.sensors.accelerometer.status).toBe('denied');
+    expect(sensorDisplayStatus(denied.sensors.accelerometer)).toBe('unknown');
+    expect(sensorBadgeTone(sensorDisplayStatus(denied.sensors.accelerometer))).toBe('neutral');
+    expect(sensorStateKey(sensorDisplayStatus(denied.sensors.accelerometer))).toBe(
+      'tests.sensors.statePending',
+    );
+
+    // Once the user has been asked, the same denial is real and reads danger.
+    expect(sensorDisplayStatus(denied.sensors.accelerometer, true)).toBe('denied');
+    expect(sensorBadgeTone(sensorDisplayStatus(denied.sensors.accelerometer, true))).toBe('danger');
+
+    const errored = availabilityReducer(initialAvailabilityState(), {
+      type: 'error',
+      sensor: 'gyroscope',
+      errorName: 'Error',
+    });
+    expect(sensorDisplayStatus(errored.sensors.gyroscope)).toBe('unknown');
+    expect(sensorDisplayStatus(errored.sensors.gyroscope, true)).toBe('error');
+  });
+
   it('tick keeps active sensor active while readings are fresh', () => {
     const windowMs = 100;
     let s = initialAvailabilityState(windowMs);
