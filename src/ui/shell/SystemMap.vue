@@ -109,7 +109,12 @@
       :to="`/test/${n.id}`"
       class="system-map__node"
       :class="[`system-map__node--${n.status}`, { 'system-map__node--blocked': !n.usable }]"
-      :style="{ left: `${(n.x / 400) * 100}%`, top: `${(n.y / 400) * 100}%`, '--delay': `${n.index * 90}ms` }"
+      :style="{
+        left: `${(n.x / 400) * 100}%`,
+        top: `${(n.y / 400) * 100}%`,
+        '--pop-delay': `${n.index * 45}ms`,
+        '--pulse-delay': `${n.pulse * 2.4}s`,
+      }"
       :aria-label="`${n.title}: ${t(`status.${n.status}`)}`"
     >
       <component
@@ -150,6 +155,9 @@ const nodes = computed(() => {
         usable: isUsable(m),
         x: 200 + Math.cos(angle) * radius,
         y: 200 + Math.sin(angle) * radius,
+        // Evenly spaced per ring, and the two rings interleave: node k breathes
+        // at k * 2.4s / nodes, so neighbours never dip together.
+        pulse: (start + i) / Math.max(1, modules.length),
       }
     })
   return [...place(inner, 112, -Math.PI / 2, 0), ...place(outer, 172, -Math.PI / 2 + Math.PI / outer.length, inner.length)]
@@ -270,8 +278,9 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
   text-decoration: none;
   transition: transform var(--dur-2) var(--ease-spring), border-color var(--dur-2) var(--ease-out),
     color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-  animation: sm-pop var(--dur-4) var(--ease-spring) both;
-  animation-delay: var(--delay);
+  animation:
+    sm-pop var(--dur-4) var(--ease-spring) var(--pop-delay, 0ms) both,
+    sm-breathe 7.2s var(--ease-in-out) var(--pulse-delay, 0s) infinite;
 }
 .system-map__node:hover,
 .system-map__node:focus-visible {
@@ -331,6 +340,16 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
     transform: rotate(360deg);
   }
 }
+/* Idle breathing never fades a node past legibility: the floor is 0.6. */
+@keyframes sm-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
 @keyframes sm-pop {
   from {
     opacity: 0;
@@ -344,11 +363,13 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
 .system-map--still .system-map__spin,
 .system-map--still .system-map__node {
   animation: none;
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .system-map__spin,
   .system-map__node {
     animation: none;
+    opacity: 1;
   }
   .system-map__node:hover,
   .system-map__node:focus-visible {
