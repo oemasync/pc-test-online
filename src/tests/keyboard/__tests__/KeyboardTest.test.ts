@@ -133,13 +133,16 @@ describe('KeyboardTest component', () => {
     // legend ("Q" for KeyA) and flip layoutMapReady on.
     const board = wrapper.find('[data-testid="keyboard-scroll"]')
     const before = board.html()
+    const keyBefore = wrapper.find('[data-testid="key-KeyA"]').html()
     wrapper.unmount()
     // The map resolves only now, after the component is gone.
     pending.resolve({ KeyA: 'Q' })
     await flush(8)
-    // The disposed guard dropped the write: the detached tree never re-rendered.
+    // The disposed guard dropped the write: the detached tree never re-rendered,
+    // so KeyA still shows its built-in legend instead of the map's "Q".
     expect(board.html()).toBe(before)
-    expect(board.html()).not.toContain('>Q<')
+    expect(wrapper.find('[data-testid="key-KeyA"]').html()).toBe(keyBefore)
+    expect(wrapper.find('[data-testid="key-KeyA"]').find('.kb__legend').text()).not.toBe('Q')
     delete (navigator as unknown as { keyboard?: unknown }).keyboard
   })
 
