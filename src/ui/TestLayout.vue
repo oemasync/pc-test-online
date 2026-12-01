@@ -382,7 +382,10 @@ function confirmFail(): void {
 function onSkip(): void {
   skip(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
   showToast(t('toast.skipped', { name: props.title }))
-  scheduleAdvance()
+  // V3: a verdict is the tester's decision — cancel any pending advance rather
+  // than re-arming one, so the page they are on does not navigate away 700 ms
+  // later. Modules must not keep their own advance timer (single owner).
+  clearAdvance()
 }
 
 function onRetest(): void {
