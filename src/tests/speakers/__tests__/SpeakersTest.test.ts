@@ -118,19 +118,46 @@ describe('SpeakersTest', () => {
         wrapper.unmount();
     });
 
-    // S4: the stage no longer repeats Readings with "Locked"/"Default" chips.
+    // S4: the stage no longer repeats Readings with a "Default" chip; once
+    // acknowledged it shows only the playing channel.
     it('shows only the playing channel on the stage, not duplicate device chips', async () => {
         const wrapper = mountWithPlugins(SpeakersTest);
         await flushPromises();
-
-        // S4: "Locked" stays only as the ack state, and it explains itself.
-        expect(wrapper.find('.stage__chip').attributes('title')).toBeDefined();
-
         await acknowledge(wrapper);
+
         const chips = wrapper.findAll('.stage__chip').map((c) => c.text());
         expect(chips).toHaveLength(1);
         expect(chips[0]).not.toContain('Default');
         expect(chips.join(' ')).not.toContain('Locked');
+        wrapper.unmount();
+    });
+
+    // T2: before acknowledgement the stage explains in words what is locked and
+    // why, rather than showing a bare "Locked" chip.
+    it('explains the locked output in words before acknowledgement', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+
+        const note = wrapper.find('[data-testid="stage-locknote"]');
+        expect(note.exists()).toBe(true);
+        expect(note.text()).toMatch(/system default/i);
+        expect(wrapper.findAll('.stage__chip')).toHaveLength(0);
+
+        await acknowledge(wrapper);
+        expect(wrapper.find('[data-testid="stage-locknote"]').exists()).toBe(false);
+        expect(wrapper.findAll('.stage__chip')).toHaveLength(1);
+        wrapper.unmount();
+    });
+
+    // T1: the output meter is labelled and only shows a value once there is one.
+    it('labels the output meter and hides the value until there is a reading', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        expect(wrapper.find('.stage__meter').exists()).toBe(false);
+
+        await acknowledge(wrapper);
+        expect(wrapper.find('.stage__meter-label').text()).toBe('Output level');
+        expect(wrapper.find('[data-testid="output-level"]').exists()).toBe(false);
         wrapper.unmount();
     });
 

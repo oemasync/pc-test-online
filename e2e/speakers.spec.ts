@@ -61,8 +61,11 @@ test('speakers module', async ({ page }) => {
     await page.getByTestId('mark-high').click();
     await expect(page.getByTestId('audible-range')).not.toHaveText('— — —');
 
-    // The output meter renders; the sample rate is a reading, not a chip (S4).
-    await expect(page.locator('.stage__chip--mono')).toHaveCount(0);
+    // The output meter renders, labelled, once acknowledged (T1); the sample
+    // rate is a Readings row carrying a real number and its unit (T3).
+    await expect(page.locator('.stage__meter-label')).toHaveText('Output level');
+    const sampleRate = page.locator('.tl__reading', { hasText: 'Sample rate' });
+    await expect(sampleRate.locator('.tl__reading-value')).toHaveText(/\d[\d,.]*\s*Hz/);
 
     // The centre of the stage is a labelled icon, not a face (S3).
     await expect(page.locator('.listener__label')).toHaveText('Centre');

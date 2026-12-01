@@ -6,6 +6,7 @@
   "ackVolume": "I've lowered my volume",
   "locked": "Locked",
   "lockedHint": "Output locked: confirm the volume is down to unlock the channels.",
+  "lockedNote": "Output: system default — this browser cannot choose a device. Confirm the volume is down to unlock the channels.",
   "idle": "Idle",
   "playingLeft": "Playing left",
   "playingRight": "Playing right",

@@ -135,19 +135,27 @@
           </svg>
 
           <div class="stage__readout">
+            <!-- T2: the stage says in words what is locked and why, instead of a
+                 bare "Locked" chip. Once acknowledged it shows what is playing. -->
             <span
+              v-if="!acknowledged"
+              class="stage__locknote"
+              data-testid="stage-locknote"
+            >{{ t('tests.speakers.lockedNote') }}</span>
+            <span
+              v-else
               class="stage__chip"
-              :title="acknowledged ? undefined : t('tests.speakers.lockedHint')"
             >
               <span data-testid="channel-playing">{{ activeLabel }}</span>
             </span>
-            <!-- S4: "Locked"/"Default" chips duplicated Readings and restated the
-                 ack gate. The stage keeps only what Readings does not show:
-                 which channel is playing right now. -->
           </div>
         </div>
 
-        <div class="stage__meter">
+        <div
+          v-if="acknowledged"
+          class="stage__meter"
+        >
+          <span class="stage__meter-label">{{ t('tests.speakers.outputLevel') }}</span>
           <KitMeter
             :value="levelPercent"
             :peak="peakPercent"
@@ -155,7 +163,10 @@
             :label="t('tests.speakers.outputLevel')"
             height="md"
           />
+          <!-- T1: the value carries its unit only when there is a reading; while
+               nothing is playing the meter is labelled but shows no orphan dash. -->
           <span
+            v-if="levelDb !== null"
             class="stage__meter-value"
             data-testid="output-level"
           >{{ levelText }}</span>
@@ -1409,6 +1420,21 @@ onUnmounted(() => {
     align-items: center;
     gap: var(--sp-2);
     width: 100%;
+}
+
+.stage__meter-label {
+    flex: 0 0 auto;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+    white-space: nowrap;
+}
+
+.stage__locknote {
+    flex: 0 1 auto;
+    max-width: 32ch;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+    text-align: center;
 }
 
 .stage__meter :deep(.kit-meter) {

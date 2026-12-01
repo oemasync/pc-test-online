@@ -6,6 +6,7 @@
   "ackVolume": "Ya baje el volumen",
   "locked": "Bloqueado",
   "lockedHint": "Salida bloqueada: confirma que el volumen está bajo para desbloquear los canales.",
+  "lockedNote": "Salida: predeterminada del sistema — este navegador no puede elegir un dispositivo. Confirma que el volumen está bajo para desbloquear los canales.",
   "idle": "Inactivo",
   "playingLeft": "Reproduciendo izquierda",
   "playingRight": "Reproduciendo derecha",
