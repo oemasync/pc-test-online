@@ -49,10 +49,13 @@ test('speakers module', async ({ page }) => {
 
     // Sweep: mark the audible band, then read it back.
     await page.getByRole('tab', { name: /sweep/i }).click();
-    // The sweep track is labelled and idle before it runs (S2).
+    // S2: the sweep track stays hidden until a sweep has run, so an idle stage
+    // shows no unlabelled axis. The readout still says "Not started".
     await expect(page.getByTestId('sweep-progress')).toHaveText('Not started');
-    await expect(page.getByRole('progressbar', { name: 'Sweep progress' })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: 'Sweep progress' })).toHaveCount(0);
     await page.getByTestId('play-sweep').click();
+    // Once it runs, the track is labelled and carries its value.
+    await expect(page.getByRole('progressbar', { name: 'Sweep progress' })).toBeVisible();
     await expect(page.getByTestId('stop-sweep')).toBeEnabled();
     await page.getByTestId('mark-low').click();
     await page.getByTestId('mark-high').click();

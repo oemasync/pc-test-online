@@ -6,18 +6,6 @@ test('microphone level rises with the fake mic and the test can be accepted', as
         if (msg.type() === 'error') errors.push(msg.text());
     });
 
-    // R8: feed a deterministic full-scale-ish sine into the analyser instead of
-    // racing the fake beep, so the lit-cells/readout agreement check cannot
-    // flake under load. The invariant it proves is unchanged.
-    await page.addInitScript(() => {
-        AnalyserNode.prototype.getFloatTimeDomainData = (array: Float32Array): void => {
-            const amplitude = 0.355;
-            for (let i = 0; i < array.length; i += 1) {
-                array[i] = amplitude * Math.sin((2 * Math.PI * 997 * i) / 48000);
-            }
-        };
-    });
-
     await page.goto('/test/microphone');
 
     // The SPA renders after the initial chunk evaluates; wait for the app root.
@@ -42,6 +30,19 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     // M3: with no level yet the readout is a bare dash — no unit on an empty value.
     await expect(page.locator('.level-meter__readout')).toHaveText('—');
     await expect(page.locator('.level-meter__readout')).not.toContainText('dBFS');
+
+    // R8: from here the analyser is fed a deterministic sine instead of the
+    // intermittent fake beep, so the lit-cells/readout agreement check below
+    // cannot flake under load. The invariant it proves is unchanged. Installed
+    // only now, because the M3 check above needs a real "—" before any data.
+    await page.evaluate(() => {
+        AnalyserNode.prototype.getFloatTimeDomainData = (array: Float32Array): void => {
+            const amplitude = 0.355;
+            for (let i = 0; i < array.length; i += 1) {
+                array[i] = amplitude * Math.sin((2 * Math.PI * 997 * i) / 48000);
+            }
+        };
+    });
 
     // The main readout must show a real dBFS value, never -Infinity or NaN.
     const meter = page.locator('.level-meter__readout');
