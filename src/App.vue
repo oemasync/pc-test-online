@@ -323,14 +323,16 @@ watch(
         heading.focus({ preventScroll: true })
         return
       }
-      // A page with no h1 (the "module not found" state) still has to take
-      // focus, or the reader is left on the link that navigated away.
-      if (main) {
-        main.focus({ preventScroll: true })
+      tries -= 1
+      if (tries > 0) {
+        window.setTimeout(attempt, 50)
         return
       }
-      tries -= 1
-      if (tries > 0) window.setTimeout(attempt, 50)
+      // Last resort, only once the heading budget is spent: a page with no h1
+      // at all (the "module not found" state) still has to take focus, or the
+      // reader is left on the link that navigated away. A chunk that loads
+      // slowly must still win with its own h1, so main is never a shortcut.
+      main?.focus({ preventScroll: true })
     }
     void nextTick(attempt)
   },
