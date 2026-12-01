@@ -129,14 +129,17 @@ describe('KeyboardTest component', () => {
     await flush()
     // The component is still waiting on getLayoutMap().
     expect(wrapper.find('.kb-test__detected').exists()).toBe(false)
+    // A late write to layoutMap would re-render the board with the map's own
+    // legend ("Q" for KeyA) and flip layoutMapReady on.
+    const board = wrapper.find('[data-testid="keyboard-scroll"]')
+    const before = board.html()
     wrapper.unmount()
-    const html = wrapper.html()
     // The map resolves only now, after the component is gone.
-    pending.resolve({ KeyA: 'A' })
+    pending.resolve({ KeyA: 'Q' })
     await flush(8)
-    // Nothing re-rendered into the detached tree: the disposed guard dropped
-    // the write instead of updating layoutMap/layoutMapReady after unmount.
-    expect(wrapper.html()).toBe(html)
+    // The disposed guard dropped the write: the detached tree never re-rendered.
+    expect(board.html()).toBe(before)
+    expect(board.html()).not.toContain('>Q<')
     delete (navigator as unknown as { keyboard?: unknown }).keyboard
   })
 

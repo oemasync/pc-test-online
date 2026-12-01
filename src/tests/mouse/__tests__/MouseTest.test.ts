@@ -52,6 +52,29 @@ const PAD_PROPS = {
   hasInteracted: false,
 }
 
+/**
+ * happy-dom's canvas has no 2D context, so draw() would return before it ever
+ * re-arms. A recording stub lets the loop run its real path.
+ */
+function stubCanvas2d(): { clearRect: ReturnType<typeof vi.fn> } {
+  const clearRect = vi.fn()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    setTransform: vi.fn(),
+    clearRect,
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'round',
+  } as unknown as CanvasRenderingContext2D)
+  return { clearRect }
+}
+
 describe('MouseTest component', () => {
   afterEach(() => {
     vi.restoreAllMocks()
@@ -348,6 +371,7 @@ describe('MousePad trail loop', () => {
   })
 
   it('stops the rAF loop when the trail is empty and restarts on the first sample', async () => {
+    const canvas = stubCanvas2d()
     const raf = installManualRaf()
     const wrapper = mountWithPlugins(MousePad, { props: PAD_PROPS })
     await flush()
@@ -355,11 +379,15 @@ describe('MousePad trail loop', () => {
     expect(vi.mocked(window.requestAnimationFrame).mock.calls.length).toBe(1)
     expect(raf.pending()).toBe(1)
     raf.frame(1000)
-    // The loop returned without re-arming: nothing is left running while idle.
+    // The loop painted once and returned without re-arming: an idle pad keeps
+    // no frame callback alive.
+    expect(canvas.clearRect.mock.calls.length).toBe(1)
     expect(raf.pending()).toBe(0)
     raf.frame(1016)
     raf.frame(1032)
     expect(raf.pending()).toBe(0)
+    // No further painting happened while idle.
+    expect(canvas.clearRect.mock.calls.length).toBe(1)
 
     // The first sample of a new stroke restarts the loop.
     const pad = wrapper.vm as unknown as {
@@ -379,6 +407,7 @@ describe('MousePad trail loop', () => {
   })
 
   it('cancels the frame and the visibility listener on unmount', async () => {
+    stubCanvas2d()
     const raf = installManualRaf()
     const removeSpy = vi.spyOn(document, 'removeEventListener')
     const wrapper = mountWithPlugins(MousePad, { props: PAD_PROPS })
