@@ -86,8 +86,12 @@ const results = ref<Record<string, TestResult>>(loadInitial())
  */
 const interacted = new Set<string>()
 
-/** The live-stream flag per module id; only a module that reports data is "live". */
-const liveIds = new Set<string>()
+/**
+ * The live-stream flag per module id; only a module that reports data is "live".
+ * Kept as a ref so `isLive()` is reactive inside a `computed` (a plain Set write
+ * is invisible to Vue).
+ */
+const liveIds = ref<Set<string>>(new Set())
 
 const activeSince = new Map<string, number>()
 let currentId: string | null = null
@@ -140,31 +144,34 @@ export function enter(id: string): void {
 
 /** The tester interacted with the module: it is now "In progress" (once). */
 export function markStarted(id: string): void {
-  const wasStarted = interacted.has(id)
+  // ensure() first: it creates the record when missing and always returns the
+  // live object (a replaced record would otherwise be read stale).
+  const r = ensure(id)
+  if (interacted.has(id) || r.status !== 'pending') return
   interacted.add(id)
-  // read the live store, not a pre-write snapshot
-  const r = results.value[id] ?? ensure(id)
-  if (!wasStarted && r.status === 'pending') {
-    const updated: TestResult = { ...r, status: 'running', startedAt: r.startedAt ?? Date.now() }
-    results.value = { ...results.value, [id]: updated }
-    persist()
-  }
+  const updated: TestResult = { ...r, status: 'running', startedAt: r.startedAt ?? Date.now() }
+  results.value = { ...results.value, [id]: updated }
+  persist()
 }
 
 /** A module reported live data (or stopped). Only live modules show "Live". */
 export function setLive(id: string, live: boolean): void {
-  const had = liveIds.has(id)
+  const had = liveIds.value.has(id)
   if (live === had) return
+  // new Set each time: Vue tracks the ref, not in-place Set mutations.
+  const next = new Set(liveIds.value)
   if (live) {
-    liveIds.add(id)
+    next.add(id)
+    liveIds.value = next
     markStarted(id)
   } else {
-    liveIds.delete(id)
+    next.delete(id)
+    liveIds.value = next
   }
 }
 
 export function isLive(id: string): boolean {
-  return liveIds.has(id)
+  return liveIds.value.has(id)
 }
 
 let leavingAll = false
@@ -215,7 +222,6 @@ export function activeTime(id: string): number {
 }
 
 export function start(id: string): void {
-  interacted.add(id)
   results.value = { ...results.value, [id]: { id, status: 'pending', durationMs: 0, details: {} } }
   enter(id)
   markStarted(id)
@@ -271,7 +277,7 @@ export function reset(): void {
   results.value = {}
   activeSince.clear()
   interacted.clear()
-  liveIds.clear()
+  liveIds.value = new Set()
   currentId = null
   try {
     sessionStorage.removeItem(STORAGE_KEY)

@@ -121,8 +121,16 @@ describe('TestLayout', () => {
 
   it('shows a neutral Idle badge until the module reports live data (U2)', async () => {
     reset()
+    // a fresh id: other tests in this file start 'keyboard', which would make
+    // setLive() a no-op for the pending→running transition.
+    const id = 'sensors'
     const wrapper = mount(TestLayout, {
-      props: { testId: 'keyboard', title: 'Keyboard' },
+      // metrics are required for the Readings section (and its head) to render
+      props: {
+        testId: id,
+        title: 'Sensors',
+        metrics: [{ key: 'sample', labelKey: 'testLayout.readings', value: 1 }],
+      },
       global: { plugins: [i18n] },
     })
     expect(wrapper.find('[data-testid="live-badge"]').exists()).toBe(false)
@@ -130,12 +138,15 @@ describe('TestLayout', () => {
     expect(wrapper.find('[data-testid="readings-idle"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="readings-live"]').exists()).toBe(false)
     // the stage header no longer repeats the page H1
-    expect(wrapper.find('.tl__stage-head').text()).not.toContain('Keyboard')
-    setLive('keyboard', true)
+    expect(wrapper.find('.tl__stage-head').text()).not.toContain('Sensors')
+    setLive(id, true)
     await flushPromises()
     expect(wrapper.find('[data-testid="live-badge"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="readings-live"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="idle-badge"]').exists()).toBe(false)
+    setLive(id, false)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="idle-badge"]').exists()).toBe(true)
   })
 
   it('wraps the help slot in the standard callout (U6)', () => {
