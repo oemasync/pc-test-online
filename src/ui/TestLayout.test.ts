@@ -207,7 +207,7 @@ describe('TestLayout', () => {
       return { wrapper, router, push }
     }
 
-    it('advances after 700ms while armed, and not before', async () => {
+    it('advances after 700ms once a verdict arms it, and not before', async () => {
       vi.useFakeTimers()
       try {
         reset()
@@ -215,7 +215,12 @@ describe('TestLayout', () => {
         guided.start()
         const { wrapper, push } = await mountGuided()
         await flushPromises()
+        // mounting alone must not arm an advance
+        vi.advanceTimersByTime(5000)
         expect(push).not.toHaveBeenCalled()
+        // a verdict arms it
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
         vi.advanceTimersByTime(699)
         expect(push).not.toHaveBeenCalled()
         vi.advanceTimersByTime(1)
@@ -235,6 +240,8 @@ describe('TestLayout', () => {
         guided.start()
         const { wrapper, push } = await mountGuided()
         await flushPromises()
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
         wrapper.unmount()
         vi.advanceTimersByTime(5000)
         expect(push).not.toHaveBeenCalled()
@@ -251,6 +258,8 @@ describe('TestLayout', () => {
         const guided = useGuided()
         guided.start()
         const { wrapper, router, push } = await mountGuided()
+        await flushPromises()
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
         await flushPromises()
         // the tester navigates by hand: the pending advance must be cancelled
         await router.push('/report')
@@ -274,7 +283,10 @@ describe('TestLayout', () => {
         guided.start()
         const { wrapper, push } = await mountGuided()
         await flushPromises()
-        // re-arming (stop → start) must leave exactly one pending advance
+        // a verdict arms the advance; re-arming (stop → start) must leave
+        // exactly one pending advance
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
         guided.stop()
         guided.start()
         await flushPromises()

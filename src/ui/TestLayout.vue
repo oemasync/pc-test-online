@@ -439,15 +439,15 @@ watch(
 
 onBeforeUnmount(clearAdvance)
 
-// Arm (or re-arm) whenever the tester toggles guided mode, including on mount
-// when guided mode is already on from a previous page.
+// Arm (or re-arm) when the tester toggles guided mode ON while this page is
+// open. Deliberately NOT immediate: mounting a page must never arm an advance,
+// or the tester is navigated off a page they just opened. A verdict arms it.
 watch(
   () => guided.guided.value,
   (on) => {
     if (on) scheduleAdvance()
     else clearAdvance()
   },
-  { immediate: true },
 )
 
 // V5: TestLayout is the single owner of the results-store metrics. A module
