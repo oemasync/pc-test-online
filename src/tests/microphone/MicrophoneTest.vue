@@ -184,7 +184,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Mic, MicOff } from 'lucide-vue-next';
 import TestLayout from '@/ui/TestLayout.vue';
@@ -586,10 +586,6 @@ function isSilentNow(): boolean {
     const first = rmsHistory[firstIndex] as RmsWindow;
     return last.t - first.t >= 2000;
 }
-
-watch([echoCancellation, noiseSuppression, autoGainControl], () => {
-    if (!started.value) return;
-});
 
 onMounted(async () => {
     disposed = false;

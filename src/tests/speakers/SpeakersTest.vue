@@ -135,17 +135,15 @@
           </svg>
 
           <div class="stage__readout">
-            <span class="stage__chip">
+            <span
+              class="stage__chip"
+              :title="acknowledged ? undefined : t('tests.speakers.lockedHint')"
+            >
               <span data-testid="channel-playing">{{ activeLabel }}</span>
             </span>
-            <!-- S4: the chips duplicated the Readings panel with different
-                 formatting, and "Locked" only restated the ack state. The
-                 stage keeps the one thing Readings does not show: what is
-                 playing right now. -->
-            <span
-              v-if="outputLabel"
-              class="stage__chip stage__chip--muted"
-            >{{ outputLabel }}</span>
+            <!-- S4: "Locked"/"Default" chips duplicated Readings and restated the
+                 ack gate. The stage keeps only what Readings does not show:
+                 which channel is playing right now. -->
           </div>
         </div>
 
@@ -252,8 +250,10 @@
                 </KitButton>
               </div>
               <!-- S2: the sweep track had no label, so its fill read as a stray
-                   progress bar. It is named and carries its value. -->
+                   progress bar. It is named, carries its value, and stays
+                   hidden until a sweep has actually run. -->
               <div
+                v-if="sweepStarted"
                 class="sweep-axis"
                 role="progressbar"
                 :aria-label="t('tests.speakers.sweepProgress')"
@@ -794,6 +794,9 @@ const bandStyle = computed(() => {
 
 // S2: the sweep track needs a readable value, not just a fill.
 const sweepPercent = computed(() => Math.round(sweepProgress.value * 100))
+// S2: the track is only meaningful once a sweep has begun; before that it is
+// an empty axis with a stray tick and an orphan dash, so it stays hidden.
+const sweepStarted = computed(() => sweepRunning.value || sweepProgress.value > 0)
 const sweepProgressText = computed(() =>
     sweepRunning.value ? `${sweepPercent.value}%` : t('tests.speakers.sweepIdle'),
 )
@@ -1064,9 +1067,6 @@ const outputDeviceShort = computed(() => {
     const found = devices.value.find((d) => d.deviceId === selectedDeviceId.value)
     return found?.label || t('tests.speakers.defaultDeviceShort')
 })
-const outputLabel = computed(() =>
-    sinkSupported.value ? outputDeviceShort.value : t('tests.speakers.defaultDeviceShort'),
-)
 
 async function onDevice(value: string | number): Promise<void> {
     const id = String(value)

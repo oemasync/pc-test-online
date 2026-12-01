@@ -103,6 +103,37 @@ describe('SpeakersTest', () => {
         wrapper.unmount();
     });
 
+    // S2: the sweep axis is hidden until a sweep has run, so an idle stage
+    // carries no unlabelled track with a stray tick and an orphan dash.
+    it('hides the sweep axis until a sweep has started', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await acknowledge(wrapper);
+
+        expect(wrapper.find('.sweep-axis').exists()).toBe(false);
+
+        await wrapper.findAll('[role="tab"]').find((t) => /sweep/i.test(t.text()))?.trigger('click');
+        expect(wrapper.find('.sweep-axis').exists()).toBe(false);
+
+        wrapper.unmount();
+    });
+
+    // S4: the stage no longer repeats Readings with "Locked"/"Default" chips.
+    it('shows only the playing channel on the stage, not duplicate device chips', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+
+        // S4: "Locked" stays only as the ack state, and it explains itself.
+        expect(wrapper.find('.stage__chip').attributes('title')).toBeDefined();
+
+        await acknowledge(wrapper);
+        const chips = wrapper.findAll('.stage__chip').map((c) => c.text());
+        expect(chips).toHaveLength(1);
+        expect(chips[0]).not.toContain('Default');
+        expect(chips.join(' ')).not.toContain('Locked');
+        wrapper.unmount();
+    });
+
     it('remembers the acknowledgement for the session', async () => {
         sessionStorage.setItem('pc-test-online:speakers:volume-ack', '1');
         const first = mountWithPlugins(SpeakersTest);

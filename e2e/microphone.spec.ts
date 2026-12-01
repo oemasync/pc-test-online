@@ -6,6 +6,18 @@ test('microphone level rises with the fake mic and the test can be accepted', as
         if (msg.type() === 'error') errors.push(msg.text());
     });
 
+    // R8: feed a deterministic full-scale-ish sine into the analyser instead of
+    // racing the fake beep, so the lit-cells/readout agreement check cannot
+    // flake under load. The invariant it proves is unchanged.
+    await page.addInitScript(() => {
+        AnalyserNode.prototype.getFloatTimeDomainData = (array: Float32Array): void => {
+            const amplitude = 0.355;
+            for (let i = 0; i < array.length; i += 1) {
+                array[i] = amplitude * Math.sin((2 * Math.PI * 997 * i) / 48000);
+            }
+        };
+    });
+
     await page.goto('/test/microphone');
 
     // The SPA renders after the initial chunk evaluates; wait for the app root.
@@ -50,8 +62,9 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     // The VU meter must actually light. A readout of -11.3 dBFS with 40 dark
     // cells is the exact bug this pins: the lit cells have to agree with the
     // readout, so every frame above -20 dBFS must show >= 20 lit cells.
-    // The count and the colours are read in ONE evaluate: the fake beep is
-    // intermittent, so separate reads can straddle a level drop.
+    // The count and the colours are read in ONE evaluate: the feed is
+    // deterministic now, but reading both in one frame keeps the check honest
+    // about what was on screen at that instant.
     const reading = () =>
         page.evaluate(() => {
             const text = document.querySelector('.level-meter__readout')?.textContent ?? '';

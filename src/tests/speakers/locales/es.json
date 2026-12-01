@@ -5,6 +5,7 @@
   "lowerVolume": "Los barridos y los tonos pueden ser fuertes. Baja el volumen antes de empezar.",
   "ackVolume": "Ya baje el volumen",
   "locked": "Bloqueado",
+  "lockedHint": "Salida bloqueada: confirma que el volumen está bajo para desbloquear los canales.",
   "idle": "Inactivo",
   "playingLeft": "Reproduciendo izquierda",
   "playingRight": "Reproduciendo derecha",

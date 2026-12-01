@@ -627,7 +627,9 @@ function sampleFrame(): void {
 
   const stats: LuminanceStats = luminanceStats(data);
   brightness.value = brightnessPercent(stats.mean);
-  sharpness.value = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score;
+  // R16: one sharpness pass per frame; focus peaking reuses the score.
+  const sharpnessScore = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score;
+  sharpness.value = sharpnessScore;
   coveredLens.value = isCoveredLens(stats);
 
   let difference: number | null = null;
@@ -637,7 +639,7 @@ function sampleFrame(): void {
     if (differences.length > 12) differences.shift();
   }
   previousFrame = data.slice();
-  const focused = focusPeaking.value ? sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score : 0;
+  const focused = focusPeaking.value ? sharpnessScore : 0;
   freeze = freezeReducer(freeze, difference, performance.now());
   frozen.value = freeze.frozen || isFrameStalled(timestamps, performance.now(), 2000);
   updateFocusBoxes(focused);
