@@ -367,14 +367,16 @@
     <div
       v-if="resetDialogOpen"
       class="reset-dialog-overlay"
-      @click="resetDialogOpen = false"
+      @click="closeResetDialog"
     />
     <div
       v-if="resetDialogOpen"
+      ref="resetDialogRef"
       class="reset-dialog surface"
       role="dialog"
       aria-modal="true"
       :aria-label="t('home.startOverConfirmTitle')"
+      @keydown="onResetDialogKeydown"
     >
       <h2 class="reset-dialog__title">
         {{ t('home.startOverConfirmTitle') }}
@@ -391,7 +393,7 @@
         </KitButton>
         <KitButton
           variant="ghost"
-          @click="resetDialogOpen = false"
+          @click="closeResetDialog"
         >
           {{ t('buttons.cancel') }}
         </KitButton>
@@ -401,7 +403,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
@@ -437,6 +439,18 @@ const sharedError = ref(false)
 const shareUrlValue = ref('')
 const historyEntries = ref<HistoryEntry[]>([])
 const resetDialogOpen = ref(false)
+const resetDialogRef = ref<HTMLElement | null>(null)
+const resetTrigger = ref<HTMLElement | null>(null)
+
+// The dialog is modal: focus moves in on open, is trapped while it is open and
+// returns to the trigger on close (Esc, Cancel, the overlay or Start over).
+watch(resetDialogOpen, (open) => {
+  if (open) {
+    void nextTick(() => resetDialogRef.value?.querySelector<HTMLElement>('button')?.focus())
+    return
+  }
+  void nextTick(() => resetTrigger.value?.focus())
+})
 const deltas = ref<Array<{ id: string; key: string; previous: number; current: number }>>([])
 
 const sharedMode = computed(() => (route.hash || (typeof window !== 'undefined' ? window.location.hash : '')).startsWith('#r='))
@@ -612,7 +626,29 @@ async function saveHistory() {
   showToast(t('report.saved'))
 }
 
-function openResetDialog() { resetDialogOpen.value = true }
+function openResetDialog() {
+  resetTrigger.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  resetDialogOpen.value = true
+}
+function closeResetDialog() { resetDialogOpen.value = false }
+function onResetDialogKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    closeResetDialog()
+    return
+  }
+  if (e.key !== 'Tab' || !resetDialogRef.value) return
+  const list = Array.from(resetDialogRef.value.querySelectorAll<HTMLElement>('button:not([disabled])'))
+  const first = list[0]
+  const last = list[list.length - 1]
+  if (!first || !last) return
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
 async function confirmReset() {
   const { reset } = await import('@/core/results')
   reset()
