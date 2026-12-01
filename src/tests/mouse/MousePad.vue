@@ -241,6 +241,7 @@ let themeObs: MutationObserver | null = null
 // Fallback is a neutral grey: the palette is monochrome, so an indigo
 // default would be a visible off-palette artefact if the token read fails.
 let accent = '#a1a1aa'
+let mounted = false
 let running = true
 
 interface TrailPoint {
@@ -279,7 +280,7 @@ function arm(): void {
 
 function draw(now: number): void {
   frameArmed = false
-  if (!running) return
+  if (!mounted || !running) return
   const c = canvas.value
   if (!c) return
   const ctx = c.getContext('2d')
@@ -343,7 +344,7 @@ function addPoints(points: { x: number; y: number }[], now: number): void {
   if (trail.length > MAX_POINTS) trail = trail.slice(-MAX_POINTS)
   // The loop stops itself once the trail fades out; the first sample of a new
   // stroke starts it again.
-  if (running) arm()
+  if (mounted && running) arm()
 }
 
 defineExpose({ addPoints })
@@ -359,6 +360,7 @@ function onVisibility(): void {
 }
 
 onMounted(() => {
+  mounted = true
   readAccent()
   resize()
   arm()
@@ -373,6 +375,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  mounted = false
   cancelAnimationFrame(raf)
   frameArmed = false
   ro?.disconnect()

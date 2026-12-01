@@ -368,7 +368,6 @@ describe('MousePad trail loop', () => {
       addPoints: (p: { x: number; y: number }[], t: number) => void
     }
     pad.addPoints([{ x: 10, y: 10 }], 2000)
-    await flush()
     expect(raf.pending()).toBe(1)
     raf.frame(2016)
     // A non-empty trail keeps the loop alive.
