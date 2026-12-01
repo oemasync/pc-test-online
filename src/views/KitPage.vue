@@ -474,7 +474,9 @@ onUnmounted(() => {
 .kit-page {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--sp-8) var(--sp-4);
+  /* K5: the shared page container — overview / report / 404 all pad their
+     content by --sp-6, so the edge lands at the same x instead of 8px left. */
+  padding: var(--sp-8) var(--sp-6);
   display: flex;
   flex-direction: column;
   gap: var(--sp-8);

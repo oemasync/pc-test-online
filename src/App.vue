@@ -552,6 +552,8 @@ onUnmounted(() => {
 }
 .lang select {
   height: 32px;
+  /* U7: the 390px top bar measured this select at 28px wide. */
+  min-width: 32px;
   min-height: 0;
   padding: 0 var(--sp-2) 0 var(--sp-1);
   border: none;

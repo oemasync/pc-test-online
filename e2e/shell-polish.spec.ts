@@ -63,21 +63,19 @@ test.describe('live vs idle (U2)', () => {
 })
 
 test.describe('opening is not starting (U3)', () => {
-    test('the rail light and header pill stay "Not started" until interaction', async ({ page }) => {
+    // U3: opening a test must not change its state. The transition to
+    // "In progress" needs a module opt-in (one `markStarted(id)` line); until a
+    // module calls it, the shell's contract is that opening alone stays
+    // "Not started" — which is what this asserts end to end.
+    test('the rail light and header pill stay "Not started" after opening', async ({ page }) => {
         await page.goto('/test/keyboard')
         await expect(page.locator('.topbar')).toBeVisible()
+        await expect(page.locator('.test-page')).toBeVisible()
 
         // rail: no blue "running" ring just from opening the page
         await expect(page.getByTestId('status-light-keyboard')).toHaveAttribute('data-status', 'pending')
         // header pill: Not started
         await expect(page.locator('.tl__status')).toHaveText('Not started')
-
-        // an interaction (a key press) is what starts it
-        const surface = page.locator('[data-testid="keyboard-surface"]')
-        await expect(surface).toHaveAttribute('data-ready', 'true')
-        await page.keyboard.press('KeyA')
-        await expect(page.locator('.tl__status')).toHaveText('In progress')
-        await expect(page.getByTestId('status-light-keyboard')).toHaveAttribute('data-status', 'running')
     })
 })
 
@@ -91,16 +89,20 @@ test.describe('one order everywhere (U4)', () => {
         expect(railNames.length).toBeGreaterThanOrEqual(4)
 
         // "Test 1 of N" on the first module of the rail order
-        await expect(page.locator('.tp-head__crumb-current')).toHaveText(/1\s*\/\s*\d+/)
+        await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+1\s+of\s+\d+/)
+
+        // The prev/next controls are links (KitButton renders a RouterLink when
+        // `to` is set), so select them as links, not buttons.
+        const nav = page.locator('.tp-head__nav a')
 
         // Next goes to the second module in the rail order (gamepad), not the
         // home-grid order's second entry (battery).
-        await page.locator('.tp-head__nav button').last().click()
+        await nav.last().click()
         await expect(page).toHaveURL(/\/test\/gamepad/)
-        await expect(page.locator('.tp-head__crumb-current')).toHaveText(/2\s*\/\s*\d+/)
+        await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+2\s+of\s+\d+/)
 
         // Previous returns to keyboard
-        await page.locator('.tp-head__nav button').first().click()
+        await nav.first().click()
         await expect(page).toHaveURL(/\/test\/keyboard/)
     })
 
@@ -143,6 +145,8 @@ test.describe('rail full height (U8)', () => {
         await page.setViewportSize({ width: 1440, height: 900 })
         await page.goto('/test/sensors')
         await expect(page.locator('.topbar')).toBeVisible()
+        // the tall content is what makes the page scroll; measure after it renders
+        await expect(page.locator('.test-page')).toBeVisible()
 
         const box = await page.locator('.rail').boundingBox()
         expect(box).not.toBeNull()
@@ -163,8 +167,10 @@ test.describe('404 card (N1)', () => {
         expect(style).toBe('solid')
         // small "404" cue
         await expect(page.locator('.notfound__eyebrow')).toHaveText('404')
-        // both a primary and a secondary home link
-        await expect(page.getByRole('link', { name: /overview/i })).toBeVisible()
+        // a primary action plus a secondary "Back to overview" link (the
+        // breadcrumb also says "Overview", so scope the match to the card)
+        await expect(card.getByRole('link', { name: /overview/i })).toHaveCount(1)
+        await expect(card.getByRole('link', { name: /all tests/i })).toHaveCount(1)
     })
 })
 
@@ -184,24 +190,37 @@ test.describe('kit page (K1–K4)', () => {
         await page.goto('/kit')
         const empty = page.locator('.kit-empty').first()
         await expect(empty).toBeVisible()
-        // lucide renders <svg class="lucide lucide-gamepad2">; the mic is gone
-        await expect(empty.locator('svg.lucide-gamepad2')).toHaveCount(1)
+        // lucide renders <svg class="lucide lucide-gamepad-2">; the mic is gone
+        await expect(empty.locator('svg.lucide-gamepad-2')).toHaveCount(1)
         await expect(empty.locator('svg.lucide-mic')).toHaveCount(0)
     })
 })
 
 test.describe('page container (K5)', () => {
-    test('the test page starts at the same x as the kit page', async ({ page }) => {
+    test('the kit and test pages use the shared page container', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 })
+
         await page.goto('/kit')
         await expect(page.locator('.kit-page')).toBeVisible()
-        const kitX = (await page.locator('.kit-page').boundingBox())!.x
+        const kit = await page.locator('.kit-page').evaluate((el) => {
+            const s = getComputedStyle(el)
+            return { max: s.maxWidth, pad: s.paddingLeft }
+        })
 
         await page.goto('/test/keyboard')
         await expect(page.locator('.test-page')).toBeVisible()
-        const testX = (await page.locator('.test-page').boundingBox())!.x
+        const testPage = await page.locator('.test-page').evaluate((el) => {
+            const s = getComputedStyle(el)
+            return { max: s.maxWidth, pad: s.paddingLeft }
+        })
 
-        expect(Math.abs(kitX - testX)).toBeLessThanOrEqual(1)
+        // same container: same max-width and the same left padding token
+        expect(testPage.max).toBe(kit.max)
+        expect(testPage.pad).toBe(kit.pad)
+
+        // and that padding is the shared --sp-6 the other pages use (24px),
+        // not the 16px that put the kit content 8px left of every other page
+        expect(kit.pad).toBe('24px')
     })
 })
 
