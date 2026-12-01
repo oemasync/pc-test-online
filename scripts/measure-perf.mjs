@@ -76,6 +76,9 @@ async function measure(browser, viewport, route) {
     deviceScaleFactor: viewport.name === 'mobile' ? 2 : 1,
     isMobile: viewport.name === 'mobile',
     hasTouch: viewport.name === 'mobile',
+    // Measure a cold load: a controlling service worker would serve the
+    // precache and the request/byte counts would collapse to near zero.
+    serviceWorkers: 'block',
   })
   const page = await context.newPage()
   let jsBytes = 0
@@ -140,6 +143,7 @@ try {
 }
 
 if (JSON_OUT) {
-  fs.writeFileSync(path.join(ROOT, JSON_OUT), JSON.stringify(results, null, 2))
-  console.log(`wrote ${JSON_OUT}`)
+  const out = path.isAbsolute(JSON_OUT) ? JSON_OUT : path.join(ROOT, JSON_OUT)
+  fs.writeFileSync(out, JSON.stringify(results, null, 2))
+  console.log(`wrote ${out}`)
 }
