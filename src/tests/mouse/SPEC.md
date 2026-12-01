@@ -1,14 +1,18 @@
 # Mouse Test Module
 
 ## What it measures
-Mouse input: buttons (left, middle, right, back, forward), double-click interval, wheel directions (up/down/left/right) and deltaMode, pointer polling rate, drag, and switch chatter (double-trigger from one physical click).
+Mouse input: buttons (left, middle, right, back, forward), the click-interval
+timeline used for double-click and chatter, wheel directions (up/down/left/right)
+and deltaMode, pointer polling rate, drag, and switch chatter (double-trigger
+from one physical click).
 
 ## Browser APIs (MDN-accurate)
 - `MouseEvent.button` (0 left, 1 middle, 2 right, 3 back, 4 forward)
 - `MouseEvent.buttons`, `MouseEvent.movementX/Y`
 - `WheelEvent.deltaX`, `.deltaY`, `.deltaMode` (0 pixel, 1 line, 2 page)
 - `PointerEvent` with `getCoalescedEvents()` for high-resolution pointermove samples
-- `pointermove`, `pointerdown`, `pointerup`, `dblclick`, `dragstart`/`drag`/`dragend`
+- `pointermove`, `pointerdown`, `pointerup`, `pointerleave` (the implementation is
+  pointer-event based; `dragstart` is only suppressed, never measured)
 - `contextmenu` event (suppressed in test area)
 - Navigation suppression for back/forward buttons (buttons 3/4) via `preventDefault` on `mousedown`/`auxclick`
 
@@ -24,7 +28,7 @@ Mouse input: buttons (left, middle, right, back, forward), double-click interval
 ## UX flow
 1. On mount, attach listeners inside the test area only.
 2. Buttons 0-4: press to mark tested; visual pressed state.
-3. Double-click area: record interval between two clicks.
+3. Double-click area: record the interval between two clicks.
 4. Wheel area: classify up/down/left/right; show deltaMode.
 5. Polling area: move mouse; show median Hz and nearest standard rate.
 6. Drag area: drag to complete.
@@ -32,19 +36,26 @@ Mouse input: buttons (left, middle, right, back, forward), double-click interval
 8. Pass/Fail/Skip via TestLayout.
 
 ## Pass/Fail meaning
-- Pass: all five buttons tested (or skipped individually) plus wheel and drag completed; no chatter detected (or acknowledged).
+- Pass: all five buttons tested (or skipped individually) plus all four wheel
+  directions; a polling rate measured, which requires sustained pointer movement
+  across the pad (`pollingHz !== null`); no chatter detected, or the chatter
+  acknowledged; and the drag completed **or** the chatter acknowledged — the
+  acknowledgement stands in for the drag.
 - Fail: chatter detected or required interaction missing.
 - Skip: unsupported or user choice.
 
 ## details keys recorded
 - `buttonsTested` (number)
+- `buttonsTotal` (number)
 - `allButtonsTested` (boolean)
-- `doubleClickIntervalMs` (number)
 - `wheelDirectionsTested` (number)
 - `wheelDeltaMode` (number)
 - `pollingRateHz` (number)
 - `nearestPollingRateHz` (number)
-- `dragCompleted` (boolean)
-- `dragDistancePx` (number)
+- `pollingSamples` (number)
 - `chatterDetected` (boolean)
 - `chatterCount` (number)
+- `minClickIntervalMs` (number)
+- `dragCompleted` (boolean)
+- `dragDistancePx` (number)
+- `backForwardSkipped` (boolean)
