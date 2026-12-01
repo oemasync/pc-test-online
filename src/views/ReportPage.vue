@@ -166,15 +166,14 @@
         class="kit-gauge score-hero__gauge"
         :style="{ width: '200px', height: '200px' }"
       >
+        <!-- role=img, not meter: a meter must carry aria-valuenow, and there is
+             no value to report until a test concludes. -->
         <svg
           width="200"
           height="200"
           viewBox="0 0 200 200"
-          role="meter"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          :aria-label="t('score.title')"
-          :aria-valuetext="t('score.noScore')"
+          role="img"
+          :aria-label="t('score.noScore')"
         >
           <circle
             class="kit-gauge__track"

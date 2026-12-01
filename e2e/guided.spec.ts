@@ -6,11 +6,13 @@ test('guided check advances after pass', async ({ page }) => {
   await expect(page).toHaveURL(/\/test\//)
 
   // Read the module we are on, pass it, then wait on the observable end state:
-  // the URL moving to a *different* module page (the 700 ms advance timer).
+  // the URL moving to a *different* module page (the advance timer). The dock
+  // then reads "In progress" for the module we just landed on, not "Passed".
   const before = new URL(page.url()).pathname
   await page.getByRole('button', { name: 'Pass' }).click()
   await expect(page).not.toHaveURL(new RegExp(`${before}$`))
-  await expect(page.locator('.tl__status')).toContainText('Passed')
+  await expect(page.locator('.tl__status')).toBeVisible()
+  expect(new URL(page.url()).pathname).not.toBe(before)
 })
 
 test('stop guided stops advancing', async ({ page }) => {

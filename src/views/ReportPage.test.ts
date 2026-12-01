@@ -116,7 +116,9 @@ describe('ReportPage', () => {
     const ring = wrapper.get('.score-hero__gauge')
     expect(ring.get('.kit-gauge__value').text()).toBe('—')
     expect(ring.find('.kit-gauge__fill').exists()).toBe(false)
-    expect(ring.get('svg').attributes('aria-valuetext')).toBe(t('score.noScore'))
+    // role=img, not meter: a meter would require aria-valuenow (axe)
+    expect(ring.get('svg').attributes('role')).toBe('img')
+    expect(ring.get('svg').attributes('aria-label')).toBe(t('score.noScore'))
   })
 
   it('R2: a concluded result draws a real ring', async () => {

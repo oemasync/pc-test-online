@@ -31,5 +31,6 @@ test('shell flow', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Start over' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await page.goto('/report')
-  await expect(page.locator('main').getByText('No tests run yet.')).toBeVisible({ timeout: 10000 })
+  // R1 replaced the bare "No tests run yet." sentence with a real empty state
+  await expect(page.locator('main').getByText('No results yet')).toBeVisible({ timeout: 10000 })
 })
