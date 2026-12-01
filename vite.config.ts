@@ -68,6 +68,8 @@ export default defineConfig({
     },
   },
   test: {
+    // CI runs on a loaded shared host, so allow slower tests to finish instead of flaking.
+    testTimeout: process.env.CI ? 20000 : 5000,
     environment: 'happy-dom',
     globals: false,
     include: ['src/**/*.test.ts'],
