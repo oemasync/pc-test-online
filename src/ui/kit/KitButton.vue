@@ -160,6 +160,18 @@ defineExpose({ onClick })
   border-color: var(--color-danger);
   color: var(--color-on-danger);
 }
+/* U5: disabled Pass uses the standard disabled treatment from base.css
+   (neutral surface + the shared opacity rule), never a faded success fill. */
+.kit-button--primary:disabled,
+.kit-button--primary:disabled:hover {
+  background: var(--color-surface-1);
+  color: var(--color-text-2);
+  border-color: var(--color-border-strong);
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
 .kit-button:active:not(:disabled) { transform: translateY(1px); }
 .kit-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .kit-button svg {

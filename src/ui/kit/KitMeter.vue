@@ -155,7 +155,8 @@ const formattedValue = computed(() => {
   background: var(--color-success);
 }
 .kit-meter__cell--warning {
-  background: var(--color-warning);
+  /* K6: a meter cell is a fill/graphic, so it uses the ≥3:1 graphic tone. */
+  background: var(--color-warning-fill);
 }
 .kit-meter__cell--danger {
   background: var(--color-danger);

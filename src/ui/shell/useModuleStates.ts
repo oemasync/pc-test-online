@@ -1,19 +1,19 @@
 import { computed } from 'vue'
 import { getTestModules } from '@/core/registry'
-import { getStatus, progress } from '@/core/results'
-import type { CapabilityState, TestModule, TestStatus } from '@/core/types'
+import { getStatus, isLive, markStarted, progress } from '@/core/results'
+import type { CapabilityState, ModuleCategory, TestModule, TestStatus } from '@/core/types'
 import { useCapabilities } from './useCapabilities'
+import { CATEGORY_ORDER, groupModules, orderedModules } from '@/core/order'
 
-export type ModuleCategory = NonNullable<TestModule['category']>
-
-export const CATEGORY_ORDER: readonly ModuleCategory[] = ['input', 'av', 'display', 'system', 'performance']
+export type { ModuleCategory } from '@/core/types'
+export { CATEGORY_ORDER } from '@/core/order'
 
 const USABLE: readonly CapabilityState[] = ['available', 'needs-permission', 'not-detected']
 
 /** Shared module-state helpers for the shell (rail, home, test page, report). */
 export function useModuleStates() {
   const caps = useCapabilities()
-  const modules = getTestModules()
+  const modules = orderedModules(getTestModules())
 
   function stateOf(m: TestModule): CapabilityState {
     if (m.isSupported && !m.isSupported()) return 'unsupported'
@@ -30,12 +30,22 @@ export function useModuleStates() {
     return getStatus(id)
   }
 
+  /** True only while the module itself reports live data. */
+  function liveOf(id: string): boolean {
+    return isLive(id)
+  }
+
+  /** The tester interacted with the module (or it reported activity). */
+  function started(id: string): void {
+    markStarted(id)
+  }
+
   const groups = computed(() =>
-    CATEGORY_ORDER.map((category) => ({
-      category,
-      labelKey: `categories.${category}`,
-      modules: modules.filter((m) => (m.category ?? 'system') === category),
-    })).filter((g) => g.modules.length > 0),
+    groupModules(modules).map((group) => ({
+      category: group.category,
+      labelKey: `categories.${group.category}`,
+      modules: group.modules,
+    })),
   )
 
   const counts = computed(() => {
@@ -63,5 +73,5 @@ export function useModuleStates() {
     })
   }
 
-  return { caps, modules, stateOf, isUsable, statusOf, groups, counts, prog, nextUp }
+  return { caps, modules, stateOf, isUsable, statusOf, liveOf, started, groups, counts, prog, nextUp }
 }

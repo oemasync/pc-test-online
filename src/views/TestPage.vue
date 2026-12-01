@@ -88,7 +88,18 @@
     <div
       v-if="!usable"
       class="tp-blocked"
+      data-testid="module-unavailable"
     >
+      <div class="tp-blocked__head">
+        <!-- U1: one neutral "Unavailable" pill, the same wording as the rail. -->
+        <KitBadge
+          tone="neutral"
+          data-testid="unavailable-pill"
+        >{{ t('capability.unavailable') }}</KitBadge>
+        <h2 class="tp-blocked__title">
+          {{ t(`capability.state.${state}`) }}
+        </h2>
+      </div>
       <KitEmptyState
         :icon="module.icon"
         :title="t(`capability.state.${state}`)"
@@ -175,6 +186,7 @@ import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
 import { showToast } from '@/ui/toast'
 import KitButton from '@/ui/kit/KitButton.vue'
+import KitBadge from '@/ui/kit/KitBadge.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
 import { ChevronLeft, ChevronRight, Lock, SearchX, SkipForward, Timer } from 'lucide-vue-next'
@@ -221,6 +233,8 @@ watch(
   ([id, ok], prev) => {
     const prevId = Array.isArray(prev) ? prev[0] : undefined
     if (prevId) leave(String(prevId))
+    // U3: opening a test must not change its state — the clock runs, the status
+    // stays "Not started" until the tester interacts or the module goes live.
     if (id && ok) enter(String(id))
   },
   { immediate: true },
@@ -246,7 +260,9 @@ function skipModule(): void {
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
-  max-width: 1440px;
+  /* K5: the shared page container, so the content starts at the same x as
+     every other page (overview / kit / report) instead of 8px left of it. */
+  max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--sp-5) var(--sp-6) 0;
 }
@@ -374,6 +390,16 @@ function skipModule(): void {
   flex-direction: column;
   gap: var(--sp-3);
   padding-bottom: var(--sp-12);
+}
+.tp-blocked__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.tp-blocked__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
 }
 .tp-blocked__hint {
   display: flex;

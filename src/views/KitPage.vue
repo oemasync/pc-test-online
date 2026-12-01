@@ -10,16 +10,7 @@
       {{ t('kit.subtitle') }}
     </p>
 
-    <div class="kit-page__theme">
-      <KitSegmented
-        v-model="theme"
-        :options="themeOptions"
-        :label="t('kit.theme')"
-      />
-    </div>
-
     <KitSection
-      :eyebrow="t('kit.sections.buttons')"
       :title="t('kit.sections.buttons')"
     >
       <div class="kit-page__row">
@@ -62,7 +53,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.cards')"
       :title="t('kit.sections.cards')"
     >
       <div class="kit-page__grid">
@@ -97,7 +87,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.badges')"
       :title="t('kit.sections.badges')"
     >
       <div class="kit-page__row">
@@ -137,7 +126,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.metrics')"
       :title="t('kit.sections.metrics')"
     >
       <KitStatGrid>
@@ -165,7 +153,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.meters')"
       :title="t('kit.sections.meters')"
     >
       <div class="kit-page__stack">
@@ -207,7 +194,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.inputs')"
       :title="t('kit.sections.inputs')"
     >
       <div class="kit-page__stack">
@@ -232,15 +218,12 @@
           :tabs="tabOptions"
           label="Views"
         >
-          <template #panel="{ active }">
-            <p>{{ t('kit.activeTab', { active }) }}</p>
-          </template>
+          <template #panel />
         </KitTabs>
       </div>
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.feedback')"
       :title="t('kit.sections.feedback')"
     >
       <div class="kit-page__stack">
@@ -270,7 +253,7 @@
           Something went wrong.
         </KitCallout>
         <KitEmptyState
-          :icon="Mic"
+          :icon="Gamepad2"
           :title="t('kit.emptyTitle')"
           :body="t('kit.emptyBody')"
         >
@@ -287,7 +270,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.sections.typography')"
       :title="t('kit.sections.typography')"
     >
       <div class="kit-page__type">
@@ -317,7 +299,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.swatches')"
       :title="t('kit.swatches')"
     >
       <div class="kit-page__swatches">
@@ -336,7 +317,6 @@
     </KitSection>
 
     <KitSection
-      :eyebrow="t('kit.liveSignal')"
       :title="t('kit.liveSignal')"
     >
       <div class="kit-page__row">
@@ -360,7 +340,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   KitBadge,
@@ -382,30 +362,9 @@ import {
   KitSwitch,
   KitTabs,
 } from '@/ui/kit'
-import { Mic, Plus } from 'lucide-vue-next'
+import { Gamepad2, Plus } from 'lucide-vue-next'
 
 const { t } = useI18n()
-
-// Start from the theme the shell already resolved (system, stored or toggled)
-// rather than a hardcoded 'dark' corrected in onMounted: the correction landed
-// a tick after mount and animated the control from the wrong option to the
-// right one on every load of /kit.
-const theme = ref<'dark' | 'light'>(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
-const themeOptions = computed(() => [
-  { value: 'dark', label: t('theme.dark') },
-  { value: 'light', label: t('theme.light') },
-])
-
-function applyTheme(v: 'dark' | 'light'): void {
-  document.documentElement.dataset.theme = v
-  try {
-    localStorage.setItem('pc-test-online:theme', v)
-  } catch {
-    // ignore
-  }
-}
-
-watch(theme, applyTheme)
 
 onMounted(() => {
   startSignal()
@@ -532,9 +491,6 @@ onUnmounted(() => {
   color: var(--color-text-3);
   font-size: var(--fs-lg);
   margin: 0;
-}
-.kit-page__theme {
-  align-self: flex-start;
 }
 .kit-page__row {
   display: flex;

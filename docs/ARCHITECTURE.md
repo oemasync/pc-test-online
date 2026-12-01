@@ -34,6 +34,14 @@ Discovers modules with `import.meta.glob('../tests/*/index.ts', { eager: true })
 
 Validation: duplicate `id` or an `id` that does not match its directory name throws.
 
+### Module order (`src/core/order.ts`)
+
+`CATEGORY_ORDER` is the ONE module sequence: `input → av → display → system →
+performance`, each group keeping the module's own `order`. `getTestModules()`
+returns `orderedModules(...)` of that, and the rail groups, the overview grid,
+the header's prev/next buttons and the "Test N of N" counter all read it, so the
+four cannot disagree. A module with no `category` belongs to `system`.
+
 ### Locales
 
 Per module `src/tests/<id>/locales/{en,es}.json`, merged under `tests.<id>` by `src/i18n/` via `import.meta.glob`. Shell strings live in `src/i18n/locales/{en,es}.json`.
@@ -46,7 +54,8 @@ Convention keys:
 ### Routes
 
 `/` overview grid, `/test/:id` one test, `/report` results, `/kit` design-system gallery;
-`/summary` redirects to `/report`. Unknown id renders 404. Prev/next follow `order`.
+`/summary` redirects to `/report`. Unknown id renders 404. Prev/next and the
+"Test N of N" counter follow the single order in `src/core/order.ts`.
 
 ### Results store (`src/core/results.ts`)
 
@@ -73,7 +82,7 @@ export function progress(moduleIds: string[]): { done: number; total: number; ra
 export function useResults(): { readonly value: Record<string, TestResult> }
 ```
 
-Semantics: `enter` sets status 'running' on first visit, increments visits, sets activeSince=now, currentId=id; if already active calls leave first. `leave` accrues (now-activeSince) into activeMs, clears activeSince, and clears currentId unless called via leaveAll. `leaveAll` leaves all active tests while preserving currentId for resume. `attachVisibilityTracking` installs a visibilitychange listener (hidden → leaveAll, visible → resume currentId without incrementing visits) and returns cleanup; not called at import. `resume` is private. `start` resets to pending then enters. `pass/fail/skip` conclude with durationMs=activeTime. `setMetrics` replaces; `upsertMetric` merges by key; `suggest(null)` clears. `elapsed`/`activeTime` include the live span. `concludedCount` counts passed+failed+skipped. `progress` returns done/total/ratio among given ids. Persistence: sessionStorage key `pc-test-online:results`.
+Semantics: `enter` opens a module's page — it accrues active time and increments visits but does NOT change the status (opening alone must not mark a test "In progress"; it stays "Not started" on home and in the rail). `markStarted` is the interaction signal: the first call moves a pending test to 'running'. `setLive(id, bool)` is the module-activity signal and also marks the test started; `isLive(id)` is what the stage/Readings header reads to show "Live" vs a neutral "Idle". `leave` accrues (now-activeSince) into activeMs, clears activeSince, and clears currentId unless called via leaveAll. `leaveAll` leaves all active tests while preserving currentId for resume. `attachVisibilityTracking` installs a visibilitychange listener (hidden → leaveAll, visible → resume currentId without incrementing visits) and returns cleanup; not called at import. `resume` is private. `start` resets to pending, enters and marks started. `pass/fail/skip` conclude with durationMs=activeTime. `setMetrics` replaces; `upsertMetric` merges by key; `suggest(null)` clears. `elapsed`/`activeTime` include the live span. `concludedCount` counts passed+failed+skipped. `progress` returns done/total/ratio among given ids. Persistence: sessionStorage key `pc-test-online:results`.
 
 ### Score (`src/core/score.ts`)
 
@@ -157,8 +166,36 @@ suggest('microphone', { verdict: 'pass', reasonKey: 'tests.microphone.suggest.si
 - `details?: Record<string, string | number | boolean>` passed to pass/fail/skip.
 - `canPass?: boolean` (default true) disables Pass until criteria met.
 - `metrics?: Metric[]` rendered in the aside summary.
+- `help` slot: rendered inside the standard `KitCallout` (tone `neutral`) in the
+  aside, so every module's note gets the same treatment.
+
+**Metrics ownership (single writer).** `TestLayout` is the ONLY writer of a
+module's metrics in the results store: it watches the `metrics` prop
+(`deep: true, immediate: true`) and calls `setMetrics(testId, metrics)`. A module
+hands its readings up through that prop and must NOT call `setMetrics` itself —
+two writers race and the last one wins. (`suggest` stays with the module.)
 
 Action buttons: Pass, Fail, Skip, Retest. Fail reveals a note textarea; confirming calls `fail(id, details, note)`.
+
+**Unavailable modules (one pattern).** When `stateOf(module)` is not usable the
+shell renders the module-unavailable block: a neutral `Unavailable` pill
+(`capability.unavailable`, `KitBadge tone="neutral"`), the module's own reason
+text in the empty state (`capability.state.<state>` + `capability.help.<state>`)
+and a primary Skip. The rail's sub-label uses the same short `Unavailable`
+wording and a neutral colour, never a red/amber pill. Modules never render their
+own red error state for this case.
+
+**Live vs idle.** The stage and Readings headers show `Live` (green dot) only
+while `isLive(testId)` is true — i.e. the module called `setLive(id, true)` —
+and a neutral `Idle` otherwise. A module that streams data opts in with a
+one-line `setLive(id, true)` / `setLive(id, false)`; the default is `Idle`.
+
+### Guided advance timer
+
+`TestLayout` keeps the guided-advance `setTimeout(…, 700)` in `advanceTimer` and
+cancels it on unmount (`onBeforeUnmount`), on manual navigation (a watcher on
+`router.currentRoute`) and before re-arming it, so a pending advance can never
+fire after the tester has already moved on.
 
 ### Lib (`src/lib/`)
 

@@ -202,7 +202,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { setLocale } from '@/i18n'
+import { setLocale, type AppLocale } from '@/i18n'
 import { attachVisibilityTracking } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import BrandMark from '@/ui/shell/BrandMark.vue'
@@ -216,7 +216,9 @@ import {
 } from 'lucide-vue-next'
 
 const { t, locale } = useI18n()
-const locales = ['en', 'es'] as const
+const locales = ['en', 'es'] as const satisfies readonly AppLocale[]
+/** V9: the i18n locale is already the supported union; keep it typed. */
+const activeLocale = computed<AppLocale>(() => (locale.value === 'es' ? 'es' : 'en'))
 const route = useRoute()
 const { caps, counts, prog, nextUp, modules } = useModuleStates()
 const mainRef = ref<HTMLElement | null>(null)
@@ -259,7 +261,8 @@ watch(theme, () => {
 })
 
 /* ---------- locale ---------- */
-watch(locale, (v) => setLocale(v === 'es' ? 'es' : 'en'))
+// V9: the union is the contract — no string→'en' coercion anywhere.
+watch(activeLocale, (v) => setLocale(v))
 
 /* ---------- viewport ---------- */
 const isMobile = ref(window.innerWidth < 960)
@@ -371,7 +374,7 @@ onMounted(() => {
   window.addEventListener('resize', onResize)
   window.addEventListener('focus', onWindowFocus)
   stopVisibility = attachVisibilityTracking()
-  setLocale(locale.value === 'es' ? 'es' : 'en')
+  setLocale(activeLocale.value)
   void caps.refresh()
 })
 
@@ -548,7 +551,7 @@ onUnmounted(() => {
   color: var(--color-text);
 }
 .lang select {
-  height: 30px;
+  height: 32px;
   min-height: 0;
   padding: 0 var(--sp-2) 0 var(--sp-1);
   border: none;
@@ -568,15 +571,26 @@ onUnmounted(() => {
   flex: 1;
   display: flex;
   min-height: 0;
+  /* U8: the body box grows with a tall page; the sticky rail inside it is
+     `align-self: stretch`-like (height: auto + sticky) so its background
+     reaches the document bottom instead of stopping at the first viewport. */
+  align-items: stretch;
 }
 .rail {
   position: sticky;
   top: var(--topbar-h);
+  /* U8: auto height + sticky pins the rail for the scroll and lets its
+     background run to the bottom of a page taller than the viewport. */
+  height: auto;
+  align-self: stretch;
   flex: 0 0 var(--rail-w);
   width: var(--rail-w);
-  height: calc(100vh - var(--topbar-h));
   border-right: 1px solid var(--color-border);
   background: var(--color-bg);
+}
+/* the rail's own scroll area must not exceed the viewport it is pinned in */
+.rail > * {
+  max-height: calc(100vh - var(--topbar-h));
 }
 .app__main {
   flex: 1;
@@ -674,6 +688,7 @@ onUnmounted(() => {
     padding: 0 var(--sp-2);
   }
 }
+/* U7: every top-bar target stays ≥ 32px down to 390px. */
 @media (max-width: 639px) {
   /* at 390px the tab strip ran into the language control (tabs right 256.6,
      lang left 256.3). The wordmark stays; the decorative "online" tag and
@@ -686,7 +701,15 @@ onUnmounted(() => {
     padding-left: 0;
   }
   .tabs__item {
+    min-width: 32px;
+    min-height: 32px;
+    height: 32px;
+    justify-content: center;
     padding: 0 var(--sp-1-5);
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
   }
 }
 @media print {

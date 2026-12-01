@@ -62,6 +62,8 @@ export interface TestResult {
   suggestion?: Suggestion
 }
 
+export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance'
+
 export interface TestModule {
   id: string
   order: number
@@ -72,6 +74,6 @@ export interface TestModule {
   component: () => Promise<Component | { default: Component }>
   isSupported?: () => boolean
   capability?: CapabilityId
-  category?: 'input' | 'av' | 'display' | 'system' | 'performance'
+  category?: ModuleCategory
   estimatedSeconds?: number
 }

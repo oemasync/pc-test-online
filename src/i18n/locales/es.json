@@ -56,12 +56,8 @@
   "kit": {
     "title": "Kit de interfaz",
     "subtitle": "Sistema de diseño de instrumentos de laboratorio",
-    "theme": "Tema",
     "swatches": "Tokens de color",
     "liveSignal": "Señal en vivo",
-    "emptyTitle": "No hay mando conectado",
-    "emptyBody": "Conecta un dispositivo para comenzar.",
-    "activeTab": "Pestaña activa: {active}",
     "sections": {
       "buttons": "Botones",
       "cards": "Tarjetas",
@@ -92,7 +88,8 @@
       "unsupported": "Este navegador no admite la API necesaria.",
       "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
       "not-detected": "No se detectó ningún dispositivo compatible."
-    }
+    },
+    "unavailable": "No disponible"
   },
   "score": {
     "title": "Puntuación de salud",

@@ -20,14 +20,22 @@
 
       <div class="tl__stage">
         <div class="tl__stage-head">
-          <span class="tl__live">
+          <span
+            v-if="live"
+            class="tl__live"
+            data-testid="live-badge"
+          >
             <span
               class="tl__live-dot"
               aria-hidden="true"
             />
             {{ t('testLayout.live') }}
           </span>
-          <span class="tl__stage-title">{{ title }}</span>
+          <span
+            v-else
+            class="tl__idle"
+            data-testid="idle-badge"
+          >{{ t('testLayout.idle') }}</span>
         </div>
         <div class="tl__stage-body">
           <slot name="visual" />
@@ -62,13 +70,22 @@
       >
         <div class="tl__readings-head">
           <span class="tl__readings-title">{{ t('testLayout.readings') }}</span>
-          <span class="tl__live">
+          <span
+            v-if="live"
+            class="tl__live"
+            data-testid="readings-live"
+          >
             <span
               class="tl__live-dot"
               aria-hidden="true"
             />
             {{ t('testLayout.live') }}
           </span>
+          <span
+            v-else
+            class="tl__idle"
+            data-testid="readings-idle"
+          >{{ t('testLayout.idle') }}</span>
         </div>
         <dl class="tl__readings-list">
           <div
@@ -93,6 +110,16 @@
       </section>
 
       <slot name="aside" />
+
+      <!-- U6: a module's aside help slot is wrapped in the standard callout, so
+           every module gets the same note treatment without repeating markup. -->
+      <KitCallout
+        v-if="$slots.help"
+        class="tl__help"
+        tone="neutral"
+      >
+        <slot name="help" />
+      </KitCallout>
     </aside>
 
     <div
@@ -225,17 +252,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useSlots, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Metric, Suggestion } from '@/core/types'
-import { pass, fail, skip, start, getStatus, getResult, setMetrics, suggest } from '@/core/results'
+import { pass, fail, skip, start, getStatus, getResult, isLive, setMetrics, suggest } from '@/core/results'
 import { useGuided } from '@/ui/shell/useGuided'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { showToast } from '@/ui/toast'
 import { announce } from '@/ui/shell/announcer'
 import StatusLight from '@/ui/StatusLight.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
+import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitStatGrid from '@/ui/kit/KitStatGrid.vue'
 import { Info, Check, X, SkipForward, RotateCcw, Sparkles } from 'lucide-vue-next'
 
@@ -270,6 +298,8 @@ const hasAside = computed(() => Boolean(slots.aside) || metrics.value.length > 0
 
 const status = computed(() => getStatus(props.testId))
 const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
+/** U2: "Live" only while the module reports streaming data, "Idle" otherwise. */
+const live = computed(() => isLive(props.testId))
 
 // The pill replaces the status word inside the dock, so the polite status
 // region is unmounted at the exact moment the suggestion appears. Announce the
@@ -375,14 +405,37 @@ function acceptSuggestion(): void {
   scheduleAdvance()
 }
 
+/** V3: the guided-advance timer, kept so it can be cancelled on unmount,
+ *  on manual navigation and before it is re-armed. */
+const advanceTimer = ref<number | null>(null)
+
+function clearAdvance(): void {
+  if (advanceTimer.value === null) return
+  window.clearTimeout(advanceTimer.value)
+  advanceTimer.value = null
+}
+
 function scheduleAdvance(): void {
   if (!guided.guided.value) return
-  window.setTimeout(() => {
+  clearAdvance()
+  advanceTimer.value = window.setTimeout(() => {
+    advanceTimer.value = null
     const next = nextUp(props.testId)
     void router.push(next ? `/test/${next.id}` : '/report')
   }, 700)
 }
 
+// Manual navigation cancels a pending advance: the tester chose where to go.
+watch(
+  () => router.currentRoute.value.fullPath,
+  () => clearAdvance(),
+)
+
+onBeforeUnmount(clearAdvance)
+
+// V5: TestLayout is the single owner of the results-store metrics. A module
+// hands its readings up through this prop and never calls setMetrics itself;
+// the watcher below is the only writer (see docs/ARCHITECTURE.md).
 watch(
   () => props.metrics,
   (v) => {
@@ -476,6 +529,18 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   background: var(--color-success);
   box-shadow: 0 0 0 3px var(--color-success-soft);
   animation: tl-blink 2s var(--ease-in-out) infinite;
+}
+/* U2: the neutral counterpart of .tl__live — nothing is streaming. */
+.tl__idle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  color: var(--color-text-3);
+  white-space: nowrap;
 }
 @keyframes tl-blink {
   0%,
@@ -668,12 +733,24 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   gap: var(--sp-2);
   flex-shrink: 0;
 }
+/* U5: a disabled Pass button is the standard disabled control, not a faded
+   success colour (the success fill is the enabled-state affordance). */
 .tl__pass,
 .tl__pass:hover:not(:disabled) {
   background: var(--color-success);
   border-color: var(--color-success);
   color: var(--color-on-success);
   min-width: 104px;
+}
+.tl__pass:disabled,
+.tl__pass:disabled:hover {
+  background: var(--color-surface-1);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-2);
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
 }
 .tl__pass:hover:not(:disabled) {
   box-shadow: 0 8px 24px -8px var(--color-success);

@@ -97,7 +97,14 @@ for (const scheme of ['light', 'dark'] as const) {
         await Promise.race([
           page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 }),
           page.locator('button[data-testid="skip-button"]').first().waitFor({ state: 'visible', timeout: 10000 }),
-        ]).catch(() => {})
+        ])
+        // V4: the race above resolves when EITHER selector appears; without this
+        // assertion a page that never mounted at all (both waits timing out) was
+        // still scanned and could come back "clean".
+        const mounted =
+          (await page.locator('h1').first().isVisible().catch(() => false)) ||
+          (await page.locator('button[data-testid="skip-button"]').first().isVisible().catch(() => false))
+        expect(mounted, `/test/${id} never mounted (no h1, no skip button)`).toBe(true)
         await settle(page)
         const v = await runAxe(page)
         expect(v, JSON.stringify(v, null, 2)).toEqual([])

@@ -1,8 +1,11 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { nextTick } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
 import TestLayout from '@/ui/TestLayout.vue'
-import { getStatus, reset } from '@/core/results'
+import { getResult, getStatus, reset, setLive } from '@/core/results'
 import { i18n } from '@/i18n'
+import { createMemoryHistory, createRouter, RouterLink } from 'vue-router'
+import { useGuided } from '@/ui/shell/useGuided'
 
 describe('TestLayout', () => {
   it('clicking Pass updates the store with details', async () => {
@@ -115,5 +118,164 @@ describe('TestLayout', () => {
     await panel.trigger('keydown', { key: 'Escape' })
     expect(wrapper.find('[data-testid="fail-panel"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it('shows a neutral Idle badge until the module reports live data (U2)', async () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: { testId: 'keyboard', title: 'Keyboard' },
+      global: { plugins: [i18n] },
+    })
+    expect(wrapper.find('[data-testid="live-badge"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="idle-badge"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="readings-idle"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="readings-live"]').exists()).toBe(false)
+    // the stage header no longer repeats the page H1
+    expect(wrapper.find('.tl__stage-head').text()).not.toContain('Keyboard')
+    setLive('keyboard', true)
+    await nextTick()
+    expect(wrapper.find('[data-testid="live-badge"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="readings-live"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="idle-badge"]').exists()).toBe(false)
+  })
+
+  it('wraps the help slot in the standard callout (U6)', () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: { testId: 'keyboard', title: 'Keyboard' },
+      slots: { help: '<p class="probe-help">note</p>' },
+      global: { plugins: [i18n] },
+    })
+    const callout = wrapper.find('.tl__help')
+    expect(callout.exists()).toBe(true)
+    expect(callout.classes()).toContain('kit-callout')
+    expect(wrapper.find('.probe-help').exists()).toBe(true)
+  })
+
+  it('does not render the help callout without a help slot (U6)', () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: { testId: 'keyboard', title: 'Keyboard' },
+      global: { plugins: [i18n] },
+    })
+    expect(wrapper.find('.tl__help').exists()).toBe(false)
+  })
+
+  it('TestLayout is the single writer of the metrics prop (V5)', async () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: {
+        testId: 'keyboard',
+        title: 'Keyboard',
+        metrics: [{ key: 'a', labelKey: 'tests.keyboard.title', value: 1 }],
+      },
+      global: { plugins: [i18n] },
+    })
+    // the immediate watcher already stored the prop's metrics
+    expect(getResult('keyboard')?.metrics?.map((m) => m.key)).toEqual(['a'])
+    await wrapper.setProps({ metrics: [{ key: 'a', labelKey: 'tests.keyboard.title', value: 2 }] })
+    expect(getResult('keyboard')?.metrics?.[0]?.value).toBe(2)
+  })
+
+  describe('guided advance timer (V3)', () => {
+    async function mountGuided() {
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: '/', component: { template: '<div />' } },
+          { path: '/test/:id', component: { template: '<div />' } },
+          { path: '/report', component: { template: '<div />' } },
+        ],
+      })
+      await router.push('/test/keyboard')
+      await router.isReady()
+      const push = vi.spyOn(router, 'push')
+      const wrapper = mount(TestLayout, {
+        props: { testId: 'keyboard', title: 'Keyboard' },
+        global: { plugins: [i18n, router], stubs: { RouterLink } },
+      })
+      return { wrapper, router, push }
+    }
+
+    it('advances after 700ms while armed, and not before', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountGuided()
+        await flushPromises()
+        expect(push).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(699)
+        expect(push).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(1)
+        expect(push).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('is cleared on unmount, so it never navigates after teardown', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountGuided()
+        await flushPromises()
+        wrapper.unmount()
+        vi.advanceTimersByTime(5000)
+        expect(push).not.toHaveBeenCalled()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('is cleared on manual navigation, so a pending advance cannot fire', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, router, push } = await mountGuided()
+        await flushPromises()
+        // the tester navigates by hand: the pending advance must be cancelled
+        await router.push('/report')
+        await flushPromises()
+        vi.advanceTimersByTime(5000)
+        // only the manual navigation is recorded, never a second (advance) push
+        expect(push).toHaveBeenCalledTimes(1)
+        expect(router.currentRoute.value.path).toBe('/report')
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('is cleared before re-arming, so only the last timer can fire', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountGuided()
+        await flushPromises()
+        // re-arming (stop → start) must leave exactly one pending advance
+        guided.stop()
+        guided.start()
+        await flushPromises()
+        expect(vi.getTimerCount()).toBe(1)
+        vi.advanceTimersByTime(700)
+        expect(push).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 })

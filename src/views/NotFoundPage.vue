@@ -1,26 +1,32 @@
 <template>
   <div class="notfound">
-    <h1
-      class="visually-hidden"
-      tabindex="-1"
-    >
-      {{ t('notFound.title') }}
-    </h1>
-    <KitEmptyState
-      :icon="SearchX"
-      :title="t('notFound.title')"
-      :body="t('notFound.body')"
-    >
-      <template #actions>
-        <KitButton
-          variant="primary"
-          size="md"
-          to="/"
-        >
-          {{ t('home.goHome') }}
-        </KitButton>
-      </template>
-    </KitEmptyState>
+    <div class="notfound__card surface">
+      <p class="notfound__eyebrow">
+        404
+      </p>
+      <KitEmptyState
+        :icon="SearchX"
+        :title="t('notFound.title')"
+        :body="t('notFound.body')"
+      >
+        <template #actions>
+          <KitButton
+            variant="primary"
+            size="md"
+            to="/"
+          >
+            {{ t('home.goHome') }}
+          </KitButton>
+          <KitButton
+            variant="secondary"
+            size="md"
+            to="/"
+          >
+            {{ t('notFound.backToOverview') }}
+          </KitButton>
+        </template>
+      </KitEmptyState>
+    </div>
   </div>
 </template>
 
@@ -34,10 +40,36 @@ const { t } = useI18n()
 </script>
 
 <style scoped>
+/* N1: a solid card, centred vertically, with a small "404" eyebrow. */
 .notfound {
   display: grid;
   place-items: center;
-  min-height: 60vh;
+  /* the shell's main area is the containing block: fill it and centre. */
+  min-height: calc(100vh - var(--topbar-h));
   padding: var(--sp-6) var(--sp-4);
+}
+.notfound__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: var(--content-max);
+  padding: var(--sp-6);
+  /* solid, not dashed: the dashed border read as a drop zone */
+  border-style: solid;
+}
+.notfound__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-wide);
+  color: var(--color-text-3);
+}
+/* the empty state inside the card brings its own dashed frame: drop it */
+.notfound__card :deep(.kit-empty) {
+  padding: var(--sp-6) var(--sp-4);
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 </style>

@@ -78,6 +78,17 @@ function loadInitial(): Record<string, TestResult> {
 
 const results = ref<Record<string, TestResult>>(loadInitial())
 
+/**
+ * Ids the tester actually interacted with (or that the module reported activity
+ * for). Visiting a page is not an interaction: a test stays "Not started" until
+ * this set contains its id. Ids are session-scoped on purpose — a reload is a
+ * new session and the tester has not touched anything yet.
+ */
+const interacted = new Set<string>()
+
+/** The live-stream flag per module id; only a module that reports data is "live". */
+const liveIds = new Set<string>()
+
 const activeSince = new Map<string, number>()
 let currentId: string | null = null
 
@@ -104,15 +115,20 @@ function resume(id: string): void {
   currentId = id
 }
 
+/**
+ * Open a module's page: start the active-time clock, but do NOT mark it as
+ * started. Opening alone must not change a test's state on home or in the rail;
+ * `markStarted` (from an interaction) or `setLive` (from module activity) does.
+ */
 export function enter(id: string): void {
   if (activeSince.has(id)) {
     leave(id)
   }
   const now = Date.now()
-  const r = ensure(id)
+  ensure(id)
+  const r = results.value[id]!
   const updated: TestResult = { ...r }
-  if (updated.status === 'pending') {
-    updated.status = 'running'
+  if (updated.status === 'running' && updated.startedAt === undefined) {
     updated.startedAt = now
   }
   updated.visits = (updated.visits ?? 0) + 1
@@ -120,6 +136,34 @@ export function enter(id: string): void {
   activeSince.set(id, now)
   currentId = id
   persist()
+}
+
+/** The tester interacted with the module: it is now "In progress" (once). */
+export function markStarted(id: string): void {
+  const wasStarted = interacted.has(id)
+  interacted.add(id)
+  const r = ensure(id)
+  if (!wasStarted && r.status === 'pending') {
+    const updated: TestResult = { ...r, status: 'running', startedAt: r.startedAt ?? Date.now() }
+    results.value = { ...results.value, [id]: updated }
+    persist()
+  }
+}
+
+/** A module reported live data (or stopped). Only live modules show "Live". */
+export function setLive(id: string, live: boolean): void {
+  const had = liveIds.has(id)
+  if (live === had) return
+  if (live) {
+    liveIds.add(id)
+    markStarted(id)
+  } else {
+    liveIds.delete(id)
+  }
+}
+
+export function isLive(id: string): boolean {
+  return liveIds.has(id)
 }
 
 let leavingAll = false
@@ -171,7 +215,9 @@ export function activeTime(id: string): number {
 
 export function start(id: string): void {
   results.value = { ...results.value, [id]: { id, status: 'pending', durationMs: 0, details: {} } }
+  interacted.add(id)
   enter(id)
+  markStarted(id)
 }
 
 function finish(
@@ -223,6 +269,8 @@ export function skip(
 export function reset(): void {
   results.value = {}
   activeSince.clear()
+  interacted.clear()
+  liveIds.clear()
   currentId = null
   try {
     sessionStorage.removeItem(STORAGE_KEY)

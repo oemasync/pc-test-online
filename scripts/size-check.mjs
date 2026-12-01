@@ -8,9 +8,10 @@ const ROOT = path.resolve(__dirname, '..')
 const DIST = path.join(ROOT, 'dist')
 const ASSETS = path.join(DIST, 'assets')
 
-// Entry chunk gzip budget: ~10% above the measured post-split size.
-// Entry chunk gzip budget. Raised from 27000 to 29765 (measured 27059 + 10%) to accommodate
-// core-engine additions this wave; shell lane will lazy-load report/share/html. Audit round 1.
+// Entry chunk gzip budget. ENTRY_BUDGET_GZIP is the real constant and the only
+// number that decides pass/fail; the measured entry size is printed per run
+// ("entry <file>: N bytes gzip (budget M)") so the two can be compared directly.
+// Keep this comment free of hard-coded sizes: they go stale on every build.
 const ENTRY_BUDGET_GZIP = 18720
 const CHUNK_BUDGET_GZIP = 150 * 1024
 

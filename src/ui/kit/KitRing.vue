@@ -67,7 +67,7 @@ const toneColor = {
   default: 'var(--color-text)',
   accent: 'var(--color-accent)',
   success: 'var(--color-success)',
-  warning: 'var(--color-warning)',
+  warning: 'var(--color-warning-fill)',
   danger: 'var(--color-danger)',
   info: 'var(--color-info)',
 }

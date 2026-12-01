@@ -56,12 +56,8 @@
   "kit": {
     "title": "UI kit",
     "subtitle": "Lab instrument design system",
-    "theme": "Theme",
     "swatches": "Color tokens",
     "liveSignal": "Live signal",
-    "emptyTitle": "No gamepad connected",
-    "emptyBody": "Connect a device to begin.",
-    "activeTab": "Active tab: {active}",
     "sections": {
       "buttons": "Buttons",
       "cards": "Cards",
@@ -92,7 +88,8 @@
       "unsupported": "This browser does not support the required API.",
       "insecure-context": "Your browser only allows this over HTTPS or on localhost. Open the site with https:// to run this test.",
       "not-detected": "No compatible device was detected."
-    }
+    },
+    "unavailable": "Unavailable"
   },
   "score": {
     "title": "Health score",

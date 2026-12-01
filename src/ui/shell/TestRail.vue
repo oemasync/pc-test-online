@@ -30,10 +30,12 @@
           </span>
           <span class="test-rail__text">
             <span class="test-rail__name">{{ t(m.titleKey) }}</span>
+            <!-- U1: one "unavailable" wording, short enough never to truncate. -->
             <span
               v-if="!isUsable(m)"
               class="test-rail__sub"
-            >{{ t(`capability.state.${stateOf(m)}`) }}</span>
+              data-testid="rail-unavailable"
+            >{{ t('capability.unavailable') }}</span>
           </span>
           <StatusLight
             :status="statusOf(m.id)"
@@ -103,6 +105,7 @@ function doneIn(list: TestModule[]): number {
 .test-rail {
   display: flex;
   flex-direction: column;
+  /* U8: fill the sticky rail so the footer sits at the document bottom. */
   height: 100%;
   min-height: 0;
 }
@@ -195,7 +198,8 @@ function doneIn(list: TestModule[]): number {
 }
 .test-rail__sub {
   font-size: var(--fs-2xs);
-  color: var(--color-warning);
+  /* U1: neutral, not a warning colour — "unavailable" is a fact, not a hazard. */
+  color: var(--color-text-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

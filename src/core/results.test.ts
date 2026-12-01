@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
-import { activeTime, attachVisibilityTracking, concludedCount, elapsed, enter, fail, getAllResults, getResult, getStatus, leave, leaveAll, pass, progress, reset, setMetrics, skip, start, suggest, upsertMetric, useResults } from '@/core/results'
+import { activeTime, attachVisibilityTracking, concludedCount, elapsed, enter, fail, getAllResults, getResult, getStatus, isLive, leave, leaveAll, markStarted, pass, progress, reset, setLive, setMetrics, skip, start, suggest, upsertMetric, useResults } from '@/core/results'
 
 describe('results store', () => {
   beforeEach(() => {
@@ -182,9 +182,34 @@ describe('results new behaviour', () => {
     vi.useRealTimers()
   })
 
-  it('enter sets running only first time', () => {
+  it('enter starts the clock but does not start the test (U3)', () => {
     vi.setSystemTime(1000)
     enter('a')
+    // opening a page must not change its state
+    expect(getStatus('a')).toBe('pending')
+    expect(getResult('a')?.visits).toBe(1)
+    // ... but the active-time clock does run
+    vi.setSystemTime(1300)
+    expect(activeTime('a')).toBe(300)
+  })
+
+  it('markStarted turns a pending test into running exactly once (U3)', () => {
+    enter('a')
+    expect(getStatus('a')).toBe('pending')
+    markStarted('a')
+    expect(getStatus('a')).toBe('running')
+    const startedAt = getResult('a')?.startedAt
+    vi.setSystemTime(5000)
+    markStarted('a')
+    expect(getStatus('a')).toBe('running')
+    // a second interaction must not re-stamp the start time
+    expect(getResult('a')?.startedAt).toBe(startedAt)
+  })
+
+  it('enter marks running only once the tester interacted (U3)', () => {
+    vi.setSystemTime(1000)
+    enter('a')
+    markStarted('a')
     expect(getStatus('a')).toBe('running')
     expect(getResult('a')?.visits).toBe(1)
     pass('a')
@@ -192,6 +217,29 @@ describe('results new behaviour', () => {
     enter('a')
     expect(getStatus('a')).toBe('passed')
     expect(getResult('a')?.visits).toBe(2)
+  })
+
+  it('setLive reports activity and drives isLive (U2)', () => {
+    expect(isLive('a')).toBe(false)
+    setLive('a', true)
+    expect(isLive('a')).toBe(true)
+    // module activity also counts as an interaction
+    expect(getStatus('a')).toBe('running')
+    setLive('a', false)
+    expect(isLive('a')).toBe(false)
+    expect(getStatus('a')).toBe('running')
+  })
+
+  it('reset clears the interaction and live sets', () => {
+    enter('a')
+    markStarted('a')
+    setLive('a', true)
+    reset()
+    expect(isLive('a')).toBe(false)
+    expect(getStatus('a')).toBe('pending')
+    // after a reset the module must interact again to be "In progress"
+    enter('b')
+    expect(getStatus('b')).toBe('pending')
   })
 
   it('leave accumulates activeMs', () => {
