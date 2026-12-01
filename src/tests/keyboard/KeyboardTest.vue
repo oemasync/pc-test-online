@@ -194,6 +194,9 @@ const combos = ROLLOVER_COMBOS
 
 const rollBest = ref({ held: 0, total: 0 })
 
+/** Set on unmount: an in-flight readLayoutMap() must not write state after it. */
+let disposed = false
+
 const extraCodes = computed(() => Array.from(state.value.extra).sort())
 
 const boardAriaLabel = computed(() =>
@@ -386,7 +389,10 @@ onMounted(async () => {
   // Readiness marker: the window listeners are attached, so a key typed now is
   // seen. e2e waits on this instead of guessing a delay.
   ready.value = true
-  layoutMap.value = await readLayoutMap()
+  const map = await readLayoutMap()
+  // The user may have left /test/keyboard while getLayoutMap() was pending.
+  if (disposed) return
+  layoutMap.value = map
   layoutMapReady.value = true
 })
 
@@ -407,6 +413,7 @@ function onWindowKeyUp(e: KeyboardEvent): void {
 const area = ref<HTMLElement | null>(null)
 
 onUnmounted(() => {
+  disposed = true
   window.removeEventListener('keydown', onWindowKeyDown)
   window.removeEventListener('keyup', onWindowKeyUp)
   suggest(id, null)

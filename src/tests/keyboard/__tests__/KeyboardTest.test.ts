@@ -6,6 +6,25 @@ async function flush(n = 3): Promise<void> {
   for (let i = 0; i < n; i += 1) await Promise.resolve()
 }
 
+/** A getLayoutMap() the test resolves by hand, so unmount can land mid-await. */
+function deferredLayoutMap(): {
+  resolve: (map: Record<string, string>) => void
+  promise: Promise<Record<string, string>>
+} {
+  let resolve!: (map: Record<string, string>) => void
+  const promise = new Promise<Record<string, string>>((res) => {
+    resolve = res
+  })
+  return { resolve, promise }
+}
+
+function stubLayoutMap(promise: Promise<Record<string, string>>): void {
+  Object.defineProperty(navigator, 'keyboard', {
+    configurable: true,
+    value: { getLayoutMap: () => promise },
+  })
+}
+
 describe('KeyboardTest component', () => {
   afterEach(() => {
     localStorage.clear()
@@ -98,5 +117,38 @@ describe('KeyboardTest component', () => {
     await wrapper.find('[data-testid="keyboard-log-clear"]').trigger('click')
     expect(wrapper.find('[data-testid="keyboard-event-log"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  // The async onMounted awaits navigator.keyboard.getLayoutMap(); a user who
+  // leaves the page while it is pending must not have layoutMap/layoutMapReady
+  // written afterwards.
+  it('does not write the layout map after unmounting mid-await', async () => {
+    const pending = deferredLayoutMap()
+    stubLayoutMap(pending.promise)
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    // The component is still waiting on getLayoutMap().
+    expect(wrapper.find('.kb-test__detected').exists()).toBe(false)
+    wrapper.unmount()
+    const html = wrapper.html()
+    // The map resolves only now, after the component is gone.
+    pending.resolve({ KeyA: 'A' })
+    await flush(8)
+    // Nothing re-rendered into the detached tree: the disposed guard dropped
+    // the write instead of updating layoutMap/layoutMapReady after unmount.
+    expect(wrapper.html()).toBe(html)
+    delete (navigator as unknown as { keyboard?: unknown }).keyboard
+  })
+
+  it('applies the layout map when it resolves while mounted', async () => {
+    const pending = deferredLayoutMap()
+    stubLayoutMap(pending.promise)
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    pending.resolve({ KeyA: 'A' })
+    await flush(8)
+    expect(wrapper.find('.kb-test__detected').exists()).toBe(true)
+    wrapper.unmount()
+    delete (navigator as unknown as { keyboard?: unknown }).keyboard
   })
 })
