@@ -31,13 +31,19 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     await expect(page.locator('.level-meter__readout')).toHaveText('—');
     await expect(page.locator('.level-meter__readout')).not.toContainText('dBFS');
 
-    // R8: from here the analyser is fed a deterministic sine instead of the
-    // intermittent fake beep, so the lit-cells/readout agreement check below
-    // cannot flake under load. The invariant it proves is unchanged. Installed
-    // only now, because the M3 check above needs a real "—" before any data.
+    // R8: from here the analyser is fed a deterministic gated tone instead of
+    // the intermittent fake beep, so the lit-cells/readout agreement check
+    // below cannot flake under load. The invariant it proves is unchanged: a
+    // quiet bed at ~-60 dBFS with a -12 dBFS burst every fifth frame, so the
+    // noise floor stays low, the peak clears the signal gate, and there are
+    // frames above -20 dBFS to check the lit cells against.
+    // Installed only now, because the M3 check above needs a real "—" first.
     await page.evaluate(() => {
+        let frame = 0;
         AnalyserNode.prototype.getFloatTimeDomainData = (array: Float32Array): void => {
-            const amplitude = 0.355;
+            const loud = frame % 5 === 0;
+            frame += 1;
+            const amplitude = loud ? 0.355 : 0.001414;
             for (let i = 0; i < array.length; i += 1) {
                 array[i] = amplitude * Math.sin((2 * Math.PI * 997 * i) / 48000);
             }
