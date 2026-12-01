@@ -100,4 +100,20 @@ describe('TestLayout', () => {
     await retryBtn?.trigger('click')
     expect(getStatus('keyboard')).toBe('running')
   })
+
+  it('the fail-note panel closes on Escape and returns focus to the Fail button', async () => {
+    reset()
+    const wrapper = mount(TestLayout, {
+      props: { testId: 'keyboard', title: 'Keyboard' },
+      global: { plugins: [i18n] },
+      attachTo: document.body,
+    })
+    const failBtn = wrapper.find('[data-testid="fail-button"]')
+    await failBtn.trigger('click')
+    const panel = wrapper.find('[data-testid="fail-panel"]')
+    expect(panel.exists()).toBe(true)
+    await panel.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('[data-testid="fail-panel"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })

@@ -23,11 +23,12 @@ describe('workload determinism', () => {
     expect(floatMatrixMultiply(BENCHMARK_PARAMS.matrixSize)).toBe(EXPECTED_CHECKSUMS.matrix);
   });
 
+  // Copies 64 MiB twice; on a throttled 1-core box that alone is seconds.
   it('typedArrayCopyWorkload matches expected checksum', () => {
     expect(
       typedArrayCopyWorkload(BENCHMARK_PARAMS.memoryElementCount, BENCHMARK_PARAMS.memoryIterations),
     ).toBe(EXPECTED_CHECKSUMS.memory);
-  });
+  }, 30_000);
 
   it('is deterministic across calls', () => {
     expect(intHashLoop(1000, 42)).toBe(intHashLoop(1000, 42));

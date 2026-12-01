@@ -44,7 +44,7 @@
               v-if="counts.done > 0"
               variant="ghost"
               size="lg"
-              @click="resetDialogOpen = true"
+              @click="openReset"
             >
               <template #leading>
                 <RotateCcw :size="15" />
@@ -281,7 +281,7 @@
     <div
       v-if="resetDialogOpen"
       class="dialog-overlay"
-      @click.self="resetDialogOpen = false"
+      @click.self="closeReset"
     >
       <div
         ref="dialogRef"
@@ -298,7 +298,7 @@
         <div class="dialog__actions">
           <KitButton
             variant="ghost"
-            @click="resetDialogOpen = false"
+            @click="closeReset"
           >
             {{ t('buttons.cancel') }}
           </KitButton>
@@ -324,6 +324,7 @@ import type { EnvironmentInfo } from '@/core/environment'
 import type { TestModule } from '@/core/types'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import BrandMark from '@/ui/shell/BrandMark.vue'
 import SystemMap from '@/ui/shell/SystemMap.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
@@ -344,7 +345,9 @@ const { modules, stateOf, isUsable, statusOf, counts, nextUp } = useModuleStates
 const version = pkg.version
 const env = shallowRef<EnvironmentInfo | null>(null)
 const filter = ref('all')
+const { reduced: reducedMotion } = useReducedMotion()
 const resetDialogOpen = ref(false)
+const resetTrigger = ref<HTMLElement | null>(null)
 const dialogRef = ref<HTMLElement | null>(null)
 const dialogTitleId = useId()
 
@@ -425,16 +428,26 @@ function startOrContinue(): void {
   if (first) void router.push(`/test/${first.id}`)
 }
 function scrollToGrid(): void {
-  document.getElementById('all-tests')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const target = document.getElementById('all-tests')
+  if (!target) return
+  // smooth scrolling is motion: honour the OS preference
+  target.scrollIntoView({ behavior: reducedMotion.value ? 'auto' : 'smooth', block: 'start' })
 }
 function confirmReset(): void {
   reset()
   guided.stop()
   resetDialogOpen.value = false
 }
+function openReset(): void {
+  resetTrigger.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  resetDialogOpen.value = true
+}
+function closeReset(): void {
+  resetDialogOpen.value = false
+}
 function onDialogKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
-    resetDialogOpen.value = false
+    closeReset()
     return
   }
   if (e.key !== 'Tab' || !dialogRef.value) return
@@ -451,7 +464,13 @@ function onDialogKeydown(e: KeyboardEvent): void {
   }
 }
 watch(resetDialogOpen, (open) => {
-  if (open) void nextTick(() => dialogRef.value?.querySelector<HTMLElement>('button')?.focus())
+  if (open) {
+    void nextTick(() => dialogRef.value?.querySelector<HTMLElement>('button')?.focus())
+    return
+  }
+  // closing drops the dialog (and the button inside it) out of the DOM: put
+  // focus back on the control that opened it.
+  void nextTick(() => resetTrigger.value?.focus())
 })
 
 onMounted(async () => {

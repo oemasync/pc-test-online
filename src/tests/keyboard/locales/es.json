@@ -1,8 +1,68 @@
 {
   "title": "Prueba de teclado",
-  "description": "Prueba tu teclado pulsando teclas y verificando que se registren correctamente.",
-  "instructions": "Pulsa cada tecla. Las teclas quedan marcadas una vez probadas.",
-  "testedLabel": "Teclas probadas",
-  "rolloverLabel": "Máximo simultáneo",
-  "recentLabel": "Eventos recientes"
+  "description": "Prueba cada tecla, el rollover y el rebote de los interruptores de tu teclado.",
+  "instructions": "Pulsa cada tecla por turno. Las teclas quedan marcadas cuando se registran.",
+  "layoutPreset": "Distribución",
+  "layoutAnsi": "ANSI",
+  "layoutIso": "ISO",
+  "presets": {
+    "full": "Completo (104)",
+    "tkl": "TKL (87)",
+    "75": "75%",
+    "60": "60%"
+  },
+  "detectedLayout": "Distribución detectada",
+  "detectedLayoutNone": "Etiquetas US (mapa de distribución no disponible)",
+  "coverage": "Cobertura",
+  "keysTested": "Teclas probadas",
+  "maxRollover": "Rollover máximo",
+  "rolloverObserved": "Rollover de {n} teclas observado",
+  "avgPress": "Pulsación media",
+  "fastestRepeat": "Repetición más rápida",
+  "chatter": "Rebote del interruptor",
+  "chatterSuspect": "Posible rebote",
+  "chatterClear": "Ninguno detectado",
+  "extraKeys": "También detectadas",
+  "eventLog": "Registro de eventos",
+  "eventClear": "Borrar",
+  "eventEmpty": "Aún no hay eventos de teclas.",
+  "eventDown": "abajo",
+  "eventUp": "arriba",
+  "delta": "Δ",
+  "tabs": {
+    "keys": "Teclas",
+    "rollover": "Prueba de rollover"
+  },
+  "rolloverPrompt": "Mantén estas teclas a la vez y observa cuáles se registran.",
+  "rolloverHeld": "Registradas",
+  "rolloverNone": "ninguna todavía",
+  "rolloverResult": "Resultado del rollover",
+  "rolloverPass": "Las {n} teclas se registraron a la vez",
+  "rolloverPartial": "{held} de {n} registradas",
+  "rolloverNotRun": "Sin ejecutar",
+  "focusHint": "Pulsa Esc dos veces para salir del área del teclado.",
+  "focusArmed": "Pulsa Esc de nuevo para salir.",
+  "osReservedNote": "Win/Cmd, Impr Pant y algunas teclas F puede que nunca lleguen al navegador. Se excluyen de la cobertura hasta verlas.",
+  "osReserved": "Reservada por el SO",
+  "metrics": {
+    "keysTested": "Teclas probadas",
+    "coverage": "Cobertura",
+    "maxRollover": "Rollover máximo",
+    "avgPressMs": "Pulsación media",
+    "fastestRepeatMs": "Repetición más rápida",
+    "chatter": "Rebote del interruptor",
+    "rollover": "Prueba de rollover"
+  },
+  "suggest": {
+    "allKeys": "Las {total} teclas se registraron",
+    "coverageLow": "Solo se registró el {coverage}% de las teclas",
+    "chatter": "Posible rebote (repetición de {ms} ms)",
+    "incomplete": "Sigue probando: {tested} de {total} teclas"
+  },
+  "a11y": {
+    "keyboardLabel": "Teclado interactivo, {tested} de {total} teclas probadas",
+    "surfaceHint": "Esta prueba escucha pulsaciones físicas. Usa un teclado físico; los teclados en pantalla pueden no informar de todas las teclas.",
+    "scrollLabel": "Teclado desplazable, usa las flechas o desliza para ver todas las teclas"
+  },
+  "scrollHint": "Desplázate para ver el teclado completo"
 }

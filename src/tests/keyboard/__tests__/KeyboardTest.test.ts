@@ -1,0 +1,102 @@
+import { describe, it, expect, afterEach } from 'vitest'
+import { mountWithPlugins } from '@/test-utils/mount'
+import KeyboardTest from '../KeyboardTest.vue'
+
+async function flush(n = 3): Promise<void> {
+  for (let i = 0; i < n; i += 1) await Promise.resolve()
+}
+
+describe('KeyboardTest component', () => {
+  afterEach(() => {
+    localStorage.clear()
+  })
+
+  it('renders the board with 104 keys on the full preset', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    expect(wrapper.find('[data-testid="keyboard-surface"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="key-KeyA"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="key-Numpad1"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('marks a key tested after a keydown', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const surface = wrapper.find('[data-testid="keyboard-surface"]')
+    await surface.trigger('keydown', { code: 'KeyA', key: 'a', timeStamp: 10 })
+    const key = wrapper.find('[data-testid="key-KeyA"]')
+    // a held key reads as pressed; it becomes "tested" only after release
+    expect(key.classes().join(' ')).toContain('is-pressed')
+    await surface.trigger('keyup', { code: 'KeyA', key: 'a', timeStamp: 40 })
+    expect(wrapper.find('[data-testid="key-KeyA"]').classes().join(' ')).toContain('is-tested')
+    wrapper.unmount()
+  })
+
+  it('shows the pressed state while held', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const surface = wrapper.find('[data-testid="keyboard-surface"]')
+    await surface.trigger('keydown', { code: 'KeyA', key: 'a', timeStamp: 10 })
+    expect(wrapper.find('[data-testid="key-KeyA"]').classes().join(' ')).toContain('is-pressed')
+    await surface.trigger('keyup', { code: 'KeyA', key: 'a', timeStamp: 40 })
+    expect(wrapper.find('[data-testid="key-KeyA"]').classes().join(' ')).not.toContain('is-pressed')
+    wrapper.unmount()
+  })
+
+  it('lists off-layout keys as extra chips', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const surface = wrapper.find('[data-testid="keyboard-surface"]')
+    await surface.trigger('keydown', { code: 'MediaPlayPause', key: 'MediaPlayPause', timeStamp: 10 })
+    expect(wrapper.find('[data-testid="extra-MediaPlayPause"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('emits the metrics a technician reads', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const surface = wrapper.find('[data-testid="keyboard-surface"]')
+    await surface.trigger('keydown', { code: 'KeyA', key: 'a', timeStamp: 10 })
+    await surface.trigger('keyup', { code: 'KeyA', key: 'a', timeStamp: 50 })
+    const text = wrapper.text()
+    expect(text).toMatch(/\/ 10[0-9]/)
+    wrapper.unmount()
+  })
+
+  it('switches the layout preset and persists it', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const segmented = wrapper.findAll('.kit-segmented__option')
+    const tkl = segmented.find((b) => b.text().includes('TKL'))
+    expect(tkl).toBeTruthy()
+    await tkl!.trigger('click')
+    await flush()
+    expect(localStorage.getItem('pc-test-online:keyboard:preset')).toBe('tkl')
+    expect(wrapper.find('[data-testid="key-Numpad1"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('switches the rollover tab', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const tabs = wrapper.findAll('[role="tab"]')
+    const roll = tabs.find((tb) => tb.text().includes('Rollover'))
+    await roll!.trigger('click')
+    await flush()
+    expect(wrapper.find('[data-testid="rollover-result"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('clears the event log', async () => {
+    const wrapper = mountWithPlugins(KeyboardTest)
+    await flush()
+    const surface = wrapper.find('[data-testid="keyboard-surface"]')
+    await surface.trigger('keydown', { code: 'KeyA', key: 'a', timeStamp: 10 })
+    await surface.trigger('keyup', { code: 'KeyA', key: 'a', timeStamp: 20 })
+    expect(wrapper.find('[data-testid="keyboard-event-log"]').exists()).toBe(true)
+    await wrapper.find('[data-testid="keyboard-log-clear"]').trigger('click')
+    expect(wrapper.find('[data-testid="keyboard-event-log"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+})

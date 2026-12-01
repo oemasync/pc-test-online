@@ -98,6 +98,8 @@
     <div
       v-if="failing"
       class="surface tl__fail"
+      data-testid="fail-panel"
+      @keydown.esc="cancelFail"
     >
       <label
         class="tl__fail-label"
@@ -160,13 +162,9 @@
           </template>
           <template v-else>
             <StatusLight :status="status" />
-            <span
-              class="tl__status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {{ t(`status.${status}`) }}
-            </span>
+            <!-- Not a live region: the verdict is announced once by the toast
+                 (role=status) so a screen reader hears it a single time. -->
+            <span class="tl__status">{{ t(`status.${status}`) }}</span>
           </template>
         </div>
 
@@ -235,6 +233,7 @@ import { pass, fail, skip, start, getStatus, getResult, setMetrics, suggest } fr
 import { useGuided } from '@/ui/shell/useGuided'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { showToast } from '@/ui/toast'
+import { announce } from '@/ui/shell/announcer'
 import StatusLight from '@/ui/StatusLight.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitStatGrid from '@/ui/kit/KitStatGrid.vue'
@@ -272,6 +271,14 @@ const hasAside = computed(() => Boolean(slots.aside) || metrics.value.length > 0
 const status = computed(() => getStatus(props.testId))
 const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
 
+// The pill replaces the status word inside the dock, so the polite status
+// region is unmounted at the exact moment the suggestion appears. Announce the
+// suggestion once through the shared (rate-limited) region instead.
+watch(suggestion, (s) => {
+  if (!s) return
+  announce(t(s.reasonKey, (s.params ?? {}) as Record<string, unknown>))
+})
+
 function toneColor(tone?: Metric['tone']): string {
   switch (tone) {
     case 'success':
@@ -298,6 +305,13 @@ function formatValue(value: Metric['value']): string {
   return value
 }
 
+function focusFailButton(): void {
+  // failBtnRef is a component instance and KitButton exposes no focus(); the
+  // DOM lookup is the real target, the ref only covers a detached tree.
+  const el = document.querySelector<HTMLElement>('[data-testid="fail-button"]') ?? failBtnRef.value
+  el?.focus?.()
+}
+
 function onPass(): void {
   if (!props.canPass) return
   pass(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
@@ -313,10 +327,7 @@ function onFail(): void {
 function cancelFail(): void {
   failing.value = false
   note.value = ''
-  void nextTick(() => {
-    const el = document.querySelector<HTMLElement>('[data-testid="fail-button"]')
-    ;(failBtnRef.value ?? el)?.focus()
-  })
+  void nextTick(focusFailButton)
 }
 
 function confirmFail(): void {
@@ -329,6 +340,10 @@ function confirmFail(): void {
   failing.value = false
   note.value = ''
   showToast(t('toast.failed', { name: props.title }))
+  // The panel disappears with the confirm button inside it; without this the
+  // keyboard user is dropped back to <body> when there is no next test to
+  // advance to.
+  void nextTick(focusFailButton)
   scheduleAdvance()
 }
 
