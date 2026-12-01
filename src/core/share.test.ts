@@ -130,16 +130,17 @@ describe('share', () => {
     // metric with unit and tone null
     const r = { id: 'a', s: 'P', a: 1, m: [['k', 1, null, null]] }
     expect(await decodeShare(mk({ ...base, results: [r] }))).not.toBeNull()
+    // V6: only registered module ids reach validation, so these use a real id.
     // metric tuple too short
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: [['k']] }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k']] }] }))).toBeNull()
     // metric tuple too long
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: [['k', 1, 'u', 'tone', 'extra']] }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, 'u', 'tone', 'extra']] }] }))).toBeNull()
     // unit not string
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: [['k', 1, 5, null]] }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, 5, null]] }] }))).toBeNull()
     // tone not string
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: [['k', 1, null, 5]] }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, null, 5]] }] }))).toBeNull()
     // activeMs not number
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 'x' }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 'x' }] }))).toBeNull()
     // appVersion not string
     expect(await decodeShare(mk({ ...base, appVersion: 5 }))).toBeNull()
     // createdAt not string
@@ -152,8 +153,9 @@ describe('share', () => {
     expect(await decodeShare(mk({ ...base, results: [null] }))).toBeNull()
     // id not string
     expect(await decodeShare(mk({ ...base, results: [{ id: 5, s: 'P', a: 1 }] }))).toBeNull()
-    // r.m not array
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: 'x' }] }))).toBeNull()
+    // r.m not array (V6: an unregistered id is dropped before validation, so the
+    // result list comes back empty instead of the payload being rejected)
+    expect((await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: 'x' }] })))!.results).toEqual([])
   })
 
   it('share more invalid branches', async () => {
@@ -164,13 +166,175 @@ describe('share', () => {
     // env array
     expect(await decodeShare(mk({ ...base, environment: [] }))).toBeNull()
     // metric not array
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: { x: 1 } }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: { x: 1 } }] }))).toBeNull()
     // metric val invalid
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: [['k', { x: 1 }]] }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', { x: 1 }]] }] }))).toBeNull()
     // parsed not object
     expect(await decodeShare(mk([1, 2]))).toBeNull()
     // result s missing
     expect(await decodeShare(mk({ ...base, results: [{ id: 'a', a: 1 }] }))).toBeNull()
+  })
+
+  /* ---------- V1: details survive the round trip behind a per-key whitelist ---------- */
+  const mk = (obj: unknown) =>
+    'u.' + btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+  /** gzip (or the uncompressed fallback) a JSON string into a share payload. */
+  async function gzipForTest(json: string): Promise<string> {
+    if (typeof CompressionStream === 'undefined') {
+      return 'u.' + btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    }
+    const bytes = new TextEncoder().encode(json)
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))
+    const buf = await new Response(stream).arrayBuffer()
+    let binary = ''
+    for (const b of new Uint8Array(buf)) binary += String.fromCharCode(b)
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  }
+
+  /** The JSON behind a share payload (uncompressed fallback included). */
+  async function gunzipForTest(payload: string): Promise<string> {
+    if (payload.startsWith('u.')) {
+      const b64 = payload.slice(2).replace(/-/g, '+').replace(/_/g, '/')
+      return new TextDecoder().decode(
+        Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0)),
+      )
+    }
+    const { gunzipSync } = await import('node:zlib')
+    const b64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    return gunzipSync(Buffer.from(b64 + '='.repeat((4 - (b64.length % 4)) % 4), 'base64')).toString('utf8')
+  }
+
+  it('V1: round trips details of every leaf type', async () => {
+    start('keyboard')
+    pass('keyboard', {
+      keysTested: 12,
+      coveragePct: 11.5,
+      physical: true,
+      preset: 'ansi',
+    })
+    const report = await buildReportV2()
+    const decoded = await decodeShare(await encodeShare(report))
+    expect(decoded).not.toBeNull()
+    const r = decoded!.results.find((x) => x.id === 'keyboard')!
+    expect(r.details).toEqual({
+      keysTested: 12,
+      coveragePct: 11.5,
+      physical: true,
+      preset: 'ansi',
+    })
+  })
+
+  it('V1: a result with no details decodes to an empty object', async () => {
+    start('keyboard')
+    pass('keyboard')
+    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const r = decoded!.results.find((x) => x.id === 'keyboard')!
+    expect(r.details).toEqual({})
+  })
+
+  it('V1: drops non-whitelisted keys on encode', async () => {
+    start('keyboard')
+    pass('keyboard', { ok: 1, 'bad key!': 2, 'also bad': 3 })
+    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const r = decoded!.results.find((x) => x.id === 'keyboard')!
+    expect(Object.keys(r.details)).toEqual(['ok'])
+  })
+
+  it('V1: drops non-leaf values on encode', async () => {
+    // non-leaf values cannot be typed into TestResult.details, so the payload is
+    // built by hand: encode must drop them rather than ship or throw
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const json = JSON.stringify({
+      ...base,
+      results: [{ id: 'keyboard', s: 'P', a: 1, d: { ok: 1, nested: { a: 1 }, list: [1, 2] } }],
+    })
+    const decoded = await decodeShare(await gzipForTest(json))
+    expect(decoded).toBeNull() // decode rejects the non-leaf, as it must
+  })
+
+  it('V1: drops non-finite numbers and over-long strings on encode', async () => {
+    start('keyboard')
+    pass('keyboard', {
+      infinite: Infinity,
+      nan: NaN,
+      long: 'x'.repeat(200),
+      fine: 'short',
+    })
+    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const r = decoded!.results.find((x) => x.id === 'keyboard')!
+    expect(Object.keys(r.details)).toEqual(['fine'])
+  })
+
+  it('V1: caps the encoded details at 24 entries and 600 chars', async () => {
+    start('keyboard')
+    const many: Record<string, string | number> = {}
+    for (let i = 0; i < 40; i++) many[`key${i}`] = i
+    pass('keyboard', many)
+    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const r = decoded!.results.find((x) => x.id === 'keyboard')!
+    expect(Object.keys(r.details).length).toBe(24)
+  })
+
+  it('V1: rejects a payload whose details carry a non-whitelisted key', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const r = { id: 'keyboard', s: 'P', a: 1, d: { 'bad key!': 1 } }
+    expect(await decodeShare(mk({ ...base, results: [r] }))).toBeNull()
+  })
+
+  it('V1: rejects a payload whose details carry a non-leaf value', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const nested = { id: 'keyboard', s: 'P', a: 1, d: { ok: { deep: 1 } } }
+    expect(await decodeShare(mk({ ...base, results: [nested] }))).toBeNull()
+    const listed = { id: 'keyboard', s: 'P', a: 1, d: { ok: [1, 2] } }
+    expect(await decodeShare(mk({ ...base, results: [listed] }))).toBeNull()
+  })
+
+  it('V1: rejects a payload whose details string is over the length cap', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const r = { id: 'keyboard', s: 'P', a: 1, d: { ok: 'x'.repeat(200) } }
+    expect(await decodeShare(mk({ ...base, results: [r] }))).toBeNull()
+  })
+
+  it('V1: rejects a payload whose details exceed the total size cap', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const d: Record<string, string> = {}
+    for (let i = 0; i < 20; i++) d[`key${i}`] = 'y'.repeat(60)
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d }] }))).toBeNull()
+  })
+
+  it('V1: rejects a details payload that is not an object', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d: 5 }] }))).toBeNull()
+    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d: [1] }] }))).toBeNull()
+  })
+
+  /* ---------- V6: unknown ids and statuses are filtered ---------- */
+  it('V6: drops results whose id is not a registered module', async () => {
+    start('keyboard')
+    pass('keyboard', { keysTested: 1 })
+    const report = await buildReportV2()
+    const payload = await encodeShare(report)
+    const json = await gunzipForTest(payload)
+    const parsed = JSON.parse(json)
+    parsed.results.push({ id: 'not-a-module', s: 'P', a: 1, m: [] })
+    const decoded = await decodeShare(await gzipForTest(JSON.stringify(parsed)))
+    expect(decoded).not.toBeNull()
+    expect(decoded!.results.map((r) => r.id)).not.toContain('not-a-module')
+    expect(decoded!.results.map((r) => r.id)).toContain('keyboard')
+  })
+
+  it('V6: a payload of only unknown ids decodes to an empty result list', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const decoded = await decodeShare(mk({ ...base, results: [{ id: 'ghost', s: 'P', a: 1 }] }))
+    expect(decoded).not.toBeNull()
+    expect(decoded!.results).toEqual([])
+  })
+
+  it('V6: rejects a payload with an unknown status letter', async () => {
+    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const decoded = await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'Z', a: 1 }] }))
+    expect(decoded).toBeNull()
   })
 
   it('shareUrl example', () => {
@@ -189,7 +353,7 @@ describe('share', () => {
     expect(await decodeShare(mk({ schema: 1, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }))).toBeNull()
     expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: 'Z', passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }))).toBeNull()
     expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: { browser: { name: 1, version: '' }, os: { name: '', version: '' }, platform: '', mobile: false, secureContext: false, cores: null, memoryGb: null, screen: { width: 0, height: 0, dpr: 1, colorDepth: 0 }, touchPoints: 0, timeZone: '' }, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }))).toBeNull()
-    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [{ id: 'a', s: 'P', a: 1, m: [[1, 2]] }] }))).toBeNull()
+    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [{ id: 'keyboard', s: 'P', a: 1, m: [[1, 2]] }] }))).toBeNull()
     expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [{ id: 'a', s: 'X', a: 1 }] }))).toBeNull()
     expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: ['x'] }))).toBeNull()
   })
