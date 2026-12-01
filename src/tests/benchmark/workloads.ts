@@ -77,21 +77,43 @@ export function floatMatrixMultiply(size: number, seed = 1): number {
   return sum;
 }
 
+/**
+ * Allocate and fill the copy buffers. Kept separate from the timed section so
+ * page-fault and allocation cost never pollutes the bandwidth figure.
+ */
+export function prepareCopyBuffers(elementCount: number): {
+    src: Float64Array;
+    dst: Float64Array;
+} {
+    const src = new Float64Array(elementCount);
+    const dst = new Float64Array(elementCount);
+    for (let i = 0; i < elementCount; i += 1) {
+        src[i] = i * 0.5 + 1;
+    }
+    return { src, dst };
+}
+
+/** Time only the copies: `iterations` passes of `dst.set(src)`. */
+export function copyBuffers(
+    src: Float64Array,
+    dst: Float64Array,
+    iterations: number,
+): number {
+    let checksum = 0;
+    const last = src.length - 1;
+    for (let r = 0; r < iterations; r += 1) {
+        dst.set(src);
+        checksum += dst[0]! + dst[last]!;
+    }
+    return checksum;
+}
+
 export function typedArrayCopyWorkload(elementCount: number, iterations: number): number {
-  if (elementCount === 0 || iterations === 0) {
-    return 0;
-  }
-  const src = new Float64Array(elementCount);
-  const dst = new Float64Array(elementCount);
-  for (let i = 0; i < elementCount; i += 1) {
-    src[i] = i * 0.5 + 1;
-  }
-  let checksum = 0;
-  for (let r = 0; r < iterations; r += 1) {
-    dst.set(src);
-    checksum += dst[0]! + dst[elementCount - 1]!;
-  }
-  return checksum;
+    if (elementCount === 0 || iterations === 0) {
+        return 0;
+    }
+    const { src, dst } = prepareCopyBuffers(elementCount);
+    return copyBuffers(src, dst, iterations);
 }
 
 // `bytes` is the number of bytes COPIED (payload), not read+write traffic

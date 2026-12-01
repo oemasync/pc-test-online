@@ -1,5 +1,6 @@
 import type { TestModule } from '@/core/types';
 import { Gauge } from 'lucide-vue-next';
+import { MODE_SECONDS } from './logic';
 
 const module: TestModule = {
     id: 'benchmark',
@@ -10,7 +11,9 @@ const module: TestModule = {
     component: () => import('./BenchmarkTest.vue'),
     capability: 'workers',
     category: 'performance',
-    estimatedSeconds: 60,
+    // The shell's duration chip is static, so it quotes the default (Quick)
+    // mode rather than a number that contradicts the in-page copy.
+    estimatedSeconds: MODE_SECONDS.quick,
 };
 
 export default module;
