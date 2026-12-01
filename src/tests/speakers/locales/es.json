@@ -5,6 +5,8 @@
   "lowerVolume": "Los barridos y los tonos pueden ser fuertes. Baja el volumen antes de empezar.",
   "ackVolume": "Ya baje el volumen",
   "locked": "Bloqueado",
+  "lockedHint": "Salida bloqueada: confirma que el volumen está bajo para desbloquear los canales.",
+  "lockedNote": "Salida: predeterminada del sistema — este navegador no puede elegir un dispositivo. Confirma que el volumen está bajo para desbloquear los canales.",
   "idle": "Inactivo",
   "playingLeft": "Reproduciendo izquierda",
   "playingRight": "Reproduciendo derecha",
@@ -80,5 +82,10 @@
     "polarityCorrect": "Polaridad",
     "outputDevice": "Dispositivo de salida",
     "sampleRate": "Frecuencia de muestreo"
-  }
+  },
+  "instructions": "Baja el volumen y luego reproduce cada canal: comprueba que el sonido llega del lado correcto.",
+  "centreLabel": "Centro",
+  "sweepProgress": "Progreso del barrido",
+  "sweepIdle": "Sin empezar",
+  "asideTitle": "Antes de empezar"
 }

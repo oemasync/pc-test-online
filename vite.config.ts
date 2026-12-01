@@ -3,6 +3,8 @@ import vue from '@vitejs/plugin-vue'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { injectIntoHtml } from './scripts/htmlInject.ts'
+import { selectFirstViewportFonts } from './scripts/fontPreloads.ts'
 
 function precacheManifestPlugin() {
   let outDir = 'dist'
@@ -14,6 +16,21 @@ function precacheManifestPlugin() {
     },
     closeBundle() {
       const dist = path.resolve(process.cwd(), outDir)
+      const assetsDir = path.join(dist, 'assets')
+      const htmlPath = path.join(dist, 'index.html')
+      const emitted = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : []
+
+      // Preload the two latin-subset variable fonts the first viewport uses
+      // (Inter for body and hero, JetBrains Mono for the numeric readouts).
+      // Without this the font is discovered only after the CSS is parsed, the
+      // first paint uses the fallback face, and the hero reflows when the web
+      // font lands - measured as the entire CLS on / (0.054 at 1440x900).
+      const fonts = selectFirstViewportFonts(emitted).map(
+        (f) => `    <link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`
+      )
+      const fontCount = injectIntoHtml(htmlPath, '<!--FONT_PRELOADS-->', fonts)
+      if (fontCount > 0) console.log(`html preloads: ${fontCount} fonts`)
+
       function walk(dir: string): string[] {
         const res: string[] = []
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -62,7 +79,7 @@ export default defineConfig({
     testTimeout: process.env.CI ? 20000 : 5000,
     environment: 'happy-dom',
     globals: false,
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],

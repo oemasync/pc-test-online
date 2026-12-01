@@ -13,7 +13,7 @@
         class="runner__gate"
       >
         <p class="runner__gate-text">
-          {{ t('tests.display.runner.screens') }}: {{ screens.length }}
+          {{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }}
         </p>
         <KitButton
           variant="primary"
@@ -42,11 +42,13 @@
         :class="{ 'runner__hud--hidden': hudHidden }"
         data-testid="runner-hud"
       >
+        <!-- D3: one clean toolbar. The progress pill carries the position and
+             the colour name; the buttons are title case and name their key. -->
         <div class="runner__top">
           <span
             class="runner__pill"
             data-testid="runner-progress"
-          >{{ index + 1 }} / {{ screens.length }} · {{ screenName }}</span>
+          >{{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }} · {{ screenName }}</span>
           <span class="runner__keys">
             <KitKbd>←</KitKbd>
             <KitKbd>→</KitKbd>
@@ -59,7 +61,7 @@
         </div>
         <div class="runner__bottom">
           <span class="runner__count">
-            {{ t('tests.display.runner.defects') }}: {{ defects.length }}
+            {{ t('tests.display.runner.defectsMarked', { count: defects.length }) }}
           </span>
           <KitButton
             variant="secondary"
@@ -67,7 +69,8 @@
             data-testid="runner-mark"
             @click="mark"
           >
-            {{ t('tests.display.runner.mark') }}
+            {{ t('tests.display.runner.markAction') }}
+            <span class="runner__count">{{ t('tests.display.runner.markKey') }}</span>
           </KitButton>
           <KitButton
             variant="ghost"
@@ -75,7 +78,8 @@
             data-testid="runner-exit"
             @click="exit"
           >
-            {{ t('tests.display.runner.exit') }}
+            {{ t('tests.display.runner.exitAction') }}
+            <span class="runner__count">{{ t('tests.display.runner.exitKey') }}</span>
           </KitButton>
         </div>
       </div>
@@ -269,6 +273,12 @@ defineExpose({ start, stageRef, defects, index, mark, step })
     display: flex;
     align-items: center;
     justify-content: center;
+    /* D4: the HUD rows are inset by --sp-3 and rounded, so in light theme the
+       surface-1 rows showed as dark arc fragments against the fullscreen
+       colour at the top-left and bottom-right corners. Isolating the stage
+       keeps the rounded corners clean in both themes. */
+    isolation: isolate;
+    background: var(--color-surface-1);
 }
 
 .runner__grid {

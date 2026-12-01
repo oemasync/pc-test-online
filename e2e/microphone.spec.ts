@@ -8,10 +8,47 @@ test('microphone level rises with the fake mic and the test can be accepted', as
 
     await page.goto('/test/microphone');
 
+    // The SPA renders after the initial chunk evaluates; wait for the app root.
+    await expect(page.getByRole('heading', { name: 'Microphone Test', exact: true })).toBeVisible();
+
     // Permission gate first: the empty state asks for access.
     const allow = page.getByTestId('allow-mic-button');
     await expect(allow).toBeVisible();
+
+    // M1/M2: before a track exists the card shows a dash, not three "No"
+    // badges, and clip events are not a green zero.
+    await expect(page.locator('.mic__applied-empty')).toHaveText('—');
+    await expect(page.locator('.mic__badges')).not.toContainText('EC No');
+    await expect(page.locator('.tl__reading', { hasText: 'Clip events' })).toContainText('—');
+
+    // M4: the reading list is guidance, not a keyboard note.
+    await expect(page.locator('.mic__tips li')).toHaveCount(2);
+    await expect(page.getByText('Every control works with Tab')).toHaveCount(0);
+
     await allow.click();
+
+    // M3: with no level yet the readout is a bare dash — no unit on an empty value.
+    await expect(page.locator('.level-meter__readout')).toHaveText('—');
+    await expect(page.locator('.level-meter__readout')).not.toContainText('dBFS');
+
+    // R8: from here the analyser is fed a deterministic gated tone instead of
+    // the intermittent fake beep, so the lit-cells/readout agreement check
+    // below cannot flake under load. The invariant it proves is unchanged: a
+    // quiet bed at ~-60 dBFS with a -12 dBFS burst every fifth frame, so the
+    // noise floor stays low, the peak clears the signal gate, and there are
+    // frames above -20 dBFS to check the lit cells against.
+    // Installed only now, because the M3 check above needs a real "—" first.
+    await page.evaluate(() => {
+        let frame = 0;
+        AnalyserNode.prototype.getFloatTimeDomainData = (array: Float32Array): void => {
+            const loud = frame % 5 === 0;
+            frame += 1;
+            const amplitude = loud ? 0.355 : 0.001414;
+            for (let i = 0; i < array.length; i += 1) {
+                array[i] = amplitude * Math.sin((2 * Math.PI * 997 * i) / 48000);
+            }
+        };
+    });
 
     // The main readout must show a real dBFS value, never -Infinity or NaN.
     const meter = page.locator('.level-meter__readout');
@@ -32,8 +69,9 @@ test('microphone level rises with the fake mic and the test can be accepted', as
     // The VU meter must actually light. A readout of -11.3 dBFS with 40 dark
     // cells is the exact bug this pins: the lit cells have to agree with the
     // readout, so every frame above -20 dBFS must show >= 20 lit cells.
-    // The count and the colours are read in ONE evaluate: the fake beep is
-    // intermittent, so separate reads can straddle a level drop.
+    // The count and the colours are read in ONE evaluate: the feed is
+    // deterministic now, but reading both in one frame keeps the check honest
+    // about what was on screen at that instant.
     const reading = () =>
         page.evaluate(() => {
             const text = document.querySelector('.level-meter__readout')?.textContent ?? '';

@@ -35,7 +35,6 @@
   "tipsTitle": "Cómo leer la prueba",
   "tipSpeak": "Habla a una distancia normal: el medidor debería llegar a -30 dBFS o más.",
   "tipClipping": "Si el nivel se queda clavado en 0 dBFS y los recortes suben, baja la ganancia en los ajustes del sistema.",
-  "tipKeyboard": "Todos los controles funcionan con Tab y las flechas.",
   "spectrogramCanvas": "Espectrograma en vivo de 50 Hz a 16 kHz",
   "spectrumCanvas": "Espectro de frecuencia en vivo de 50 Hz a 16 kHz",
   "waveformCanvas": "Forma de onda de audio en vivo",
@@ -56,5 +55,6 @@
     "clipping": "La entrada está saturando: baja la ganancia",
     "quiet": "La señal es muy baja: sube la ganancia o acércate",
     "noisy": "El piso de ruido es alto: prueba en un lugar más silencioso"
-  }
+  },
+  "appliedPending": "—"
 }
