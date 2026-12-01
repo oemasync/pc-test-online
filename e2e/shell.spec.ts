@@ -8,7 +8,11 @@ test('shell flow', async ({ page }) => {
   await keyboardLink.click()
   await expect(page).toHaveURL(/\/test\/keyboard/)
 
-  const counter = page.locator('.stat-tile__value').first()
+  // Wait until the surface has its listeners, then read the count from the
+  // Readings row (the page has no stat tiles).
+  const surface = page.locator('[data-testid="keyboard-surface"]')
+  await expect(surface).toHaveAttribute('data-ready', 'true')
+  const counter = page.locator('.tl__reading', { hasText: 'Keys tested' }).locator('.tl__reading-value')
   const countBefore = await counter.textContent()
   await page.keyboard.press('KeyA')
   await expect(counter).not.toHaveText(countBefore ?? '')

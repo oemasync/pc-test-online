@@ -2,7 +2,8 @@ import {
     intHashLoop,
     primeSieve,
     floatMatrixMultiply,
-    typedArrayCopyWorkload,
+    prepareCopyBuffers,
+    copyBuffers,
     BENCHMARK_PARAMS,
     verifyChecksum,
     } from './workloads';
@@ -17,6 +18,16 @@ import {
 
 export type BenchmarkMode = 'quick' | 'full';
 
+/** The four measured phases, in the order the scheduler runs them. */
+export type BenchmarkPhase = 'cpuSingle' | 'cpuMulti' | 'memory' | 'gpu';
+
+export const BENCHMARK_PHASES: readonly BenchmarkPhase[] = [
+    'cpuSingle',
+    'cpuMulti',
+    'memory',
+    'gpu',
+];
+
 export interface BenchmarkConfig {
     mode: BenchmarkMode;
     runs: number;
@@ -26,7 +37,7 @@ export interface BenchmarkConfig {
 export interface WorkerMessage {
     type: 'run' | 'abort' | 'cpu';
     config?: BenchmarkConfig;
-    payload?: unknown;
+    repeats?: number;
 }
 
 export interface CpuWorkerResult {
@@ -47,6 +58,10 @@ export interface BenchmarkResultData {
     gpuFillRateMPixelsPerSec: number | null;
     allChecksumsVerified: boolean;
     singleChecksums: { intHash: number; primeSieve: number; matrix: number };
+    /** Per-phase iteration spread, ±% of the median (null when a phase produced nothing). */
+    phaseSpread: Record<BenchmarkPhase, number | null>;
+    /** Wall-clock duration of each phase in ms (null when the phase was skipped). */
+    phaseMs: Record<BenchmarkPhase, number | null>;
 }
 
 let aborted = false;
@@ -57,6 +72,17 @@ function post(msg: unknown): void {
 
 function now(): number {
     return performance.now();
+}
+
+/** Relative spread of a sample set as a percentage of its median (0 when not measurable). */
+function spreadPercent(values: readonly number[]): number | null {
+    if (values.length < 2) return null;
+    const mid = median(values);
+    if (!Number.isFinite(mid) || mid <= 0) return null;
+    const mean = values.reduce((a, v) => a + v, 0) / values.length;
+    const variance =
+        values.reduce((a, v) => a + (v - mean) * (v - mean), 0) / (values.length - 1);
+    return (Math.sqrt(variance) / mid) * 100;
 }
 
 function runCpuOnce(): { intHash: number; primeSieve: number; matrix: number } {
@@ -83,7 +109,10 @@ function calibrateTo(repFn: () => void, targetMs: number): number {
     return calibrateRepeats(repeats, elapsed, targetMs);
 }
 
-function timeCpu(repeats: number): {
+function timeCpu(
+    repeats: number,
+    onTick?: (fraction: number) => void
+): {
     durationMs: number;
     checksums: { intHash: number; primeSieve: number; matrix: number };
 } {
@@ -91,26 +120,30 @@ function timeCpu(repeats: number): {
     let checksums = { intHash: 0, primeSieve: 0, matrix: 0 };
     for (let i = 0; i < repeats; i += 1) {
         checksums = runCpuOnce();
+        if (onTick) onTick((i + 1) / repeats);
     }
     const durationMs = now() - t0;
     return { durationMs, checksums };
 }
 
-function runMemory(repeats: number): { durationMs: number; checksum: number } {
-    // fill source once, outside timed section
+function runMemory(
+    repeats: number,
+    onTick?: (fraction: number) => void
+): { durationMs: number; checksum: number } {
+    // Allocate and fill outside the timed region: page faults on a fresh 64 MiB
+    // buffer would otherwise dominate the bandwidth figure.
+    const { src, dst } = prepareCopyBuffers(BENCHMARK_PARAMS.memoryElementCount);
     const t0 = now();
     let checksum = 0;
     for (let i = 0; i < repeats; i += 1) {
-        checksum = typedArrayCopyWorkload(
-            BENCHMARK_PARAMS.memoryElementCount,
-            BENCHMARK_PARAMS.memoryIterations
-        );
+        checksum = copyBuffers(src, dst, BENCHMARK_PARAMS.memoryIterations);
+        if (onTick) onTick((i + 1) / repeats);
     }
     const durationMs = now() - t0;
     return { durationMs, checksum };
 }
 
-function runGpu(targetMs: number): number | null {
+function runGpu(targetMs: number, onTick?: (fraction: number) => void): number | null {
     if (typeof OffscreenCanvas === 'undefined') return null;
     let canvas: OffscreenCanvas;
     try {
@@ -147,6 +180,7 @@ function runGpu(targetMs: number): number | null {
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.finish();
         frames += 1;
+        if (onTick) onTick(Math.min(1, (now() - t0) / targetMs));
         if (aborted) break;
     }
     const elapsed = now() - t0;
@@ -159,7 +193,8 @@ function spawnCpuWorker(): Worker {
 }
 
 async function runMultiThread(
-    repeats: number
+    repeats: number,
+    onTick?: (fraction: number) => void
 ): Promise<{ durationMs: number; checksums: CpuWorkerResult['checksums'] }> {
     const hw = navigator.hardwareConcurrency || 1;
     const workers = Array.from({ length: hw }, () => spawnCpuWorker());
@@ -171,6 +206,7 @@ async function runMultiThread(
                     w.onmessage = (ev: MessageEvent) => {
                         if (ev.data && ev.data.type === 'cpu-result') {
                             results.push(ev.data.result as CpuWorkerResult);
+                            if (onTick) onTick(results.length / workers.length);
                             resolve();
                         }
                     };
@@ -194,6 +230,12 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
     const multiThroughputs: number[] = [];
     const memoryBws: number[] = [];
     const gpuRates: number[] = [];
+    const phaseMs: Record<BenchmarkPhase, number | null> = {
+        cpuSingle: null,
+        cpuMulti: null,
+        memory: null,
+        gpu: null,
+    };
 
     let singleChecksums = { intHash: 0, primeSieve: 0, matrix: 0 };
     let memoryChecksum = 0;
@@ -210,37 +252,51 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
     }, targetMs);
     // use the max repeat count for single-thread combined run
     const singleRepeats = Math.max(hashRep, primeRep, matrixRep);
+    const memProbe = prepareCopyBuffers(BENCHMARK_PARAMS.memoryElementCount);
     const memoryRepeats = calibrateTo(() => {
-        typedArrayCopyWorkload(
-            BENCHMARK_PARAMS.memoryElementCount,
-            BENCHMARK_PARAMS.memoryIterations
-        );
+        copyBuffers(memProbe.src, memProbe.dst, BENCHMARK_PARAMS.memoryIterations);
     }, targetMs);
 
     for (let r = 0; r < runs; r += 1) {
         if (aborted) break;
 
         // single-thread: run all three, timed together
-        const single = timeCpu(singleRepeats);
+        post({ type: 'phase', phase: 'cpuSingle', index: 0, total: BENCHMARK_PHASES.length });
+        const phaseStart = now();
+        const single = timeCpu(singleRepeats, f =>
+            post({ type: 'phase-progress', fraction: f })
+        );
+        post({
+            type: 'phase-done',
+            phase: 'cpuSingle',
+            value: singleThreadScore(singleRepeats * 3, single.durationMs),
+        });
         singleDurations.push(single.durationMs);
         singleChecksums = single.checksums;
+        phaseMs.cpuSingle = (phaseMs.cpuSingle ?? 0) + (now() - phaseStart);
 
         if (aborted) break;
 
         // multi-thread
-        const multi = await runMultiThread(singleRepeats);
-        const totalWork = singleRepeats * hw;
-        const tp = multiThreadThroughput(totalWork, multi.durationMs);
+        post({ type: 'phase', phase: 'cpuMulti', index: 1, total: BENCHMARK_PHASES.length });
+        const phaseStartMulti = now();
+        const multi = await runMultiThread(singleRepeats, f =>
+            post({ type: 'phase-progress', fraction: f })
+        );
+        phaseMs.cpuMulti = (phaseMs.cpuMulti ?? 0) + (now() - phaseStartMulti);
+        const tp = multiThreadThroughput(singleRepeats * hw, multi.durationMs);
+        post({ type: 'phase-done', phase: 'cpuMulti', value: tp });
         multiThroughputs.push(tp);
-        const singleScore = singleThreadScore(singleRepeats * 3, single.durationMs);
-        const se = scalingEfficiency(tp, singleScore, hw);
-        // store se via closure? push to array not needed; compute at end from medians
-        void se;
 
         if (aborted) break;
 
         // memory single-threaded only
-        const mem = runMemory(memoryRepeats);
+        post({ type: 'phase', phase: 'memory', index: 2, total: BENCHMARK_PHASES.length });
+        const phaseStartMem = now();
+        const mem = runMemory(memoryRepeats, f =>
+            post({ type: 'phase-progress', fraction: f })
+        );
+        phaseMs.memory = (phaseMs.memory ?? 0) + (now() - phaseStartMem);
         const bw =
             (BENCHMARK_PARAMS.memoryElementCount *
                 8 *
@@ -249,13 +305,22 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
             (1024 * 1024) /
             (mem.durationMs / 1000);
         memoryBws.push(bw);
+        post({ type: 'phase-done', phase: 'memory', value: bw });
         memoryChecksum = mem.checksum;
 
         if (aborted) break;
 
         // gpu
-        const gpu = runGpu(targetMs);
-        if (gpu !== null) gpuRates.push(gpu);
+        post({ type: 'phase', phase: 'gpu', index: 3, total: BENCHMARK_PHASES.length });
+        const phaseStartGpu = now();
+        const gpu = runGpu(targetMs, f =>
+            post({ type: 'phase-progress', fraction: f })
+        );
+        phaseMs.gpu = (phaseMs.gpu ?? 0) + (now() - phaseStartGpu);
+        if (gpu !== null) {
+            post({ type: 'phase-done', phase: 'gpu', value: gpu });
+            gpuRates.push(gpu);
+        }
 
         post({ type: 'progress', progress: (r + 1) / runs });
     }
@@ -287,6 +352,13 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
         gpuFillRateMPixelsPerSec: gpuRates.length ? gpuMedian : null,
         allChecksumsVerified,
         singleChecksums,
+        phaseSpread: {
+            cpuSingle: spreadPercent(singleDurations),
+            cpuMulti: spreadPercent(multiThroughputs),
+            memory: spreadPercent(memoryBws),
+            gpu: spreadPercent(gpuRates),
+        },
+        phaseMs,
     };
 
     post({ type: 'result', data });
