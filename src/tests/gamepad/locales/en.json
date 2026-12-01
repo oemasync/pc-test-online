@@ -78,5 +78,9 @@
   "no": "No",
   "unsupported": "Unsupported",
   "vibrationUnavailable": "Rumble isn't available for this controller in this browser.",
-  "stickClick": "Right stick click"
+  "stickClick": "Right stick click",
+  "connectTitle": "How to connect a controller",
+  "connectUsb": "Wired USB: plug the pad in and press any button.",
+  "connectBluetooth": "Bluetooth: pair the pad with your PC first, then press any button.",
+  "connectWake": "Browsers only show a pad after you press a button on it."
 }

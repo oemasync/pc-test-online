@@ -16,7 +16,9 @@ import {
   windowPoints,
   chartPolyline,
   sensorStatusKey,
+  sensorStateKey,
   sensorBadgeTone,
+  sensorDisplayStatus,
   GRAVITY_NOMINAL,
 } from '../logic';
 import type { SensorKey } from '../logic';
@@ -198,7 +200,7 @@ describe('availability reducer', () => {
     expect(s.sensors.magnetometer.status).toBe('error');
   });
 
-  it('tick times out a pending sensor with no reading', () => {
+  it('tick still times out a pending sensor with no reading', () => {
     const windowMs = 100;
     let s = initialAvailabilityState(windowMs);
     s = availabilityReducer(s, { type: 'api', sensor: 'accelerometer', present: true });
@@ -209,6 +211,40 @@ describe('availability reducer', () => {
     s = availabilityReducer(s, { type: 'tick', nowMs: 150 });
     expect(s.sensors.accelerometer.status).toBe('no-data');
     expect(sensorSummary(s)).toBe('none-detected');
+    // N1: the raw status is 'no-data', but nothing was ever asked, so the
+    // displayed status stays "not requested" and neutral.
+    const shown = sensorDisplayStatus(s.sensors.accelerometer);
+    expect(shown).toBe('unknown');
+    expect(sensorBadgeTone(shown)).toBe('neutral');
+    expect(sensorStateKey(shown)).toBe('tests.sensors.statePending');
+  });
+
+  it('N1: an unprompted denial or error reads as not requested', () => {
+    // Chromium's generic Accelerometer constructor throws NotAllowedError on
+    // load, with no prompt. That must not be shown as a red "Denied".
+    const denied = availabilityReducer(initialAvailabilityState(), {
+      type: 'error',
+      sensor: 'accelerometer',
+      errorName: 'NotAllowedError',
+    });
+    expect(denied.sensors.accelerometer.status).toBe('denied');
+    expect(sensorDisplayStatus(denied.sensors.accelerometer)).toBe('unknown');
+    expect(sensorBadgeTone(sensorDisplayStatus(denied.sensors.accelerometer))).toBe('neutral');
+    expect(sensorStateKey(sensorDisplayStatus(denied.sensors.accelerometer))).toBe(
+      'tests.sensors.statePending',
+    );
+
+    // Once the user has been asked, the same denial is real and reads danger.
+    expect(sensorDisplayStatus(denied.sensors.accelerometer, true)).toBe('denied');
+    expect(sensorBadgeTone(sensorDisplayStatus(denied.sensors.accelerometer, true))).toBe('danger');
+
+    const errored = availabilityReducer(initialAvailabilityState(), {
+      type: 'error',
+      sensor: 'gyroscope',
+      errorName: 'Error',
+    });
+    expect(sensorDisplayStatus(errored.sensors.gyroscope)).toBe('unknown');
+    expect(sensorDisplayStatus(errored.sensors.gyroscope, true)).toBe('error');
   });
 
   it('tick keeps active sensor active while readings are fresh', () => {
@@ -223,6 +259,24 @@ describe('availability reducer', () => {
     });
     s = availabilityReducer(s, { type: 'tick', nowMs: 100 });
     expect(s.sensors.accelerometer.status).toBe('active');
+  });
+
+  // N1: a sensor that did answer and then went quiet is genuinely "no data".
+  it('displays no-data for a sensor that answered and went quiet', () => {
+    const windowMs = 100;
+    let s = initialAvailabilityState(windowMs);
+    s = availabilityReducer(s, { type: 'api', sensor: 'accelerometer', present: true });
+    s = availabilityReducer(s, {
+      type: 'reading',
+      sensor: 'accelerometer',
+      timestampMs: 50,
+      hasValue: true,
+    });
+    s = availabilityReducer(s, { type: 'tick', nowMs: 200 });
+    const shown = sensorDisplayStatus(s.sensors.accelerometer);
+    expect(shown).toBe('no-data');
+    expect(sensorBadgeTone(shown)).toBe('warning');
+    expect(sensorStateKey(shown)).toBe('tests.sensors.stateNoData');
   });
 
   it('tick marks active sensor no-data after a gap', () => {
@@ -404,10 +458,21 @@ describe('wave 3 helpers: status mapping', () => {
 
   it('maps statuses to badge tones', () => {
     expect(sensorBadgeTone('active')).toBe('success');
-    expect(sensorBadgeTone('unknown')).toBe('info');
+    // N1: "not requested yet" is neutral, not an amber warning.
+    expect(sensorBadgeTone('unknown')).toBe('neutral');
     expect(sensorBadgeTone('no-data')).toBe('warning');
     expect(sensorBadgeTone('denied')).toBe('danger');
     expect(sensorBadgeTone('error')).toBe('danger');
     expect(sensorBadgeTone('api-missing')).toBe('neutral');
+  });
+
+  // N2: one vocabulary for both the availability list and the Readings rows.
+  it('maps every status to the shared state vocabulary', () => {
+    expect(sensorStateKey('active')).toBe('tests.sensors.stateActive');
+    expect(sensorStateKey('unknown')).toBe('tests.sensors.statePending');
+    expect(sensorStateKey('no-data')).toBe('tests.sensors.stateNoData');
+    expect(sensorStateKey('denied')).toBe('tests.sensors.stateDenied');
+    expect(sensorStateKey('error')).toBe('tests.sensors.stateError');
+    expect(sensorStateKey('api-missing')).toBe('tests.sensors.stateUnavailable');
   });
 });

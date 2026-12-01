@@ -295,7 +295,8 @@ function skipModule(): void {
   background: var(--color-accent-text);
 }
 .tp-head__guided-stop {
-  height: 18px;
+  /* 24px keeps the control above the WCAG 2.5.8 target-size floor */
+  height: 24px;
   min-height: 0;
   padding: 0 var(--sp-2);
   border: none;

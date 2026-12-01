@@ -24,6 +24,8 @@
   --color-accent-text: #e4e4e7;     /* accent used as text/links/icons on dark */
   --color-accent-soft: rgba(255, 255, 255, 0.07);
   --color-accent-line: rgba(255, 255, 255, 0.22);
+  /* focus indicator: 7.7:1 against --color-bg and every surface (WCAG 2.4.11) */
+  --color-focus: #a1a1aa;
   --gradient-brand: linear-gradient(180deg, #fafafa 0%, #a1a1aa 100%);
   --gradient-brand-fill: linear-gradient(180deg, #3f3f46 0%, #18181b 100%);
   --aurora: radial-gradient(60% 55% at 18% 0%, rgba(255, 255, 255, 0.07) 0%, transparent 70%),
@@ -79,6 +81,8 @@
   --color-accent-text: #18181b;
   --color-accent-soft: rgba(9, 9, 11, 0.05);
   --color-accent-line: rgba(9, 9, 11, 0.20);
+  /* focus indicator: 7.4:1 against --color-bg and every surface (WCAG 2.4.11) */
+  --color-focus: #52525b;
   --gradient-brand: linear-gradient(180deg, #09090b 0%, #52525b 100%);
   --gradient-brand-fill: linear-gradient(180deg, #3f3f46 0%, #09090b 100%);
   --aurora: radial-gradient(60% 55% at 18% 0%, rgba(9, 9, 11, 0.05) 0%, transparent 70%),
@@ -184,7 +188,7 @@
   --rail-w: 248px;
   --aside-w: 320px;
   --topbar-h: 52px;
-  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent-line);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
 
   --z-sticky: 10;
   --z-drawer: 40;

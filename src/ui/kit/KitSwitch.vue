@@ -52,9 +52,9 @@ function toggle(): void {
   position: relative;
   flex-shrink: 0;
   width: 36px;
-  height: 20px;
+  height: 24px;
   min-height: 0;
-  margin-top: 1px;
+  margin-top: 0;
   padding: 0;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
@@ -70,17 +70,17 @@ function toggle(): void {
 }
 .kit-switch__knob {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--color-text-2);
   box-shadow: var(--shadow-1);
   transition: transform var(--dur-2) var(--ease-spring), background var(--dur-2) var(--ease-out);
 }
 .kit-switch__track[aria-checked='true'] .kit-switch__knob {
-  transform: translateX(16px);
+  transform: translateX(14px);
   background: var(--color-on-accent);
 }
 .kit-switch__text { display: flex; flex-direction: column; gap: 2px; }

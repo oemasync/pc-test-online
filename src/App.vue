@@ -14,7 +14,9 @@
           v-if="isTestRoute && isMobile"
           type="button"
           class="icon-btn"
-          :aria-label="t('shell.openMenu')"
+          :aria-label="drawerOpen ? t('shell.closeMenu') : t('shell.openMenu')"
+          :aria-expanded="drawerOpen"
+          aria-controls="app-drawer"
           @click="openDrawer"
         >
           <Menu :size="18" />
@@ -156,6 +158,7 @@
     </div>
 
     <ToastHost />
+    <AnnouncerHost />
 
     <Transition name="fade">
       <div
@@ -167,6 +170,7 @@
     <Transition name="drawer">
       <div
         v-if="drawerOpen"
+        id="app-drawer"
         ref="drawerRef"
         class="drawer"
         role="dialog"
@@ -205,6 +209,8 @@ import BrandMark from '@/ui/shell/BrandMark.vue'
 import TestRail from '@/ui/shell/TestRail.vue'
 import { readStoredThemeMode, THEME_KEY, type ThemeMode } from '@/ui/shell/theme'
 import ToastHost from '@/ui/shell/ToastHost.vue'
+import AnnouncerHost from '@/ui/shell/AnnouncerHost.vue'
+import { getTestModule } from '@/core/registry'
 import {
   FileBarChart, Github, Globe, LayoutGrid, ListChecks, Menu, Monitor as MonitorIcon, Moon, Sun, X,
 } from 'lucide-vue-next'
@@ -305,19 +311,51 @@ watch(
   () => route.fullPath,
   () => {
     closeDrawer()
-    let tries = 12
+    // The h1 appears as soon as the route component renders, which on a slow
+    // device (or a loaded one) can be well after the navigation tick: keep
+    // looking for ~2s before giving up and leaving focus where it was.
+    let tries = 40
     const attempt = (): void => {
-      const heading = mainRef.value?.querySelector<HTMLElement>('h1')
+      const main = mainRef.value
+      const heading = main?.querySelector<HTMLElement>('h1')
       if (heading) {
         heading.tabIndex = -1
         heading.focus({ preventScroll: true })
         return
       }
       tries -= 1
-      if (tries > 0) window.setTimeout(attempt, 25)
+      if (tries > 0) {
+        window.setTimeout(attempt, 50)
+        return
+      }
+      // Last resort, only once the heading budget is spent: a page with no h1
+      // at all (the "module not found" state) still has to take focus, or the
+      // reader is left on the link that navigated away. A chunk that loads
+      // slowly must still win with its own h1, so main is never a shortcut.
+      main?.focus({ preventScroll: true })
     }
     void nextTick(attempt)
   },
+)
+
+/* ---------- document title ---------- */
+const pageTitle = computed(() => {
+  if (isTestRoute.value) {
+    const mod = getTestModule(activeId.value)
+    if (mod) return t(mod.titleKey)
+  }
+  if (route.path === '/report') return t('report.title')
+  if (route.path === '/kit') return t('kit.title')
+  if (route.path === '/') return t('nav.overview')
+  return t('notFound.title')
+})
+
+watch(
+  pageTitle,
+  (title) => {
+    document.title = `${title} · ${t('app.title')}`
+  },
+  { immediate: true },
 )
 
 /* ---------- lifecycle ---------- */
@@ -515,7 +553,6 @@ onUnmounted(() => {
   padding: 0 var(--sp-2) 0 var(--sp-1);
   border: none;
   background: transparent;
-  box-shadow: none;
   color: inherit;
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);

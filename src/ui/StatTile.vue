@@ -1,8 +1,8 @@
 <template>
   <div
     class="stat-tile"
-    aria-live="polite"
-    aria-atomic="true"
+    :aria-live="live"
+    :aria-atomic="live === 'polite' ? 'true' : undefined"
   >
     <span class="stat-tile__label">{{ label }}</span>
     <span class="stat-tile__value">{{ value }}</span>
@@ -10,7 +10,17 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ label: string; value: string | number }>()
+/**
+ * A single readout. `live` defaults to 'off': a tile that updates on every
+ * frame or keystroke must not be a live region, or a screen reader re-reads it
+ * continuously. Pass `live="polite"` only for a value that changes once per
+ * user action, and prefer the shared announcer (src/ui/shell/announcer.ts) for
+ * anything that also needs rate limiting.
+ */
+withDefaults(
+  defineProps<{ label: string; value: string | number; live?: 'off' | 'polite' }>(),
+  { live: 'off' },
+)
 </script>
 
 <style scoped>
