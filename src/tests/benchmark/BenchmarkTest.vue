@@ -507,6 +507,9 @@
           assertive
         >
           {{ t('tests.benchmark.errorBody') }}
+          <!-- The underlying message (a failed child worker, a blocked
+               constructor) is what makes the failure diagnosable. -->
+          <span class="bench__error-detail">{{ error }}</span>
         </KitCallout>
 
         <p
@@ -1191,7 +1194,18 @@ function run(): void {
     suggest('benchmark', null);
     startClock();
     const epoch = benchEpoch.value;
-    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    try {
+        worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    } catch (err) {
+        // A throwing constructor (CSP block, unsupported module workers) used to
+        // leave running=true with no worker and no clock stop. Tear down exactly
+        // as worker.onerror does.
+        error.value = err instanceof Error ? err.message : String(err);
+        running.value = false;
+        stopClock();
+        terminateWorker();
+        return;
+    }
     worker.onmessage = (ev: MessageEvent) => {
         if (benchEpoch.value !== epoch) return;
         const msg = ev.data as {
@@ -1220,7 +1234,7 @@ function run(): void {
             result.value = msg.data;
             progress.value = 1;
             activePhase.value = null;
-            rememberRun(msg.data);
+            rememberRun();
             applySuggestion(msg.data);
         } else if (msg.type === 'done') {
             running.value = false;
@@ -1261,7 +1275,7 @@ function abort(): void {
     suggest('benchmark', null);
 }
 
-function rememberRun(r: BenchmarkResultData): void {
+function rememberRun(): void {
     const entry: BenchHistoryEntry = {
         at: Date.now(),
         mode: mode.value,
@@ -1276,7 +1290,6 @@ function rememberRun(r: BenchmarkResultData): void {
     writeHistory(history.value);
     compareIndex.value = 0;
     compareOpen.value = false;
-    void r;
 }
 
 function applySuggestion(r: BenchmarkResultData): void {
@@ -2050,6 +2063,13 @@ onUnmounted(() => {
     font-variant-numeric: tabular-nums;
     color: var(--color-text);
     white-space: nowrap;
+}
+.bench__error-detail {
+    display: block;
+    margin-top: var(--sp-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: inherit;
 }
 .bench__sr {
     position: absolute;

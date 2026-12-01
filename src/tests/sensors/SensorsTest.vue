@@ -12,15 +12,18 @@
 
     <template #visual>
       <div class="stage">
+        <!-- N4: the empty state and the live visualisation are mutually exclusive.
+             Showing both doubled the stage height on a phone and contradicted
+             itself (an amber "No data" next to an "Enable" button). -->
         <div
           v-if="summary === 'none-detected'"
           class="stage__empty"
+          data-testid="no-sensors"
         >
           <KitEmptyState
             :icon="Compass"
             :title="t('tests.sensors.noSensors')"
             :body="t('tests.sensors.noSensorsBody')"
-            data-testid="no-sensors"
           >
             <template #actions>
               <KitButton
@@ -35,8 +38,8 @@
         </div>
 
         <div
+          v-else
           class="stage__grid"
-          :class="{ 'stage__grid--dimmed': summary === 'none-detected' }"
         >
           <figure class="device">
             <div
@@ -79,51 +82,57 @@
                 :style="bubbleStyle"
               />
             </div>
-            <span class="level__value">{{ levelValue }}</span>
+            <!-- N6: the number under the dial is labelled, so it never reads as a
+                 stray dash. -->
+            <span class="level__value">{{ tiltText }}</span>
           </div>
-        </div>
 
-        <div class="charts">
-          <div
-            v-for="chart in charts"
-            :key="chart.key"
-            class="chart"
-          >
-            <div class="chart__head">
-              <span class="chart__title">{{ chart.title }}</span>
-              <span class="chart__legend">
+          <!-- N4/N5: the charts belong to the live branch, so they are never
+               rendered underneath the no-sensors empty state. -->
+          <div class="charts">
+            <div
+              v-for="chart in charts"
+              :key="chart.key"
+              class="chart"
+            >
+              <div class="chart__head">
+                <span class="chart__title">{{ chart.title }}</span>
+                <!-- N5: the axis legend is shown once, in the header. -->
+                <span class="chart__legend">
+                  <span
+                    v-for="l in chart.legend"
+                    :key="l.label"
+                    class="chart__legend-item"
+                  >
+                    <span
+                      class="chart__swatch"
+                      :style="{ background: l.color }"
+                    />
+                    {{ l.label }}
+                  </span>
+                </span>
+              </div>
+              <canvas
+                :ref="(el) => setCanvas(chart.key, el)"
+                class="chart__canvas"
+                role="img"
+                :aria-label="chart.aria"
+              />
+              <!-- N5: values read "—" until a real sample arrives, and the axis
+                   letter lives only in the legend above. -->
+              <div class="chart__values">
                 <span
-                  v-for="l in chart.legend"
-                  :key="l.label"
-                  class="chart__legend-item"
+                  v-for="v in chart.values"
+                  :key="v.label"
+                  class="chart__value"
                 >
                   <span
                     class="chart__swatch"
-                    :style="{ background: l.color }"
+                    :style="{ background: v.color }"
                   />
-                  {{ l.label }}
+                  <span class="chart__value-number">{{ v.text }}</span>
                 </span>
-              </span>
-            </div>
-            <canvas
-              :ref="(el) => setCanvas(chart.key, el)"
-              class="chart__canvas"
-              role="img"
-              :aria-label="chart.aria"
-            />
-            <div class="chart__values">
-              <span
-                v-for="v in chart.values"
-                :key="v.label"
-                class="chart__value"
-              >
-                <span
-                  class="chart__swatch"
-                  :style="{ background: v.color }"
-                />
-                <span class="chart__value-label">{{ v.label }}</span>
-                <span class="chart__value-number">{{ v.text }}</span>
-              </span>
+              </div>
             </div>
           </div>
         </div>
@@ -138,8 +147,10 @@
     </template>
 
     <template #controls>
+      <!-- N4: the enable button is only offered while permission is actually
+           pending, and never alongside the "no sensors detected" empty state. -->
       <KitButton
-        v-if="needsPermission && permissionStatus !== 'granted'"
+        v-if="showPermissionButton"
         variant="primary"
         data-testid="permission-button"
         @click="requestPermission"
@@ -204,11 +215,11 @@
               <span class="sensors__name">{{ sensorName(key) }}</span>
               <span :data-testid="`sensor-status-${key}`">
                 <KitBadge
-                  :tone="sensorBadgeTone(availability.sensors[key].status)"
+                  :tone="sensorBadgeTone(statusOf(key))"
                   size="sm"
                   dot
                 >
-                  {{ statusLabel(availability.sensors[key].status) }}
+                  {{ statusLabel(statusOf(key)) }}
                 </KitBadge>
               </span>
             </li>
@@ -216,32 +227,36 @@
         </div>
       </KitCard>
 
-      <KitCard
-        padding="sm"
-        tone="inset"
-      >
-        <dl class="specs">
-          <div class="specs__row">
-            <dt>{{ t('tests.sensors.orientationType') }}</dt>
-            <dd>{{ screenType || '—' }}</dd>
+      <!-- N3: this card is titled, shows each value once, and every value is
+           neutral text (no status colour, no duplicate "landscape-primary"). -->
+      <KitCard padding="sm">
+        <div class="specs">
+          <div class="specs__head">
+            <span class="sensors__title">{{ t('tests.sensors.orientationTitle') }}</span>
           </div>
-          <div class="specs__row">
-            <dt>{{ t('tests.sensors.orientationAngle') }}</dt>
-            <dd>{{ screenAngle }}°</dd>
-          </div>
-          <div class="specs__row">
-            <dt>{{ t('tests.sensors.pitchLabel') }}</dt>
-            <dd>{{ fmtDeg(pitch) }}</dd>
-          </div>
-          <div class="specs__row">
-            <dt>{{ t('tests.sensors.rollLabel') }}</dt>
-            <dd>{{ fmtDeg(roll) }}</dd>
-          </div>
-          <div class="specs__row">
-            <dt>{{ t('tests.sensors.alphaLabel') }}</dt>
-            <dd>{{ fmtDeg(alpha) }}</dd>
-          </div>
-        </dl>
+          <dl class="specs__list">
+            <div class="specs__row">
+              <dt>{{ t('tests.sensors.orientationType') }}</dt>
+              <dd>{{ screenType || '—' }}</dd>
+            </div>
+            <div class="specs__row">
+              <dt>{{ t('tests.sensors.orientationAngle') }}</dt>
+              <dd>{{ screenAngleText }}</dd>
+            </div>
+            <div class="specs__row">
+              <dt>{{ t('tests.sensors.pitchLabel') }}</dt>
+              <dd>{{ fmtDeg(pitch) }}</dd>
+            </div>
+            <div class="specs__row">
+              <dt>{{ t('tests.sensors.rollLabel') }}</dt>
+              <dd>{{ fmtDeg(roll) }}</dd>
+            </div>
+            <div class="specs__row">
+              <dt>{{ t('tests.sensors.alphaLabel') }}</dt>
+              <dd>{{ fmtDeg(alpha) }}</dd>
+            </div>
+          </dl>
+        </div>
       </KitCard>
     </template>
   </TestLayout>
@@ -263,7 +278,7 @@ import { useModuleStates } from '@/ui/shell/useModuleStates';
 import { useRouter } from 'vue-router';
 import { Compass, ShieldQuestion, Vibrate } from 'lucide-vue-next';
 import { useSensors } from './useSensors';
-import { sensorBadgeTone } from './logic';
+import { sensorBadgeTone, sensorStateKey } from './logic';
 import type { Metric } from '@/core/types';
 
 interface SeriesDef {
@@ -303,6 +318,9 @@ const {
   canPass,
   orientationActive,
   motionActive,
+  orientationStatus,
+  motionStatus,
+  statusOf,
   gravityOk,
   bubbleStyle,
   deviceStyle,
@@ -349,7 +367,9 @@ function snapshot(): SensorSnapshot {
 
 const charts = computed(() => {
   const snap = snapshot();
+  // N5: a missing sample renders as an em dash, never as "0.00".
   const fmt = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : '—');
+  const has = (key: 'accel' | 'gyro') => history.value[key].length > 0;
   return [
     {
       key: 'accel',
@@ -358,7 +378,7 @@ const charts = computed(() => {
       values: series.accel.map((s) => ({
         label: s.label,
         color: s.color,
-        text: fmt(s.pick(snap)),
+        text: has('accel') ? fmt(s.pick(snap)) : '—',
       })),
       aria: `${t('tests.sensors.chartAccelTitle')}: X ${fmt(snap.ax)}, Y ${fmt(snap.ay)}, Z ${fmt(snap.az)}`,
     },
@@ -369,7 +389,7 @@ const charts = computed(() => {
       values: series.gyro.map((s) => ({
         label: s.label,
         color: s.color,
-        text: fmt(s.pick(snap)),
+        text: has('gyro') ? fmt(s.pick(snap)) : '—',
       })),
       aria: `${t('tests.sensors.chartGyroTitle')}: X ${fmt(snap.gx)}, Y ${fmt(snap.gy)}, Z ${fmt(snap.gz)}`,
     },
@@ -529,6 +549,28 @@ const levelValue = computed(() =>
   gravityMag.value === null ? '—' : `${gravityMag.value.toFixed(2)} m/s²`,
 );
 
+// N6: the figure under the level dial is a labelled tilt, never a bare dash.
+const tiltText = computed(() =>
+  gravityMag.value === null
+    ? `${t('tests.sensors.tiltLabel')} —°`
+    : `${t('tests.sensors.tiltLabel')} ${levelValue.value}`,
+);
+
+// N3: the screen angle is a number or an em dash, with the degree sign only
+// when there is a number to carry it.
+const screenAngleText = computed(() =>
+  screenAngle.value === null ? '—' : `${screenAngle.value}°`,
+);
+
+// N4: "Enable motion sensors" is only honest while the browser is still
+// waiting for permission — never on a device that reports no sensors at all.
+const showPermissionButton = computed(
+  () =>
+    needsPermission.value &&
+    permissionStatus.value !== 'granted' &&
+    summary.value !== 'none-detected',
+);
+
 function fmtDeg(v: number | null): string {
   if (v === null || !Number.isFinite(v)) return '—';
   return `${v.toFixed(1)}°`;
@@ -546,58 +588,57 @@ function sensorName(key: string): string {
   return map[key] ?? key;
 }
 
-const metrics = computed<Metric[]>(() => [
-  {
-    key: 'orientation',
-    labelKey: 'tests.sensors.metrics.orientation',
-    value: orientationActive.value,
-    tone: orientationActive.value ? 'success' : 'neutral',
-  },
-  {
-    key: 'motion',
-    labelKey: 'tests.sensors.metrics.motion',
-    value: motionActive.value,
-    tone: motionActive.value ? 'success' : 'neutral',
-  },
-  {
-    key: 'sampleRateHz',
-    labelKey: 'tests.sensors.metrics.sampleRateHz',
-    value: sampleRate.value > 0 ? Math.round(sampleRate.value) : null,
-    unit: sampleRate.value > 0 ? 'Hz' : undefined,
-    tone: sampleRate.value > 0 ? 'info' : 'neutral',
-  },
-  {
-    key: 'gravityMagnitude',
-    labelKey: 'tests.sensors.metrics.gravityMagnitude',
-    value: gravityMag.value === null ? null : Number(gravityMag.value.toFixed(2)),
-    unit: gravityMag.value === null ? undefined : 'm/s²',
-    tone: gravityMag.value === null ? 'neutral' : gravityOk.value ? 'success' : 'warning',
-  },
-  {
-    key: 'vibration',
-    labelKey: 'tests.sensors.metrics.vibration',
-    value:
-      vibrationResult.value === 'idle'
-        ? null
-        : vibrationResult.value === 'unsupported'
-          ? t('tests.sensors.unsupported')
-          : vibrationResult.value === 'yes'
-            ? t('tests.sensors.yes')
-            : t('tests.sensors.no'),
-    tone:
-      vibrationResult.value === 'yes'
-        ? 'success'
-        : vibrationResult.value === 'no'
-          ? 'warning'
-          : 'neutral',
-  },
-  {
-    key: 'screenOrientation',
-    labelKey: 'tests.sensors.metrics.screenOrientation',
-    value: screenType.value || null,
-    tone: screenType.value ? 'info' : 'neutral',
-  },
-]);
+const metrics = computed<Metric[]>(() => {
+  // N2: the Readings rows are the same statuses, in the same words, as the
+  // availability badges — one source of truth, no "No / Pending" contradiction.
+  return [
+    {
+      key: 'orientation',
+      labelKey: 'tests.sensors.metrics.orientation',
+      value: t(sensorStateKey(orientationStatus.value)),
+      tone: sensorBadgeTone(orientationStatus.value),
+    },
+    {
+      key: 'motion',
+      labelKey: 'tests.sensors.metrics.motion',
+      value: t(sensorStateKey(motionStatus.value)),
+      tone: sensorBadgeTone(motionStatus.value),
+    },
+    {
+      key: 'sampleRateHz',
+      labelKey: 'tests.sensors.metrics.sampleRateHz',
+      value: sampleRate.value > 0 ? Math.round(sampleRate.value) : null,
+      unit: sampleRate.value > 0 ? 'Hz' : undefined,
+      tone: 'neutral',
+    },
+    {
+      key: 'gravityMagnitude',
+      labelKey: 'tests.sensors.metrics.gravityMagnitude',
+      value: gravityMag.value === null ? null : Number(gravityMag.value.toFixed(2)),
+      unit: gravityMag.value === null ? undefined : 'm/s²',
+      tone: gravityMag.value === null ? 'neutral' : gravityOk.value ? 'success' : 'warning',
+    },
+    {
+      key: 'vibration',
+      labelKey: 'tests.sensors.metrics.vibration',
+      value:
+        vibrationResult.value === 'idle'
+          ? null
+          : vibrationResult.value === 'unsupported'
+            ? t('tests.sensors.unsupported')
+            : vibrationResult.value === 'yes'
+              ? t('tests.sensors.yes')
+              : t('tests.sensors.no'),
+      tone:
+        vibrationResult.value === 'yes'
+          ? 'success'
+          : vibrationResult.value === 'no'
+            ? 'warning'
+            : 'neutral',
+    },
+
+  ];
+});
 
 /* ---------- suggestion ---------- */
 // A suggestion is an offer to conclude, so it only exists when there is
@@ -627,10 +668,24 @@ const { nextUp } = useModuleStates();
 
 // The empty state carries its own Skip: on a machine with no motion sensors
 // the dock's Fail suggestion would be wrong, so skipping is the way out.
+// R5: the guided-advance timer is held so it can be cancelled. A pending
+// timeout that fires after the component unmounts navigates the user away from
+// whatever page they have since opened.
+let advanceTimer: number | null = null;
+
+function clearAdvanceTimer(): void {
+  if (advanceTimer !== null) {
+    window.clearTimeout(advanceTimer);
+    advanceTimer = null;
+  }
+}
+
 function onSkip(): void {
   skip('sensors', details.value);
   if (!guided.guided.value) return;
-  window.setTimeout(() => {
+  clearAdvanceTimer();
+  advanceTimer = window.setTimeout(() => {
+    advanceTimer = null;
     const next = nextUp('sensors');
     void router.push(next ? `/test/${next.id}` : '/report');
   }, 700);
@@ -659,6 +714,8 @@ onUnmounted(() => {
   mo?.disconnect();
   mo = null;
   stopLoop();
+  // R5: a pending guided advance must not outlive the component.
+  clearAdvanceTimer();
   suggest('sensors', null);
 });
 </script>
@@ -960,6 +1017,17 @@ onUnmounted(() => {
 
 /* ---------- spec rows ---------- */
 .specs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.specs__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.specs__list {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1-5);

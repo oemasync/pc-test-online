@@ -51,6 +51,22 @@ describe('GamepadTest', () => {
         wrapper.unmount();
     });
 
+    // G1: the empty state is centred and offers a real disclosure instead of a
+    // decorative pulse ring.
+    it('centres the empty state and offers a connect disclosure', () => {
+        stubGamepads([null]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        const stage = wrapper.get('.gp__stage--empty');
+        expect(stage.text()).toContain('How to connect a controller');
+        // The three steps are in the collapsed disclosure.
+        const details = wrapper.get('.gp__connect');
+        expect(details.findAll('.gp__connect-list li')).toHaveLength(3);
+        // The decorative pulse ring is gone.
+        expect(wrapper.find('.gp__hint').exists()).toBe(false);
+        wrapper.unmount();
+    });
+
     it('renders no controls card and no Connection section without a pad', () => {
         stubGamepads([null]);
 

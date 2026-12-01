@@ -2,8 +2,7 @@
 
 ## What it measures
 A quick, in-browser CPU / memory / GPU benchmark. All heavy work runs off the
-main thread. Scores are the median of N runs, with sample stddev (n-1) reported.
-No network.
+main thread. Scores are the median of N runs. No network.
 
 ## Workloads
 - CPU single-thread and multi-thread (Web Workers sized to `navigator.hardwareConcurrency`):
@@ -18,9 +17,10 @@ checksums are exported as `BENCHMARK_PARAMS` and `EXPECTED_CHECKSUMS`; a result
 that does not match fails with a clear checksum-mismatch message (a genuine
 'unstable CPU / overclock' finding).
 
-- Each timed run repeats the workload until it lasts ~200 ms; the repeat count is
-  calibrated once per workload. Work units = iterations x repeats. Checksums are
-  verified per repetition (first and last).
+- **Per-mode target duration per timed run** (one pass of a workload): Quick 60 ms,
+  Standard 200 ms, Extended 400 ms. The repeat count is calibrated once per workload so
+  a pass lands near its target instead of running a fixed iteration count. Work units =
+  iterations x repeats. Checksums are verified per repetition (first and last).
 - Memory test runs single-threaded only (OOM guard: 2 x 64 MiB per call).
 
 ## Browser APIs (MDN names)
@@ -30,7 +30,7 @@ that does not match fails with a clear checksum-mismatch message (a genuine
 - Memory: `TypedArray` (`Float64Array`, `Uint8Array`), `TypedArray.prototype.set`.
 - GPU: `HTMLCanvasElement.getContext('webgl2')`, `WebGL2RenderingContext`, `WebGLShader`, `WebGLProgram`, `gl.createShader`, `gl.shaderSource`, `gl.compileShader`, `gl.createProgram`, `gl.linkProgram`, `gl.useProgram`, `gl.drawArrays`, `gl.finish`, `gl.getParameter(gl.RENDERER)`.
 - Optional timer: `EXT_disjoint_timer_query_webgl2` (fallback to `performance.now()` around `gl.finish()`).
-- Abort: `AbortController` / `AbortSignal`.
+- Abort: a boolean flag plus `worker.terminate()`, not `AbortController` / `AbortSignal`.
 
 ## Browser-support caveats
 - `navigator.hardwareConcurrency` may be missing or report logical cores; treat as a hint.
@@ -42,8 +42,15 @@ that does not match fails with a clear checksum-mismatch message (a genuine
 ## UX flow
 1. User starts the benchmark.
 2. Scheduler runs N iterations per workload, reporting progress (0..1).
-3. Each run is abortable; abort terminates workers.
-4. On completion, median + sample stddev are shown per metric.
+3. Each run is abortable. **Abort is a boolean flag plus termination**: `cancel()` sets
+   `aborted = true` (checked between phases and between passes), then terminates the
+   worker and resets the UI to idle immediately; a phase already in flight is abandoned
+   rather than allowed to finish.
+4. On completion, the median is shown per metric. The reported spread is `phaseSpread`
+   (worker.ts): per-phase run-to-run spread as a fraction, displayed as the
+   "Run-to-run variation" reading and driving the high-variation callout above 25%.
+   `stddev` / `summarizeRuns` in logic.ts are **test-only** helpers — no standard
+   deviation is reported in the UI.
 5. Pass/Fail is recorded via the results store.
 
 ## Pass / Fail
