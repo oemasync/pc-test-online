@@ -35,7 +35,12 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)
 const defects = ref<string[]>([])
-const screens = DISPLAY_COLORS
+const screens = computed(() =>
+    DISPLAY_COLORS.map((c) => ({
+        name: t(`tests.display.deadPixels.${c.name}`),
+        value: c.value,
+    })),
+)
 
 const defectNames = computed(() => defects.value.join(', '))
 

@@ -27,6 +27,9 @@ app: no backend, no account, no install, and nothing you test ever leaves the de
 Around the modules:
 
 - **Guided full check** — one button walks every module in order and advances after each Pass/Skip.
+- **One module order** — the rail groups modules by category (input → audio/video →
+  display → system → performance) and the home grid, the header's prev/next buttons and the
+  "Test N of N" counter all read that same sequence (`src/core/order.ts`), so they cannot disagree.
 - **Health score** — 0–100 plus an A–F grade, computed from passed vs. failed (skipped and untested
   are excluded from the denominator).
 - **Report** — per-module metrics, a downloadable self-contained HTML report, JSON export, print,

@@ -107,6 +107,7 @@
                     <span
                       class="chart__swatch"
                       :style="{ background: l.color }"
+                      aria-hidden="true"
                     />
                     {{ l.label }}
                   </span>
@@ -129,6 +130,7 @@
                   <span
                     class="chart__swatch"
                     :style="{ background: v.color }"
+                    aria-hidden="true"
                   />
                   <span class="chart__value-number">{{ v.text }}</span>
                 </span>
@@ -958,7 +960,7 @@ onUnmounted(() => {
 }
 .chart__value {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

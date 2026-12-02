@@ -44,7 +44,12 @@ const { t } = useI18n()
 const runnerRef = ref<InstanceType<typeof FullscreenRunner> | null>(null)
 const grid = ref(false)
 const defects = ref<string[]>([])
-const screens = UNIFORMITY_SCREENS
+const screens = computed(() =>
+    UNIFORMITY_SCREENS.map((s) => ({
+        name: t(`tests.display.uniformity.${s.name}`),
+        value: s.value,
+    })),
+)
 
 const defectNames = computed(() => defects.value.join(', '))
 

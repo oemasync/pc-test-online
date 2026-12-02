@@ -1,9 +1,12 @@
 <template>
   <div class="kit-tabs">
     <div
+      ref="listRef"
       class="kit-tabs__list"
+      :class="{ 'is-scrollable': scrollable }"
       role="tablist"
       :aria-label="label"
+      @scroll.passive="updateScrollable"
     >
       <button
         v-for="(tab, i) in tabs"
@@ -48,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import type { Component } from 'vue'
 
 interface Tab {
@@ -63,6 +67,35 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
+
+const listRef = ref<HTMLElement | null>(null)
+const scrollable = ref(false)
+let observer: ResizeObserver | null = null
+
+function updateScrollable(): void {
+  const el = listRef.value
+  scrollable.value = !!el && el.scrollWidth > el.clientWidth + 1
+}
+
+onMounted(() => {
+  updateScrollable()
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(updateScrollable)
+    if (listRef.value) observer.observe(listRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
+})
+
+watch(
+  () => props.tabs.map((tab) => tab.label).join('|'),
+  () => {
+    void nextTick(updateScrollable)
+  },
+)
 
 function select(v: string): void {
   emit('update:modelValue', v)
@@ -130,14 +163,21 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   box-shadow: var(--shadow-1);
 }
 .kit-tabs__underline { display: none; }
-/* TABS: at narrow widths the row overflows and the edges fade, so it is
-   obvious there is another tab off-screen (the home filter chips do the
-   same). Wider than this the row fits and no fade is painted. */
-@media (max-width: 639px) {
-  .kit-tabs__list {
-    mask-image: linear-gradient(to right, transparent 0, #000 var(--sp-3), #000 calc(100% - var(--sp-3)), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--sp-3), #000 calc(100% - var(--sp-3)), transparent 100%);
-  }
+/* TABS: at narrow widths the row overflows and the right edge fades from the
+   surface colour, so it is obvious there is another tab off-screen (the home
+   filter chips do the same). The fade is an overlay, not a mask, so it blends
+   the clipped label into the surface in both themes. When the row fits,
+   `is-scrollable` is false and no fade is painted. */
+.kit-tabs__list { position: relative; }
+.kit-tabs__list.is-scrollable::after {
+  content: '';
+  position: sticky;
+  right: 0;
+  flex: 0 0 var(--sp-8);
+  width: var(--sp-8);
+  margin-left: calc(-1 * var(--sp-8));
+  background: linear-gradient(90deg, transparent 0, var(--color-surface-2) 85%);
+  pointer-events: none;
 }
 .kit-tabs__panel { padding-top: var(--sp-4); }
 </style>

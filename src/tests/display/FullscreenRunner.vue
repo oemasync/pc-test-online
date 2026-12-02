@@ -13,7 +13,7 @@
         class="runner__gate"
       >
         <p class="runner__gate-text">
-          {{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }}
+          {{ gateText }}
         </p>
         <KitButton
           variant="primary"
@@ -147,6 +147,9 @@ const overlayVisible = ref(false)
 const screens = computed(() => props.screens)
 const current = computed(() => screens.value[index.value])
 const screenName = computed(() => current.value?.name ?? '')
+// F2: the HUD pill carries "Screen X of Y · Colour"; the pre-start gate must
+// not print a second "Screen X of Y" above "Start fullscreen test".
+const gateText = computed(() => screenName.value)
 const screenValue = computed(() => {
     const s = current.value
     if (!s) return 'var(--color-surface-1)'

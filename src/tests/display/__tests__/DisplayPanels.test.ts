@@ -45,17 +45,31 @@ describe('FullscreenRunner', () => {
     // duplicate of the screen count and no lowercase button labels.
     it('renders one clean toolbar with title-case actions and a defect count', async () => {
         const wrapper = mountWithPlugins(FullscreenRunner, {
-            props: { screens: [{ name: 'black', value: '#000000' }] },
+            props: { screens: [{ name: 'Black', value: '#000000' }] },
         })
         const hud = wrapper.get('[data-testid="runner-hud"]').text()
         expect(hud).toContain('Screen 1 of 1')
-        expect(hud).toContain('black')
+        expect(hud).toContain('Black')
         expect(hud).toContain('Mark defect')
         expect(hud).toContain('(D)')
         expect(hud).toContain('Exit')
         expect(hud).toContain('(Esc)')
         expect(hud).toContain('Defects marked: 0')
         expect(hud).not.toContain('Screens:')
+        wrapper.unmount()
+    })
+
+    // F2: the pre-start gate showed "Screen 1 of 9" and the HUD pill showed it
+    // again; the gate must not repeat the count the HUD pill already carries.
+    it('shows the screen count once, on the HUD pill, not on the gate', () => {
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'Black', value: '#000000' }] },
+        })
+        const gate = wrapper.get('.runner__gate').text()
+        expect(gate).toContain('Black')
+        expect(gate).not.toContain('Screen 1 of 1')
+        expect(wrapper.text().match(/Screen 1 of 1/g)).toHaveLength(1)
+        expect(wrapper.get('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 1')
         wrapper.unmount()
     })
 
@@ -78,6 +92,14 @@ describe('FullscreenRunner', () => {
 })
 
 describe('DeadPixelsPanel', () => {
+    // F2: the colour names come from the locale files, so "black" reads "Black".
+    it('renders capitalised colour names from the locale', () => {
+        const wrapper = mountWithPlugins(DeadPixelsPanel)
+        const screens = wrapper.findComponent(FullscreenRunner).props('screens') as readonly { name: string }[]
+        expect(screens.map((s) => s.name)).toContain('Black')
+        wrapper.unmount()
+    })
+
     it('emits the number of marked defect screens', async () => {
         const wrapper = mountWithPlugins(DeadPixelsPanel)
         const runner = wrapper.findComponent(FullscreenRunner)

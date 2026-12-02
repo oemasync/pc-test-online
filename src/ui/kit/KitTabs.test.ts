@@ -37,5 +37,18 @@ describe('KitTabs', () => {
     const w = mount(KitTabs, { props: { modelValue: 'a', tabs, label: 'Views' }, slots: { panel: 'Panel' } })
     expect(w.text()).toContain('Panel')
   })
+  // F1: the right-edge fade only appears while the row actually overflows.
+  it('marks the list scrollable only when the row overflows', async () => {
+    const w = mount(KitTabs, { props: { modelValue: 'a', tabs, label: 'Views' }, attachTo: document.body })
+    const list = w.get('.kit-tabs__list').element as HTMLElement
+    Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 600 })
+    Object.defineProperty(list, 'clientWidth', { configurable: true, value: 300 })
+    await w.get('.kit-tabs__list').trigger('scroll')
+    expect(w.get('.kit-tabs__list').classes()).toContain('is-scrollable')
+    Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 300 })
+    await w.get('.kit-tabs__list').trigger('scroll')
+    expect(w.get('.kit-tabs__list').classes()).not.toContain('is-scrollable')
+    w.unmount()
+  })
 })
 
