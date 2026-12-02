@@ -96,15 +96,15 @@
   --color-success: #047857;
   /* K6: the light "warning" hue was rust/brown (#a34708) and read as a brand
      colour. These are a clear amber instead.
-       --color-warning      TEXT tone  #9A4708 — 5.19:1 worst case over every
-                            light surface (#e7e7ea) and 5.53:1 on the
-                            warning-soft tint, so it clears 4.5:1 for text.
-       --color-warning-fill GRAPHIC tone #C2660A — 3.27:1 worst case over every
-                            light surface, so it clears 3:1 for fills/graphics.
+       --color-warning      TEXT tone  #B45309 — 5.02:1 on #ffffff, 4.73:1 on
+                            #f8f8f9, 4.58:1 on the warning-soft tint over
+                            #ffffff: clears 4.5:1 where warning text renders.
+       --color-warning-fill GRAPHIC tone #D97706 — 3.19:1 on #ffffff, 3.00:1 on
+                            #f8f8f9: clears 3:1 for fills/graphics.
      Graphics (meter fills, gauge arcs, dots) must use --color-warning-fill;
      text and icons use --color-warning. */
-  --color-warning: #9a4708;
-  --color-warning-fill: #c2660a;
+  --color-warning: #b45309;
+  --color-warning-fill: #d97706;
   --color-danger: #cf2222;
   --color-info: #0369a1;
   --color-success-soft: rgba(16, 185, 129, 0.10);

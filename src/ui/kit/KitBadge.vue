@@ -38,8 +38,12 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1-5);
-  height: 22px;
-  padding: 0 var(--sp-2);
+  /* CHIP: a badge whose text wraps (a long "Detected layout…" value in a
+     390px card) must grow with its content. A fixed height clipped the second
+     line and the text spilled out of the pill. */
+  height: auto;
+  min-height: 22px;
+  padding: 2px var(--sp-2);
   border-radius: var(--radius-xs);
   border: 1px solid var(--color-border);
   background: transparent;
@@ -47,10 +51,11 @@ withDefaults(
   font-size: var(--fs-2xs);
   font-weight: var(--fw-semibold);
   line-height: 1;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-.kit-badge--sm { height: 20px; padding: 0 var(--sp-1-5); }
-.kit-badge--md { height: 22px; }
+.kit-badge--sm { min-height: 20px; padding: 2px var(--sp-1-5); }
+.kit-badge--md { min-height: 22px; }
 .kit-badge--uppercase { text-transform: uppercase; letter-spacing: var(--ls-wide); font-size: 0.65rem; }
 .kit-badge--accent { color: var(--color-accent-text); background: var(--color-accent-soft); border-color: var(--color-accent-line); }
 .kit-badge--success { color: var(--color-success); background: var(--color-success-soft); border-color: var(--color-success-line); }
