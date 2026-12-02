@@ -46,14 +46,18 @@ const { t } = useI18n()
   place-items: center;
   /* the shell's main area is the containing block: fill it and centre. */
   min-height: calc(100vh - var(--topbar-h));
-  padding: var(--sp-6) var(--sp-4);
+  /* 404: the shared page container. The card used to be the 1320px box, so its
+     edge sat at x=60 while every other page's content starts at x=84. */
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--sp-6);
 }
 .notfound__card {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   width: 100%;
-  max-width: var(--content-max);
   padding: var(--sp-6);
   /* solid, not dashed: the dashed border read as a drop zone */
   border-style: solid;

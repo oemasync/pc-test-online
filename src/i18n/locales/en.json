@@ -92,7 +92,15 @@
       "insecure-context": "Your browser only allows this over HTTPS or on localhost. Open the site with https:// to run this test.",
       "not-detected": "No compatible device was detected."
     },
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "problem": {
+      "available": "{name} is ready",
+      "needs-permission": "{name} needs your permission",
+      "denied": "{name} is blocked by your browser",
+      "unsupported": "{name} isn't available on this device",
+      "insecure-context": "{name} needs a secure (HTTPS) connection",
+      "not-detected": "{name} has no compatible device"
+    }
   },
   "score": {
     "title": "Health score",

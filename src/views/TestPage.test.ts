@@ -96,6 +96,29 @@ describe('TestPage', () => {
     expect(leave).not.toHaveBeenCalled()
   })
 
+  it('says Unavailable in the header and names the problem once (U1/U1b)', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/test/:id', component: TestPage }],
+    })
+    await router.push('/test/c')
+    await router.isReady()
+    const wrapper = mount(TestPage, { global: { plugins: [i18n, router] } })
+    await flushPromises()
+
+    // U1: the header pill is the neutral Unavailable, not "Not started"
+    const header = wrapper.find('[data-testid="test-status"]')
+    expect(header.text()).toBe('Unavailable')
+    expect(header.classes().join(' ')).not.toMatch(/kit-badge--(danger|warning|success|accent|info)/)
+
+    // U1b: one pill, a heading that names the problem, the reason as body
+    const block = wrapper.find('[data-testid="module-unavailable"]')
+    expect(block.text().match(/Unavailable/g)).toHaveLength(1)
+    expect(block.text()).toContain("isn't available on this device")
+    expect(block.text()).not.toContain('Not supported in this browser')
+    expect(block.find('.tp-blocked__title').exists()).toBe(false)
+  })
+
   it('marks a usable module as started when it is visited', async () => {
     const router = createRouter({
       history: createMemoryHistory(),

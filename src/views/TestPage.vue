@@ -48,7 +48,20 @@
           <p>{{ t(module.descriptionKey) }}</p>
         </div>
         <div class="tp-head__meta">
-          <KitStatusBadge :status="status" />
+          <!-- U1: a module that cannot run says "Unavailable" here too, the
+               same neutral pill the rail and the stage row use. -->
+          <KitBadge
+            v-if="!usable"
+            tone="neutral"
+            data-testid="test-status"
+          >
+            {{ t('capability.unavailable') }}
+          </KitBadge>
+          <KitStatusBadge
+            v-else
+            :status="status"
+            data-testid="test-status"
+          />
           <span class="tp-head__eta">
             <Timer :size="12" />~{{ module.estimatedSeconds ?? 45 }}s
           </span>
@@ -90,21 +103,20 @@
       class="tp-blocked"
       data-testid="module-unavailable"
     >
+      <!-- U1b: the pill says it once. The heading names the problem and the
+           module's own reason is the body text, so the state wording is not
+           printed twice. -->
       <div class="tp-blocked__head">
-        <!-- U1: one neutral "Unavailable" pill, the same wording as the rail. -->
         <KitBadge
           tone="neutral"
           data-testid="unavailable-pill"
         >
           {{ t('capability.unavailable') }}
         </KitBadge>
-        <h2 class="tp-blocked__title">
-          {{ t(`capability.state.${state}`) }}
-        </h2>
       </div>
       <KitEmptyState
         :icon="module.icon"
-        :title="t(`capability.state.${state}`)"
+        :title="t(`capability.problem.${state}`, { name: t(module.titleKey) })"
         :body="t(`capability.help.${state}`)"
       >
         <template #actions>
@@ -399,10 +411,8 @@ function skipModule(): void {
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
-.tp-blocked__title {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-}
+/* U1b: the state wording lives in the empty state now, not in a second
+   heading above the pill. */
 .tp-blocked__hint {
   display: flex;
   align-items: center;

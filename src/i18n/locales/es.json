@@ -92,7 +92,15 @@
       "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
       "not-detected": "No se detectó ningún dispositivo compatible."
     },
-    "unavailable": "No disponible"
+    "unavailable": "No disponible",
+    "problem": {
+      "available": "{name} está listo",
+      "needs-permission": "{name} necesita tu permiso",
+      "denied": "{name} está bloqueado por tu navegador",
+      "unsupported": "{name} no está disponible en este dispositivo",
+      "insecure-context": "{name} necesita una conexión segura (HTTPS)",
+      "not-detected": "{name} no tiene un dispositivo compatible"
+    }
   },
   "score": {
     "title": "Puntuación de salud",
