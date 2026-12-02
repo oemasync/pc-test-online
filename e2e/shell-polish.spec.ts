@@ -16,11 +16,14 @@ test.describe('unavailable pattern (U1)', () => {
         const block = page.getByTestId('module-unavailable')
         await expect(block).toBeVisible()
 
-        // the pill is neutral (no red/amber tone class) and says "Unavailable"
-        const pill = page.getByTestId('unavailable-pill')
+        // U1: the page header pill is the single neutral "Unavailable" — the
+        // standalone badge above the empty state was removed (P2 8), so the
+        // header pill is the only one left.
+        const pill = page.getByTestId('test-status')
         await expect(pill).toHaveText('Unavailable')
         const pillClass = (await pill.getAttribute('class')) ?? ''
         expect(pillClass).not.toMatch(/danger|warning|success|info/)
+        await expect(page.getByTestId('unavailable-pill')).toHaveCount(0)
 
         // the rail sub-label uses the same short wording
         const railSub = page.getByTestId('rail-unavailable').first()
@@ -283,10 +286,11 @@ test.describe('unavailable header pill (U1 / U1b)', () => {
         const tone = await header.getAttribute('class')
         expect(tone).not.toMatch(/kit-badge--(danger|warning|success|accent|info)/)
 
-        // U1b: the pill says it once, the heading names the problem, and the
-        // module's reason is the body text — not a second "Not supported…"
+        // U1b: the header pill says it once (asserted above) and the block
+        // itself never repeats the word — the heading names the problem and the
+        // module's reason is the body text.
         const body = await block.innerText()
-        expect(body.match(/Unavailable/g)?.length).toBe(1)
+        expect(body.match(/Unavailable/g)?.length ?? 0).toBe(0)
         await expect(block.getByRole('heading', { name: /isn't available on this device/ })).toBeVisible()
         await expect(block.getByText(/does not support the required API/)).toBeVisible()
         expect(body).not.toContain('Not supported in this browser')

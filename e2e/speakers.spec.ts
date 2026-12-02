@@ -67,8 +67,12 @@ test('speakers module', async ({ page }) => {
     const sampleRate = page.locator('.tl__reading', { hasText: 'Sample rate' });
     await expect(sampleRate.locator('.tl__reading-value')).toHaveText(/\d[\d,.]*\s*Hz/);
 
-    // The centre of the stage is a labelled icon, not a face (S3).
-    await expect(page.locator('.listener__label')).toHaveText('Centre');
+    // The centre of the stage is a labelled icon, not a face (S3). P2: the side
+    // speakers carry LEFT/RIGHT labels too, so the centre one is selected by its
+    // own text rather than by being the only .listener__label.
+    await expect(page.locator('.listener__label', { hasText: 'Centre' })).toHaveText('Centre');
+    await expect(page.locator('.listener__label', { hasText: 'Left' })).toHaveText('Left');
+    await expect(page.locator('.listener__label', { hasText: 'Right' })).toHaveText('Right');
 
     // The aside note is a callout card, not bare floating text (S5).
     await expect(page.getByTestId('speakers-aside-note')).toBeVisible();
