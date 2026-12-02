@@ -331,13 +331,29 @@ test.describe('tabs at narrow widths (TABS)', () => {
         const list = page.locator('.kit-tabs__list').first()
         await expect(list).toBeVisible()
 
-        const dims = await list.evaluate((el) => ({
-            scroll: el.scrollWidth,
-            client: el.clientWidth,
-            mask: getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage,
-        }))
+        // The edge fade is an overlay painted from the surface colour, so it
+        // only exists while the row actually overflows (and it must not be a
+        // hard clip: the overlay has to be a real gradient).
+        const dims = await list.evaluate((el) => {
+            const after = getComputedStyle(el, '::after')
+            return {
+                scroll: el.scrollWidth,
+                client: el.clientWidth,
+                content: after.content,
+                image: after.backgroundImage,
+                width: parseFloat(after.width),
+            }
+        })
         expect(dims.scroll).toBeGreaterThan(dims.client)
-        expect(dims.mask).not.toBe('none')
+        expect(dims.content).not.toBe('none')
+        expect(dims.image).toContain('linear-gradient')
+        expect(dims.width).toBeGreaterThanOrEqual(24)
+
+        // the keyboard scrolls the focused tab into view, so no tab is stranded
+        await page.locator('.kit-tabs__tab[aria-selected="true"]').focus()
+        await page.keyboard.press('End')
+        await expect(page.locator('.kit-tabs__tab[aria-selected="true"]')).toHaveText(/./)
+        expect(await list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
 
         // every tab is reachable: scroll it into view and click the last one
         const last = page.locator('.kit-tabs__tab').last()
