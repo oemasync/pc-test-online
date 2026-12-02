@@ -201,11 +201,12 @@
       />
       <div class="score-hero__text">
         <!-- "—" until a test has actually concluded, the same as home. -->
+        <!-- The em dash lives in the ring; repeating it here showed the empty
+             score twice. The sentence alone carries the state. -->
         <p
           v-if="currentReport.score.score === null"
           class="score-hero__nodata"
         >
-          <span class="score-hero__nodata-value">—</span>
           {{ t('score.noData') }}
         </p>
         <template v-else>
@@ -1062,18 +1063,8 @@ a.chip:hover {
   margin: 0;
 }
 .score-hero__nodata {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-3);
   color: var(--color-text-2);
-}
-.score-hero__nodata-value {
-  font-family: var(--font-mono);
-  font-size: var(--fs-5xl);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-  color: var(--color-text-3);
+  margin: 0;
 }
 .counter-strip {
   display: flex;

@@ -111,7 +111,9 @@ describe('ReportPage', () => {
   /* ---------- R2: "—" until a result exists ---------- */
   it('R2: the health ring shows an em dash, not 0, with no results', async () => {
     const wrapper = await mountLoaded()
-    expect(wrapper.get('.score-hero__nodata-value').text()).toBe('—')
+    // the em dash is the ring's; the sentence alone carries the state beside it
+    expect(wrapper.find('.score-hero__nodata-value').exists()).toBe(false)
+    expect(wrapper.get('.score-hero__nodata').text()).toBe('Run at least one test to get a score')
     expect(wrapper.find('.score-hero__grade').exists()).toBe(false)
     // the ring itself: an empty track and an em dash, never "0"
     const ring = wrapper.get('.score-hero__gauge')
