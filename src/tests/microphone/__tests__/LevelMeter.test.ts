@@ -50,4 +50,21 @@ describe('LevelMeter lit cells', () => {
         expect(text).not.toContain('NaN');
         expect(wrapper.findAll('.kit-meter__cell--on')).toHaveLength(0);
     });
+
+    // M3: the unit belongs to a value. An empty reading is a bare dash.
+    it('shows a bare dash with no unit while the level is empty', () => {
+        const wrapper = mountWithPlugins(LevelMeter, {
+            props: { dbfs: -100, peakDbfs: -100, noiseFloorDbfs: null, clipEvents: 0 },
+        });
+        expect(wrapper.get('.level-meter__readout').text()).toBe('—');
+        expect(wrapper.get('.vu__peak').text()).toBe('Peak —');
+    });
+
+    it('shows the unit once a real level and peak exist', () => {
+        const wrapper = mountWithPlugins(LevelMeter, {
+            props: { dbfs: -18, peakDbfs: -6, noiseFloorDbfs: null, clipEvents: 0 },
+        });
+        expect(wrapper.get('.level-meter__readout').text()).toBe('-18.0 dBFS');
+        expect(wrapper.get('.vu__peak').text()).toBe('Peak -6.0 dBFS');
+    });
 });

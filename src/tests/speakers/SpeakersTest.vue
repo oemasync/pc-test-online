@@ -8,7 +8,7 @@
     :suggestion="suggestion"
   >
     <template #instructions>
-      {{ t('tests.speakers.description') }}
+      {{ t('tests.speakers.instructions') }}
     </template>
 
     <template #visual>
@@ -106,52 +106,56 @@
               />
             </g>
 
-            <g class="listener">
+            <!-- S3: a labelled centre icon, not an ambiguous face-like shape. -->
+            <g
+              class="listener"
+              role="img"
+              :aria-label="t('tests.speakers.centreLabel')"
+            >
               <circle
                 cx="240"
                 cy="100"
                 r="48"
                 class="listener__head"
               />
-              <ellipse
-                cx="210"
-                cy="100"
-                rx="6"
-                ry="9"
-                class="listener__ear"
+              <Speaker
+                :x="222"
+                :y="82"
+                :size="36"
+                class="listener__icon"
+                aria-hidden="true"
               />
-              <ellipse
-                cx="270"
-                cy="100"
-                rx="6"
-                ry="9"
-                class="listener__ear"
-              />
-              <path
-                d="M240 70 l6 10 h-12 z"
-                class="listener__nose"
-              />
+              <text
+                x="240"
+                y="166"
+                class="listener__label"
+                text-anchor="middle"
+              >{{ t('tests.speakers.centreLabel') }}</text>
             </g>
           </svg>
 
           <div class="stage__readout">
-            <span class="stage__chip">
-              <span data-testid="channel-playing">{{ activeLabel }}</span>
-            </span>
+            <!-- T2: the stage says in words what is locked and why, instead of a
+                 bare "Locked" chip. Once acknowledged it shows what is playing. -->
             <span
-              v-if="outputLabel"
-              class="stage__chip stage__chip--muted"
-            >{{ outputLabel }}</span>
+              v-if="!acknowledged"
+              class="stage__locknote"
+              data-testid="stage-locknote"
+            >{{ t('tests.speakers.lockedNote') }}</span>
             <span
-              class="stage__chip stage__chip--mono"
-              data-testid="sample-rate"
+              v-else
+              class="stage__chip"
             >
-              {{ sampleRateText }}
+              <span data-testid="channel-playing">{{ activeLabel }}</span>
             </span>
           </div>
         </div>
 
-        <div class="stage__meter">
+        <div
+          v-if="acknowledged"
+          class="stage__meter"
+        >
+          <span class="stage__meter-label">{{ t('tests.speakers.outputLevel') }}</span>
           <KitMeter
             :value="levelPercent"
             :peak="peakPercent"
@@ -159,7 +163,10 @@
             :label="t('tests.speakers.outputLevel')"
             height="md"
           />
+          <!-- T1: the value carries its unit only when there is a reading; while
+               nothing is playing the meter is labelled but shows no orphan dash. -->
           <span
+            v-if="levelDb !== null"
             class="stage__meter-value"
             data-testid="output-level"
           >{{ levelText }}</span>
@@ -253,7 +260,19 @@
                   {{ t('tests.speakers.stopSweep') }}
                 </KitButton>
               </div>
-              <div class="sweep-axis">
+              <!-- S2: the sweep track had no label, so its fill read as a stray
+                   progress bar. It is named, carries its value, and stays
+                   hidden until a sweep has actually run. -->
+              <div
+                v-if="sweepStarted"
+                class="sweep-axis"
+                role="progressbar"
+                :aria-label="t('tests.speakers.sweepProgress')"
+                :aria-valuemin="0"
+                :aria-valuemax="100"
+                :aria-valuenow="sweepPercent"
+                :aria-valuetext="sweepProgressText"
+              >
                 <div
                   class="sweep-axis__band"
                   :class="{ 'sweep-axis__band--on': hasRange }"
@@ -272,6 +291,10 @@
                   >{{ tick.label }}</span>
                 </div>
               </div>
+              <p class="panel__readout">
+                <span>{{ t('tests.speakers.sweepProgress') }}</span>
+                <span data-testid="sweep-progress">{{ sweepProgressText }}</span>
+              </p>
               <div class="panel__row">
                 <KitButton
                   variant="secondary"
@@ -482,11 +505,15 @@
     </template>
 
     <template #aside>
-      <div class="aside">
-        <p class="aside__note">
-          {{ t('tests.speakers.asideNote') }}
-        </p>
-      </div>
+      <!-- S5: same callout the microphone and webcam modules use, so the note
+           reads as guidance rather than stray floating text. -->
+      <KitCallout
+        tone="info"
+        :title="t('tests.speakers.asideTitle')"
+        data-testid="speakers-aside-note"
+      >
+        {{ t('tests.speakers.asideNote') }}
+      </KitCallout>
     </template>
   </TestLayout>
 </template>
@@ -494,7 +521,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, Music, Play, Volume2 } from 'lucide-vue-next'
+import { Check, Music, Play, Speaker, Volume2 } from 'lucide-vue-next'
 import TestLayout from '@/ui/TestLayout.vue'
 import {
   KitButton,
@@ -776,6 +803,15 @@ const bandStyle = computed(() => {
     return { left: `${a * 100}%`, width: `${(b - a) * 100}%` }
 })
 
+// S2: the sweep track needs a readable value, not just a fill.
+const sweepPercent = computed(() => Math.round(sweepProgress.value * 100))
+// S2: the track is only meaningful once a sweep has begun; before that it is
+// an empty axis with a stray tick and an orphan dash, so it stays hidden.
+const sweepStarted = computed(() => sweepRunning.value || sweepProgress.value > 0)
+const sweepProgressText = computed(() =>
+    sweepRunning.value ? `${sweepPercent.value}%` : t('tests.speakers.sweepIdle'),
+)
+
 async function playSweep(): Promise<void> {
     const context = await resumeAudioContext()
     if (!context) return
@@ -1042,9 +1078,6 @@ const outputDeviceShort = computed(() => {
     const found = devices.value.find((d) => d.deviceId === selectedDeviceId.value)
     return found?.label || t('tests.speakers.defaultDeviceShort')
 })
-const outputLabel = computed(() =>
-    sinkSupported.value ? outputDeviceShort.value : t('tests.speakers.defaultDeviceShort'),
-)
 
 async function onDevice(value: string | number): Promise<void> {
     const id = String(value)
@@ -1342,14 +1375,16 @@ onUnmounted(() => {
     stroke-width: 1.5;
 }
 
-.listener__ear {
-    fill: var(--color-surface-2);
-    stroke: var(--color-border-strong);
-    stroke-width: 1.5;
+.listener__icon {
+    color: var(--color-text-2);
 }
 
-.listener__nose {
+.listener__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
     fill: var(--color-text-3);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
 }
 
 .stage__readout {
@@ -1374,21 +1409,6 @@ onUnmounted(() => {
     text-transform: uppercase;
 }
 
-.stage__sep {
-    margin: 0 var(--sp-1);
-    opacity: 0.55;
-}
-
-.stage__chip--mono {
-    border-color: var(--color-border);
-    background: var(--color-surface-2);
-    color: var(--color-text-2);
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    text-transform: none;
-}
-
 .stage__chip--muted {
     border-color: var(--color-border);
     background: var(--color-surface-2);
@@ -1400,6 +1420,21 @@ onUnmounted(() => {
     align-items: center;
     gap: var(--sp-2);
     width: 100%;
+}
+
+.stage__meter-label {
+    flex: 0 0 auto;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+    white-space: nowrap;
+}
+
+.stage__locknote {
+    flex: 0 1 auto;
+    max-width: 32ch;
+    font-size: var(--fs-2xs);
+    color: var(--color-text-3);
+    text-align: center;
 }
 
 .stage__meter :deep(.kit-meter) {
@@ -1575,40 +1610,6 @@ onUnmounted(() => {
 .slider__input {
     width: 100%;
     accent-color: var(--color-accent);
-}
-
-.aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-}
-
-.aside__head {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    color: var(--color-text);
-}
-
-.aside__row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
-}
-
-.aside__value {
-    font-family: var(--font-mono);
-    color: var(--color-text);
-    font-variant-numeric: tabular-nums;
-}
-
-.aside__note {
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

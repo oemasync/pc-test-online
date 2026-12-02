@@ -7,6 +7,7 @@ import {
     physicalPixelCount,
     reduceSystemPhase,
     detectFeatures,
+    formatGamut,
     specSummary,
     FEATURE_CATALOGUE,
 } from '../logic';
@@ -159,6 +160,24 @@ describe('system logic', () => {
         for (const r of results) {
             expect(r.state === 'supported' || r.state === 'unavailable').toBe(true);
         }
+    });
+
+    // Y3: the battery row is about the API being present, so its word is
+    // "available", never "supported".
+    it('words the battery feature as an available API', () => {
+        const results = detectFeatures();
+        const battery = results.find(r => r.id === 'battery');
+        expect(battery?.supportedKey).toBe('tests.system.available');
+        const gamepad = results.find(r => r.id === 'gamepad');
+        expect(gamepad?.supportedKey).toBe('tests.system.supported');
+    });
+
+    // Y4: CSS gamut keywords map to their standard names.
+    it('formats the color gamut with its standard name', () => {
+        expect(formatGamut('srgb')).toBe('sRGB');
+        expect(formatGamut('p3')).toBe('Display P3');
+        expect(formatGamut('rec2020')).toBe('Rec. 2020');
+        expect(formatGamut('anything-else')).toBe('sRGB');
     });
 
     it('detectFeatures honours a custom catalogue and never throws', () => {

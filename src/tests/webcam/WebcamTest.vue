@@ -141,18 +141,6 @@
             variant="ghost"
             size="sm"
             icon-only
-            :aria-label="t('tests.webcam.snapshotButton')"
-            data-testid="snapshot-button"
-            @click="captureSnapshot"
-          >
-            <template #leading>
-              <Camera :size="16" />
-            </template>
-          </KitButton>
-          <KitButton
-            variant="ghost"
-            size="sm"
-            icon-only
             :aria-label="t('tests.webcam.fullscreenLabel')"
             data-testid="fullscreen-button"
             @click="toggleFullscreen"
@@ -199,11 +187,28 @@
     </template>
 
     <template #controls>
+      <!-- W4: the snapshot control is always present; before the stream runs it
+           is disabled and its accessible name carries the reason. -->
+      <KitButton
+        variant="secondary"
+        size="sm"
+        :aria-label="snapshotLabel"
+        :disabled="!hasStream"
+        data-testid="snapshot-button"
+        @click="captureSnapshot"
+      >
+        <template #leading>
+          <Camera :size="16" />
+        </template>
+        {{ t('tests.webcam.snapshotButton') }}
+      </KitButton>
       <KitSelect
         :model-value="selectedDeviceId"
         :options="deviceOptions"
         :label="t('tests.webcam.deviceLabel')"
         :hint="deviceHint"
+        :disabled="deviceSelectDisabled"
+        data-testid="camera-select"
         @update:model-value="onDeviceChange"
       />
       <KitSegmented
@@ -291,7 +296,13 @@
           {{ t('tests.webcam.rangesTitle') }}
         </h2>
         <p
-          v-if="!hasCapabilities"
+          v-if="!hasStream"
+          class="cam__hint"
+        >
+          {{ t('tests.webcam.rangesAfterAccess') }}
+        </p>
+        <p
+          v-else-if="!hasCapabilities"
           class="cam__hint"
         >
           {{ t('tests.webcam.noCapabilities') }}
@@ -304,7 +315,10 @@
           <li>{{ t('tests.webcam.heightRange') }} {{ rangeText(capabilities?.height) }}</li>
           <li>{{ t('tests.webcam.frameRateRange') }} {{ rangeText(capabilities?.frameRate) }}</li>
         </ul>
-        <p class="cam__hint">
+        <p
+          v-if="hasStream"
+          class="cam__hint"
+        >
           {{ t('tests.webcam.grantedHint', { size: grantedText }) }}
         </p>
       </section>
@@ -401,12 +415,17 @@ let boxSeed = 0;
 
 const deviceOptions = computed(() => {
   const list = devices.devices.value;
+  // Before permission there are no labels to show, so the select would render
+  // blank; the disabled "Default camera" option names the state instead.
   if (list.length === 0) return [{ value: '', label: t('tests.webcam.defaultDevice') }];
   return list.map((device, index) => ({
     value: device.deviceId,
     label: device.label || `${t('tests.webcam.deviceLabel')} ${index + 1}`,
   }));
 });
+
+// W2: nothing can be chosen until the devices are enumerated.
+const deviceSelectDisabled = computed(() => devices.devices.value.length === 0);
 
 const deviceHint = computed(() =>
   devices.devices.value.some((d) => d.label)
@@ -431,6 +450,14 @@ const showNoDevice = computed(
 const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-found');
 const hasCapabilities = computed(() => capabilities.value !== null);
 const hasStream = computed(() => !!media.stream.value);
+
+// W4: the snapshot control exists before the camera starts, so its accessible
+// name has to carry the reason it cannot be used yet.
+const snapshotLabel = computed(() =>
+  hasStream.value
+    ? t('tests.webcam.snapshotButton')
+    : t('tests.webcam.snapshotDisabled'),
+);
 
 const grantedText = computed(() => {
   const current = settings.value;
@@ -461,9 +488,21 @@ const metrics = computed<Metric[]>(() => {
         ? 'success'
         : 'neutral';
   const fpsTone =
-    measuredFps.value >= 24 ? 'success' : measuredFps.value >= 15 ? 'warning' : 'danger';
+    measuredFps.value <= 0
+      ? 'neutral'
+      : measuredFps.value >= 24
+        ? 'success'
+        : measuredFps.value >= 15
+          ? 'warning'
+          : 'danger';
   const sharpnessTone =
-    sharpness.value >= 40 ? 'success' : sharpness.value >= 15 ? 'warning' : 'neutral';
+    !started.value || sharpness.value <= 0
+      ? 'neutral'
+      : sharpness.value >= 40
+        ? 'success'
+        : sharpness.value >= 15
+          ? 'warning'
+          : 'neutral';
   return [
     {
       key: 'resolution',
@@ -496,7 +535,9 @@ const metrics = computed<Metric[]>(() => {
       labelKey: 'tests.webcam.metrics.brightness',
       value: started.value ? Number(brightness.value.toFixed(1)) : null,
       unit: started.value ? '%' : undefined,
-      tone: brightnessTone,
+      tone: !started.value
+        ? 'neutral'
+        : brightnessTone,
     },
     {
       key: 'sharpness',
@@ -586,7 +627,9 @@ function sampleFrame(): void {
 
   const stats: LuminanceStats = luminanceStats(data);
   brightness.value = brightnessPercent(stats.mean);
-  sharpness.value = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score;
+  // R16: one sharpness pass per frame; focus peaking reuses the score.
+  const sharpnessScore = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score;
+  sharpness.value = sharpnessScore;
   coveredLens.value = isCoveredLens(stats);
 
   let difference: number | null = null;
@@ -596,7 +639,7 @@ function sampleFrame(): void {
     if (differences.length > 12) differences.shift();
   }
   previousFrame = data.slice();
-  const focused = focusPeaking.value ? sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score : 0;
+  const focused = focusPeaking.value ? sharpnessScore : 0;
   freeze = freezeReducer(freeze, difference, performance.now());
   frozen.value = freeze.frozen || isFrameStalled(timestamps, performance.now(), 2000);
   updateFocusBoxes(focused);
@@ -1021,7 +1064,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-4);
+  /* W5: the default card padding plus the layout's own bottom gap pushed the
+     1440×900 page 3px past the viewport, so the last card sits tighter. */
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
 }
 .cam__card-title {
   margin: 0;

@@ -10,7 +10,7 @@
   "noDeviceTitle": "No se encontró cámara",
   "noDeviceBody": "Conecta una webcam y recarga esta página.",
   "deviceLabel": "Cámara",
-  "defaultDevice": "Predeterminada del sistema",
+  "defaultDevice": "Cámara predeterminada",
   "deviceHintReady": "Los nombres aparecen después de conceder el acceso.",
   "deviceHintLabels": "Concede el acceso para ver los nombres de los dispositivos.",
   "mirrorLabel": "Espejar vista previa",
@@ -57,5 +57,7 @@
     "lowFps": "Los fotogramas por segundo son bajos: {fps} fps medidos",
     "frozen": "La imagen está congelada",
     "tooDark": "La imagen es demasiado oscura: revisa la iluminación"
-  }
+  },
+  "snapshotDisabled": "Tomar instantánea: disponible cuando la cámara esté en marcha",
+  "rangesAfterAccess": "Disponible después de activar la cámara."
 }

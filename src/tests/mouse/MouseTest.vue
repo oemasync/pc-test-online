@@ -402,6 +402,8 @@ const canPass = computed(() => {
 // ---- input handlers ----
 const lastClicks: ClickRecord[] = []
 let lastChatterClickAt: number | null = null
+/** Pending wheel-flash timer, cleared on re-arm and on unmount. */
+let wheelFlashTimer: number | null = null
 
 function onPointerMove(ev: PointerEvent): void {
   hasInteracted.value = true
@@ -456,7 +458,10 @@ function onWheel(ev: WheelEvent): void {
   const dir = wheelDirection(ev.deltaX, ev.deltaY)
   activeWheel.value = dir
   if (dir) testedWheel.value = new Set(testedWheel.value).add(dir)
-  window.setTimeout(() => {
+  // One timer at a time: a second scroll must not leave the first one pending.
+  if (wheelFlashTimer !== null) window.clearTimeout(wheelFlashTimer)
+  wheelFlashTimer = window.setTimeout(() => {
+    wheelFlashTimer = null
     if (activeWheel.value === dir) activeWheel.value = null
   }, 140)
 }
@@ -550,6 +555,10 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  if (wheelFlashTimer !== null) {
+    window.clearTimeout(wheelFlashTimer)
+    wheelFlashTimer = null
+  }
   window.removeEventListener('pointermove', onDragMove)
   window.removeEventListener('pointerup', onDragUp)
   suggest(id, null)

@@ -62,16 +62,17 @@ const ticks = computed(() => TICKS);
 
 // The readout and the meter must never disagree. Both derive from `level`, so
 // a number on screen always has lit cells behind it: below the meter's floor
-// the readout says '— dBFS' instead of naming a level the bar cannot show.
+// the readout says '—' instead of naming a level the bar cannot show. The unit
+// is part of the value, so an empty reading carries no unit either (M3).
 const readout = computed(() => {
-    if (level.value <= MIN) return '— dBFS';
+    if (level.value <= MIN) return '—';
     return `${level.value.toFixed(1)} dBFS`;
 });
 
 const peakText = computed(() => {
     const value = clampDbfs(props.peakDbfs);
     if (value <= DBFS_FLOOR) return `${t('tests.microphone.peakLabel')} —`;
-    return `${t('tests.microphone.peakLabel')} ${value.toFixed(1)}`;
+    return `${t('tests.microphone.peakLabel')} ${value.toFixed(1)} dBFS`;
 });
 
 function tickPosition(tick: number): number {

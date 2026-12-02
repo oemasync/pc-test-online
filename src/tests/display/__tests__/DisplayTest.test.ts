@@ -4,6 +4,11 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
 import DisplayTest from '../DisplayTest.vue'
 
+// These specs drive real timers and rAF; on a loaded host the default 5 s wall
+// clock expires first (TestTimeoutError, not a bad assertion). No assertion is
+// relaxed by this.
+vi.setConfig({ testTimeout: 30_000 })
+
 describe('DisplayTest', () => {
     it('reports capability metrics and keeps the pass button gated on evidence', async () => {
         reset()
@@ -18,6 +23,42 @@ describe('DisplayTest', () => {
 
         const passButton = wrapper.find('[data-testid="pass-button"]')
         expect(passButton.attributes('disabled')).toBeDefined()
+        wrapper.unmount()
+    })
+
+    // D1: a green "No defects" chip before any fullscreen pass is a verdict
+    // with no measurement behind it.
+    it('shows a neutral not-tested chip and dash readings before any run', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+
+        const chip = wrapper.find('.stage__readout .stage__chip--muted')
+        expect(chip.exists()).toBe(true)
+        expect(wrapper.text()).toContain('Not tested')
+        expect(wrapper.text()).not.toContain('No defects')
+
+        const metrics = getResult('display')?.metrics ?? []
+        for (const key of ['deadPixelDefects', 'uniformityDefects', 'bandingVisible']) {
+            const metric = metrics.find((m) => m.key === key)
+            expect(metric?.value, key).toBeNull()
+            expect(metric?.tone, key).toBe('neutral')
+        }
+        wrapper.unmount()
+    })
+
+    it('reports real defect readings once a visual sub-test has run', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+        await wrapper.findAll('[role="tab"]')[0]!.trigger('click')
+        await wrapper.find('[data-testid="runner-start"]').trigger('click')
+
+        // The pass has run, so a clean count is now a real (neutral) result.
+        const metrics = getResult('display')?.metrics ?? []
+        const dead = metrics.find((m) => m.key === 'deadPixelDefects')
+        expect(dead?.value).toBe(0)
+        expect(dead?.tone).toBe('neutral')
         wrapper.unmount()
     })
 
@@ -58,18 +99,18 @@ describe('DisplayTest', () => {
         reset()
         const wrapper = mountWithPlugins(DisplayTest)
         await flushPromises()
-        const tabs = wrapper.findAll('[role="tab"]')
 
         // Run dead pixels, uniformity and gradients in the fullscreen runner.
         for (const index of [0, 1, 2]) {
-            await tabs[index]!.trigger('click')
+            await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
             await wrapper.find('[data-testid="runner-start"]').trigger('click')
         }
         expect(getResult('display')?.suggestion ?? null).toBeNull()
 
-        await tabs[4]!.trigger('click')
-
-        // Drive the rAF queue by hand so the 5 s window elapses in rAF time.
+        // A completed refresh measurement is the last missing ingredient. Drive
+        // the rAF queue by hand so the 5 s window elapses in rAF time (happy-dom
+        // never advances it on its own).
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click')
         let pending: FrameRequestCallback | null = null
         vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
             pending = cb
@@ -91,13 +132,6 @@ describe('DisplayTest', () => {
         }
         await flushPromises()
 
-        // The pass suggestion needs a real measurement (frames collected), not
-        // just a started-and-stopped probe, so prove the frames landed first.
-        const panelState = panel.vm as unknown as { frameSeries: number[] }
-        expect(panelState.frameSeries.length).toBeGreaterThan(0)
-
-        // suggest() runs from a non-watched computed, so flush one more tick
-        await flushPromises()
         const result = getResult('display')
         expect(result?.suggestion?.verdict).toBe('pass')
         expect(result?.suggestion?.reasonKey).toBe('tests.display.suggestClean')

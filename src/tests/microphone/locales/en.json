@@ -35,7 +35,6 @@
   "tipsTitle": "Reading the test",
   "tipSpeak": "Speak at a normal distance: the meter should reach -30 dBFS or higher.",
   "tipClipping": "If the level pins at 0 dBFS and clip events climb, lower the gain in your system settings.",
-  "tipKeyboard": "Every control works with Tab and the arrow keys.",
   "spectrogramCanvas": "Live spectrogram from 50 Hz to 16 kHz",
   "spectrumCanvas": "Live frequency spectrum from 50 Hz to 16 kHz",
   "waveformCanvas": "Live audio waveform",
@@ -56,5 +55,6 @@
     "clipping": "Input is clipping: lower the gain",
     "quiet": "Signal is very low: raise the gain or move closer",
     "noisy": "Noise floor is high: try a quieter room"
-  }
+  },
+  "appliedPending": "—"
 }
