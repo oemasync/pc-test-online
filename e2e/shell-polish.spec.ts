@@ -245,8 +245,9 @@ test.describe('warning colour (K6)', () => {
         const warning = await page.evaluate(() =>
             getComputedStyle(document.documentElement).getPropertyValue('--color-warning').trim(),
         )
-        // a clear amber: red channel well above blue, and not the old rust #a34708
-        expect(warning.toLowerCase()).not.toBe('#a34708')
+        // K6 round 2: the light text tone is #B45309 (was the rust #a34708,
+        // then #9a4708 which still read as brown). Exact value, not a range.
+        expect(warning.toLowerCase()).toBe('#b45309')
         const hex = warning.replace('#', '')
         const r = parseInt(hex.slice(0, 2), 16)
         const g = parseInt(hex.slice(2, 4), 16)
@@ -254,5 +255,117 @@ test.describe('warning colour (K6)', () => {
         expect(r).toBeGreaterThan(0x90)
         expect(g).toBeGreaterThan(0x40)
         expect(b).toBeLessThan(0x20)
+    })
+})
+test.describe('unavailable header pill (U1 / U1b)', () => {
+    test('the header pill says Unavailable and the state wording appears once', async ({ page }) => {
+        await page.goto('/test/touch')
+
+        const block = page.getByTestId('module-unavailable')
+        await expect(block).toBeVisible()
+
+        // U1: the page header pill is the same neutral "Unavailable"
+        const header = page.getByTestId('test-status')
+        await expect(header).toHaveText('Unavailable')
+        const tone = await header.getAttribute('class')
+        expect(tone).not.toMatch(/kit-badge--(danger|warning|success|accent|info)/)
+
+        // U1b: the pill says it once, the heading names the problem, and the
+        // module's reason is the body text — not a second "Not supported…"
+        const body = await block.innerText()
+        expect(body.match(/Unavailable/g)?.length).toBe(1)
+        await expect(block.getByRole('heading', { name: /isn't available on this device/ })).toBeVisible()
+        await expect(block.getByText(/does not support the required API/)).toBeVisible()
+        expect(body).not.toContain('Not supported in this browser')
+    })
+})
+
+test.describe('kit page (KIT)', () => {
+    test('badge rows have a gap and the live signal meter fills its row', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await page.goto('/kit')
+
+        // the two badge rows sit in a stack: a real vertical gap between them
+        const rows = page.locator('.kit-section').filter({ hasText: 'Badges' }).locator('.kit-page__row')
+        await expect(rows).toHaveCount(2)
+        const a = await rows.nth(0).boundingBox()
+        const b = await rows.nth(1).boundingBox()
+        expect(b!.y - (a!.y + a!.height)).toBeGreaterThanOrEqual(8)
+
+        // the live signal meter is a block that fills the row, not a 32px stub
+        const meter = page.locator('.kit-page__row--fill .kit-meter').first()
+        const box = await meter.boundingBox()
+        expect(box!.width).toBeGreaterThan(200)
+
+        // the mono sample uses a plain hyphen: no collision with the "1"
+        const mono = await page.locator('.kit-page__mono').innerText()
+        expect(mono).toBe('-12.4 dBFS')
+    })
+
+    test('the mobile gutter is 16px, like the rest of the app', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.goto('/kit')
+        await expect(page.locator('.kit-page')).toBeVisible()
+        const pad = await page.locator('.kit-page').evaluate((el) => getComputedStyle(el).paddingLeft)
+        expect(pad).toBe('16px')
+    })
+})
+
+test.describe('tabs at narrow widths (TABS)', () => {
+    test('the row scrolls with a faded edge instead of clipping a label', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.goto('/test/display')
+        const list = page.locator('.kit-tabs__list').first()
+        await expect(list).toBeVisible()
+
+        const dims = await list.evaluate((el) => ({
+            scroll: el.scrollWidth,
+            client: el.clientWidth,
+            mask: getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage,
+        }))
+        expect(dims.scroll).toBeGreaterThan(dims.client)
+        expect(dims.mask).not.toBe('none')
+
+        // every tab is reachable: scroll it into view and click the last one
+        const last = page.locator('.kit-tabs__tab').last()
+        const label = (await last.innerText()).trim()
+        await last.scrollIntoViewIfNeeded()
+        await last.click()
+        await expect(page.locator('.kit-tabs__tab[aria-selected="true"]')).toHaveText(label)
+    })
+})
+
+test.describe('404 container (404)', () => {
+    test('the card starts at the same x as the other pages', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await page.goto('/nope')
+        await expect(page.locator('.notfound__card')).toBeVisible()
+        const cardX = (await page.locator('.notfound__card').boundingBox())!.x
+
+        await page.goto('/kit')
+        await expect(page.locator('.kit-page')).toBeVisible()
+        const kitX = (await page.locator('.kit-page').boundingBox())!.x
+        const kitPad = await page.locator('.kit-page').evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft))
+
+        expect(Math.abs(cardX - (kitX + kitPad))).toBeLessThanOrEqual(1)
+    })
+})
+
+test.describe('wrapping chip (CHIP)', () => {
+    test('a wrapped badge grows instead of spilling out of the pill', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.goto('/test/keyboard')
+        const chip = page.locator('.kit-badge', { hasText: 'Detected layout' }).first()
+        await expect(chip).toBeVisible()
+
+        const m = await chip.evaluate((el) => {
+            const s = getComputedStyle(el)
+            return { h: el.clientHeight, sh: el.scrollHeight, sw: el.scrollWidth, cw: el.clientWidth, ws: s.whiteSpace }
+        })
+        // it wrapped (or the pill is wide enough) and nothing overflows the box
+        expect(m.h).toBeGreaterThan(22)
+        expect(m.sh).toBeLessThanOrEqual(m.h + 1)
+        expect(m.sw).toBeLessThanOrEqual(m.cw + 1)
+        expect(m.ws).not.toBe('nowrap')
     })
 })
