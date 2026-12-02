@@ -136,15 +136,16 @@
           <p class="stat__sub">
             {{ t('home.stats.timeSub', { minutes: totalMinutes }) }}
           </p>
+          <!-- A real track, the same meter the score card uses: the share of the
+               measured time this device has actually spent testing. -->
           <div
-            class="stat__bars stat__bars--time"
-            aria-hidden="true"
+            class="stat__meter"
+            :role="timeShare === null ? undefined : 'img'"
+            :aria-label="timeShare === null ? undefined : t('home.stats.timeShare', { share: timeShare ?? 0 })"
           >
             <span
-              v-for="m in modules"
-              :key="m.id"
-              class="stat__bar stat__bar--time"
-              :style="{ height: `${timeBar(m.id)}%` }"
+              class="stat__meter-fill"
+              :style="{ width: `${timeShare ?? 0}%` }"
             />
           </div>
         </article>
@@ -186,12 +187,25 @@
             {{ t('home.allTests') }}
             <span class="count">{{ filteredModules.length }}</span>
           </h2>
-          <KitSegmented
-            v-model="filter"
-            :options="filterOptions"
-            :label="t('home.filter')"
-            size="sm"
-          />
+          <!-- The chip row scrolls horizontally under 640px (with an edge fade as
+               the affordance) instead of clipping mid-word. -->
+          <div
+            ref="filterRow"
+            class="tests__filter"
+            :class="{ 'tests__filter--scroll': filterScrollable }"
+          >
+            <KitSegmented
+              v-model="filter"
+              :options="filterOptions"
+              :label="t('home.filter')"
+              size="sm"
+            />
+            <span
+              v-if="filterScrollable"
+              class="tests__filter-hint"
+              aria-hidden="true"
+            >{{ t('home.filterScrollHint') }}</span>
+          </div>
         </header>
 
         <div class="tests__grid">
@@ -209,23 +223,41 @@
                   :size="18"
                 />
               </span>
-              <KitStatusBadge :status="statusOf(m.id)" />
+              <!-- H1: exactly one status per card. A test that really ran shows
+                   its badge here; everything else is decided in the footer. -->
+              <KitStatusBadge
+                v-if="hasRealStatus(m.id)"
+                :status="statusOf(m.id)"
+              />
             </div>
             <h3 class="test-card__title overview__title">
               {{ t(m.titleKey) }}
             </h3>
+            <!-- H2: an unavailable test keeps its own description; the neutral
+                 "Unavailable" pill below already says the capability is missing. -->
             <p class="test-card__desc">
-              {{ isUsable(m) ? t(m.descriptionKey) : t(`capability.help.${stateOf(m)}`) }}
+              {{ t(m.descriptionKey) }}
             </p>
+            <!-- H1/H2: one status. A module that cannot run (or needs something)
+                 shows only the neutral "Unavailable" pill, with the specific
+                 reason as its title and accessible description; otherwise the
+                 footer shows only readiness (or the real state once run). -->
             <div class="test-card__foot">
-              <span
-                class="chip"
-                :class="capTone(m)"
-              >
-                <span class="chip__dot" />
-                {{ t(`capability.state.${stateOf(m)}`) }}
-              </span>
-              <span class="test-card__eta">~{{ m.estimatedSeconds ?? 45 }}s</span>
+              <template v-if="!isUsable(m)">
+                <span
+                  class="chip"
+                  :class="capTone(m)"
+                  :title="t(`capability.help.${stateOf(m)}`)"
+                >
+                  <span class="chip__dot" />
+                  {{ t('capability.state.unavailable') }}
+                  <span class="visually-hidden">{{ t(`capability.help.${stateOf(m)}`) }}</span>
+                </span>
+              </template>
+              <!-- A test that really ran already carries its badge above. -->
+              <template v-else-if="!hasRealStatus(m.id)">
+                <span class="test-card__eta">{{ etaText(m) }}</span>
+              </template>
               <ArrowUpRight
                 class="test-card__go"
                 :size="16"
@@ -315,13 +347,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, shallowRef, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { reset, useResults } from '@/core/results'
 import { computeScore } from '@/core/score'
 import type { EnvironmentInfo } from '@/core/environment'
-import type { TestModule } from '@/core/types'
+import type { TestModule, TestStatus } from '@/core/types'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -351,6 +383,31 @@ const resetTrigger = ref<HTMLElement | null>(null)
 const dialogRef = ref<HTMLElement | null>(null)
 const dialogTitleId = useId()
 
+/**
+ * The chip row scrolls (rather than clips) below this viewport width — but only
+ * when it actually overflows: at 390px in a wide font the row can still fit, and
+ * a fade with nothing to scroll is a lie. `filterQuery` is the viewport test,
+ * `measureFilter` the overflow test.
+ */
+const SCROLL_QUERY = '(max-width: 640px)'
+const filterScrollable = ref(false)
+const filterRow = ref<HTMLElement | null>(null)
+let filterQuery: MediaQueryList | null = null
+const onFilterQuery = (e: MediaQueryListEvent): void => {
+  measureFilter(e.matches)
+}
+/**
+ * Overflow is only possible when the row is a scroller (narrow viewport), and
+ * the element that actually scrolls is the segmented control inside it (the kit
+ * owns its overflow) — so that is what gets measured. The fade and the hint are
+ * then rendered on the row.
+ */
+function measureFilter(narrow: boolean): void {
+  const row = filterRow.value
+  const seg = row?.querySelector<HTMLElement>('.kit-segmented')
+  filterScrollable.value = narrow && !!seg && seg.scrollWidth > seg.clientWidth + 1
+}
+
 const totalMinutes = Math.max(1, Math.round(modules.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60))
 
 const score = computed(() => computeScore(results.value, modules.map((m) => m.id)))
@@ -374,9 +431,33 @@ const timeSpent = computed(() => {
   const sec = Math.round(totalActiveMs.value / 1000)
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
 })
-const maxActive = computed(() => Math.max(1, ...modules.map((m) => activeMsOf(m.id))))
-function timeBar(id: string): number {
-  return Math.max(6, Math.round((activeMsOf(id) / maxActive.value) * 100))
+/**
+ * How much of a full check's estimated time this session has actually spent, as a
+ * 0–100 bar width. Null until some time is recorded, so the track reads as empty
+ * rather than as a placeholder.
+ */
+const timeShare = computed(() => {
+  if (totalActiveMs.value <= 0) return null
+  const budgetMs = Math.max(1, totalMinutes * 60_000)
+  return Math.max(2, Math.min(100, Math.round((totalActiveMs.value / budgetMs) * 100)))
+})
+
+/** Statuses that mean the test really ran: only these earn the top badge. */
+const REAL_STATUSES: readonly TestStatus[] = ['running', 'passed', 'failed', 'skipped']
+function hasRealStatus(id: string): boolean {
+  return REAL_STATUSES.includes(statusOf(id))
+}
+
+/**
+ * Footer readout for a usable module: the real state once run, readiness (with
+ * the estimate) before. Unusable modules never reach here — they show the
+ * "Unavailable" pill instead, so a card can never say "Ready" and "No device
+ * detected" at the same time.
+ */
+function etaText(m: TestModule): string {
+  if (hasRealStatus(m.id)) return t(`status.${statusOf(m.id)}`)
+  const secs = m.estimatedSeconds ?? 45
+  return `${t('capability.state.available')} · ~${secs}s`
 }
 
 const filterOptions = computed(() => [
@@ -391,28 +472,29 @@ const filteredModules = computed(() =>
   filter.value === 'all' ? modules : modules.filter((m) => (m.category ?? 'system') === filter.value),
 )
 
+/** Neutral for every unavailable state (unsupported included): never red/amber. */
 function capTone(m: TestModule): string {
   switch (stateOf(m)) {
     case 'available':
       return 'chip--ok'
     case 'needs-permission':
       return 'chip--info'
-    case 'not-detected':
-      return ''
     case 'insecure-context':
       return 'chip--warn'
     default:
-      return 'chip--err'
+      return ''
   }
 }
 
 const deviceRows = computed(() => {
   const e = env.value
   if (!e) return []
+  // `platform` is dropped: it repeats the OS row ("Linux" under "OS: Linux").
+  // The CPU architecture carries the detail the platform string used to hint at.
   return [
     { label: t('home.device.browser'), value: `${e.browser.name} ${e.browser.version}`.trim() },
     { label: t('home.device.os'), value: `${e.os.name} ${e.os.version}`.trim() },
-    { label: t('home.device.platform'), value: e.platform || '—' },
+    { label: t('home.device.architecture'), value: cpuArchitecture(e) },
     { label: t('home.device.cores'), value: e.cores != null ? String(e.cores) : '—' },
     { label: t('home.device.memory'), value: e.memoryGb != null ? `${e.memoryGb} GB` : t('home.device.notReported') },
     { label: t('home.device.screen'), value: `${e.screen.width}×${e.screen.height} @${e.screen.dpr}x · ${e.screen.colorDepth}-bit` },
@@ -421,6 +503,28 @@ const deviceRows = computed(() => {
     { label: t('home.device.timezone'), value: e.timeZone },
   ]
 })
+
+/**
+ * The CPU architecture ("x86" / "arm"), which is what the dropped Platform row
+ * used to hint at. `navigator.platform` is only a rough hint (it is "Linux" on
+ * Linux, which would repeat the OS row), so the user-agent data and the UA
+ * string are consulted first and the platform string is the last resort.
+ */
+function cpuArchitecture(e: EnvironmentInfo): string {
+  const uaData = (typeof navigator !== 'undefined'
+    ? (navigator as { userAgentData?: { architecture?: string } }).userAgentData
+    : undefined)
+  const arch = uaData?.architecture?.trim()
+  if (arch) return /arm/i.test(arch) ? 'arm' : 'x86'
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  if (/aarch64|arm64|armv|aarch/i.test(ua)) return 'arm'
+  if (/x86_64|x64|amd64|i[3-6]86|Win64|WOW64/i.test(ua)) return 'x86'
+  const p = e.platform.trim()
+  if (/arm|aarch/i.test(p)) return 'arm'
+  if (/x64|x86|amd64|i[3-6]86/i.test(p)) return 'x86'
+  // Nothing usable: say so rather than repeating the OS row.
+  return '—'
+}
 
 function startOrContinue(): void {
   guided.start()
@@ -474,12 +578,27 @@ watch(resetDialogOpen, (open) => {
 })
 
 onMounted(async () => {
+  // The media query is bound here and unbound in onUnmounted, so the async env
+  // probe below can never leave a listener behind.
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    filterQuery = window.matchMedia(SCROLL_QUERY)
+    await nextTick()
+    measureFilter(filterQuery.matches)
+    filterQuery.addEventListener('change', onFilterQuery)
+  }
   try {
     const { getEnvironment } = await import('@/core/environment')
     env.value = await getEnvironment()
   } catch {
     env.value = null
   }
+})
+
+onUnmounted(() => {
+  filterQuery?.removeEventListener('change', onFilterQuery)
+  filterQuery = null
+  // the row is gone with the page; a stale flag would re-add the fade on remount
+  filterScrollable.value = false
 })
 </script>
 
@@ -756,11 +875,6 @@ onMounted(async () => {
   background: var(--color-warning-soft);
   border-color: var(--color-warning-line);
 }
-.chip--err {
-  color: var(--color-danger);
-  background: var(--color-danger-soft);
-  border-color: var(--color-danger-line);
-}
 
 /* ---------- section heads (Iris) ---------- */
 .section-head {
@@ -798,6 +912,32 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
   gap: var(--sp-3);
+}
+/* The filter row owns the narrow-screen case: it scrolls, and an edge fade on
+   the right says "there is more". */
+.tests__filter {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+}
+.tests__filter--scroll {
+  padding-right: var(--sp-6);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--sp-8)), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--sp-8)), transparent 100%);
+}
+.tests__filter--scroll :deep(.kit-segmented) {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+.tests__filter-hint {
+  display: none;
+}
+.tests__filter--scroll .tests__filter-hint {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
 }
 .test-card {
   position: relative;
@@ -866,10 +1006,15 @@ onMounted(async () => {
   font-weight: var(--fw-semibold);
 }
 .test-card__desc {
+  /* H3: one shared clamp for every card, and it is a floor as well as a cap —
+     the min-height reserves the same two lines even for a one-line description,
+     so the Battery copy (three lines at desktop width) wraps instead of
+     truncating while its neighbours show two. */
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-height: calc(var(--fs-sm) * 1.5 * 2);
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--color-text-3);

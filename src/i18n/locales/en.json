@@ -36,9 +36,7 @@
     "dark": "Dark",
     "light": "Light"
   },
-  "summary": {
-    "empty": "No tests run yet."
-  },
+  "summary": {},
   "notFound": {
     "title": "This page doesn't exist",
     "message": "Page not found.",
@@ -82,7 +80,8 @@
       "denied": "Permission blocked",
       "unsupported": "Not supported in this browser",
       "insecure-context": "Needs a secure (HTTPS) connection",
-      "not-detected": "No device detected"
+      "not-detected": "No device detected",
+      "unavailable": "Unavailable"
     },
     "help": {
       "available": "This capability is ready to use.",
@@ -106,7 +105,8 @@
     "title": "Health score",
     "grade": "Grade {grade}",
     "noData": "Run at least one test to get a score",
-    "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run"
+    "summary": "{passed} passed · {failed} failed · {skipped} skipped · {untested} not run",
+    "noScore": "No score yet"
   },
   "report": {
     "title": "Your PC health report",
@@ -127,7 +127,11 @@
     "sharedBanner": "You are viewing a shared report",
     "sharedInvalid": "This link is invalid or incomplete.",
     "runOwn": "Run your own check",
-    "removeHistory": "Remove"
+    "removeHistory": "Remove",
+    "more": "More",
+    "emptyTitle": "No results yet",
+    "emptyBody": "Run a check to build your health report.",
+    "detailsTitle": "Details"
   },
   "categories": {
     "input": "Input",
@@ -161,12 +165,12 @@
       "notReported": "Not reported",
       "detecting": "Detecting…",
       "threadsShort": "threads",
-      "platform": "Platform",
       "secure": "Secure connection",
       "timezone": "Time zone",
       "yes": "Yes",
       "no": "No",
-      "note": "Read from your browser; nothing leaves this page."
+      "note": "Read from your browser; nothing leaves this page.",
+      "architecture": "Architecture"
     },
     "footer": {
       "tagline": "Made for checking hardware, not collecting data."
@@ -186,7 +190,8 @@
       "scoreSub": "Based on passed vs. failed tests",
       "time": "Time spent",
       "timeSub": "A full check takes about {minutes} min",
-      "device": "This device"
+      "device": "This device",
+      "timeShare": "{share}% of a full check"
     },
     "httpsTitle": "Camera and microphone need HTTPS",
     "resetTitle": "Start over?",
@@ -194,7 +199,8 @@
     "map": {
       "health": "Health",
       "tested": "Tested"
-    }
+    },
+    "filterScrollHint": "Scroll for more filters"
   },
   "test": {
     "backToAll": "Back to all tests",

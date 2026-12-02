@@ -24,6 +24,7 @@ function formatDate(iso: string, locale: string): string {
 }
 
 import type { ReportV2 } from './report'
+import { MAX_DETAIL_ROWS, detailLabel, detailValueText } from './reportDetails'
 
 export function renderHtmlReport(
   report: ReportV2,
@@ -85,11 +86,23 @@ export function renderHtmlReport(
         })
         .join('')
       const metricsTable = metricsRows ? `<table class="metrics"><tbody>${metricsRows}</tbody></table>` : ''
+      const detailsRows = Object.entries(r.details ?? {})
+        .slice(0, MAX_DETAIL_ROWS)
+        .map(([key, value]) => {
+          const label = escapeHtml(detailLabel(key, t))
+          const val = escapeHtml(detailValueText(value, locale, t))
+          return `<tr><td>${label}</td><td>${val}</td></tr>`
+        })
+        .join('')
+      const detailsTable = detailsRows
+        ? `<h3 class="details-title">${escapeHtml(t('report.detailsTitle'))}</h3><table class="metrics details"><tbody>${detailsRows}</tbody></table>`
+        : ''
       const note = r.note ? `<p class="note">${escapeHtml(r.note)}</p>` : ''
       return `<article class="card">
         <header><h2>${escapeHtml(t(r.titleKey))}</h2><span class="status status-${escapeHtml(r.status)}">${escapeHtml(statusLabel(r.status))}</span></header>
         <p class="time">${escapeHtml(formatMs(r.activeMs ?? r.durationMs ?? 0))}</p>
         ${metricsTable}
+        ${detailsTable}
         ${note}
       </article>`
     })
@@ -126,6 +139,8 @@ export function renderHtmlReport(
   .metrics { width: 100%; border-collapse: collapse; font-size: 13px; }
   .metrics td { padding: 4px 0; }
   .metrics td:last-child { text-align: right; }
+  .details-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #9aa3ad; margin: 12px 0 4px; }
+  .metrics.details td:last-child { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
   .note { color: #ff5d5d; font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
   @media print {
     body { background: #fff; color: #000; }

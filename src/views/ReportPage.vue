@@ -19,6 +19,7 @@
         <KitButton
           variant="primary"
           data-testid="report-download"
+          :disabled="!hasResults"
           @click="downloadReport"
         >
           <template #leading>
@@ -29,6 +30,7 @@
         <KitButton
           variant="secondary"
           data-testid="report-share"
+          :disabled="!hasResults"
           @click="shareLink"
         >
           <template #leading>
@@ -36,44 +38,81 @@
           </template>
           {{ t('report.share') }}
         </KitButton>
-        <KitButton
-          variant="secondary"
-          data-testid="report-export"
-          @click="exportJson"
+        <!-- Secondary actions live behind one More menu: the header keeps two
+             primary actions and never wraps into ragged rows at 390px. -->
+        <div
+          ref="moreRef"
+          class="report-page__more"
         >
-          <template #leading>
-            <Braces :size="15" />
-          </template>
-          {{ t('report.exportJson') }}
-        </KitButton>
-        <KitButton
-          variant="ghost"
-          @click="printReport"
-        >
-          <template #leading>
-            <Printer :size="15" />
-          </template>
-          {{ t('report.print') }}
-        </KitButton>
-        <KitButton
-          variant="ghost"
-          @click="saveHistory"
-        >
-          <template #leading>
-            <History :size="15" />
-          </template>
-          {{ t('report.saveHistory') }}
-        </KitButton>
-        <KitButton
-          variant="ghost"
-          class="report-page__danger"
-          @click="openResetDialog"
-        >
-          <template #leading>
-            <RotateCcw :size="15" />
-          </template>
-          {{ t('home.startOver') }}
-        </KitButton>
+          <KitButton
+            variant="secondary"
+            data-testid="report-more"
+            :aria-expanded="moreOpen"
+            aria-haspopup="menu"
+            @click="toggleMore"
+          >
+            <template #leading>
+              <Ellipsis :size="15" />
+            </template>
+            {{ t('report.more') }}
+          </KitButton>
+          <div
+            v-if="moreOpen"
+            class="report-page__menu surface"
+            role="menu"
+            :aria-label="t('report.more')"
+            @keydown="onMoreKeydown"
+          >
+            <button
+              type="button"
+              class="report-page__menu-item"
+              role="menuitem"
+              data-testid="report-export"
+              :disabled="!hasResults"
+              @click="runFromMenu(exportJson)"
+            >
+              <Braces
+                :size="15"
+                aria-hidden="true"
+              />{{ t('report.exportJson') }}
+            </button>
+            <button
+              type="button"
+              class="report-page__menu-item"
+              role="menuitem"
+              :disabled="!hasResults"
+              @click="runFromMenu(printReport)"
+            >
+              <Printer
+                :size="15"
+                aria-hidden="true"
+              />{{ t('report.print') }}
+            </button>
+            <button
+              type="button"
+              class="report-page__menu-item"
+              role="menuitem"
+              :disabled="!hasResults"
+              @click="runFromMenu(saveHistory)"
+            >
+              <History
+                :size="15"
+                aria-hidden="true"
+              />{{ t('report.saveHistory') }}
+            </button>
+            <button
+              type="button"
+              class="report-page__menu-item report-page__menu-item--danger"
+              role="menuitem"
+              @click="runFromMenu(openResetDialog)"
+            >
+              <RotateCcw
+                :size="15"
+                aria-hidden="true"
+              />{{ t('home.startOver') }}
+            </button>
+          </div>
+        </div>
       </div>
       <div
         v-if="shareUrlValue"
@@ -118,8 +157,42 @@
       v-if="currentReport"
       class="report-page__score surface"
     >
+      <!-- R2: no score at all until a test concludes, so the ring reads "—" and
+           stays empty rather than showing a 0 the user could read as a real
+           score. KitGauge has no empty state and its styles are scoped to that
+           component, so the unscored ring is drawn here with its own classes
+           (reusing kit's class names would style nothing). -->
+      <div
+        v-if="currentReport.score.score === null"
+        class="score-hero__gauge"
+      >
+        <!-- role=img, not meter: a meter must carry aria-valuenow, and there is
+             no value to report until a test concludes. -->
+        <svg
+          class="score-hero__gauge-svg"
+          width="200"
+          height="200"
+          viewBox="0 0 200 200"
+          role="img"
+          :aria-label="t('score.noScore')"
+        >
+          <circle
+            class="score-hero__gauge-track"
+            cx="100"
+            cy="100"
+            r="91"
+            stroke-width="10"
+            fill="none"
+          />
+        </svg>
+        <div class="score-hero__gauge-center">
+          <span class="score-hero__gauge-value">—</span>
+          <span class="score-hero__gauge-label">{{ t('score.title') }}</span>
+        </div>
+      </div>
       <KitGauge
-        :value="currentReport.score.score ?? 0"
+        v-else
+        :value="currentReport.score.score"
         :min="0"
         :max="100"
         :size="200"
@@ -127,17 +200,14 @@
         :zones="scoreZones"
       />
       <div class="score-hero__text">
+        <!-- "—" until a test has actually concluded, the same as home. -->
+        <!-- The em dash lives in the ring; repeating it here showed the empty
+             score twice. The sentence alone carries the state. -->
         <p
           v-if="currentReport.score.score === null"
           class="score-hero__nodata"
         >
           {{ t('score.noData') }}
-          <KitButton
-            variant="primary"
-            to="/"
-          >
-            {{ t('home.startFull') }}
-          </KitButton>
         </p>
         <template v-else>
           <div
@@ -176,12 +246,24 @@
       v-if="currentReport"
       class="report-page__results"
     >
-      <div
+      <!-- One empty state, and only when nothing has been concluded: it replaces
+           both the old bare sentence and the duplicate "Not run yet" card. -->
+      <KitEmptyState
         v-if="concludedResults.length === 0"
-        class="report-page__empty surface"
+        class="report-page__empty"
+        :icon="ClipboardList"
+        :title="t('report.emptyTitle')"
+        :body="t('report.emptyBody')"
       >
-        {{ t('summary.empty') }}
-      </div>
+        <template #actions>
+          <KitButton
+            variant="primary"
+            to="/"
+          >
+            {{ t('home.startFull') }}
+          </KitButton>
+        </template>
+      </KitEmptyState>
       <div class="results-grid">
         <article
           v-for="r in concludedResults"
@@ -227,6 +309,29 @@
               </div>
             </dl>
           </div>
+          <!-- Details: the same key/value list the HTML export carries. -->
+          <div
+            v-if="detailRows(r).length"
+            class="worker__body worker__body--details"
+          >
+            <h4 class="worker__details-title">
+              {{ t('report.detailsTitle') }}
+            </h4>
+            <dl class="readings readings--details">
+              <div
+                v-for="d in detailRows(r)"
+                :key="d.key"
+                class="readings__row"
+              >
+                <dt class="readings__label">
+                  {{ d.label }}
+                </dt>
+                <dd class="readings__value">
+                  {{ d.value }}
+                </dd>
+              </div>
+            </dl>
+          </div>
           <!-- The failure note stands alone: a failed test may have no metrics at all. -->
           <div
             v-if="r.note"
@@ -244,39 +349,6 @@
               {{ t('report.openTest') }} →
             </router-link>
           </footer>
-        </article>
-
-        <article
-          v-if="pendingModules.length"
-          class="surface worker worker--pending"
-        >
-          <header class="worker__head">
-            <span class="worker__icon">
-              <Circle
-                :size="13"
-                aria-hidden="true"
-              />
-            </span>
-            <h3 class="worker__title">
-              {{ t('report.notRun') }}
-            </h3>
-            <span class="count">{{ pendingModules.length }}</span>
-          </header>
-          <div class="worker__body">
-            <ul class="pending-list">
-              <li
-                v-for="m in pendingModules"
-                :key="m.id"
-              >
-                <router-link
-                  :to="`/test/${m.id}`"
-                  class="chip"
-                >
-                  {{ t(m.titleKey) }}
-                </router-link>
-              </li>
-            </ul>
-          </div>
         </article>
       </div>
     </section>
@@ -324,7 +396,9 @@
           {{ t('report.history') }}
           <span class="count">{{ historyEntries.length }}</span>
         </h2>
+        <!-- Nothing to clear until something is saved. -->
         <KitButton
+          v-if="historyEntries.length > 0"
           variant="ghost"
           size="sm"
           class="section-head__action"
@@ -403,15 +477,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
 import type { ReportV2 } from '@/core/report'
 import type { HistoryEntry } from '@/core/history'
-import type { Metric } from '@/core/types'
+import type { Metric, TestResult } from '@/core/types'
+// The details cap lives in its own module so the page does not statically
+// import htmlReport (that would defeat the dynamic import below and pull the
+// whole exporter into the main chunk).
+import { MAX_DETAIL_ROWS, detailLabel, detailValueText } from '@/core/reportDetails'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
+import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import KitGauge from '@/ui/kit/KitGauge.vue'
 import type { Component } from 'vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
@@ -425,7 +504,8 @@ import {
   X,
   TrendingUp,
   TrendingDown,
-  Circle,
+  ClipboardList,
+  Ellipsis,
 } from 'lucide-vue-next'
 
 const { t, locale } = useI18n()
@@ -441,6 +521,9 @@ const historyEntries = ref<HistoryEntry[]>([])
 const resetDialogOpen = ref(false)
 const resetDialogRef = ref<HTMLElement | null>(null)
 const resetTrigger = ref<HTMLElement | null>(null)
+const moreOpen = ref(false)
+const moreRef = ref<HTMLElement | null>(null)
+const moreTrigger = ref<HTMLElement | null>(null)
 
 // The dialog is modal: focus moves in on open, is trapped while it is open and
 // returns to the trigger on close (Esc, Cancel, the overlay or Start over).
@@ -462,11 +545,21 @@ const concludedResults = computed(() => {
   return currentReport.value.results.filter((r) => r.status !== 'pending')
 })
 
-const pendingModules = computed(() => {
-  if (!currentReport.value) return []
-  const ids = currentReport.value.results.filter((r) => r.status === 'pending').map((r) => r.id)
-  return modules.filter((m) => ids.includes(m.id))
-})
+/** Anything at all to export, print or share: a concluded result. */
+const hasResults = computed(() => concludedResults.value.length > 0)
+
+/** Details rows for one card: whitelisted, capped, null/undefined/empty skipped. */
+function detailRows(r: TestResult): Array<{ key: string; label: string; value: string }> {
+  const entries = Object.entries(r.details ?? {})
+  const out: Array<{ key: string; label: string; value: string }> = []
+  for (const [key, value] of entries) {
+    if (out.length >= MAX_DETAIL_ROWS) break
+    if (value === null || value === undefined) continue
+    if (typeof value === 'string' && value.trim() === '') continue
+    out.push({ key, label: detailLabel(key, (k) => t(k)), value: detailValueText(value, locale.value, (k) => t(k)) })
+  }
+  return out
+}
 
 const scoreZones = [
   { from: 0, to: 59, tone: 'danger' as const },
@@ -689,10 +782,62 @@ async function loadFromHash() {
   }
 }
 
+/* ---------- More menu ---------- */
+function toggleMore(): void {
+  moreTrigger.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  moreOpen.value = !moreOpen.value
+  if (moreOpen.value) {
+    void nextTick(() => moreRef.value?.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
+  }
+}
+function closeMore(restoreFocus = true): void {
+  if (!moreOpen.value) return
+  moreOpen.value = false
+  if (restoreFocus) void nextTick(() => moreTrigger.value?.focus())
+}
+/** Menu items run their action and close the menu (except the reset dialog). */
+function runFromMenu(fn: () => void | Promise<void>): void {
+  closeMore(false)
+  void fn()
+}
+function onMoreKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    closeMore()
+    return
+  }
+  if (e.key !== 'Tab') return
+  // Tab leaves the menu: close it, but keep the browser's own focus move.
+  closeMore(false)
+}
+function onDocPointer(e: MouseEvent): void {
+  if (!moreRef.value) return
+  const target = e.target
+  if (target instanceof Node && !moreRef.value.contains(target)) closeMore(false)
+}
+function onDocKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && moreOpen.value) closeMore()
+}
+
 onMounted(async () => {
   await loadFromHash()
   await loadHistory()
-  window.addEventListener('hashchange', () => { void loadFromHash() })
+  // Named handler, removed on unmount: a remount must not stack listeners that
+  // each re-decode the share payload.
+  window.addEventListener('hashchange', onHashChange)
+  document.addEventListener('click', onDocPointer)
+  document.addEventListener('keydown', onDocKeydown)
+})
+
+function onHashChange(): void {
+  void loadFromHash()
+}
+
+onUnmounted(() => {
+  window.removeEventListener('hashchange', onHashChange)
+  document.removeEventListener('click', onDocPointer)
+  document.removeEventListener('keydown', onDocKeydown)
+  closeMore(false)
 })
 </script>
 
@@ -740,6 +885,50 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 .report-page__danger {
+  color: var(--color-danger);
+}
+/* ---------- More menu ---------- */
+.report-page__more {
+  position: relative;
+}
+.report-page__menu {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
+  max-width: min(80vw, 320px);
+  padding: var(--sp-1);
+  box-shadow: var(--shadow-2);
+}
+.report-page__menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.report-page__menu-item:hover:not(:disabled),
+.report-page__menu-item:focus-visible {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.report-page__menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.report-page__menu-item--danger {
   color: var(--color-danger);
 }
 .report-page__share-url {
@@ -816,6 +1005,43 @@ a.chip:hover {
   padding: var(--sp-6);
   background: var(--aurora), var(--color-surface-1);
 }
+/* P1: the unscored ring. Full 200px track, content centred inside it. */
+.score-hero__gauge {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  flex: 0 0 auto;
+}
+.score-hero__gauge-svg {
+  display: block;
+  transform: rotate(-135deg);
+  transform-origin: 50% 50%;
+}
+.score-hero__gauge-track {
+  stroke: var(--color-surface-4);
+}
+.score-hero__gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  text-align: center;
+  pointer-events: none;
+}
+.score-hero__gauge-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-5xl);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--color-text-3);
+}
+.score-hero__gauge-label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
 .score-hero__text {
   flex: 1;
   display: flex;
@@ -837,10 +1063,8 @@ a.chip:hover {
   margin: 0;
 }
 .score-hero__nodata {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
   color: var(--color-text-2);
+  margin: 0;
 }
 .counter-strip {
   display: flex;
@@ -935,6 +1159,24 @@ a.chip:hover {
   padding: var(--sp-4);
   flex: 1;
 }
+.worker__body--details {
+  padding-top: 0;
+}
+.worker__details-title {
+  margin: 0;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-text-3);
+}
+.readings--details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.readings--details .readings__value {
+  font-weight: var(--fw-regular);
+  color: var(--color-text-2);
+}
 .worker__note {
   padding: 0 var(--sp-4) var(--sp-4);
 }
@@ -989,14 +1231,6 @@ a.chip:hover {
   margin-left: var(--sp-1);
   font-family: var(--font-body);
   font-weight: var(--fw-regular);
-}
-.pending-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
 }
 
 /* ---------- tables ---------- */
@@ -1108,11 +1342,40 @@ a.chip:hover {
 }
 
 @media (max-width: 639px) {
-  .readings {
+  .readings,
+  .readings--details {
     grid-template-columns: minmax(0, 1fr);
   }
   .report-page__title {
     font-size: var(--fs-2xl);
+  }
+  /* G1: same 16px side gutter as home and the test pages (was 24px). */
+  .report-page {
+    padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  }
+  /* The header actions never wrap into ragged rows: the two primaries share the
+     first row and More sizes to its label. */
+  .report-page__actions {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  /* R3: the buttons size to their content so the full label and its padding
+     fit; the row scrolls if a locale needs more room than the viewport has. */
+  .report-page__actions {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .report-page__actions::-webkit-scrollbar {
+    display: none;
+  }
+  .report-page__actions > .kit-button,
+  .report-page__more {
+    flex: 0 0 auto;
+    min-width: max-content;
+  }
+  .report-page__actions .kit-button__label {
+    overflow: visible;
+    text-overflow: clip;
   }
   .table__row--history {
     grid-template-columns: minmax(0, 1fr) auto auto;

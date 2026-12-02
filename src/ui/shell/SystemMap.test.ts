@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -71,6 +72,24 @@ describe('SystemMap', () => {
             .findAll('.system-map__node')
             .find(n => n.attributes('href') === '/test/keyboard');
         expect(node?.classes()).toContain('system-map__node--passed');
+    });
+
+    it('H5: a blocked node keeps a visible icon and carries a neutral marker', async () => {
+        const { readFileSync } = await import('node:fs');
+        const source = readFileSync(resolve(process.cwd(), 'src/ui/shell/SystemMap.vue'), 'utf8');
+        const rule = /\.system-map__node--blocked\s*\{([^}]*)\}/.exec(source);
+        expect(rule).not.toBeNull();
+        // dimming the icon is what made the Touch node look faded
+        expect(rule![1]).not.toMatch(/color:\s*var\(--color-text-4\)/);
+        expect(rule![1]).toMatch(/color:\s*var\(--color-text-2\)/);
+        // the state is a small neutral dot, not a fade
+        expect(source).toMatch(/\.system-map__node--blocked::after\s*\{/);
+        const marker = /\.system-map__node--blocked::after\s*\{([^}]*)\}/.exec(source);
+        expect(marker![1]).toMatch(/background:\s*var\(--color-text-4\)/);
+        expect(marker![1]).toMatch(/width:\s*6px/);
+        // and the idle breathe never drops a node below full visibility
+        const breathe = /@keyframes sm-breathe\s*\{([\s\S]*?)\n\}/.exec(source);
+        expect(breathe![1]).not.toMatch(/opacity:\s*0\.\d/);
     });
 
     it('blocked modules get the blocked modifier', async () => {

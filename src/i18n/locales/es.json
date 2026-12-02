@@ -36,9 +36,7 @@
     "dark": "Oscuro",
     "light": "Claro"
   },
-  "summary": {
-    "empty": "Aún no se han ejecutado pruebas."
-  },
+  "summary": {},
   "notFound": {
     "title": "Esta página no existe",
     "message": "Página no encontrada.",
@@ -82,7 +80,8 @@
       "denied": "Permiso bloqueado",
       "unsupported": "No compatible con este navegador",
       "insecure-context": "Necesita una conexión segura (HTTPS)",
-      "not-detected": "No se detectó ningún dispositivo"
+      "not-detected": "No se detectó ningún dispositivo",
+      "unavailable": "No disponible"
     },
     "help": {
       "available": "Esta función está lista para usar.",
@@ -106,7 +105,8 @@
     "title": "Puntuación de salud",
     "grade": "Grado {grade}",
     "noData": "Ejecuta al menos una prueba para obtener una puntuación",
-    "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar"
+    "summary": "{passed} aprobadas · {failed} fallidas · {skipped} saltadas · {untested} sin ejecutar",
+    "noScore": "Sin puntuación"
   },
   "report": {
     "title": "Informe de salud de tu PC",
@@ -127,7 +127,11 @@
     "sharedBanner": "Estás viendo un informe compartido",
     "sharedInvalid": "Este enlace no es válido o está incompleto.",
     "runOwn": "Ejecutar tu propia revisión",
-    "removeHistory": "Quitar"
+    "removeHistory": "Quitar",
+    "more": "Más",
+    "emptyTitle": "Aún no hay resultados",
+    "emptyBody": "Ejecuta una revisión para crear tu informe de salud.",
+    "detailsTitle": "Detalles"
   },
   "categories": {
     "input": "Entrada",
@@ -161,12 +165,12 @@
       "notReported": "Sin informar",
       "detecting": "Detectando…",
       "threadsShort": "hilos",
-      "platform": "Plataforma",
       "secure": "Conexión segura",
       "timezone": "Zona horaria",
       "yes": "Sí",
       "no": "No",
-      "note": "Leído de tu navegador; nada sale de esta página."
+      "note": "Leído de tu navegador; nada sale de esta página.",
+      "architecture": "Arquitectura"
     },
     "footer": {
       "tagline": "Hecho para comprobar hardware, no para recoger datos."
@@ -186,7 +190,8 @@
       "scoreSub": "Según las pruebas aprobadas y fallidas",
       "time": "Tiempo invertido",
       "timeSub": "Una revisión completa lleva unos {minutes} min",
-      "device": "Este dispositivo"
+      "device": "Este dispositivo",
+      "timeShare": "{share}% de una revisión completa"
     },
     "httpsTitle": "La cámara y el micrófono necesitan HTTPS",
     "resetTitle": "¿Empezar de nuevo?",
@@ -194,7 +199,8 @@
     "map": {
       "health": "Salud",
       "tested": "Probadas"
-    }
+    },
+    "filterScrollHint": "Desplázate para ver más filtros"
   },
   "test": {
     "backToAll": "Volver a todas las pruebas",
