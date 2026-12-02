@@ -50,6 +50,7 @@
   "compareLabel": "Comparar con la anterior",
   "compareOverall": "Global",
   "historyTitle": "Ejecuciones recientes",
+  "historyEmptyTitle": "Aún no hay ejecuciones",
   "historyCount": "{count} de 5",
   "historyDate": "Fecha",
   "historyMode": "Modo",

@@ -85,6 +85,8 @@
   },
   "instructions": "Baja el volumen y luego reproduce cada canal: comprueba que el sonido llega del lado correcto.",
   "centreLabel": "Centro",
+  "leftLabel": "Izquierdo",
+  "rightLabel": "Derecho",
   "sweepProgress": "Progreso del barrido",
   "sweepIdle": "Sin empezar",
   "asideTitle": "Antes de empezar"

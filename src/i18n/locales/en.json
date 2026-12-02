@@ -161,6 +161,8 @@
       "screen": "Screen",
       "cores": "CPU threads",
       "memory": "Memory",
+      "memoryCapped": "≥ 8 GB",
+      "memoryHint": "Browsers cap this value at 8 GB",
       "touch": "Touch points",
       "notReported": "Not reported",
       "detecting": "Detecting…",

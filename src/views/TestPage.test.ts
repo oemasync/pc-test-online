@@ -111,9 +111,10 @@ describe('TestPage', () => {
     expect(header.text()).toBe('Unavailable')
     expect(header.classes().join(' ')).not.toMatch(/kit-badge--(danger|warning|success|accent|info)/)
 
-    // U1b: one pill, a heading that names the problem, the reason as body
+    // U1b: the header pill says it once — the block itself carries no second
+    // pill — and the heading names the problem with the reason as body.
     const block = wrapper.find('[data-testid="module-unavailable"]')
-    expect(block.text().match(/Unavailable/g)).toHaveLength(1)
+    expect(block.text()).not.toContain('Unavailable')
     expect(block.text()).toContain("isn't available on this device")
     expect(block.text()).not.toContain('Not supported in this browser')
     expect(block.find('.tp-blocked__title').exists()).toBe(false)

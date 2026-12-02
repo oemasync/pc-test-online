@@ -13,7 +13,7 @@
         class="runner__gate"
       >
         <p class="runner__gate-text">
-          {{ gateText }}
+          {{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }}
         </p>
         <KitButton
           variant="primary"
@@ -39,11 +39,15 @@
 
       <div
         class="runner__hud"
-        :class="{ 'runner__hud--hidden': hudHidden }"
+        :class="{
+          'runner__hud--hidden': hudHidden,
+          'runner__hud--preview': !active,
+        }"
         data-testid="runner-hud"
       >
         <!-- D3: one clean toolbar. The progress pill carries the position and
-             the colour name; the buttons are title case and name their key. -->
+             the colour name; the fullscreen-only controls are inert until the
+             stage is actually fullscreen. -->
         <div class="runner__top">
           <span
             class="runner__pill"
@@ -137,7 +141,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const stageRef = ref<HTMLElement | null>(null)
-const { unavailable, request, exit: exitFullscreen } = useFullscreen(stageRef)
+const { unavailable, active, request, exit: exitFullscreen } = useFullscreen(stageRef)
 const index = ref(props.startIndex)
 const defects = ref<string[]>([])
 const showGrid = ref(props.grid)
@@ -147,9 +151,6 @@ const overlayVisible = ref(false)
 const screens = computed(() => props.screens)
 const current = computed(() => screens.value[index.value])
 const screenName = computed(() => current.value?.name ?? '')
-// F2: the HUD pill carries "Screen X of Y · Colour"; the pre-start gate must
-// not print a second "Screen X of Y" above "Start fullscreen test".
-const gateText = computed(() => screenName.value)
 const screenValue = computed(() => {
     const s = current.value
     if (!s) return 'var(--color-surface-1)'
@@ -248,14 +249,16 @@ defineExpose({ start, stageRef, defects, index, mark, step })
 }
 
 .runner__gate {
-    position: absolute;
-    inset: 0;
+    /* P1: the gate is a normal-flow block above the stage, not an overlay, so
+       the start button can never sit under the HUD's defect bar. */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
-    border-radius: inherit;
+    padding: var(--sp-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     background: var(--color-surface-2);
 }
 
@@ -315,6 +318,18 @@ defineExpose({ start, stageRef, defects, index, mark, step })
     padding: var(--sp-3);
     color: var(--color-text);
     transition: opacity var(--dur-2) var(--ease-out);
+}
+
+/* P1: before the stage is fullscreen the HUD is a disabled preview — the
+   fullscreen-only controls are shown dimmed and inert, and the bar never
+   overlaps the start button because the gate is in normal flow above. */
+.runner__hud--preview {
+    opacity: 0.45;
+}
+
+.runner__hud--preview .runner__keys,
+.runner__hud--preview .runner__count {
+    color: var(--color-text-3);
 }
 
 .runner__hud--hidden {

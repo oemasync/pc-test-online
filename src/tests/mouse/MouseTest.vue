@@ -217,7 +217,7 @@ const pressedButtons = ref(new Set<number>())
 const testedButtons = ref(new Set<number>())
 const testedWheel = ref(new Set<string>())
 const activeWheel = ref<string | null>(null)
-const deltaMode = ref(0)
+const deltaMode = ref<number | null>(null)
 const hasInteracted = ref(false)
 // Side buttons (back/forward) only exist on some mice: start at three and
 // promote to five the moment a side button actually fires.
@@ -241,6 +241,8 @@ const padAriaLabel = computed(() =>
 )
 
 const deltaModeText = computed(() => {
+  // P2: no wheel event yet — a dash, not a mode that was never observed.
+  if (deltaMode.value === null) return '—'
   switch (deltaMode.value) {
     case 1:
       return t('tests.mouse.deltaLines')
@@ -332,7 +334,8 @@ const metrics = computed<Metric[]>(() => {
     {
       key: 'chatterEvents',
       labelKey: 'tests.mouse.metrics.chatterEvents',
-      value: mm.chatterCount,
+      // P2: a dash until a button has actually been pressed.
+      value: mm.buttonsTested > 0 ? mm.chatterCount : null,
       tone: mm.chatterCount > 0 ? 'danger' : mm.buttonsTested > 0 ? 'success' : 'neutral',
     },
     {
@@ -344,7 +347,13 @@ const metrics = computed<Metric[]>(() => {
     {
       key: 'dragOk',
       labelKey: 'tests.mouse.metrics.dragOk',
-      value: mm.dragOk ? t('tests.mouse.yes') : t('tests.mouse.no'),
+      // P2: a dash until a drag has been attempted (completed or abandoned).
+      value:
+        mm.buttonsTested === 0
+          ? null
+          : mm.dragOk
+            ? t('tests.mouse.yes')
+            : t('tests.mouse.no'),
       tone: mm.dragOk ? 'success' : 'neutral',
     },
   ]
@@ -365,7 +374,7 @@ const details = computed(() => {
     buttonsTotal: mm.buttonsTotal,
     allButtonsTested: mm.allButtons,
     wheelDirectionsTested: mm.wheelDirections,
-    wheelDeltaMode: deltaMode.value,
+    wheelDeltaMode: deltaMode.value ?? 0,
     pollingRateHz: mm.pollingHz === null ? 0 : Math.round(mm.pollingHz),
     nearestPollingRateHz: mm.nearestRate ?? 0,
     pollingSamples: mm.samples,

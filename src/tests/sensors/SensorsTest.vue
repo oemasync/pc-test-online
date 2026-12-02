@@ -391,9 +391,10 @@ const charts = computed(() => {
       values: series.gyro.map((s) => ({
         label: s.label,
         color: s.color,
+        // P2: a dash until the gyroscope has actually reported a sample.
         text: has('gyro') ? fmt(s.pick(snap)) : '—',
       })),
-      aria: `${t('tests.sensors.chartGyroTitle')}: X ${fmt(snap.gx)}, Y ${fmt(snap.gy)}, Z ${fmt(snap.gz)}`,
+      aria: `${t('tests.sensors.chartGyroTitle')}: X ${has('gyro') ? fmt(snap.gx) : '—'}, Y ${has('gyro') ? fmt(snap.gy) : '—'}, Z ${has('gyro') ? fmt(snap.gz) : '—'}`,
     },
   ];
 });
@@ -497,7 +498,7 @@ function paint(now: number): void {
     paintChart('gyro');
     phoneAria.value = `${t('tests.sensors.alphaLabel')} ${(alpha.value ?? 0).toFixed(0)}° · ${t(
       'tests.sensors.betaLabel',
-    )} ${pitch.value.toFixed(0)}° · ${t('tests.sensors.gammaLabel')} ${roll.value.toFixed(0)}°`;
+    )} ${(pitch.value ?? 0).toFixed(0)}° · ${t('tests.sensors.gammaLabel')} ${(roll.value ?? 0).toFixed(0)}°`;
     levelAria.value = levelValue.value;
   }
   if (now - lastAria >= 2000) {

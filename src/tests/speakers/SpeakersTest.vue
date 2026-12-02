@@ -104,6 +104,13 @@
                 cy="100"
                 r="9"
               />
+              <!-- P2: the side speakers had no label; all three are >= 11px. -->
+              <text
+                :x="side.cx"
+                y="166"
+                class="listener__label"
+                text-anchor="middle"
+              >{{ side.key === 'left' ? t('tests.speakers.leftLabel') : t('tests.speakers.rightLabel') }}</text>
             </g>
 
             <!-- S3: a labelled centre icon, not an ambiguous face-like shape. -->
@@ -1283,6 +1290,13 @@ onUnmounted(() => {
 
 .stage--locked {
     opacity: 0.55;
+}
+
+/* P2: the lock note explains the disabled state, so it stays out of the dimmed
+   opacity and uses text-2 (>= 4.5:1 on the light surface). */
+.stage--locked .stage__locknote {
+    opacity: 1;
+    color: var(--color-text-2);
 }
 
 .stage__glow {

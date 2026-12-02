@@ -87,6 +87,17 @@ function parseOs(ua: string): { name: string; version: string } {
   return { name: 'Unknown', version: '' }
 }
 
+/**
+ * The ONE device-memory formatter. `navigator.deviceMemory` is capped at 8 by
+ * every browser, so 8 or more is reported as "≥ 8 GB" with the same caveat the
+ * system test shows — the home page and the system module must never disagree.
+ * Both args are locale keys so the caller stays i18n-driven.
+ */
+export function formatDeviceMemory(gb: number | null, cappedKey: string, notReportedKey: string): string {
+  if (gb === null || !Number.isFinite(gb)) return notReportedKey
+  return gb >= 8 ? cappedKey : `${gb} GB`
+}
+
 export async function getEnvironment(): Promise<EnvironmentInfo> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
   const uaData = (typeof navigator !== 'undefined'

@@ -54,7 +54,7 @@ const props = defineProps<{
   present: number
   wheelTested: ReadonlySet<string>
   activeWheel: string | null
-  deltaMode: number
+  deltaMode: number | null
 }>()
 
 const { t } = useI18n()

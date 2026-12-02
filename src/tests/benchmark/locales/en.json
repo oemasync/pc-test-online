@@ -50,6 +50,7 @@
   "compareLabel": "Compare with previous",
   "compareOverall": "Overall",
   "historyTitle": "Recent runs",
+  "historyEmptyTitle": "No runs yet",
   "historyCount": "{count} of 5",
   "historyDate": "Date",
   "historyMode": "Mode",

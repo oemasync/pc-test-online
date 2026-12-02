@@ -103,17 +103,8 @@
       class="tp-blocked"
       data-testid="module-unavailable"
     >
-      <!-- U1b: the pill says it once. The heading names the problem and the
-           module's own reason is the body text, so the state wording is not
-           printed twice. -->
-      <div class="tp-blocked__head">
-        <KitBadge
-          tone="neutral"
-          data-testid="unavailable-pill"
-        >
-          {{ t('capability.unavailable') }}
-        </KitBadge>
-      </div>
+      <!-- U1b: the header pill already says "Unavailable" once; the heading
+           names the problem and the module's own reason is the body text. -->
       <KitEmptyState
         :icon="module.icon"
         :title="t(`capability.problem.${state}`, { name: t(module.titleKey) })"

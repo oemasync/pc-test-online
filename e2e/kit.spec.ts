@@ -53,3 +53,17 @@ test('kit page', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+
+// P1: the kit page was 407px wide at a 390px viewport — two 160px gauges in
+// one row pushed the document sideways. Nothing may scroll horizontally.
+test('kit page does not scroll sideways at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/kit')
+  await expect(page.locator('.kit-page')).toBeVisible()
+
+  const dims = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+  }))
+  expect(dims.scroll).toBeLessThanOrEqual(dims.client)
+})

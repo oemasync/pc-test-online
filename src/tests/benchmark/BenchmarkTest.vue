@@ -361,7 +361,7 @@
           <KitEmptyState
             v-if="history.length === 0"
             :icon="Gauge"
-            :title="t('tests.benchmark.historyTitle')"
+            :title="t('tests.benchmark.historyEmptyTitle')"
             :body="t('tests.benchmark.historyEmpty')"
           />
 

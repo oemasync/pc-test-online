@@ -511,6 +511,10 @@ onUnmounted(() => {
 /* KIT: the live-signal meter is a block that sized to its value label; it
    fills the row it sits in instead of rendering ~32px wide. */
 .kit-page__row--fill > .kit-meter { flex: 1 1 160px; min-width: 0; }
+/* P1: two 160px gauges side by side overflow a 390px viewport; let them
+   shrink and the row wrap instead of widening the page. */
+.kit-page__row > .kit-gauge { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.kit-page__row > .kit-gauge svg { max-width: 100%; height: auto; }
 .kit-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

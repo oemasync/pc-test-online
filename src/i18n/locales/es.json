@@ -161,6 +161,8 @@
       "screen": "Pantalla",
       "cores": "Hilos de CPU",
       "memory": "Memoria",
+      "memoryCapped": "≥ 8 GB",
+      "memoryHint": "Los navegadores limitan este valor a 8 GB",
       "touch": "Puntos táctiles",
       "notReported": "Sin informar",
       "detecting": "Detectando…",

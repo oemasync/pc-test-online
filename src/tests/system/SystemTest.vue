@@ -29,6 +29,24 @@
               class="hero"
               padding="lg"
             >
+              <template #header>
+                <div class="group__head">
+                  <span class="group__title">{{ t('tests.system.heroLabel') }}</span>
+                  <!-- P2: the copy action lives in the card header, not floating
+                       outside the card. -->
+                  <KitButton
+                    variant="secondary"
+                    size="sm"
+                    data-testid="copy-all"
+                    @click="copyAll"
+                  >
+                    <template #leading>
+                      <Copy :size="15" />
+                    </template>
+                    {{ copied ? t('tests.system.copied') : t('tests.system.copySpecs') }}
+                  </KitButton>
+                </div>
+              </template>
               <div class="hero__grid">
                 <div class="hero__cell">
                   <span class="hero__label">{{ t('tests.system.coresLabel') }}</span>
@@ -56,18 +74,6 @@
                 </div>
               </div>
             </KitCard>
-            <!-- Y6: "Copy all as text" is a secondary action in the stage
-                 toolbar row, not a lone full-width card. -->
-            <KitButton
-              variant="secondary"
-              data-testid="copy-all"
-              @click="copyAll"
-            >
-              <template #leading>
-                <Copy :size="15" />
-              </template>
-              {{ copied ? t('tests.system.copied') : t('tests.system.copySpecs') }}
-            </KitButton>
           </div>
 
           <div class="groups">
@@ -155,7 +161,7 @@ import KitCard from '@/ui/kit/KitCard.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
 import { Copy, Cpu } from 'lucide-vue-next';
 import { showToast } from '@/ui/toast';
-import { suggest } from '@/core/results';
+import { suggest, setLive } from '@/core/results';
 import {
   parseUserAgent,
   isWindows11,
@@ -167,6 +173,7 @@ import {
   specSummary,
   type FeatureResult,
 } from './logic';
+import { formatDeviceMemory } from '@/core/environment';
 import type { Metric } from '@/core/types';
 
 interface NavigatorWithHints {
@@ -235,12 +242,13 @@ let glContext: WebGLRenderingContext | null = null;
 
 const supportedCount = computed(() => features.value.filter((f) => f.state === 'supported').length);
 
-const deviceMemoryText = computed(() => {
-  const v = deviceMemory.value;
-  if (v === null) return na();
-  if (v >= 8) return t('tests.system.deviceMemoryCapped');
-  return `${v} GB`;
-});
+const deviceMemoryText = computed(() =>
+  formatDeviceMemory(
+    deviceMemory.value,
+    t('tests.system.deviceMemoryCapped'),
+    na(),
+  ),
+);
 
 const osText = computed(() => {
   const base = platform.value;
@@ -536,7 +544,12 @@ function applyUaFallback(): void {
 
 onMounted(() => {
   applyUaFallback();
+  // P2: the header and Readings said "Not started"/"IDLE" while the dock
+  // reported the collected device — collection is module activity, so the
+  // module is live from the moment it starts until the data is in.
+  setLive('system', true);
   void collect().then(() => {
+    setLive('system', false);
     suggest('system', { verdict: 'pass', reasonKey: 'tests.system.suggestOk' });
   });
 });
@@ -583,7 +596,10 @@ onUnmounted(() => {
 }
 .hero__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  /* P2: every summary field sits on the same two-column grid, so "Operating
+     system" and "Device memory" line up instead of landing in different
+     columns. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-4) var(--sp-5);
 }
 .hero__cell {

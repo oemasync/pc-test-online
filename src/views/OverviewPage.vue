@@ -163,7 +163,7 @@
           </p>
           <div class="stat__chips">
             <span class="chip">{{ env?.cores ?? '—' }} {{ t('home.device.threadsShort') }}</span>
-            <span class="chip">{{ env?.memoryGb != null ? `${env.memoryGb} GB` : '— GB' }}</span>
+            <span class="chip">{{ env ? formatDeviceMemory(env.memoryGb, t('home.device.memoryCapped'), '—') : '—' }}</span>
             <span class="chip">{{ env ? `${env.screen.width}×${env.screen.height}` : '—' }}</span>
           </div>
         </article>
@@ -353,6 +353,7 @@ import { useI18n } from 'vue-i18n'
 import { reset, useResults } from '@/core/results'
 import { computeScore } from '@/core/score'
 import type { EnvironmentInfo } from '@/core/environment'
+import { formatDeviceMemory } from '@/core/environment'
 import type { TestModule, TestStatus } from '@/core/types'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
@@ -496,7 +497,7 @@ const deviceRows = computed(() => {
     { label: t('home.device.os'), value: `${e.os.name} ${e.os.version}`.trim() },
     { label: t('home.device.architecture'), value: cpuArchitecture(e) },
     { label: t('home.device.cores'), value: e.cores != null ? String(e.cores) : '—' },
-    { label: t('home.device.memory'), value: e.memoryGb != null ? `${e.memoryGb} GB` : t('home.device.notReported') },
+    { label: t('home.device.memory'), value: formatDeviceMemory(e.memoryGb, t('home.device.memoryCapped'), t('home.device.notReported')) },
     { label: t('home.device.screen'), value: `${e.screen.width}×${e.screen.height} @${e.screen.dpr}x · ${e.screen.colorDepth}-bit` },
     { label: t('home.device.touch'), value: String(e.touchPoints) },
     { label: t('home.device.secure'), value: e.secureContext ? t('home.device.yes') : t('home.device.no') },

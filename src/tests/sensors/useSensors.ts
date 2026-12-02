@@ -86,8 +86,8 @@ export function useSensors() {
 
   const windowMs = 1000;
   const availability = ref(initialAvailabilityState(windowMs));
-  const pitch = ref(0);
-  const roll = ref(0);
+  const pitch = ref<number | null>(null);
+  const roll = ref<number | null>(null);
   const alpha = ref<number | null>(null);
   const beta = ref<number | null>(null);
   const gamma = ref<number | null>(null);
@@ -148,8 +148,8 @@ let started = false;
   const deviceStyle = computed(() => ({
     transform: deviceTransform(
       alpha.value ?? 0,
-      beta.value ?? pitch.value,
-      gamma.value ?? roll.value,
+      beta.value ?? pitch.value ?? 0,
+      gamma.value ?? roll.value ?? 0,
     ),
   }));
 

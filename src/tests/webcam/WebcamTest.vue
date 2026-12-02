@@ -415,11 +415,12 @@ let boxSeed = 0;
 
 const deviceOptions = computed(() => {
   const list = devices.devices.value;
-  // Before permission there are no labels to show, so the select would render
-  // blank; the disabled "Default camera" option names the state instead.
+  // P2: before permission there are no labels to show, so the select would
+  // render blank; the disabled "Default camera" option names the state instead.
   if (list.length === 0) return [{ value: '', label: t('tests.webcam.defaultDevice') }];
   return list.map((device, index) => ({
     value: device.deviceId,
+    // W2: an enumerated device with no label still reads "Camera 1", never blank.
     label: device.label || `${t('tests.webcam.deviceLabel')} ${index + 1}`,
   }));
 });

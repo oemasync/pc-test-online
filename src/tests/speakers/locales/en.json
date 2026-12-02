@@ -85,6 +85,8 @@
   },
   "instructions": "Turn your volume down, then play each channel and check the sound comes from the side it should.",
   "centreLabel": "Centre",
+  "leftLabel": "Left",
+  "rightLabel": "Right",
   "sweepProgress": "Sweep progress",
   "sweepIdle": "Not started",
   "asideTitle": "Before you start"

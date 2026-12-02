@@ -4,6 +4,7 @@
     :title="t('tests.keyboard.title')"
     :details="details"
     :metrics="metrics"
+    :can-pass="m.tested > 0"
   >
     <template #instructions>
       {{ t('tests.keyboard.instructions') }}
@@ -31,10 +32,15 @@
               <div
                 v-if="active === 'keys'"
                 class="kb-scroll"
+                :class="{
+                  'kb-scroll--fade-left': kbFade.left,
+                  'kb-scroll--fade-right': kbFade.right,
+                }"
                 tabindex="0"
                 role="group"
                 :aria-label="t('tests.keyboard.a11y.scrollLabel')"
                 data-testid="keyboard-scroll"
+                @scroll.passive="updateKbFade"
               >
                 <KeyboardBoard
                   :layout="layout"
@@ -120,7 +126,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Metric } from '@/core/types'
 import { suggest } from '@/core/results'
@@ -262,8 +268,9 @@ const metrics = computed<Metric[]>(() => {
     {
       key: 'chatter',
       labelKey: 'tests.keyboard.metrics.chatter',
-      value: mm.chatter,
-      tone: mm.chatter ? 'danger' : mm.tested > 0 ? 'success' : 'neutral',
+      // P2: no key pressed yet — a dash, not a "No" that reads as a verdict.
+      value: mm.tested > 0 ? mm.chatter : null,
+      tone: mm.tested === 0 ? 'neutral' : mm.chatter ? 'danger' : 'success',
     },
   ]
 })
@@ -394,6 +401,7 @@ onMounted(async () => {
   if (disposed) return
   layoutMap.value = map
   layoutMapReady.value = true
+  void nextTick(updateKbFade)
 })
 
 /** The surface listens on itself; these window listeners keep keys that land
@@ -411,6 +419,23 @@ function onWindowKeyUp(e: KeyboardEvent): void {
 }
 
 const area = ref<HTMLElement | null>(null)
+
+// P2: the board scrolls sideways on a phone; fade each edge only while there
+// is content to scroll toward on that side.
+const kbFade = ref({ left: false, right: false })
+
+function updateKbFade(): void {
+  const el = document.querySelector<HTMLElement>('[data-testid="keyboard-scroll"]')
+  if (!el) {
+    kbFade.value = { left: false, right: false }
+    return
+  }
+  const max = el.scrollWidth - el.clientWidth
+  kbFade.value = {
+    left: el.scrollLeft > 1,
+    right: max > 1 && el.scrollLeft < max - 1,
+  }
+}
 
 onUnmounted(() => {
   disposed = true
@@ -455,7 +480,16 @@ void keyCount
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
-    /* Edge fade: a visible cue that there is more board to the right. */
+    /* P2: each edge fades only while there is board to scroll toward on that
+       side, so the left fade never covers Esc/Caps/Shift/Ctrl at rest. */
+  }
+  .kb-scroll--fade-left {
+    mask-image: linear-gradient(to right, transparent 0, #000 14px);
+  }
+  .kb-scroll--fade-right {
+    mask-image: linear-gradient(to left, transparent 0, #000 14px);
+  }
+  .kb-scroll--fade-left.kb-scroll--fade-right {
     mask-image: linear-gradient(
       to right,
       transparent 0,
