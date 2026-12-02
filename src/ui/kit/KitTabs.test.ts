@@ -37,7 +37,8 @@ describe('KitTabs', () => {
     const w = mount(KitTabs, { props: { modelValue: 'a', tabs, label: 'Views' }, slots: { panel: 'Panel' } })
     expect(w.text()).toContain('Panel')
   })
-  // F1: the right-edge fade only appears while the row actually overflows.
+  // F1: the row scrolls at narrow widths; the fade only appears while it
+  // overflows, and a keyboard move scrolls the focused tab into view.
   it('marks the list scrollable only when the row overflows', async () => {
     const w = mount(KitTabs, { props: { modelValue: 'a', tabs, label: 'Views' }, attachTo: document.body })
     const list = w.get('.kit-tabs__list').element as HTMLElement
@@ -48,6 +49,17 @@ describe('KitTabs', () => {
     Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 300 })
     await w.get('.kit-tabs__list').trigger('scroll')
     expect(w.get('.kit-tabs__list').classes()).not.toContain('is-scrollable')
+    w.unmount()
+  })
+  it('scrolls the focused tab into view on a keyboard move', async () => {
+    const w = mount(KitTabs, { props: { modelValue: 'a', tabs, label: 'Views' }, attachTo: document.body })
+    const btn = w.findAll('[role="tab"]').at(1)!.element as HTMLElement
+    const seen: string[] = []
+    btn.scrollIntoView = (arg?: boolean | ScrollIntoViewOptions) => {
+      seen.push(typeof arg === 'object' && arg ? arg.inline ?? '' : String(arg))
+    }
+    await w.find('[role="tab"]').trigger('keydown', { key: 'ArrowRight' })
+    expect(seen).toContain('nearest')
     w.unmount()
   })
 })

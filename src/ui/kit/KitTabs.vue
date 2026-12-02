@@ -115,7 +115,10 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   emit('update:modelValue', chosen.value)
   const btns = (ev.currentTarget as HTMLElement).parentElement?.querySelectorAll('[role="tab"]')
   const btn = btns?.[next] as HTMLElement | undefined
+  // The row scrolls at narrow widths: bring the newly focused tab into view,
+  // or the keyboard moves focus to a tab that is still off-screen.
   btn?.focus()
+  btn?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 </script>
 
