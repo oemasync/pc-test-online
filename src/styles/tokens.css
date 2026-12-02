@@ -95,20 +95,24 @@
   --color-data-4: #d4d4d8;
   --color-success: #047857;
   /* K6: the light "warning" hue was rust/brown (#a34708) and read as a brand
-     colour. These are a clear amber instead.
-       --color-warning      TEXT tone  #B45309 — 5.02:1 on #ffffff, 4.73:1 on
-                            #f8f8f9, 4.58:1 on the warning-soft tint over
-                            #ffffff: clears 4.5:1 where warning text renders.
-       --color-warning-fill GRAPHIC tone #D97706 — 3.19:1 on #ffffff, 3.00:1 on
-                            #f8f8f9: clears 3:1 for fills/graphics.
+     colour. These are a clear amber instead. Measured against every light
+     surface and against the warning-soft tint the badges actually sit on:
+       --color-warning      TEXT tone  #AC5307 — 5.26:1 on #ffffff, 4.95:1 on
+                            #f8f8f9, 4.66:1 on #f1f1f3, 4.61:1 on the real
+                            tint (#f9efdd): clears 4.5:1 for text.
+       --color-warning-fill GRAPHIC tone #C2660A — 4.04:1 on #ffffff, 3.58:1 on
+                            #f1f1f3, 3.27:1 on the #e7e7ea meter track: clears
+                            3:1 for fills/graphics.
+     #B45309 was tried first and failed axe on the tint (4.40:1), and #D97706
+     is only 2.58:1 on the meter track, so both were darkened one step.
      Graphics (meter fills, gauge arcs, dots) must use --color-warning-fill;
      text and icons use --color-warning. */
-  --color-warning: #b45309;
-  --color-warning-fill: #d97706;
+  --color-warning: #ac5307;
+  --color-warning-fill: #c2660a;
   --color-danger: #cf2222;
   --color-info: #0369a1;
   --color-success-soft: rgba(16, 185, 129, 0.10);
-  --color-warning-soft: rgba(245, 158, 11, 0.12);
+  --color-warning-soft: rgba(245, 158, 11, 0.10);
   --color-danger-soft: rgba(239, 68, 68, 0.08);
   --color-info-soft: rgba(14, 165, 233, 0.10);
   --color-success-line: rgba(4, 120, 87, 0.28);

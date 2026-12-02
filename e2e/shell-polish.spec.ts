@@ -257,9 +257,10 @@ test.describe('warning colour (K6)', () => {
         const warning = await page.evaluate(() =>
             getComputedStyle(document.documentElement).getPropertyValue('--color-warning').trim(),
         )
-        // K6 round 2: the light text tone is #B45309 (was the rust #a34708,
-        // then #9a4708 which still read as brown). Exact value, not a range.
-        expect(warning.toLowerCase()).toBe('#b45309')
+        // K6 round 2: the light text tone is #AC5307 (the rust #a34708, then
+        // #9a4708 and #B45309 — the last failed axe on the badge tint at
+        // 4.40:1). Exact value, not a range.
+        expect(warning.toLowerCase()).toBe('#ac5307')
         const hex = warning.replace('#', '')
         const r = parseInt(hex.slice(0, 2), 16)
         const g = parseInt(hex.slice(2, 4), 16)
