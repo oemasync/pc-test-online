@@ -59,17 +59,17 @@ describe('FullscreenRunner', () => {
         wrapper.unmount()
     })
 
-    // P1: the start button sits in normal flow above the stage (never under the
-    // HUD's defect bar), and the colour name appears exactly once — on the HUD
-    // pill, not repeated on the gate.
+    // The start button sits in normal flow above the stage (never under the
+    // HUD's defect bar), and the screen count appears exactly once — on the HUD
+    // pill. The gate itself no longer repeats it.
     it('shows the screen count once, on the HUD pill, not on the gate', () => {
         const wrapper = mountWithPlugins(FullscreenRunner, {
             props: { screens: [{ name: 'Black', value: '#000000' }] },
         })
         const gate = wrapper.get('.runner__gate')
-        expect(gate.text()).toContain('Screen 1 of 1')
-        expect(gate.text()).not.toContain('Black')
+        expect(gate.text()).not.toContain('Screen 1 of 1')
         expect(wrapper.text().match(/Black/g)).toHaveLength(1)
+        expect(wrapper.text().match(/Screen 1 of 1/g)).toHaveLength(1)
         expect(wrapper.get('[data-testid="runner-progress"]').text()).toContain('Black')
         // The start button is a flow child of the gate, not an overlay.
         expect(gate.find('[data-testid="runner-start"]').exists()).toBe(true)

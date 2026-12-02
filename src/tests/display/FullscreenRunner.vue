@@ -8,9 +8,8 @@
       v-if="!overlayVisible"
       class="runner__gate"
     >
-      <p class="runner__gate-text">
-        {{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }}
-      </p>
+      <!-- The screen count lives once, on the HUD pill below; repeating it
+           here read as a duplicate above the start button. -->
       <KitButton
         variant="primary"
         size="md"
@@ -265,13 +264,6 @@ defineExpose({ start, stageRef, defects, index, mark, step })
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface-2);
-}
-
-.runner__gate-text {
-    font-size: var(--fs-xs);
-    font-family: var(--font-mono);
-    color: var(--color-text-3);
-    font-variant-numeric: tabular-nums;
 }
 
 .runner__stage {
