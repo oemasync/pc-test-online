@@ -96,12 +96,18 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   background: var(--color-surface-2);
   width: fit-content;
   max-width: 100%;
+  /* TABS: the row scrolls instead of clipping a tab's label. */
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
+.kit-tabs__list::-webkit-scrollbar { display: none; }
 .kit-tabs__tab {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1-5);
+  /* never shrink a tab to a clipped label: the row scrolls instead */
+  flex: 0 0 auto;
   height: 28px;
   min-height: 0;
   padding: 0 var(--sp-3);
@@ -124,6 +130,15 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   box-shadow: var(--shadow-1);
 }
 .kit-tabs__underline { display: none; }
+/* TABS: at narrow widths the row overflows and the edges fade, so it is
+   obvious there is another tab off-screen (the home filter chips do the
+   same). Wider than this the row fits and no fade is painted. */
+@media (max-width: 639px) {
+  .kit-tabs__list {
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--sp-3), #000 calc(100% - var(--sp-3)), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--sp-3), #000 calc(100% - var(--sp-3)), transparent 100%);
+  }
+}
 .kit-tabs__panel { padding-top: var(--sp-4); }
 </style>
 

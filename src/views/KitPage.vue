@@ -13,42 +13,44 @@
     <KitSection
       :title="t('kit.sections.buttons')"
     >
-      <div class="kit-page__row">
-        <KitButton variant="primary">
-          Primary
-        </KitButton>
-        <KitButton variant="secondary">
-          Secondary
-        </KitButton>
-        <KitButton variant="ghost">
-          Ghost
-        </KitButton>
-        <KitButton variant="danger">
-          Danger
-        </KitButton>
-      </div>
-      <div class="kit-page__row">
-        <KitButton
-          size="sm"
-          variant="primary"
-          :loading="true"
-        >
-          Loading
-        </KitButton>
-        <KitButton
-          size="lg"
-          variant="secondary"
-          :block="false"
-        >
-          Large
-        </KitButton>
-        <KitButton
-          variant="primary"
-          icon-only
-          aria-label="Add"
-        >
-          <Plus />
-        </KitButton>
+      <div class="kit-page__stack">
+        <div class="kit-page__row">
+          <KitButton variant="primary">
+            Primary
+          </KitButton>
+          <KitButton variant="secondary">
+            Secondary
+          </KitButton>
+          <KitButton variant="ghost">
+            Ghost
+          </KitButton>
+          <KitButton variant="danger">
+            Danger
+          </KitButton>
+        </div>
+        <div class="kit-page__row">
+          <KitButton
+            size="sm"
+            variant="primary"
+            :loading="true"
+          >
+            Loading
+          </KitButton>
+          <KitButton
+            size="lg"
+            variant="secondary"
+            :block="false"
+          >
+            Large
+          </KitButton>
+          <KitButton
+            variant="primary"
+            icon-only
+            aria-label="Add"
+          >
+            <Plus />
+          </KitButton>
+        </div>
       </div>
     </KitSection>
 
@@ -89,39 +91,41 @@
     <KitSection
       :title="t('kit.sections.badges')"
     >
-      <div class="kit-page__row">
-        <KitBadge tone="neutral">
-          Neutral
-        </KitBadge>
-        <KitBadge tone="accent">
-          Accent
-        </KitBadge>
-        <KitBadge tone="success">
-          Success
-        </KitBadge>
-        <KitBadge tone="warning">
-          Warning
-        </KitBadge>
-        <KitBadge tone="danger">
-          Danger
-        </KitBadge>
-        <KitBadge tone="info">
-          Info
-        </KitBadge>
-      </div>
-      <div class="kit-page__row">
-        <KitBadge
-          tone="accent"
-          dot
-          uppercase
-        >
-          Live
-        </KitBadge>
-        <KitStatusBadge status="pending" />
-        <KitStatusBadge status="running" />
-        <KitStatusBadge status="passed" />
-        <KitStatusBadge status="failed" />
-        <KitStatusBadge status="skipped" />
+      <div class="kit-page__stack">
+        <div class="kit-page__row">
+          <KitBadge tone="neutral">
+            Neutral
+          </KitBadge>
+          <KitBadge tone="accent">
+            Accent
+          </KitBadge>
+          <KitBadge tone="success">
+            Success
+          </KitBadge>
+          <KitBadge tone="warning">
+            Warning
+          </KitBadge>
+          <KitBadge tone="danger">
+            Danger
+          </KitBadge>
+          <KitBadge tone="info">
+            Info
+          </KitBadge>
+        </div>
+        <div class="kit-page__row">
+          <KitBadge
+            tone="accent"
+            dot
+            uppercase
+          >
+            Live
+          </KitBadge>
+          <KitStatusBadge status="pending" />
+          <KitStatusBadge status="running" />
+          <KitStatusBadge status="passed" />
+          <KitStatusBadge status="failed" />
+          <KitStatusBadge status="skipped" />
+        </div>
       </div>
     </KitSection>
 
@@ -293,7 +297,7 @@
           Small text
         </p>
         <p class="kit-page__mono">
-          ‑12.4 dBFS
+          -12.4 dBFS
         </p>
       </div>
     </KitSection>
@@ -319,7 +323,7 @@
     <KitSection
       :title="t('kit.liveSignal')"
     >
-      <div class="kit-page__row">
+      <div class="kit-page__row kit-page__row--fill">
         <KitMeter
           :value="level"
           label="Live level"
@@ -481,6 +485,10 @@ onUnmounted(() => {
   flex-direction: column;
   gap: var(--sp-8);
 }
+/* KIT: the mobile gutter is --sp-4 (16px) everywhere else in the app. */
+@media (max-width: 639px) {
+  .kit-page { padding: var(--sp-6) var(--sp-4); }
+}
 .kit-page__title {
   font-family: var(--font-display);
   font-size: var(--fs-5xl);
@@ -500,6 +508,9 @@ onUnmounted(() => {
   gap: var(--sp-3);
   align-items: center;
 }
+/* KIT: the live-signal meter is a block that sized to its value label; it
+   fills the row it sits in instead of rendering ~32px wide. */
+.kit-page__row--fill > .kit-meter { flex: 1 1 160px; min-width: 0; }
 .kit-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
