@@ -81,7 +81,8 @@
       "denied": "Permiso bloqueado",
       "unsupported": "No compatible con este navegador",
       "insecure-context": "Necesita una conexión segura (HTTPS)",
-      "not-detected": "No se detectó ningún dispositivo"
+      "not-detected": "No se detectó ningún dispositivo",
+      "unavailable": "No disponible"
     },
     "help": {
       "available": "Esta función está lista para usar.",

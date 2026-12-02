@@ -159,16 +159,17 @@
     >
       <!-- R2: no score at all until a test concludes, so the ring reads "—" and
            stays empty rather than showing a 0 the user could read as a real
-           score. KitGauge has no empty state of its own (kit is shared), so the
-           unscored ring is marked up here with the same classes. -->
+           score. KitGauge has no empty state and its styles are scoped to that
+           component, so the unscored ring is drawn here with its own classes
+           (reusing kit's class names would style nothing). -->
       <div
         v-if="currentReport.score.score === null"
-        class="kit-gauge score-hero__gauge"
-        :style="{ width: '200px', height: '200px' }"
+        class="score-hero__gauge"
       >
         <!-- role=img, not meter: a meter must carry aria-valuenow, and there is
              no value to report until a test concludes. -->
         <svg
+          class="score-hero__gauge-svg"
           width="200"
           height="200"
           viewBox="0 0 200 200"
@@ -176,7 +177,7 @@
           :aria-label="t('score.noScore')"
         >
           <circle
-            class="kit-gauge__track"
+            class="score-hero__gauge-track"
             cx="100"
             cy="100"
             r="91"
@@ -184,9 +185,9 @@
             fill="none"
           />
         </svg>
-        <div class="kit-gauge__center">
-          <span class="kit-gauge__value">—</span>
-          <span class="kit-gauge__label">{{ t('score.title') }}</span>
+        <div class="score-hero__gauge-center">
+          <span class="score-hero__gauge-value">—</span>
+          <span class="score-hero__gauge-label">{{ t('score.title') }}</span>
         </div>
       </div>
       <KitGauge
@@ -206,12 +207,6 @@
         >
           <span class="score-hero__nodata-value">—</span>
           {{ t('score.noData') }}
-          <KitButton
-            variant="primary"
-            to="/"
-          >
-            {{ t('home.startFull') }}
-          </KitButton>
         </p>
         <template v-else>
           <div
@@ -1009,6 +1004,43 @@ a.chip:hover {
   padding: var(--sp-6);
   background: var(--aurora), var(--color-surface-1);
 }
+/* P1: the unscored ring. Full 200px track, content centred inside it. */
+.score-hero__gauge {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  flex: 0 0 auto;
+}
+.score-hero__gauge-svg {
+  display: block;
+  transform: rotate(-135deg);
+  transform-origin: 50% 50%;
+}
+.score-hero__gauge-track {
+  stroke: var(--color-surface-4);
+}
+.score-hero__gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  text-align: center;
+  pointer-events: none;
+}
+.score-hero__gauge-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-5xl);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--color-text-3);
+}
+.score-hero__gauge-label {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
 .score-hero__text {
   flex: 1;
   display: flex;
@@ -1326,23 +1358,33 @@ a.chip:hover {
   .report-page__title {
     font-size: var(--fs-2xl);
   }
+  /* G1: same 16px side gutter as home and the test pages (was 24px). */
+  .report-page {
+    padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  }
   /* The header actions never wrap into ragged rows: the two primaries share the
      first row and More sizes to its label. */
   .report-page__actions {
     flex-wrap: nowrap;
     width: 100%;
   }
-  /* Both primaries share the row equally; More keeps its label width. */
-  .report-page__actions > .kit-button {
-    flex: 1 1 0;
-    min-width: 0;
+  /* R3: the buttons size to their content so the full label and its padding
+     fit; the row scrolls if a locale needs more room than the viewport has. */
+  .report-page__actions {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .report-page__actions .kit-button__label {
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .report-page__actions::-webkit-scrollbar {
+    display: none;
   }
+  .report-page__actions > .kit-button,
   .report-page__more {
     flex: 0 0 auto;
+    min-width: max-content;
+  }
+  .report-page__actions .kit-button__label {
+    overflow: visible;
+    text-overflow: clip;
   }
   .table__row--history {
     grid-template-columns: minmax(0, 1fr) auto auto;

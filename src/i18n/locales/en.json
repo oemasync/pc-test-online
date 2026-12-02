@@ -81,7 +81,8 @@
       "denied": "Permission blocked",
       "unsupported": "Not supported in this browser",
       "insecure-context": "Needs a secure (HTTPS) connection",
-      "not-detected": "No device detected"
+      "not-detected": "No device detected",
+      "unavailable": "Unavailable"
     },
     "help": {
       "available": "This capability is ready to use.",

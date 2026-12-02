@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
@@ -114,11 +115,37 @@ describe('ReportPage', () => {
     expect(wrapper.find('.score-hero__grade').exists()).toBe(false)
     // the ring itself: an empty track and an em dash, never "0"
     const ring = wrapper.get('.score-hero__gauge')
-    expect(ring.get('.kit-gauge__value').text()).toBe('—')
-    expect(ring.find('.kit-gauge__fill').exists()).toBe(false)
+    expect(ring.get('.score-hero__gauge-value').text()).toBe('—')
+    expect(ring.find('circle').exists()).toBe(true)
     // role=img, not meter: a meter would require aria-valuenow (axe)
     expect(ring.get('svg').attributes('role')).toBe('img')
     expect(ring.get('svg').attributes('aria-label')).toBe(t('score.noScore'))
+  })
+
+  /* ---------- P1: the unscored ring actually renders ---------- */
+  it('P1: the no-results ring draws a full-size track circle', async () => {
+    const wrapper = await mountLoaded()
+    const ring = wrapper.get('.score-hero__gauge')
+    const svg = ring.get('svg')
+    expect(svg.attributes('width')).toBe('200')
+    expect(svg.attributes('height')).toBe('200')
+    const circle = svg.get('circle')
+    expect(circle.attributes('cx')).toBe('100')
+    expect(circle.attributes('cy')).toBe('100')
+    expect(circle.attributes('r')).toBe('91')
+    // centred inside the ring, not orphaned at the card's edge
+    expect(ring.get('.score-hero__gauge-value').text()).toBe('—')
+    expect(ring.get('.score-hero__gauge-label').text()).toBe('Health score')
+  })
+
+  /* ---------- D1: one primary CTA, in the empty state ---------- */
+  it('D1: only the empty state carries a "Start full check" CTA', async () => {
+    const wrapper = await mountLoaded()
+    const ctas = wrapper.findAll('.kit-button--primary')
+      .filter((b) => b.text().includes('Start full check'))
+    expect(ctas.length).toBe(1)
+    expect(wrapper.find('.score-hero__nodata .kit-button').exists()).toBe(false)
+    expect(wrapper.find('.report-page__empty .kit-button--primary').exists()).toBe(true)
   })
 
   it('R2: a concluded result draws a real ring', async () => {
@@ -136,6 +163,16 @@ describe('ReportPage', () => {
   })
 
   /* ---------- R3: disabled exports + grouped secondary actions ---------- */
+  it('R3: the 390px header keeps full labels (no ellipsis clipping)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const source = readFileSync(resolve(process.cwd(), 'src/views/ReportPage.vue'), 'utf8')
+    const block = /@media \(max-width: 639px\) \{([\s\S]*?)\n\}/.exec(source)
+    expect(block).not.toBeNull()
+    // the old rule squeezed the buttons until the label ellipsised
+    expect(block![1]).not.toMatch(/text-overflow:\s*ellipsis/)
+    expect(block![1]).toMatch(/min-width:\s*max-content/)
+  })
+
   it('R3: download and share are disabled while there is nothing to report', async () => {
     const wrapper = await mountLoaded()
     expect(wrapper.get('[data-testid="report-download"]').attributes('disabled')).toBeDefined()

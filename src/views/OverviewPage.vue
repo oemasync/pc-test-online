@@ -223,8 +223,8 @@
                   :size="18"
                 />
               </span>
-              <!-- One status per card: the badge only appears once the test has
-                   a real state; the footer carries readiness until then. -->
+              <!-- H1: exactly one status per card. A test that really ran shows
+                   its badge here; everything else is decided in the footer. -->
               <KitStatusBadge
                 v-if="hasRealStatus(m.id)"
                 :status="statusOf(m.id)"
@@ -238,15 +238,26 @@
             <p class="test-card__desc">
               {{ t(m.descriptionKey) }}
             </p>
+            <!-- H1/H2: one status. A module that cannot run (or needs something)
+                 shows only the neutral "Unavailable" pill, with the specific
+                 reason as its title and accessible description; otherwise the
+                 footer shows only readiness (or the real state once run). -->
             <div class="test-card__foot">
-              <span
-                class="chip"
-                :class="capTone(m)"
-              >
-                <span class="chip__dot" />
-                {{ t(`capability.state.${stateOf(m)}`) }}
-              </span>
-              <span class="test-card__eta">{{ etaText(m) }}</span>
+              <template v-if="!isUsable(m)">
+                <span
+                  class="chip"
+                  :class="capTone(m)"
+                  :title="t(`capability.help.${stateOf(m)}`)"
+                >
+                  <span class="chip__dot" />
+                  {{ t('capability.state.unavailable') }}
+                  <span class="visually-hidden">{{ t(`capability.help.${stateOf(m)}`) }}</span>
+                </span>
+              </template>
+              <!-- A test that really ran already carries its badge above. -->
+              <template v-else-if="!hasRealStatus(m.id)">
+                <span class="test-card__eta">{{ etaText(m) }}</span>
+              </template>
               <ArrowUpRight
                 class="test-card__go"
                 :size="16"
@@ -437,7 +448,12 @@ function hasRealStatus(id: string): boolean {
   return REAL_STATUSES.includes(statusOf(id))
 }
 
-/** Footer readout: the real state once run, readiness (with the estimate) before. */
+/**
+ * Footer readout for a usable module: the real state once run, readiness (with
+ * the estimate) before. Unusable modules never reach here — they show the
+ * "Unavailable" pill instead, so a card can never say "Ready" and "No device
+ * detected" at the same time.
+ */
 function etaText(m: TestModule): string {
   if (hasRealStatus(m.id)) return t(`status.${statusOf(m.id)}`)
   const secs = m.estimatedSeconds ?? 45

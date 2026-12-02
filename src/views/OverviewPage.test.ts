@@ -79,14 +79,15 @@ describe('OverviewPage test cards', () => {
     expect(card.get('.test-card__foot').text()).not.toContain('Not started')
   })
 
-  it('H1: the footer shows the real state once the test has run', async () => {
+  it('H1: the real state once run is the one status, on the badge alone', async () => {
     pass('keyboard')
     const wrapper = await mountPage()
     const card = cardFor(wrapper, 'Keyboard Test')
 
     expect(card.get('.kit-badge').text()).toContain('Passed')
-    expect(card.get('.test-card__foot').text()).toContain('Passed')
-    // exactly one status per card, not a pill plus a footer readout
+    // the footer stays silent rather than repeating the state a second time
+    expect(card.get('.test-card__foot').text()).not.toContain('Passed')
+    expect(card.get('.test-card__foot').text()).not.toContain('Ready')
     expect(card.findAll('.kit-badge').length).toBe(1)
   })
 
@@ -95,6 +96,21 @@ describe('OverviewPage test cards', () => {
     const wrapper = await mountPage()
     const card = cardFor(wrapper, 'Keyboard Test')
     expect(card.get('.kit-badge').text()).toContain('In progress')
+    expect(card.get('.test-card__foot').text()).not.toContain('Ready')
+  })
+
+  it('H1: a blocked card shows the Unavailable pill and never "Ready"', async () => {
+    currentModules = [
+      mod(),
+      mod({ id: 'touch', order: 2, titleKey: 'tests.touch.title', descriptionKey: 'tests.touch.description', isSupported: () => false }),
+    ]
+    const wrapper = await mountPage()
+    const card = cardFor(wrapper, 'Touch Test')
+
+    const foot = card.get('.test-card__foot')
+    expect(foot.text()).toContain('Unavailable')
+    expect(foot.text()).not.toContain('Ready')
+    expect(foot.find('.test-card__eta').exists()).toBe(false)
   })
 
   /* ---------- H2: unsupported is neutral and keeps the description ---------- */
@@ -107,7 +123,11 @@ describe('OverviewPage test cards', () => {
     const card = cardFor(wrapper, 'Touch Test')
 
     const chip = card.get('.test-card__foot .chip')
-    expect(chip.text()).toContain('Not supported in this browser')
+    // H2: the pill says "Unavailable"; the specific reason is its title and
+    // accessible description, not the visible text
+    expect(chip.text()).toContain('Unavailable')
+    expect(chip.attributes('title')).toBe('This browser does not support the required API.')
+    expect(chip.text()).toContain('This browser does not support the required API.')
     expect(chip.classes().join(' ')).not.toMatch(/chip--err|chip--warn/)
     expect(chip.classes().join(' ')).toContain('chip')
   })

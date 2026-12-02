@@ -309,10 +309,23 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
   border-color: var(--color-warning-line);
   color: var(--color-warning);
 }
+/* H5: an unavailable module is marked, not dimmed — the icon stays fully
+   visible and a small neutral dot carries the state. */
 .system-map__node--blocked {
   border-style: dashed;
-  color: var(--color-text-4);
+  color: var(--color-text-2);
   box-shadow: none;
+}
+.system-map__node--blocked::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-4);
+  box-shadow: 0 0 0 2px var(--color-surface-1);
 }
 .system-map__tip {
   position: absolute;
@@ -340,14 +353,16 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
     transform: rotate(360deg);
   }
 }
-/* Idle breathing never fades a node past legibility: the floor is 0.6. */
+/* H5: the idle breathe animates the ring, never the icon — an opacity dip is
+   what made the Touch node look faded, and every node's icon must stay fully
+   visible. */
 @keyframes sm-breathe {
   0%,
   100% {
-    opacity: 1;
+    box-shadow: var(--shadow-2);
   }
   50% {
-    opacity: 0.6;
+    box-shadow: var(--shadow-3);
   }
 }
 @keyframes sm-pop {
