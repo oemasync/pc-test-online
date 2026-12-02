@@ -511,10 +511,26 @@ onUnmounted(() => {
 /* KIT: the live-signal meter is a block that sized to its value label; it
    fills the row it sits in instead of rendering ~32px wide. */
 .kit-page__row--fill > .kit-meter { flex: 1 1 160px; min-width: 0; }
-/* P1: two 160px gauges side by side overflow a 390px viewport; let them
-   shrink and the row wrap instead of widening the page. */
-.kit-page__row > .kit-gauge { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.kit-page__row > .kit-gauge svg { max-width: 100%; height: auto; }
+/* P1: two 160px gauges side by side overflowed a 390px viewport to 407px. The
+   gauge is a fixed-size inline-block, so cap the whole component and let the
+   svg scale down inside it. */
+.kit-page__row > .kit-gauge {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  inline-size: min(160px, 100%);
+  block-size: auto;
+  aspect-ratio: 1;
+  /* The rotated svg's bounding box is wider than the circle it draws, so it
+     is clipped to the gauge box instead of widening the page. */
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.kit-page__row > .kit-gauge svg {
+  inline-size: 100%;
+  block-size: auto;
+  max-width: 100%;
+}
 .kit-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

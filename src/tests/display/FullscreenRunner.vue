@@ -1,5 +1,26 @@
 <template>
   <div class="runner">
+    <!-- P1: the gate is a normal-flow sibling ABOVE the stage, so the HUD —
+         which is absolutely positioned over the stage — can never clip the
+         start button. It used to live inside the stage, where the HUD's
+         bottom bar sat on top of it. -->
+    <div
+      v-if="!overlayVisible"
+      class="runner__gate"
+    >
+      <p class="runner__gate-text">
+        {{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }}
+      </p>
+      <KitButton
+        variant="primary"
+        size="md"
+        data-testid="runner-start"
+        @click="start"
+      >
+        {{ t('tests.display.runner.start') }}
+      </KitButton>
+    </div>
+
     <div
       ref="stageRef"
       class="runner__stage"
@@ -8,22 +29,6 @@
       @click="onClickStage"
       @pointermove="onPointerMove"
     >
-      <div
-        v-if="!overlayVisible"
-        class="runner__gate"
-      >
-        <p class="runner__gate-text">
-          {{ t('tests.display.runner.screenOf', { current: index + 1, total: screens.length }) }}
-        </p>
-        <KitButton
-          variant="primary"
-          size="md"
-          data-testid="runner-start"
-          @click.stop="start"
-        >
-          {{ t('tests.display.runner.start') }}
-        </KitButton>
-      </div>
       <div
         v-if="overlayVisible"
         class="runner__grid"
@@ -46,8 +51,8 @@
         data-testid="runner-hud"
       >
         <!-- D3: one clean toolbar. The progress pill carries the position and
-             the colour name; the fullscreen-only controls are inert until the
-             stage is actually fullscreen. -->
+             the colour name. Before the stage is fullscreen the fullscreen-only
+             controls (mark, exit, key hints) are a dimmed, inert preview. -->
         <div class="runner__top">
           <span
             class="runner__pill"
@@ -320,20 +325,23 @@ defineExpose({ start, stageRef, defects, index, mark, step })
     transition: opacity var(--dur-2) var(--ease-out);
 }
 
-/* P1: before the stage is fullscreen the HUD is a disabled preview — the
-   fullscreen-only controls are shown dimmed and inert, and the bar never
-   overlaps the start button because the gate is in normal flow above. */
-.runner__hud--preview {
-    opacity: 0.45;
+.runner__hud--hidden {
+    opacity: 0;
+}
+
+/* P1: before the stage is fullscreen the fullscreen-only controls are a
+   disabled preview. This dims by explicit low-emphasis colour rather than
+   opacity: opacity composited the label toward the fullscreen colour and the
+   result failed axe's 4.5:1 text-contrast rule in both themes. */
+.runner__hud--preview .runner__top,
+.runner__hud--preview .runner__bottom {
+    background: var(--color-surface-2);
 }
 
 .runner__hud--preview .runner__keys,
+.runner__hud--preview .runner__keys-label,
 .runner__hud--preview .runner__count {
-    color: var(--color-text-3);
-}
-
-.runner__hud--hidden {
-    opacity: 0;
+    color: var(--color-text-2);
 }
 
 .runner__hud button {

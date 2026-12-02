@@ -74,6 +74,9 @@ describe('FullscreenRunner', () => {
         // The start button is a flow child of the gate, not an overlay.
         expect(gate.find('[data-testid="runner-start"]').exists()).toBe(true)
         expect(wrapper.get('.runner__hud').classes()).toContain('runner__hud--preview')
+        // The preview is low-emphasis by colour, never by opacity (opacity
+        // composited the label into the fullscreen colour and failed axe).
+        expect(wrapper.get('.runner__hud').attributes('style') ?? '').not.toContain('opacity')
         wrapper.unmount()
     })
 
