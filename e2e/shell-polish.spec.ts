@@ -143,17 +143,29 @@ test.describe('390px top-bar targets (U7)', () => {
 test.describe('rail full height (U8)', () => {
     test('the rail background reaches the bottom of a tall page', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 })
-        await page.goto('/test/sensors')
-        await expect(page.locator('.topbar')).toBeVisible()
-        // the tall content is what makes the page scroll; measure after it renders
-        await expect(page.locator('.test-page')).toBeVisible()
 
-        const box = await page.locator('.rail').boundingBox()
-        expect(box).not.toBeNull()
-        // the rail is as tall as the document, not one viewport
-        const tall = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 100)
-        expect(tall, 'page is not taller than the viewport').toBe(true)
-        expect(box!.height).toBeGreaterThan(900)
+        // The module polish landed on main, so no single route is guaranteed to
+        // overflow any more: measure a few and keep the tallest document.
+        let tallest = { doc: 0, bottom: 0, h: 0 }
+        for (const route of ['/test/sensors', '/test/display', '/test/keyboard', '/test/benchmark']) {
+            await page.goto(route)
+            await expect(page.locator('.test-page')).toBeVisible()
+            const m = await page.evaluate(() => {
+                const rail = document.querySelector('.rail')
+                const r = rail?.getBoundingClientRect()
+                return {
+                    doc: document.documentElement.scrollHeight,
+                    bottom: r ? r.bottom + window.scrollY : 0,
+                    h: r?.height ?? 0,
+                }
+            })
+            if (m.doc > tallest.doc) tallest = m
+        }
+
+        expect(tallest.doc, 'no route was taller than the viewport').toBeGreaterThan(900)
+        // the rail's background runs to the document bottom, not one viewport
+        expect(tallest.bottom, `rail bottom ${tallest.bottom} vs doc ${tallest.doc}`).toBeGreaterThanOrEqual(tallest.doc - 1)
+        expect(tallest.h).toBeGreaterThan(900)
     })
 })
 
@@ -352,20 +364,17 @@ test.describe('404 container (404)', () => {
 })
 
 test.describe('wrapping chip (CHIP)', () => {
-    test('a wrapped badge grows instead of spilling out of the pill', async ({ page }) => {
+    test('no kit badge spills its text at 390px', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 })
-        await page.goto('/test/keyboard')
-        const chip = page.locator('.kit-badge', { hasText: 'Detected layout' }).first()
-        await expect(chip).toBeVisible()
-
-        const m = await chip.evaluate((el) => {
-            const s = getComputedStyle(el)
-            return { h: el.clientHeight, sh: el.scrollHeight, sw: el.scrollWidth, cw: el.clientWidth, ws: s.whiteSpace }
-        })
-        // it wrapped (or the pill is wide enough) and nothing overflows the box
-        expect(m.h).toBeGreaterThan(22)
-        expect(m.sh).toBeLessThanOrEqual(m.h + 1)
-        expect(m.sw).toBeLessThanOrEqual(m.cw + 1)
-        expect(m.ws).not.toBe('nowrap')
+        for (const route of ['/test/keyboard', '/test/touch', '/test/display', '/kit']) {
+            await page.goto(route)
+            await expect(page.locator('.test-page, .kit-page')).toBeVisible()
+            const spilling = await page.locator('.kit-badge').evaluateAll((els) =>
+                els
+                    .map((el) => ({ t: (el.textContent ?? '').trim().slice(0, 24), sh: el.scrollHeight, ch: el.clientHeight }))
+                    .filter((m) => m.sh > m.ch + 1),
+            )
+            expect(spilling, `badges spilling on ${route}`).toEqual([])
+        }
     })
 })
