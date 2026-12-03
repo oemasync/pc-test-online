@@ -268,6 +268,50 @@ describe('WebcamTest', () => {
         wrapper.unmount();
     });
 
+    // R16: the published luminance spread is computed from the collected frame
+    // differences, so two different frames must produce a non-zero variance.
+    it('publishes a luminance variance measured from the frame differences', async () => {
+        const pixels = [90];
+        installMedia();
+        // The analysis canvas reads through this closure, so the pixel value can
+        // change between frames the way a real camera's scene does.
+        Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+            configurable: true,
+            value: vi.fn(function (this: HTMLCanvasElement) {
+                if (!contexts.has(this)) {
+                    contexts.set(this, {
+                        drawImage: vi.fn(),
+                        save: vi.fn(),
+                        restore: vi.fn(),
+                        translate: vi.fn(),
+                        scale: vi.fn(),
+                        fillRect: vi.fn(),
+                        clearRect: vi.fn(),
+                        getImageData: vi.fn(() => ({
+                            data: new Uint8ClampedArray(160 * 90 * 4).fill(pixels[0]!),
+                        })),
+                    });
+                }
+                return contexts.get(this);
+            }),
+        });
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        pixels[0] = 240;
+        await new Promise((r) => setTimeout(r, 400));
+        await flushPromises();
+
+        // TestLayout publishes `details` to the results store when the suggested
+        // verdict is accepted, which is the only path a report ever sees.
+        await wrapper.findAll('button').find((b) => b.text() === 'Accept')!.trigger('click');
+        await flushPromises();
+
+        const after = getAllResults().webcam?.details?.luminanceVariance;
+        expect(typeof after).toBe('number');
+        expect(after as number).toBeGreaterThan(0);
+        wrapper.unmount();
+    });
+
     it('shows the live badge with resolution and rate', async () => {
         installMedia();
         const wrapper = mountWithPlugins(WebcamTest);

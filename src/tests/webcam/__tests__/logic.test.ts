@@ -13,12 +13,10 @@ import {
   evaluateWebcamVerdict,
   formatLiveBadge,
   frameDifference,
+  frameDifferenceStats,
   freezeReducer,
   isCoveredLens,
   isFrameStalled,
-  isOverexposed,
-  isStaticFrame,
-  isTooDark,
   luminanceStats,
   resolutionIdeal,
   sharpnessStats,
@@ -128,15 +126,6 @@ describe('brightness helpers', () => {
     expect(brightnessPercent(Number.NaN)).toBe(0);
     expect(brightnessPercent(Number.POSITIVE_INFINITY)).toBe(0);
   });
-
-  it('flags too dark below 15% and overexposed above 90%', () => {
-    expect(BRIGHTNESS_TOO_DARK).toBe(15);
-    expect(BRIGHTNESS_OVEREXPOSED).toBe(90);
-    expect(isTooDark(20)).toBe(true);
-    expect(isTooDark(60)).toBe(false);
-    expect(isOverexposed(240)).toBe(true);
-    expect(isOverexposed(120)).toBe(false);
-  });
 });
 
 describe('sharpnessStats', () => {
@@ -224,22 +213,25 @@ describe('frameDifference', () => {
   });
 });
 
-describe('isStaticFrame', () => {
-  it('is false without enough samples', () => {
-    expect(isStaticFrame([0.1, 0.2])).toBe(false);
+describe('frameDifferenceStats', () => {
+  it('reports zero spread without samples', () => {
+    expect(frameDifferenceStats([])).toEqual({ mean: 0, variance: 0 });
   });
 
-  it('detects a run of identical frames', () => {
-    expect(isStaticFrame(Array(8).fill(0))).toBe(true);
+  it('reports zero spread for a single difference', () => {
+    expect(frameDifferenceStats([4])).toEqual({ mean: 4, variance: 0 });
   });
 
-  it('rejects a quiet but live stream', () => {
-    expect(isStaticFrame(Array(8).fill(1))).toBe(false);
+  it('computes the population variance of the collected differences', () => {
+    const stats = frameDifferenceStats([1, 2, 3, 4]);
+    expect(stats.mean).toBeCloseTo(2.5, 6);
+    expect(stats.variance).toBeCloseTo(1.25, 6);
   });
 
-  it('honors explicit epsilon and count', () => {
-    expect(isStaticFrame([0.5, 0.5, 0.5], 0.25, 3)).toBe(false);
-    expect(isStaticFrame([0.5, 0.5, 0.5], 1, 2)).toBe(true);
+  it('ignores non-finite differences', () => {
+    const stats = frameDifferenceStats([2, Number.POSITIVE_INFINITY, 4]);
+    expect(stats.mean).toBeCloseTo(3, 6);
+    expect(stats.variance).toBeCloseTo(1, 6);
   });
 });
 

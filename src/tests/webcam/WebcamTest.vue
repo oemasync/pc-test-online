@@ -360,6 +360,7 @@ import {
   evaluateWebcamVerdict,
   formatLiveBadge,
   frameDifference,
+  frameDifferenceStats,
   freezeReducer,
   isCoveredLens,
   isFrameStalled,
@@ -578,7 +579,9 @@ const details = computed(() => ({
   capabilitiesFrameRateMax: rangeMax(capabilities.value?.frameRate),
   mirrored: mirror.value,
   luminanceMean: Number((brightness.value * 2.55).toFixed(2)),
-  luminanceVariance: 0,
+  // R16: the real spread of the collected frame differences, not a constant.
+  // 0 only while nothing has been measured (a single frame has no difference).
+  luminanceVariance: frameDifferenceStats(differences).variance,
   coveredLens: coveredLens.value,
   frameStalled: frameStalled.value,
   staticFrame: frozen.value,

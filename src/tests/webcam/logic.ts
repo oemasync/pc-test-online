@@ -42,7 +42,6 @@ const DEFAULT_COVERED_LENS_LUMINANCE_THRESHOLD = 10;
 const DEFAULT_COVERED_LENS_VARIANCE_THRESHOLD = 100;
 const DEFAULT_STALL_TIMEOUT_MS = 1000;
 const DEFAULT_STATIC_EPSILON = 0.25;
-const DEFAULT_STATIC_FRAME_COUNT = 8;
 /** Laplacian variance that maps to a sharpness score of 100. */
 const SHARPNESS_REFERENCE_VARIANCE = 900;
 
@@ -162,14 +161,6 @@ export function brightnessPercent(mean: number): number {
   return Math.min(100, Math.max(0, (mean / 255) * 100));
 }
 
-export function isTooDark(mean: number): boolean {
-  return brightnessPercent(mean) < BRIGHTNESS_TOO_DARK;
-}
-
-export function isOverexposed(mean: number): boolean {
-  return brightnessPercent(mean) > BRIGHTNESS_OVEREXPOSED;
-}
-
 /**
  * Report whether a frame looks like a covered lens: near-black and low variance.
  */
@@ -217,20 +208,30 @@ export function frameDifference(a: Uint8ClampedArray, b: Uint8ClampedArray): num
 }
 
 /**
- * Report whether recent frame differences represent a static image.
+ * Spread of the collected frame differences: mean and population variance.
+ *
+ * The report publishes this as `luminanceVariance`, so a camera that sees a
+ * changing scene reports a real number instead of a hard-coded 0. Fewer than
+ * two samples carry no spread, so the variance is 0 until a second frame has
+ * been compared.
  */
-export function isStaticFrame(
-  differences: readonly number[],
-  epsilon: number = DEFAULT_STATIC_EPSILON,
-  requiredCount: number = DEFAULT_STATIC_FRAME_COUNT,
-): boolean {
-  if (differences.length < requiredCount) return false;
+export function frameDifferenceStats(differences: readonly number[]): {
+  mean: number;
+  variance: number;
+} {
+  const finite = differences.filter((value) => Number.isFinite(value));
+  if (finite.length === 0) return { mean: 0, variance: 0 };
 
-  for (let index = differences.length - requiredCount; index < differences.length; index += 1) {
-    const difference = differences[index] as number;
-    if (difference > epsilon) return false;
+  let sum = 0;
+  for (const value of finite) sum += value;
+  const mean = sum / finite.length;
+
+  let squaredSum = 0;
+  for (const value of finite) {
+    const delta = value - mean;
+    squaredSum += delta * delta;
   }
-  return true;
+  return { mean, variance: squaredSum / finite.length };
 }
 
 export interface FreezeState {
