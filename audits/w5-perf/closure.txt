@@ -1,0 +1,19 @@
+=== eager closure of index.html (static imports only) ===
+assets/vendor-vue-CoV2fRMS.js          145.7KB raw   52.2KB gz  
+assets/index-k8LRDb5z.js                22.3KB raw    9.4KB gz  index.html
+assets/index-B6BcA9bf.css                9.5KB raw      3KB gz  
+
+EAGER TOTAL: 177.5 KB raw, 64.6 KB gzip
+
+=== dynamic (lazy) edges from the eager closure ===
+_i18n-u-fdic6Y.js                          107.1KB raw   37.9KB gz  <- index.html
+src/App.vue                                 11.8KB raw    4.7KB gz  <- index.html
+src/views/KitPage.vue                        8.9KB raw    2.9KB gz  <- index.html
+src/views/NotFoundPage.vue                   0.8KB raw    0.5KB gz  <- index.html
+src/views/OverviewPage.vue                  16.6KB raw    6.2KB gz  <- index.html
+src/views/ReportPage.vue                    18.8KB raw    6.1KB gz  <- index.html
+src/views/TestPage.vue                       5.6KB raw    2.2KB gz  <- index.html
+
+=== fonts ===
+  inter-latin-wght-normal-Dx4kXJAl.woff2             47.1 KB
+  jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2    39.5 KB

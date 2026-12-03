@@ -1,0 +1,77 @@
+[
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "fcp": 1552,
+    "lcp": 1552,
+    "cls": 0,
+    "jsKB": 348,
+    "requests": 45,
+    "shifts": [
+      {
+        "value": 0.00003176570939429012,
+        "at": 1719
+      }
+    ]
+  },
+  {
+    "route": "/test/keyboard",
+    "viewport": "desktop",
+    "fcp": 620,
+    "lcp": 1000,
+    "cls": 0,
+    "jsKB": 364.9,
+    "requests": 54,
+    "shifts": []
+  },
+  {
+    "route": "/report",
+    "viewport": "desktop",
+    "fcp": 1552,
+    "lcp": 1552,
+    "cls": 0.0825,
+    "jsKB": 353.1,
+    "requests": 45,
+    "shifts": [
+      {
+        "value": 0.08249710031935871,
+        "at": 1677
+      }
+    ]
+  },
+  {
+    "route": "/",
+    "viewport": "mobile",
+    "fcp": 5416,
+    "lcp": 5416,
+    "cls": 0,
+    "jsKB": 348,
+    "requests": 45,
+    "shifts": []
+  },
+  {
+    "route": "/test/keyboard",
+    "viewport": "mobile",
+    "fcp": 1440,
+    "lcp": 1440,
+    "cls": 0,
+    "jsKB": 364.9,
+    "requests": 54,
+    "shifts": []
+  },
+  {
+    "route": "/report",
+    "viewport": "mobile",
+    "fcp": 4868,
+    "lcp": 4868,
+    "cls": 0.1379,
+    "jsKB": 353.1,
+    "requests": 45,
+    "shifts": [
+      {
+        "value": 0.13786982129111933,
+        "at": 5101
+      }
+    ]
+  }
+]

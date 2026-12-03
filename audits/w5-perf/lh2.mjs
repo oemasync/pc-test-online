@@ -67,7 +67,7 @@ const args = [
   LH,
   `http://127.0.0.1:${PORT}${route}`,
   `--port=${DBG}`,
-  '--output=json,html',
+  '--output=json',
   `--output-path=${outJson}`,
   `--form-factor=${formFactor}`,
   `--screenEmulation.mobile=${formFactor === 'mobile'}`,

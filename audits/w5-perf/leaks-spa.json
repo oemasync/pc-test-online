@@ -1,0 +1,2444 @@
+[
+  {
+    "route": "/test/keyboard",
+    "rounds": 10,
+    "errors": 0,
+    "errorSample": [],
+    "baseline": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 5,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "after1": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 11,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "afterN": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 26,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "delta": {
+      "rafPending": 0,
+      "timeouts": 0,
+      "intervals": 0,
+      "listeners": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 15
+    },
+    "series": [
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 10,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 11,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 7,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 7,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 10,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 10,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 11,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 21,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 7,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 21,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 26,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "/test/display",
+    "rounds": 10,
+    "errors": 0,
+    "errorSample": [],
+    "baseline": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 5,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "after1": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 12,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "afterN": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 27,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "delta": {
+      "rafPending": 0,
+      "timeouts": 0,
+      "intervals": 0,
+      "listeners": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 15
+    },
+    "series": [
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 9,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 7,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 11,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 10,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 21,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 1,
+          "intervals": 1,
+          "listeners": 6,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 27,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "/test/benchmark",
+    "rounds": 10,
+    "errors": 0,
+    "errorSample": [],
+    "baseline": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 5,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "after1": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 12,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "afterN": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 15,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "delta": {
+      "rafPending": 0,
+      "timeouts": 0,
+      "intervals": 0,
+      "listeners": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 3
+    },
+    "series": [
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 7,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 9,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 19,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 23,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 20,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "/test/microphone",
+    "rounds": 10,
+    "errors": 0,
+    "errorSample": [],
+    "baseline": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 6,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "after1": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 11,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "afterN": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 18,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "delta": {
+      "rafPending": 0,
+      "timeouts": 0,
+      "intervals": 0,
+      "listeners": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 7
+    },
+    "series": [
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 18,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 11,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 28,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 38,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 7,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 29,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 41,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 9,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 38,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 19,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 40,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 43,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 27,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 15,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 1,
+          "rafEver": 11,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 1
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "/test/webcam",
+    "rounds": 10,
+    "errors": 0,
+    "errorSample": [],
+    "baseline": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 5,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "after1": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 12,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "afterN": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 13,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "delta": {
+      "rafPending": 0,
+      "timeouts": 0,
+      "intervals": 0,
+      "listeners": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 1
+    },
+    "series": [
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 7,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 10,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 14,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 19,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 20,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 11,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "route": "/test/speakers",
+    "rounds": 10,
+    "errors": 0,
+    "errorSample": [],
+    "baseline": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 5,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "after1": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 12,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "afterN": {
+      "rafPending": 0,
+      "rafEver": 2,
+      "timeouts": 0,
+      "intervals": 1,
+      "listeners": 5,
+      "tracks": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 13,
+      "counts": {
+        "rafPending": 0
+      }
+    },
+    "delta": {
+      "rafPending": 0,
+      "timeouts": 0,
+      "intervals": 0,
+      "listeners": 0,
+      "liveTracks": 0,
+      "audioCtx": 0,
+      "blobUrls": 0,
+      "workers": 0,
+      "heapMB": 1
+    },
+    "series": [
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 9,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 20,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 8,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 18,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 10,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 15,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 19,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 24,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 16,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 21,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 12,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 17,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      },
+      {
+        "inside": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 1,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 22,
+          "counts": {
+            "rafPending": 0
+          }
+        },
+        "after": {
+          "rafPending": 0,
+          "rafEver": 2,
+          "timeouts": 0,
+          "intervals": 1,
+          "listeners": 5,
+          "tracks": 0,
+          "liveTracks": 0,
+          "audioCtx": 0,
+          "blobUrls": 0,
+          "workers": 0,
+          "heapMB": 13,
+          "counts": {
+            "rafPending": 0
+          }
+        }
+      }
+    ]
+  }
+]

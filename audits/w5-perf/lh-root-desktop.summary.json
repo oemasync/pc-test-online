@@ -1,0 +1,20 @@
+{
+  "route": "/",
+  "formFactor": "desktop",
+  "url": "http://127.0.0.1:4204/",
+  "performance": 25,
+  "accessibility": 100,
+  "bestPractices": 100,
+  "seo": 91,
+  "fcp": "8.6 s",
+  "lcp": "8.6 s",
+  "lcpMs": 8583,
+  "cls": "0",
+  "tbt": "27,810 ms",
+  "tbtMs": 27812,
+  "tti": "41.0 s",
+  "ttiMs": 41044,
+  "speedIndex": "31.6 s",
+  "requests": 48,
+  "transferKB": 544.7
+}

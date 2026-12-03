@@ -1,0 +1,211 @@
+{
+  "manifest": {
+    "status": 200,
+    "contentType": "application/manifest+json; charset=utf-8",
+    "cacheControl": "no-cache",
+    "json": {
+      "name": "PC Test Online",
+      "short_name": "PC Test",
+      "description": "Browser app for testing PC hardware",
+      "start_url": "/",
+      "scope": "/",
+      "display": "standalone",
+      "background_color": "#ffffff",
+      "theme_color": "#2563eb",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        },
+        {
+          "src": "/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    "iconChecks": [
+      {
+        "src": "/icon-192.png",
+        "sizes": "192x192",
+        "purpose": "any maskable",
+        "type": "image/png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 24784,
+        "isPng": true,
+        "width": 192,
+        "height": 192
+      },
+      {
+        "src": "/icon-512.png",
+        "sizes": "512x512",
+        "purpose": "any maskable",
+        "type": "image/png",
+        "status": 200,
+        "contentType": "image/png",
+        "bytes": 32735,
+        "isPng": true,
+        "width": 512,
+        "height": 512
+      }
+    ],
+    "hasStartUrl": true,
+    "hasScope": true,
+    "displayStandalone": true
+  },
+  "sw": {
+    "reg": {
+      "scope": "http://127.0.0.1:4204/",
+      "script": "http://127.0.0.1:4204/sw.js",
+      "state": "activating"
+    },
+    "caches": {
+      "pc-test-online-precache-2cbd352b": 120
+    },
+    "buildIdInSource": "2cbd352b",
+    "hasPlaceholderLeft": false,
+    "sourceBytes": 7702,
+    "sourceGzip": 2883,
+    "runtimeCacheCounts": {
+      "pc-test-online-precache-2cbd352b": 120,
+      "pc-test-online-runtime-2cbd352b": 13
+    },
+    "consoleErrors": []
+  },
+  "offline": [
+    {
+      "target": "/",
+      "status": 200,
+      "ok": true,
+      "detail": "46118 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/battery",
+      "status": 200,
+      "ok": true,
+      "detail": "25106 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/benchmark",
+      "status": 200,
+      "ok": true,
+      "detail": "24352 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/display",
+      "status": 200,
+      "ok": true,
+      "detail": "25124 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/gamepad",
+      "status": 200,
+      "ok": true,
+      "detail": "25464 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/keyboard",
+      "status": 200,
+      "ok": true,
+      "detail": "24555 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/microphone",
+      "status": 200,
+      "ok": true,
+      "detail": "25095 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/mouse",
+      "status": 200,
+      "ok": true,
+      "detail": "25038 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/sensors",
+      "status": 200,
+      "ok": true,
+      "detail": "25127 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/speakers",
+      "status": 200,
+      "ok": true,
+      "detail": "25251 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/system",
+      "status": 200,
+      "ok": true,
+      "detail": "25381 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/touch",
+      "status": 200,
+      "ok": true,
+      "detail": "26512 chars",
+      "errors": []
+    },
+    {
+      "target": "/test/webcam",
+      "status": 200,
+      "ok": true,
+      "detail": "25220 chars",
+      "errors": []
+    },
+    {
+      "target": "/report",
+      "status": 200,
+      "ok": true,
+      "detail": "9116 chars",
+      "errors": []
+    },
+    {
+      "target": "/kit",
+      "status": 200,
+      "ok": true,
+      "detail": "40987 chars",
+      "errors": []
+    }
+  ],
+  "deploy": {
+    "port": 4205,
+    "firstBuild": "2cbd352b",
+    "registerError": null,
+    "decoySeeded": true,
+    "cachesAfter": [
+      "pc-test-online-precache-deadbeef"
+    ],
+    "staleGone": true,
+    "oldPrecacheGone": true,
+    "onlyNewPrecache": [
+      "pc-test-online-precache-deadbeef"
+    ]
+  },
+  "csp": {
+    "header": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; manifest-src 'self'; font-src 'self'; media-src 'self' blob: mediastream:; img-src 'self' data: blob:; connect-src 'self'",
+    "workerSrc": "worker-src 'self' blob:",
+    "allowsSelf": true,
+    "allowsBlob": true,
+    "swFetch": {
+      "ok": true,
+      "type": "application/javascript; charset=utf-8",
+      "url": "http://127.0.0.1:4204/sw.js"
+    }
+  }
+}
