@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   median,
   stddev,
-  summarizeRuns,
   singleThreadScore,
   multiThreadThroughput,
   scalingEfficiency,
@@ -14,7 +13,6 @@ import {
   failRun,
   abortRun,
   isTerminal,
-  finalSummary,
   MODE_SECONDS,
   MODE_RUNS,
   MODE_TARGET_MS,
@@ -64,22 +62,6 @@ describe('stddev', () => {
   });
   it('computes sample stddev', () => {
     expect(stddev([2, 4, 4, 4, 5, 5, 7, 9])).toBeCloseTo(2.1380899353, 5);
-  });
-});
-
-describe('summarizeRuns', () => {
-  it('empty summary is not partial', () => {
-    expect(summarizeRuns([])).toMatchObject({ count: 0, partial: false });
-  });
-  it('summarizes noisy timings', () => {
-    const noisy = [10.2, 9.8, 10.1, 9.9, 10.0, 10.3, 9.7];
-    const s = summarizeRuns(noisy);
-    expect(s.count).toBe(7);
-    expect(s.median).toBeCloseTo(10.0, 5);
-    expect(s.stddev).toBeGreaterThan(0);
-    expect(s.min).toBeLessThanOrEqual(s.median);
-    expect(s.max).toBeGreaterThanOrEqual(s.median);
-    expect(s.partial).toBe(false);
   });
 });
 
@@ -145,19 +127,6 @@ describe('scheduler', () => {
     expect(isTerminal(s)).toBe(true);
   });
 
-  it('finalSummary after completion not partial', () => {
-    let s = createScheduler(2);
-    s = startRun(s);
-    s = completeRun(s, 5);
-    s = startRun(s);
-    s = completeRun(s, 7);
-    const fs = finalSummary(s);
-    expect(fs).not.toBeNull();
-    expect(fs!.median).toBe(6);
-    expect(fs!.stddev).toBeCloseTo(Math.sqrt(2), 5);
-    expect(fs!.partial).toBe(false);
-  });
-
   it('setRunProgress updates within-run progress', () => {
     let s = createScheduler(2);
     s = startRun(s);
@@ -193,9 +162,6 @@ describe('scheduler', () => {
     expect(s.completed).toEqual([9]);
     expect(s.abortReason).toBe('user');
     expect(s.progress).toBeCloseTo(1 / 3, 5);
-    const fs = finalSummary(s);
-    expect(fs).not.toBeNull();
-    expect(fs!.partial).toBe(true);
   });
 
   it('abortRun on terminal returns unchanged', () => {
@@ -204,10 +170,6 @@ describe('scheduler', () => {
     s = completeRun(s, 1);
     const again = abortRun(s, 'x');
     expect(again).toBe(s);
-  });
-
-  it('finalSummary null while idle', () => {
-    expect(finalSummary(createScheduler(2))).toBeNull();
   });
 });
 
