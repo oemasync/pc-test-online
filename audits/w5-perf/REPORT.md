@@ -11,14 +11,15 @@ config file was modified — `git diff --name-only origin/main` is `audits/w5-pe
 
 ## Verdict
 
-**Ship-able, with two real performance defects and one correctness gap.**
+**Ship-able.** No S1 blocker. Two S2 performance findings (F1, F2) and one unbudgeted CLS regression
+(F3) are worth a follow-up lane; the rest are S3 polish.
 
 | Area                       | Verdict                                                                                                                                                                                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Route-level code splitting | **Correct.** Every view and every test module is a lazy chunk; the entry chunk is 22.3 KB raw / 9.4 KB gzip and pulls in no module code.                                                                                                             |
 | Entry budget               | **Pass** — 9 599 B gzip vs an 18 720 B budget (51 % headroom).                                                                                                                                                                                       |
-| Bundle size                | **Acceptable but heavy at the tail** — 790 KB raw / 342 KB gzip of JS across 97 chunks; the eager shell of `/` is 177 KB raw / 64.6 KB gzip.                                                                                                         |
-| Unused / duplicate code    | **No duplicate module code** (the 60 "duplicated" manifest entries are CSS/font assets shared by design). **2 unused devDependencies** (see F7).                                                                                                     |
+| Bundle size                | **Acceptable but heavy at the tail** — 790 KB raw / 342 KB gzip of JS across 70 chunks (plus 39 CSS files); the eager shell of `/` is 177 KB raw / 64.6 KB gzip.                                                                                     |
+| Unused / duplicate code    | **No duplicate module code** (the 60 "duplicated" manifest entries are CSS/font assets shared by design) and **no unused runtime dependency**; all 6 runtime deps are live (see F7).                                                                 |
 | Large assets               | **2 font files, 86.6 KB total, both actually used and preloaded.** No oversized images. lucide is tree-shaken (72 named icons, 0 namespace imports).                                                                                                 |
 | Lighthouse                 | `/` mobile **59**, `/kit` mobile **71**, `/test/benchmark` mobile **32**. **TBT is the whole story** (8.0 s / 1.7 s / 14.0 s) and is dominated by main-thread work, not bytes.                                                                       |
 | Runtime cleanup            | **Clean.** 10 in-app in/out cycles per module: 0 leaked rAF, intervals, listeners, tracks, AudioContexts, object URLs or workers; heap growth 1.4 MB over 30 cycles and flat after cycle 12.                                                         |
@@ -66,11 +67,11 @@ Full per-chunk table: `audits/w5-perf/chunks.txt` (+ `chunks.json`). Raw + gzip,
 | `TestLayout-*.js`                                                     | 7.98      | 2.98      | static (shared)       | shared test chrome                                                                                     |
 | `worker-*.js`                                                         | 6.47      | 2.79      | worker                | benchmark compute worker                                                                               |
 | `share-*`, `TestPage-*`, `environment-*`, `results-*`, `htmlReport-*` | 5.7–4.7   | 2.2–1.7   | mixed                 | share links, test route, capability probe, results store, HTML report                                  |
-| 18 × `Kit*.js`                                                        | 0.27–2.92 | 0.2–1.5   | static (shared)       | design-system components                                                                               |
-| 19 × lucide icon chunks                                               | 0.12–0.79 | 0.1–0.5   | static (shared)       | one chunk per icon, split by the bundler                                                               |
-| **Total**                                                             | **790.1** | **342.0** | 97 chunks             |                                                                                                        |
+| 18 × `Kit*.js`                                                        | 0.27–2.92 | 0.2–1.5   | static (shared)       | design-system components (a further 9 kit chunks are < 1.1 KB)                                         |
+| 13 × lucide icon chunks                                               | 0.12–0.79 | 0.1–0.5   | static (shared)       | one chunk per icon, split by the bundler                                                               |
+| **Total**                                                             | **790.1** | **342.0** | 70 JS + 39 CSS        |                                                                                                        |
 
-CSS: 40 files, 1.5–16.5 KB raw each; the largest are `OverviewPage` (16.5 KB / 3.3 gz),
+CSS: 39 files, 0.05–16.5 KB raw each; the largest are `OverviewPage` (16.5 KB / 3.3 gz),
 `BenchmarkTest` (15.6 / 2.6) and `MouseTest` (11.6 / 2.2). `index-*.css` (the entry stylesheet) is
 9.5 KB raw / 3.0 KB gzip.
 
@@ -107,7 +108,7 @@ Everything else — `App`, all five views, `i18n`, the registry, every module �
 
 Each module route fetches **only its own** `*Test-*.js` plus the shared shell; no route fetches a
 sibling module's chunk. `/` is the cheapest route (39–45 requests) and `/kit` the most fragmented
-(22 stylesheets — one per kit component, F6).
+(22 stylesheets — one per kit component, F5).
 
 `src/core/registry.ts:14` keeps the eager `import.meta.glob('../tests/*/index.ts')`, but each
 `index.ts` only _declares_ `component: () => import('./X.vue')` (`src/tests/keyboard/index.ts:9`),
@@ -165,7 +166,7 @@ mobile   /report         FCP 4868  LCP 4868  CLS 0.1379  JS 353.1KB  req 45
 
 > `/report` mobile CLS 0.1379 exceeds the `CLS_BUDGET = 0.1` that `e2e/perf.spec.ts` pins for `/`
 > and `/test/keyboard` — but `/report` is deliberately not in that spec's `ROUTES` list, so this is
-> an unbudgeted route rather than a failing gate (F5).
+> an unbudgeted route rather than a failing gate (F3).
 
 ---
 
@@ -296,15 +297,16 @@ worker-src 'self' blob:
 ```
 
 - `sw.js` is same-origin and served as `application/javascript` → allowed by `'self'`.
-- The benchmark worker is `new Worker(new URL('./worker.ts', import.meta.url))` → a same-origin
-  `blob:`/`'self'` URL → allowed by both `'self'` and `blob:`.
+- The benchmark worker is `new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`
+  (`src/tests/benchmark/worker.ts:195`) → a same-origin `'self'` URL → allowed by `'self'`. The
+  `blob:` source is what lets a module worker be loaded from a blob URL, so both are needed.
 - No CSP violations, no unrecognized-feature warnings, no CORS blocks, no page errors on any route
   (`audits/w5-perf/pwa.log`, `csp.header`).
 
 ### 5.6 The earlier "block the SW" change in the perf lane
 
 `6b44149 fix(perf): resolve --json against cwd and block the SW for cold measurements` added
-`serviceWorkers: 'block'` to `scripts/measure-perf.mjs:79`. **Verified correct and still
+`serviceWorkers: 'block'` to `scripts/measure-perf.mjs:81`. **Verified correct and still
 load-bearing**: with a controlling worker the request/byte counts collapse (the precache answers
 from disk), so a cold measurement is only meaningful with the worker blocked. My own probes use the
 same flag for every cold-load number in this report.
@@ -357,7 +359,7 @@ Suggested fix: see F9.
 
 ### F3 — `/report` mobile CLS 0.1379 is over the 0.1 budget but unbudgeted (S3)
 
-`e2e/perf.spec.ts:31` pins `CLS_BUDGET = 0.1` and `ROUTES = ['/', '/test/keyboard']`. `/report` is
+`e2e/perf.spec.ts:27` pins `CLS_BUDGET = 0.1` and `ROUTES = ['/', '/test/keyboard']`. `/report` is
 the one route that measures 0.1379 (mobile, 4× CPU throttle) and it is not in the list, so nothing
 fails.
 
@@ -390,25 +392,13 @@ Suggested fix: enable `http2` on the listen directive in `nginx/default.conf`, o
 `build.cssCodeSplit: false` for the kit route only. The first is a one-line change with a wider
 benefit.
 
-### F9 — `/kit` mounts every design-system component at once (S3)
-
-`src/views/KitPage.vue` renders ~10 `KitSection` blocks inline, which is why the route evaluates 37
-scripts and 22 stylesheets. It is a development showcase, not a user-facing page, yet it ships in
-the production bundle and is reachable at `/kit`.
-
-Evidence: `src/views/KitPage.vue:13-342`, `audits/w5-perf/reqs.txt`,
-`audits/w5-perf/lh-_kit-desktop.json` (TBT 49 370 ms).
-
-Suggested fix: lazy-load each section with `defineAsyncComponent`, or gate the route behind
-`import.meta.env.DEV` so production never downloads it.
-
 ### F6 — Duplicate-looking manifest entries are assets, not code (no action)
 
 `audits/w5-perf/dupes.txt` reports "60 duplicated source modules", but inspection shows every one is
 a CSS file or a woff2 shared by the chunks that import it — by design, and already deduplicated by
 Vite's asset graph. **No duplicated JavaScript module exists.**
 
-### F7 — No unused runtime dependencies; two devDependencies need a second look (S3)
+### F7 — No unused runtime dependency; every dep is live (S3)
 
 A `src/`-only grep flags 12 devDependencies as unreferenced, but all of them are build tools
 (`vite`, `typescript`, `eslint`, `prettier`, `vue-tsc`, `vitest`, `@vitejs/plugin-vue`,
@@ -430,6 +420,18 @@ Evidence: `audits/w5-perf/pwa.json` → `manifest.iconChecks`.
 
 Suggested fix: add a third icon entry with a dedicated maskable PNG, or drop `maskable` from the
 existing two.
+
+### F9 — `/kit` mounts every design-system component at once (S3)
+
+`src/views/KitPage.vue` renders ~10 `KitSection` blocks inline, which is why the route evaluates 37
+scripts and 22 stylesheets. It is a development showcase, not a user-facing page, yet it ships in
+the production bundle and is reachable at `/kit`.
+
+Evidence: `src/views/KitPage.vue:13-342`, `audits/w5-perf/reqs.txt`,
+`audits/w5-perf/lh-_kit-desktop.json` (TBT 49 370 ms).
+
+Suggested fix: lazy-load each section with `defineAsyncComponent`, or gate the route behind
+`import.meta.env.DEV` so production never downloads it.
 
 ---
 
