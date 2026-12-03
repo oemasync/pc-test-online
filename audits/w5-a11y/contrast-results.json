@@ -1,0 +1,158 @@
+[
+  {
+    "scheme": "light",
+    "vp": "320",
+    "route": "/",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "320",
+    "route": "/report",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "320",
+    "route": "/test/system",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.tl__suggestion-text \"System info collected\" 2.59:1 (need 4.5) 13px/400 rgb(4, 120, 87) on rgb(29,46,41)",
+      "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "390",
+    "route": "/",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "390",
+    "route": "/report",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "390",
+    "route": "/test/system",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.tl__suggestion-text \"System info collected\" 2.59:1 (need 4.5) 13px/400 rgb(4, 120, 87) on rgb(29,46,41)",
+      "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "1280",
+    "route": "/",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.brand-mark__tag \"online\" 2.43:1 (need 4.5) 11px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Passed\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Failed\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Left\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__num \"12\" 1.46:1 (need 4.5) 12px/600 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "1280",
+    "route": "/report",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.brand-mark__tag \"online\" 2.43:1 (need 4.5) 11px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Passed\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Failed\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Left\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__num \"12\" 1.46:1 (need 4.5) 12px/600 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "1280",
+    "route": "/test/system",
+    "contrast": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 (need 4.5) 14px/700 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.brand-mark__tag \"online\" 2.43:1 (need 4.5) 11px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Passed\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Failed\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__label \"Left\" 2.43:1 (need 4.5) 12px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.counters__num \"12\" 1.46:1 (need 4.5) 12px/600 rgb(9, 9, 11) on rgb(46,46,46)",
+      "span.visually-hidden \"Language\" 2.43:1 (need 4.5) 14px/400 rgb(103, 103, 111) on rgb(46,46,46)",
+      "span.tl__suggestion-text \"System info collected\" 2.59:1 (need 4.5) 13px/400 rgb(4, 120, 87) on rgb(29,46,41)",
+      "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "vp": "320",
+    "route": "/",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "320",
+    "route": "/report",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "320",
+    "route": "/test/system",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "390",
+    "route": "/",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "390",
+    "route": "/report",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "390",
+    "route": "/test/system",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "1280",
+    "route": "/",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "1280",
+    "route": "/report",
+    "contrast": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "1280",
+    "route": "/test/system",
+    "contrast": []
+  }
+]

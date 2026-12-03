@@ -1,0 +1,6092 @@
+[
+  {
+    "route": "/",
+    "name": "overview",
+    "lang": "en",
+    "title": "Overview · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 41x18 \"Source\"",
+      "a. 92x18 \"Buy me a coffee\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "radiogroup",
+        "cls": "kit-segmented kit-segmented--sm",
+        "name": "Filter"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option kit-segmented__option--active",
+        "name": "All"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Input"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Audio & video"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Display"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "System"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Performance"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H1 Your whole PC, tested in minutes.",
+      "H2 All tests 12",
+      "H3 Keyboard Test",
+      "H3 Gamepad Test",
+      "H3 Mouse Test",
+      "H3 Touch Test",
+      "H3 Microphone Test",
+      "H3 Speakers Test",
+      "H3 Webcam Test",
+      "H3 Display Test",
+      "H3 Battery Test",
+      "H3 System Test",
+      "H3 Sensors Test",
+      "H3 Benchmark",
+      "H2 Your device"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-play-icon lucide-play",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-shield-check-icon lucide-shield-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-wifi-off-icon lucide-wifi-off",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "system-map__svg",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-check-icon lucide-circle-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-activity-icon lucide-activity",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-clock-icon lucide-clock",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-laptop-icon lucide-laptop",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide test-card__go lucide-arrow-up-right-icon lucide-arrow-up-right test-card__go",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "button \"Start full check\"",
+      "button \"Choose a test\"",
+      "a \"Keyboard Test: Not started\"",
+      "a \"Gamepad Test: Not started\"",
+      "a \"Mouse Test: Not started\"",
+      "a \"Touch Test: Not started\"",
+      "a \"Microphone Test: Not started\"",
+      "a \"Speakers Test: Not started\"",
+      "a \"Webcam Test: Not started\"",
+      "a \"Display Test: Not started\"",
+      "a \"Battery Test: Not started\"",
+      "a \"System Test: Not started\"",
+      "a \"Sensors Test: Not started\"",
+      "a \"Benchmark: Not started\"",
+      "button \"All\"",
+      "button \"Input\"",
+      "button \"Audio & video\"",
+      "button \"Display\"",
+      "button \"System\"",
+      "button \"Performance\"",
+      "a \"Keyboard TestTest every key,\"",
+      "a \"Gamepad TestTest connected g\"",
+      "a \"Mouse TestTest every button,\"",
+      "a \"Touch TestTest multi-touch a\"",
+      "a \"Microphone TestCheck microph\"",
+      "a \"Speakers TestTest both chann\"",
+      "a \"Webcam TestCheck the live ca\"",
+      "a \"Display TestCheck dead pixel\"",
+      "a \"Battery TestCheck battery le\"",
+      "a \"System TestCollect client-si\"",
+      "a \"Sensors TestTest device moti\"",
+      "a \"BenchmarkMeasure CPU, memory\""
+    ]
+  },
+  {
+    "route": "/kit",
+    "name": "kit",
+    "lang": "en",
+    "title": "UI kit · PC Test Online",
+    "noName": [],
+    "small": [],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "group",
+        "cls": "kit-metric kit-metric--md kit-metric--start kit-metric--tone",
+        "name": "CPU load"
+      },
+      {
+        "role": "group",
+        "cls": "kit-metric kit-metric--md kit-metric--start kit-metric--tone",
+        "name": "Memory"
+      },
+      {
+        "role": "group",
+        "cls": "kit-metric kit-metric--lg kit-metric--start kit-metric--tone",
+        "name": "Temp"
+      },
+      {
+        "role": "meter",
+        "cls": "kit-meter kit-meter--md",
+        "name": "Level"
+      },
+      {
+        "role": "meter",
+        "cls": "kit-meter kit-meter--md",
+        "name": "VU"
+      },
+      {
+        "role": "meter",
+        "cls": "[object SVGAnimatedString]",
+        "name": "THD"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Progress"
+      },
+      {
+        "role": "img",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Signal"
+      },
+      {
+        "role": "switch",
+        "cls": "kit-switch__track",
+        "name": "Monitoring"
+      },
+      {
+        "role": "radiogroup",
+        "cls": "kit-segmented kit-segmented--md",
+        "name": "Range"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Low"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option kit-segmented__option--active",
+        "name": "Mid"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "High"
+      },
+      {
+        "role": "tablist",
+        "cls": "kit-tabs__list",
+        "name": "Views"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab kit-tabs__tab--active",
+        "name": "Overview"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Details"
+      },
+      {
+        "role": "tabpanel",
+        "cls": "kit-tabs__panel",
+        "name": "Overview"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--info",
+        "name": "Info Informational message."
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--success",
+        "name": "Success Operation completed."
+      },
+      {
+        "role": "alert",
+        "cls": "kit-callout kit-callout--warning",
+        "name": "Warning Check your settings."
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--danger",
+        "name": "Danger Something went wrong."
+      },
+      {
+        "role": "meter",
+        "cls": "kit-meter kit-meter--md",
+        "name": "Live level"
+      },
+      {
+        "role": "meter",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Live gauge"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": null,
+        "name": "Input device",
+        "from": "label[for]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H1 UI kit",
+      "H2 Buttons",
+      "H2 Cards",
+      "H2 Badges & status",
+      "H2 Metrics",
+      "H2 Meters & gauges",
+      "H2 Inputs",
+      "H2 Feedback",
+      "H3 No gamepad connected",
+      "H2 Typography & color",
+      "H1 Heading 1",
+      "H2 Heading 2",
+      "H3 Heading 3",
+      "H4 Heading 4",
+      "H2 Color tokens",
+      "H2 Live signal"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-loader-circle-icon lucide-loader-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-plus-icon lucide-plus",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-loader-icon lucide-loader",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-check-icon lucide-circle-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-x-icon lucide-circle-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": "meter",
+        "label": "THD",
+        "hidden": null
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "kit-sparkline",
+        "role": "img",
+        "label": "Signal",
+        "hidden": null
+      },
+      {
+        "cls": "lucide kit-select__chevron lucide-chevron-down-icon lucide-chevron-down kit-select__chevron",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-circle-check-icon lucide-circle-check kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-triangle-alert-icon lucide-triangle-alert kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-octagon-alert-icon lucide-octagon-alert kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": "meter",
+        "label": "Live gauge",
+        "hidden": null
+      },
+      {
+        "cls": "kit-sparkline",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "button \"Primary\"",
+      "button \"Secondary\"",
+      "button \"Ghost\"",
+      "button \"Danger\"",
+      "button \"Large\"",
+      "button \"Add\"",
+      "select \"Input device\"",
+      "button \"Monitoring\"",
+      "button \"Low\"",
+      "button \"Mid\"",
+      "button \"High\"",
+      "button \"Overview\"",
+      "button \"Details\"",
+      "button \"Retest\""
+    ]
+  },
+  {
+    "route": "/report",
+    "name": "report",
+    "lang": "en",
+    "title": "Your PC health report · PC Test Online",
+    "noName": [],
+    "small": [],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "[object SVGAnimatedString]",
+        "name": "No score yet"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H1 Your PC health report",
+      "H3 No results yet",
+      "H2 History 0"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-down-icon lucide-file-down",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-link2-icon lucide-link-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-ellipsis-icon lucide-ellipsis",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "score-hero__gauge-svg",
+        "role": "img",
+        "label": "No score yet",
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-clipboard-list-icon lucide-clipboard-list",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "button \"More\"",
+      "a \"Start full check\""
+    ]
+  },
+  {
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "lang": "en",
+    "title": "This page doesn't exist · PC Test Online",
+    "noName": [],
+    "small": [],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H3 This page doesn't exist"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-search-x-icon lucide-search-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Go to all tests\"",
+      "a \"Back to overview\""
+    ]
+  },
+  {
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "lang": "en",
+    "title": "Keyboard Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "application",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 0 of 101 keys tested"
+      },
+      {
+        "role": "tablist",
+        "cls": "kit-tabs__list",
+        "name": "Keyboard Test"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab kit-tabs__tab--active",
+        "name": "Keys"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Rollover check"
+      },
+      {
+        "role": "tabpanel",
+        "cls": "kit-tabs__panel",
+        "name": "Keys"
+      },
+      {
+        "role": "group",
+        "cls": "kb-scroll",
+        "name": "Scrollable keyboard, use the arrow keys or swipe to see ever"
+      },
+      {
+        "role": "img",
+        "cls": "kb",
+        "name": "Interactive keyboard, 0 of 101 keys tested"
+      },
+      {
+        "role": "radiogroup",
+        "cls": "kit-segmented kit-segmented--sm",
+        "name": "Layout"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option kit-segmented__option--active",
+        "name": "Full (104)"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "TKL (87)"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "75%"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "60%"
+      },
+      {
+        "role": "radiogroup",
+        "cls": "kit-segmented kit-segmented--sm",
+        "name": "Layout"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option kit-segmented__option--active",
+        "name": "ANSI"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "ISO"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--info",
+        "name": "Press Esc twice to leave the keyboard area.This test listens"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--neutral",
+        "name": "Win/Cmd, Print Screen and some F-keys may never reach the br"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Keyboard Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Keyboard Test",
+      "H3 Event log"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Next test: Gamepad Test\"",
+      "div \"Interactive keyboard, 0 of 1\"",
+      "button \"Keys\"",
+      "button \"Rollover check\"",
+      "div \"Scrollable keyboard, use the\"",
+      "button \"Full (104)\"",
+      "button \"TKL (87)\"",
+      "button \"75%\"",
+      "button \"60%\"",
+      "button \"ANSI\"",
+      "button \"ISO\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "lang": "en",
+    "title": "Mouse Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "tablist",
+        "cls": "kit-tabs__list",
+        "name": "Mouse Test"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab kit-tabs__tab--active",
+        "name": "Buttons & wheel"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Polling rate"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Double-click & chatter"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Drag"
+      },
+      {
+        "role": "tabpanel",
+        "cls": "kit-tabs__panel",
+        "name": "Buttons & wheel"
+      },
+      {
+        "role": "img",
+        "cls": "mpad__canvas",
+        "name": "Mouse test pad. Buttons tested: 0 of 3."
+      },
+      {
+        "role": "img",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Mouse test pad. Buttons tested: 0 of 3."
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--info",
+        "name": "This test needs a pointer device. Keyboard users can Tab to "
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--neutral",
+        "name": "Context menu, back/forward and middle-click autoscroll are s"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Mouse Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Mouse Test",
+      "H3 Wheel",
+      "H3 Wheel"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "mpad__diagram",
+        "role": "img",
+        "label": "Mouse test pad. Buttons tested: 0 of 3.",
+        "hidden": null
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Gamepad Test\"",
+      "a \"Next test: Touch Test\"",
+      "button \"Buttons & wheel\"",
+      "button \"Polling rate\"",
+      "button \"Double-click & chatter\"",
+      "button \"Drag\"",
+      "button \"Skip back/forward\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "lang": "en",
+    "title": "Gamepad Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "gp__sr",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "status",
+        "cls": "gp__sr",
+        "name": ""
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Gamepad Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Gamepad Test",
+      "H3 No controller detected yet."
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Keyboard Test\"",
+      "a \"Next test: Mouse Test\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/touch",
+    "name": "test-touch",
+    "lang": "en",
+    "title": "Touch Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Touch Test",
+      "H3 Touch Test isn't available on this device"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Mouse Test\"",
+      "a \"Next test: Microphone Test\"",
+      "button \"Skip this test\"",
+      "a \"Back to all tests\""
+    ]
+  },
+  {
+    "route": "/test/display",
+    "name": "test-display",
+    "lang": "en",
+    "title": "Display Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "img",
+        "cls": "preview",
+        "name": "Preview: Black"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--warning",
+        "name": "Photosensitivity warningThis test shows full-screen flashes "
+      },
+      {
+        "role": "tablist",
+        "cls": "kit-tabs__list",
+        "name": "Display sub-tests"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab kit-tabs__tab--active",
+        "name": "Dead pixels"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Uniformity"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Gradients"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Sharpness"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Refresh rate"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Colour & HDR"
+      },
+      {
+        "role": "tabpanel",
+        "cls": "kit-tabs__panel",
+        "name": "Dead pixels"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--info",
+        "name": "Before you startRun the fullscreen tests in a dark room and "
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Display Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Display Test"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-triangle-alert-icon lucide-triangle-alert kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Webcam Test\"",
+      "a \"Next test: Battery Test\"",
+      "button \"I understand, continue\"",
+      "button \"Dead pixels\"",
+      "button \"Uniformity\"",
+      "button \"Gradients\"",
+      "button \"Sharpness\"",
+      "button \"Refresh rate\"",
+      "button \"Colour & HDR\"",
+      "button \"Start fullscreen test\"",
+      "button \"Mark defect (D)\"",
+      "button \"Exit (Esc)\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "lang": "en",
+    "title": "Webcam Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "cam__sr",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "radiogroup",
+        "cls": "kit-segmented kit-segmented--md",
+        "name": "Requested resolution"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option kit-segmented__option--active",
+        "name": "Auto"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "720p"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "1080p"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "4K"
+      },
+      {
+        "role": "meter",
+        "cls": "kit-meter kit-meter--sm",
+        "name": "Brightness"
+      },
+      {
+        "role": "meter",
+        "cls": "kit-meter kit-meter--sm",
+        "name": "Sharpness"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Webcam Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": null,
+        "name": "Camera",
+        "from": "label[for]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Webcam Test",
+      "H3 Allow camera access",
+      "H2 Image analysis",
+      "H2 Supported ranges"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-select__chevron lucide-chevron-down-icon lucide-chevron-down kit-select__chevron",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Speakers Test\"",
+      "a \"Next test: Display Test\"",
+      "button \"Enable camera\"",
+      "select \"Camera\"",
+      "button \"Auto\"",
+      "button \"720p\"",
+      "button \"1080p\"",
+      "button \"4K\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "lang": "en",
+    "title": "Microphone Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "mic__sr",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "switch",
+        "cls": "kit-switch__track",
+        "name": "Echo cancellation"
+      },
+      {
+        "role": "switch",
+        "cls": "kit-switch__track",
+        "name": "Noise suppression"
+      },
+      {
+        "role": "switch",
+        "cls": "kit-switch__track",
+        "name": "Auto gain"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Microphone Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      },
+      {
+        "tag": "select",
+        "type": null,
+        "name": "Input device",
+        "from": "label[for]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Microphone Test",
+      "H3 Allow microphone access",
+      "H2 Applied processing",
+      "H2 Reading the test"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-select__chevron lucide-chevron-down-icon lucide-chevron-down kit-select__chevron",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-play-icon lucide-play",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Touch Test\"",
+      "a \"Next test: Speakers Test\"",
+      "button \"Enable microphone\"",
+      "select \"Input device\"",
+      "button \"Echo cancellation\"",
+      "button \"Noise suppression\"",
+      "button \"Auto gain\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "lang": "en",
+    "title": "Speakers Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--warning",
+        "name": "Lower your volume firstSweeps and tones can be loud. Turn yo"
+      },
+      {
+        "role": "group",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Speaker stage: Locked"
+      },
+      {
+        "role": "button",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Play left"
+      },
+      {
+        "role": "button",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Play right"
+      },
+      {
+        "role": "img",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Centre"
+      },
+      {
+        "role": "tablist",
+        "cls": "kit-tabs__list",
+        "name": "Speaker sub-tests"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab kit-tabs__tab--active",
+        "name": "Channels"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Frequency sweep"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Tone generator"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Polarity"
+      },
+      {
+        "role": "tab",
+        "cls": "kit-tabs__tab",
+        "name": "Output device"
+      },
+      {
+        "role": "tabpanel",
+        "cls": "kit-tabs__panel",
+        "name": "Channels"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--info",
+        "name": "Before you startHeadphones give the clearest result. Speaker"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Speakers Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Speakers Test"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-triangle-alert-icon lucide-triangle-alert kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "stage__svg",
+        "role": "group",
+        "label": "Speaker stage: Locked",
+        "hidden": null
+      },
+      {
+        "cls": "lucide listener__icon lucide-speaker-icon lucide-speaker listener__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Microphone Te\"",
+      "a \"Next test: Webcam Test\"",
+      "button \"I've lowered my volume\"",
+      "button \"Channels\"",
+      "button \"Frequency sweep\"",
+      "button \"Tone generator\"",
+      "button \"Polarity\"",
+      "button \"Output device\"",
+      "button \"I heard the left\"",
+      "button \"I heard the right\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "lang": "en",
+    "title": "Sensors Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": null,
+        "cls": "visually-hidden",
+        "text": "No motion sensors detected on this device"
+      },
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "img",
+        "cls": "device__scene",
+        "name": "Alpha 0° · Beta 0° · Gamma 0°"
+      },
+      {
+        "role": "img",
+        "cls": "level__dial",
+        "name": "—"
+      },
+      {
+        "role": "img",
+        "cls": "chart__canvas",
+        "name": "Linear acceleration: X 0.00, Y 0.00, Z 0.00"
+      },
+      {
+        "role": "img",
+        "cls": "chart__canvas",
+        "name": "Rotation rate: X 0.00, Y 0.00, Z 0.00"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Sensors Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Sensors Test"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-shield-question-mark-icon lucide-shield-question-mark",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-vibrate-icon lucide-vibrate",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: System Test\"",
+      "a \"Next test: Benchmark\"",
+      "button \"Enable motion sensors\"",
+      "button \"Vibrate\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  },
+  {
+    "route": "/test/battery",
+    "name": "test-battery",
+    "lang": "en",
+    "title": "Battery Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "img",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Charge level 100%, Charging"
+      },
+      {
+        "role": "img",
+        "cls": "[object SVGAnimatedString]",
+        "name": "Level over time"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Battery Test"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Battery Test"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "battery__svg",
+        "role": "img",
+        "label": "Charge level 100%, Charging",
+        "hidden": null
+      },
+      {
+        "cls": "battery__baseline",
+        "role": "img",
+        "label": "Level over time",
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Display Test\"",
+      "a \"Next test: System Test\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\"",
+      "button \"Pass\""
+    ]
+  },
+  {
+    "route": "/test/system",
+    "name": "test-system",
+    "lang": "en",
+    "title": "System Test · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\"",
+      "button.kit-button.kit-button--ghost.kit-button--sm.kit-button--icon-only 16x28 \"Copy value\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": "System info collected"
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--running",
+        "name": "In progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "System Test"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 System Test"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-loader-icon lucide-loader",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-copy-icon lucide-copy",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-copy-icon lucide-copy",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-sparkles-icon lucide-sparkles",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Battery Test\"",
+      "a \"Next test: Sensors Test\"",
+      "button \"Copy all as text\"",
+      "button \"Copy value\"",
+      "button \"Accept\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\"",
+      "button \"Pass\""
+    ]
+  },
+  {
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "lang": "en",
+    "title": "Benchmark · PC Test Online",
+    "noName": [],
+    "small": [
+      "a. 55x18 \"Overview\""
+    ],
+    "live": [
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "bench__sr",
+        "text": "Benchmark aborted"
+      },
+      {
+        "live": "polite",
+        "atomic": null,
+        "role": "status",
+        "cls": "toast-host",
+        "text": ""
+      },
+      {
+        "live": "polite",
+        "atomic": "true",
+        "role": null,
+        "cls": "visually-hidden",
+        "text": ""
+      }
+    ],
+    "roles": [
+      {
+        "role": "group",
+        "cls": "counters",
+        "name": "Test progress"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "progressbar",
+        "cls": "kit-ring",
+        "name": "Overall progress"
+      },
+      {
+        "role": "radiogroup",
+        "cls": "kit-segmented kit-segmented--md",
+        "name": "Run length"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option kit-segmented__option--active",
+        "name": "Quick"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Standard"
+      },
+      {
+        "role": "radio",
+        "cls": "kit-segmented__option",
+        "name": "Extended"
+      },
+      {
+        "role": "status",
+        "cls": "kit-callout kit-callout--info bench__tip",
+        "name": "Close other apps and plug in your laptop for consistent resu"
+      },
+      {
+        "role": "toolbar",
+        "cls": "tl__dock",
+        "name": "Benchmark"
+      },
+      {
+        "role": "img",
+        "cls": "status-light status-light--pending",
+        "name": "Not started"
+      },
+      {
+        "role": "status",
+        "cls": "toast-host",
+        "name": ""
+      }
+    ],
+    "fields": [
+      {
+        "tag": "select",
+        "type": null,
+        "name": "LanguageENES",
+        "from": "label[wrap]",
+        "invalid": null,
+        "required": false
+      }
+    ],
+    "tables": [],
+    "headings": [
+      "H2 Input 0/4",
+      "H2 Audio & video 0/3",
+      "H2 Display 0/1",
+      "H2 System 0/3",
+      "H2 Performance 0/1",
+      "H1 Benchmark",
+      "H3 Recent runs",
+      "H3 No runs yet"
+    ],
+    "imgs": [],
+    "svgs": [
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-layout-grid-icon lucide-layout-grid",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-list-checks-icon lucide-list-checks",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-globe-icon lucide-globe",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-github-icon lucide-github",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-keyboard-icon lucide-keyboard",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gamepad2-icon lucide-gamepad-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mouse-icon lucide-mouse",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-hand-icon lucide-hand",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-mic-icon lucide-mic",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-volume2-icon lucide-volume-2",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-camera-icon lucide-camera",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-monitor-icon lucide-monitor",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-battery-medium-icon lucide-battery-medium",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-compass-icon lucide-compass",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "",
+        "role": null,
+        "label": null,
+        "hidden": null
+      },
+      {
+        "cls": "lucide lucide-file-chart-column-increasing-icon lucide-file-chart-column-increasing",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-right-icon lucide-chevron-right",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-circle-icon lucide-circle",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-chevron-left-icon lucide-chevron-left",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide tl__instructions-icon lucide-info-icon lucide-info tl__instructions-icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-play-icon lucide-play",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-timer-icon lucide-timer",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide kit-callout__icon lucide-info-icon lucide-info kit-callout__icon",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-cpu-icon lucide-cpu",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-gauge-icon lucide-gauge",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-rotate-ccw-icon lucide-rotate-ccw",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-skip-forward-icon lucide-skip-forward",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-x-icon lucide-x",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      },
+      {
+        "cls": "lucide lucide-check-icon lucide-check",
+        "role": null,
+        "label": null,
+        "hidden": "true"
+      }
+    ],
+    "tabbables": [
+      "a \"Skip to main content\"",
+      "a \"PC Testonline\"",
+      "a \"Overview\"",
+      "a \"Tests\"",
+      "a \"Report\"",
+      "select \"LanguageENES\"",
+      "button \"Theme: System. Activate to c\"",
+      "a \"Source code on GitHub\"",
+      "a \"Keyboard Test\"",
+      "a \"Gamepad Test\"",
+      "a \"Mouse Test\"",
+      "a \"Touch TestUnavailable\"",
+      "a \"Microphone Test\"",
+      "a \"Speakers Test\"",
+      "a \"Webcam Test\"",
+      "a \"Display Test\"",
+      "a \"Battery Test\"",
+      "a \"System Test\"",
+      "a \"Sensors Test\"",
+      "a \"Benchmark\"",
+      "a \"View report\"",
+      "a \"Overview\"",
+      "a \"Previous test: Sensors Test\"",
+      "button \"Quick\"",
+      "button \"Standard\"",
+      "button \"Extended\"",
+      "button \"Run benchmark\"",
+      "button \"Retest\"",
+      "button \"Skip\"",
+      "button \"Fail\""
+    ]
+  }
+]

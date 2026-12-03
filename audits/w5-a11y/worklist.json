@@ -1,0 +1,112 @@
+[
+ {
+  "scheme": "light",
+  "route": "/",
+  "selector": ".hero__chip"
+ },
+ {
+  "scheme": "light",
+  "route": "/",
+  "selector": ".hero__lead"
+ },
+ {
+  "scheme": "light",
+  "route": "/",
+  "selector": ".hero__facts li"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/display",
+  "selector": ".stage__chip--muted"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/display",
+  "selector": "[data-testid=\"display-refresh-chip\"]"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/display",
+  "selector": "[data-testid=\"runner-start\"]"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/mouse",
+  "selector": "[data-testid=\"mouse-button-0\"] .mb__tile-label"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/system",
+  "selector": ".rows__label span"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/system",
+  "selector": ".rows__text"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/keyboard",
+  "selector": ".tl__dock .kit-button--danger .kit-button__label"
+ },
+ {
+  "scheme": "light",
+  "route": "/test/system",
+  "selector": ".tl__pass .kit-button__label"
+ },
+ {
+  "scheme": "dark",
+  "route": "/",
+  "selector": ".hero__chip"
+ },
+ {
+  "scheme": "dark",
+  "route": "/",
+  "selector": ".hero__lead"
+ },
+ {
+  "scheme": "dark",
+  "route": "/",
+  "selector": ".hero__facts li"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/display",
+  "selector": ".stage__chip--muted"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/display",
+  "selector": "[data-testid=\"display-refresh-chip\"]"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/display",
+  "selector": "[data-testid=\"runner-start\"]"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/mouse",
+  "selector": "[data-testid=\"mouse-button-0\"] .mb__tile-label"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/system",
+  "selector": ".rows__label span"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/system",
+  "selector": ".rows__text"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/keyboard",
+  "selector": ".tl__dock .kit-button--danger .kit-button__label"
+ },
+ {
+  "scheme": "dark",
+  "route": "/test/system",
+  "selector": ".tl__pass .kit-button__label"
+ }
+]

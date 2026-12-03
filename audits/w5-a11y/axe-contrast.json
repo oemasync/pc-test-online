@@ -1,0 +1,2772 @@
+[
+  {
+    "scheme": "light",
+    "route": "/",
+    "name": "overview",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".hero__chip"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"hero__chip\"><span data-v-8c80c19a=\"\" class=\"hero__chip-dot\"></span> Runs locally · Nothing is uploaded</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h1"
+            ],
+            "html": "<h1 data-v-8c80c19a=\"\" class=\"hero__title\" tabindex=\"-1\">Your whole PC, <span data-v-8c80c19a=\"\" class=\"text-gradient\">tested in minutes.</span></h1>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".text-gradient"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"text-gradient\">tested in minutes.</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__lead"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"hero__lead\">Keyboard, mouse, camera, microphone, speakers, display, controllers and more — checked right in your browser, with a sh",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(1)"
+            ],
+            "html": "<li data-v-8c80c19a=\"\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(2)"
+            ],
+            "html": "<li data-v-8c80c19a=\"\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(3)"
+            ],
+            "html": "<li data-v-8c80c19a=\"\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".system-map__core-value"
+            ],
+            "html": "<span data-v-2339a41d=\"\" class=\"system-map__core-value\">0/12</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".system-map__core-label"
+            ],
+            "html": "<span data-v-2339a41d=\"\" class=\"system-map__core-label\">Tested</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"keyboard\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Keyboard Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"keyboard\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test every key, rollover and switch chatter on your keyboard.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"keyboard\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~45s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"gamepad\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Gamepad Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"gamepad\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test connected gamepads for mapping, buttons, sticks, triggers, and vibration.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"gamepad\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~60s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"mouse\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Mouse Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"mouse\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test every button, the wheel, polling rate, drag and switch chatter.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"mouse\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~60s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card--blocked > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Touch Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card--blocked > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test multi-touch and pen input, dead zones, and pressure/tilt readouts.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card__foot > .chip"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"chip\" title=\"This browser does not support the required API.\"><span data-v-8c80c19a=\"\" class=\"chip__dot\"></span> Unavailable <sp",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"microphone\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Microphone Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"microphone\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check microphone level, clipping, noise floor and recording.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"microphone\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~45s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"speakers\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Speakers Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"speakers\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test both channels, your audible range and polarity.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"speakers\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~60s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"webcam\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Webcam Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"webcam\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check the live camera image, resolution, frame rate and image quality.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"webcam\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~45s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"display\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Display Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"display\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check dead pixels, uniformity, gradients, sharpness, refresh rate and colour.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"display\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~90s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"battery\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Battery Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"battery\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check battery level, charging state and time remaining.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"battery\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~15s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"system\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">System Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"system\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Collect client-side system and hardware information exposed by the browser.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"system\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~15s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"sensors\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Sensors Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"sensors\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test device motion, orientation, and related sensors available in your browser.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"sensors\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~30s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"benchmark\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Benchmark</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"benchmark\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Measure CPU, memory and GPU performance on this device.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"benchmark\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~15s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/kit",
+    "name": "kit",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".kit-page__stack > .kit-page__row > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__value[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__value\">3.8</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-page__stack > .kit-page__row > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__label[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__label\">THD</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-page__ring-text"
+            ],
+            "html": "<span data-v-288c69a3=\"\" class=\"kit-page__ring-text\">30%</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-empty__title"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No gamepad connected</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">Connect a device to begin.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-page__row--fill > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__value[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__value\">3.8</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-page__row--fill > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__label[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__label\">Live gauge</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/report",
+    "name": "report",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".score-hero__gauge-label"
+            ],
+            "html": "<span data-v-09db2a2e=\"\" class=\"score-hero__gauge-label\">Health score</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".score-hero__nodata"
+            ],
+            "html": "<p data-v-09db2a2e=\"\" class=\"score-hero__nodata\">Run at least one test to get a score</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No results yet</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">Run a check to build your health report.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "scheme": "light",
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-Backspace\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">⌫</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowUp\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">↑</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowLeft\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">←</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowDown\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">↓</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowRight\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">→</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-NumpadSubtract\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">−</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".mpad__hint"
+            ],
+            "html": "<span data-v-d48a9d77=\"\" class=\"mpad__hint\">Press every button and scroll in all four directions.</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-buttons\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-buttons\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Buttons</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-wheel\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-wheel\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Wheel</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-polling\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-polling\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Polling</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-chatter\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-chatter\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Chatter</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-drag\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-drag\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Drag</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "div[data-testid=\"mouse-button-0\"] > .mb__tile-label[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__tile-label\">Left</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div[data-testid=\"mouse-button-1\"] > .mb__tile-label[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__tile-label\">Middle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div[data-testid=\"mouse-button-2\"] > .mb__tile-label[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__tile-label\">Right</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".mb__wheel-title"
+            ],
+            "html": "<h3 data-v-c995483f=\"\" class=\"mb__wheel-title\">Wheel</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-up\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">↑</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-down\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">↓</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-left\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">←</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-right\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">→</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Skip\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Skip</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-button--danger > .kit-button__label[data-v-d0e1a119=\"\"]"
+            ],
+            "html": "<span data-v-d0e1a119=\"\" class=\"kit-button__label\"> Fail</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No controller detected yet.</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">Bluetooth controllers must be paired with your PC first. Browsers only reveal a pad after you press a button on it",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/touch",
+    "name": "test-touch",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">Touch Test isn't available on this device</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">This browser does not support the required API.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/display",
+    "name": "test-display",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".stage__preview > .stage__chip[data-v-3282f4cc=\"\"]"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip\">Black</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".stage__chip--muted.stage__chip[data-v-3282f4cc=\"\"]:nth-child(1)"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip stage__chip--muted\">1280×900 @1x</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "span[data-testid=\"display-refresh-chip\"]"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip stage__chip--muted\" data-testid=\"display-refresh-chip\">Not measured</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".stage__chip--muted.stage__chip[data-v-3282f4cc=\"\"]:nth-child(3)"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip stage__chip--muted\">Not tested</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "button[data-testid=\"runner-start\"] > .kit-button__label[data-v-d0e1a119=\"\"]"
+            ],
+            "html": "<span data-v-d0e1a119=\"\" class=\"kit-button__label\">Start fullscreen test</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "kbd:nth-child(1)"
+            ],
+            "html": "<kbd data-v-b128d030=\"\" data-v-f8e22daa=\"\" class=\"kit-kbd\">←</kbd>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "kbd:nth-child(2)"
+            ],
+            "html": "<kbd data-v-b128d030=\"\" data-v-f8e22daa=\"\" class=\"kit-kbd\">→</kbd>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Retest\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Retest</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it's partially obscured by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">Allow camera access</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">The video never leaves your device.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">Allow microphone access</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">The audio is analysed on your device and never leaves it.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-callout--warning > .kit-callout__content[data-v-1995cb9a=\"\"] > .kit-callout__title"
+            ],
+            "html": "<p data-v-1995cb9a=\"\" class=\"kit-callout__title\">Lower your volume first</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-callout--warning > .kit-callout__content[data-v-1995cb9a=\"\"] > .kit-callout__body[data-v-1995cb9a=\"\"]"
+            ],
+            "html": "<div data-v-1995cb9a=\"\" class=\"kit-callout__body\">Sweeps and tones can be loud. Turn your volume down before you start. </div>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "text[x=\"240\"]"
+            ],
+            "html": "<text data-v-86d0dd89=\"\" x=\"240\" y=\"166\" class=\"listener__label\" text-anchor=\"middle\">Centre</text>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".stage__locknote"
+            ],
+            "html": "<span data-v-86d0dd89=\"\" class=\"stage__locknote\" data-testid=\"stage-locknote\">Output: system default — this browser cannot choose a device. Confirm the volume i",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".panel__hint"
+            ],
+            "html": "<p data-v-86d0dd89=\"\" class=\"panel__hint\">Play each speaker, then tick the ones you actually heard.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No motion sensors detected on this device</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">This browser exposes no motion or orientation sensors. You can skip this test.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/battery",
+    "name": "test-battery",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".battery__percent"
+            ],
+            "html": "<span data-v-0b2d433a=\"\" class=\"battery__percent battery__percent--success\" data-testid=\"battery-level\">100<span data-v-0b2d433a=\"\" class=\"battery__pct\">%</span",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-badge--success"
+            ],
+            "html": "<span data-v-113e70b8=\"\" data-v-0b2d433a=\"\" class=\"kit-badge kit-badge--success kit-badge--md kit-badge--dot\"><span data-v-113e70b8=\"\" class=\"kit-badge__dot\" ar",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".battery__caption"
+            ],
+            "html": "<span data-v-0b2d433a=\"\" class=\"battery__caption\">Level, last 2 min</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".battery__hint"
+            ],
+            "html": "<span data-v-0b2d433a=\"\" class=\"battery__hint\">Measuring… (needs a few minutes)</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/system",
+    "name": "test-system",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-card--padding-lg > .kit-card__header > .group__head > .group__title[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"group__title\">Detected system</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(1) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Logical cores</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(1) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">16</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(2) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Device memory</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(2) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">≥ 8 GB</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__hint"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__hint\">Browsers cap this value at 8 GB</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell--wide > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">GPU renderer</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__value--gpu"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value hero__value--gpu\">Vulkan 1.3.0 (SwiftShader Device (Subzero))</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(4) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Operating system</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(4) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">Linux </span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(5) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Browser</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(5) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">Chrome</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(3) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__label > span[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\">GPU renderer</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(3) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__value > .rows__text[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"rows__text\">Vulkan 1.3.0 (SwiftShader Device (Subzero))</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__label > span[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\">Screen size</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__value > .rows__text[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"rows__text\">1280x900</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(2) > .rows__label > span[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\">Physical pixels</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(2) > .rows__value > .rows__text[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"rows__text\">1,152,000</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".tl__suggestion-text"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__suggestion-text\">System info collected</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it partially overlaps other elements"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Retest\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Retest</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it's partially obscured by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__eyebrow"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__eyebrow\">Ready</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__hero-sub"
+            ],
+            "html": "<p data-v-06717180=\"\" class=\"bench__hero-sub\">Runs four workloads on this device; nothing is uploaded.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__duration"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__duration\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__tip-text"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__tip-text\">Close other apps and plug in your laptop for consistent results</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(1)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--1\"></span>CPU single-thread</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(2)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--2\"></span>CPU multi-thread</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(3)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--3\"></span>Memory bandwidth</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(4)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--4\"></span>GPU fill-rate</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__history-title"
+            ],
+            "html": "<h3 data-v-06717180=\"\" class=\"bench__history-title\">Recent runs</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__count"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__count\">0 of 5</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__title"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No runs yet</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">No runs yet — your last five will appear here.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".tl__status"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__status\">Not started</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Retest\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Retest</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Skip\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Skip</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-button--danger > .kit-button__label[data-v-d0e1a119=\"\"]"
+            ],
+            "html": "<span data-v-d0e1a119=\"\" class=\"kit-button__label\"> Fail</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/",
+    "name": "overview",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".hero__chip"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"hero__chip\"><span data-v-8c80c19a=\"\" class=\"hero__chip-dot\"></span> Runs locally · Nothing is uploaded</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h1"
+            ],
+            "html": "<h1 data-v-8c80c19a=\"\" class=\"hero__title\" tabindex=\"-1\">Your whole PC, <span data-v-8c80c19a=\"\" class=\"text-gradient\">tested in minutes.</span></h1>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".text-gradient"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"text-gradient\">tested in minutes.</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__lead"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"hero__lead\">Keyboard, mouse, camera, microphone, speakers, display, controllers and more — checked right in your browser, with a sh",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(1)"
+            ],
+            "html": "<li data-v-8c80c19a=\"\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(2)"
+            ],
+            "html": "<li data-v-8c80c19a=\"\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(3)"
+            ],
+            "html": "<li data-v-8c80c19a=\"\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".system-map__core-value"
+            ],
+            "html": "<span data-v-2339a41d=\"\" class=\"system-map__core-value\">0/12</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".system-map__core-label"
+            ],
+            "html": "<span data-v-2339a41d=\"\" class=\"system-map__core-label\">Tested</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"keyboard\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Keyboard Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"keyboard\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test every key, rollover and switch chatter on your keyboard.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"keyboard\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~45s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"gamepad\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Gamepad Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"gamepad\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test connected gamepads for mapping, buttons, sticks, triggers, and vibration.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"gamepad\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~60s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"mouse\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Mouse Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"mouse\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test every button, the wheel, polling rate, drag and switch chatter.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"mouse\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~60s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card--blocked > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Touch Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card--blocked > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test multi-touch and pen input, dead zones, and pressure/tilt readouts.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card__foot > .chip"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"chip\" title=\"This browser does not support the required API.\"><span data-v-8c80c19a=\"\" class=\"chip__dot\"></span> Unavailable <sp",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"microphone\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Microphone Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"microphone\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check microphone level, clipping, noise floor and recording.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"microphone\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~45s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"speakers\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Speakers Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"speakers\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test both channels, your audible range and polarity.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"speakers\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~60s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"webcam\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Webcam Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"webcam\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check the live camera image, resolution, frame rate and image quality.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"webcam\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~45s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"display\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Display Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"display\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check dead pixels, uniformity, gradients, sharpness, refresh rate and colour.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"display\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~90s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"battery\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Battery Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"battery\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Check battery level, charging state and time remaining.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"battery\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~15s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"system\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">System Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"system\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Collect client-side system and hardware information exposed by the browser.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"system\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~15s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"sensors\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Sensors Test</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"sensors\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Test device motion, orientation, and related sensors available in your browser.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"sensors\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~30s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"benchmark\"] > h3"
+            ],
+            "html": "<h3 data-v-8c80c19a=\"\" class=\"test-card__title overview__title\">Benchmark</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"benchmark\"] > .test-card__desc"
+            ],
+            "html": "<p data-v-8c80c19a=\"\" class=\"test-card__desc\">Measure CPU, memory and GPU performance on this device.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          },
+          {
+            "target": [
+              ".test-card.test-card--pending[href$=\"benchmark\"] > .test-card__foot > .test-card__eta"
+            ],
+            "html": "<span data-v-8c80c19a=\"\" class=\"test-card__eta\">Ready · ~15s</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a pseudo element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/kit",
+    "name": "kit",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".kit-page__stack > .kit-page__row > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__value[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__value\">5.3</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-page__stack > .kit-page__row > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__label[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__label\">THD</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-page__ring-text"
+            ],
+            "html": "<span data-v-288c69a3=\"\" class=\"kit-page__ring-text\">73%</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-empty__title"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No gamepad connected</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">Connect a device to begin.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-page__row--fill > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__value[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__value\">5.3</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".kit-page__row--fill > .kit-gauge[data-v-451fea01=\"\"] > .kit-gauge__center[data-v-451fea01=\"\"] > .kit-gauge__label[data-v-451fea01=\"\"]"
+            ],
+            "html": "<span data-v-451fea01=\"\" class=\"kit-gauge__label\">Live gauge</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/report",
+    "name": "report",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".score-hero__gauge-label"
+            ],
+            "html": "<span data-v-09db2a2e=\"\" class=\"score-hero__gauge-label\">Health score</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".score-hero__nodata"
+            ],
+            "html": "<p data-v-09db2a2e=\"\" class=\"score-hero__nodata\">Run at least one test to get a score</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No results yet</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">Run a check to build your health report.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-Backspace\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">⌫</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowUp\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">↑</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowLeft\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">←</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowDown\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">↓</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-ArrowRight\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">→</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"key-NumpadSubtract\"] > .kb__legend[data-v-b4a94d0c=\"\"]"
+            ],
+            "html": "<span data-v-b4a94d0c=\"\" class=\"kb__legend\">−</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".mpad__hint"
+            ],
+            "html": "<span data-v-d48a9d77=\"\" class=\"mpad__hint\">Press every button and scroll in all four directions.</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-buttons\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-buttons\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Buttons</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-wheel\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-wheel\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Wheel</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-polling\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-polling\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Polling</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-chatter\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-chatter\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Chatter</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-drag\"] > .mouse-test__tick[data-v-14851cc3=\"\"][aria-hidden=\"true\"]"
+            ],
+            "html": "<span data-v-14851cc3=\"\" class=\"mouse-test__tick\" aria-hidden=\"true\">·</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "li[data-testid=\"check-drag\"] > span[data-v-14851cc3=\"\"]:nth-child(2)"
+            ],
+            "html": "<span data-v-14851cc3=\"\">Drag</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "div[data-testid=\"mouse-button-0\"] > .mb__tile-label[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__tile-label\">Left</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div[data-testid=\"mouse-button-1\"] > .mb__tile-label[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__tile-label\">Middle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div[data-testid=\"mouse-button-2\"] > .mb__tile-label[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__tile-label\">Right</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".mb__wheel-title"
+            ],
+            "html": "<h3 data-v-c995483f=\"\" class=\"mb__wheel-title\">Wheel</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-up\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">↑</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-down\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">↓</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-left\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">←</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "div[data-testid=\"wheel-right\"] > .mb__arrow[data-v-c995483f=\"\"]"
+            ],
+            "html": "<span data-v-c995483f=\"\" class=\"mb__arrow\">→</span>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Skip\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Skip</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-button--danger > .kit-button__label[data-v-d0e1a119=\"\"]"
+            ],
+            "html": "<span data-v-d0e1a119=\"\" class=\"kit-button__label\"> Fail</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No controller detected yet.</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">Bluetooth controllers must be paired with your PC first. Browsers only reveal a pad after you press a button on it",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/touch",
+    "name": "test-touch",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">Touch Test isn't available on this device</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">This browser does not support the required API.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/display",
+    "name": "test-display",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".stage__preview > .stage__chip[data-v-3282f4cc=\"\"]"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip\">Black</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".stage__chip--muted.stage__chip[data-v-3282f4cc=\"\"]:nth-child(1)"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip stage__chip--muted\">1280×900 @1x</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "span[data-testid=\"display-refresh-chip\"]"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip stage__chip--muted\" data-testid=\"display-refresh-chip\">Not measured</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".stage__chip--muted.stage__chip[data-v-3282f4cc=\"\"]:nth-child(3)"
+            ],
+            "html": "<span data-v-3282f4cc=\"\" class=\"stage__chip stage__chip--muted\">Not tested</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "button[data-testid=\"runner-start\"] > .kit-button__label[data-v-d0e1a119=\"\"]"
+            ],
+            "html": "<span data-v-d0e1a119=\"\" class=\"kit-button__label\">Start fullscreen test</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "kbd:nth-child(1)"
+            ],
+            "html": "<kbd data-v-b128d030=\"\" data-v-f8e22daa=\"\" class=\"kit-kbd\">←</kbd>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "kbd:nth-child(2)"
+            ],
+            "html": "<kbd data-v-b128d030=\"\" data-v-f8e22daa=\"\" class=\"kit-kbd\">→</kbd>",
+            "summary": "Fix any of the following:   Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Retest\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Retest</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it's partially obscured by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">Allow camera access</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">The video never leaves your device.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">Allow microphone access</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">The audio is analysed on your device and never leaves it.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-callout--warning > .kit-callout__content[data-v-1995cb9a=\"\"] > .kit-callout__title"
+            ],
+            "html": "<p data-v-1995cb9a=\"\" class=\"kit-callout__title\">Lower your volume first</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-callout--warning > .kit-callout__content[data-v-1995cb9a=\"\"] > .kit-callout__body[data-v-1995cb9a=\"\"]"
+            ],
+            "html": "<div data-v-1995cb9a=\"\" class=\"kit-callout__body\">Sweeps and tones can be loud. Turn your volume down before you start. </div>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "text[x=\"240\"]"
+            ],
+            "html": "<text data-v-86d0dd89=\"\" x=\"240\" y=\"166\" class=\"listener__label\" text-anchor=\"middle\">Centre</text>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because element contains an image node"
+          },
+          {
+            "target": [
+              ".stage__locknote"
+            ],
+            "html": "<span data-v-86d0dd89=\"\" class=\"stage__locknote\" data-testid=\"stage-locknote\">Output: system default — this browser cannot choose a device. Confirm the volume i",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".panel__hint"
+            ],
+            "html": "<p data-v-86d0dd89=\"\" class=\"panel__hint\">Play each speaker, then tick the ones you actually heard.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "h3"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No motion sensors detected on this device</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">This browser exposes no motion or orientation sensors. You can skip this test.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/battery",
+    "name": "test-battery",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".battery__percent"
+            ],
+            "html": "<span data-v-0b2d433a=\"\" class=\"battery__percent battery__percent--success\" data-testid=\"battery-level\">100<span data-v-0b2d433a=\"\" class=\"battery__pct\">%</span",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-badge--success"
+            ],
+            "html": "<span data-v-113e70b8=\"\" data-v-0b2d433a=\"\" class=\"kit-badge kit-badge--success kit-badge--md kit-badge--dot\"><span data-v-113e70b8=\"\" class=\"kit-badge__dot\" ar",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".battery__caption"
+            ],
+            "html": "<span data-v-0b2d433a=\"\" class=\"battery__caption\">Level, last 2 min</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".battery__hint"
+            ],
+            "html": "<span data-v-0b2d433a=\"\" class=\"battery__hint\">Measuring… (needs a few minutes)</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/system",
+    "name": "test-system",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-card--padding-lg > .kit-card__header > .group__head > .group__title[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"group__title\">Detected system</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(1) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Logical cores</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(1) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">16</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(2) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Device memory</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(2) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">≥ 8 GB</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__hint"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__hint\">Browsers cap this value at 8 GB</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell--wide > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">GPU renderer</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__value--gpu"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value hero__value--gpu\">Vulkan 1.3.0 (SwiftShader Device (Subzero))</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(4) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Operating system</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(4) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">Linux </span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(5) > .hero__label[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__label\">Browser</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".hero__cell:nth-child(5) > .hero__value[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"hero__value\">Chrome</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(3) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__label > span[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\">GPU renderer</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(3) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__value > .rows__text[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"rows__text\">Vulkan 1.3.0 (SwiftShader Device (Subzero))</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__label > span[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\">Screen size</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(1) > .rows__value > .rows__text[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"rows__text\">1280x900</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(2) > .rows__label > span[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\">Physical pixels</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".kit-card--padding-sm.kit-card.kit-card--tone-default:nth-child(4) > .kit-card__body[data-v-816af493=\"\"] > .rows > .rows__row:nth-child(2) > .rows__value > .rows__text[data-v-ec1a2b24=\"\"]"
+            ],
+            "html": "<span data-v-ec1a2b24=\"\" class=\"rows__text\">1,152,000</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".tl__suggestion-text"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__suggestion-text\">System info collected</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it partially overlaps other elements"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Retest\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Retest</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it's partially obscured by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".test-rail__pct"
+            ],
+            "html": "<span data-v-70bb7768=\"\" class=\"test-rail__pct\">0</span>",
+            "summary": "Fix any of the following:   Element content is too short to determine if it is actual text content"
+          },
+          {
+            "target": [
+              "span[data-testid=\"idle-badge\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__idle\" data-testid=\"idle-badge\">Idle</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__eyebrow"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__eyebrow\">Ready</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__hero-sub"
+            ],
+            "html": "<p data-v-06717180=\"\" class=\"bench__hero-sub\">Runs four workloads on this device; nothing is uploaded.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__duration"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__duration\">",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__tip-text"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__tip-text\">Close other apps and plug in your laptop for consistent results</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(1)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--1\"></span>CPU single-thread</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(2)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--2\"></span>CPU multi-thread</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(3)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--3\"></span>Memory bandwidth</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "li:nth-child(4)"
+            ],
+            "html": "<li data-v-06717180=\"\"><span data-v-06717180=\"\" class=\"bench__legend-dot bench__legend-dot--4\"></span>GPU fill-rate</li>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__history-title"
+            ],
+            "html": "<h3 data-v-06717180=\"\" class=\"bench__history-title\">Recent runs</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".bench__count"
+            ],
+            "html": "<span data-v-06717180=\"\" class=\"bench__count\">0 of 5</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__title"
+            ],
+            "html": "<h3 data-v-b529e669=\"\" class=\"kit-empty__title\">No runs yet</h3>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-empty__body"
+            ],
+            "html": "<p data-v-b529e669=\"\" class=\"kit-empty__body\">No runs yet — your last five will appear here.</p>",
+            "summary": "Fix any of the following:   Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              ".tl__status"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__status\">Not started</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Retest\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Retest</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Skip\"] > .kit-button__label[data-v-d0e1a119=\"\"] > .tl__dock-label[data-v-20b525b0=\"\"]"
+            ],
+            "html": "<span data-v-20b525b0=\"\" class=\"tl__dock-label\">Skip</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".kit-button--danger > .kit-button__label[data-v-d0e1a119=\"\"]"
+            ],
+            "html": "<span data-v-d0e1a119=\"\" class=\"kit-button__label\"> Fail</span>",
+            "summary": "Fix any of the following:   Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  }
+]

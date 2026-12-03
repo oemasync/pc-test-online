@@ -1,0 +1,2696 @@
+[
+  {
+    "route": "/",
+    "name": "overview",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item--active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".tabs__item[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-segmented__option right=444 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/kit",
+    "name": "kit",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "svg right=407 > 390",
+        "circle right=394 > 390"
+      ],
+      "outside": [
+        "svg left=-17",
+        "circle left=-4"
+      ],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/report",
+    "name": "report",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/report\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": false
+  },
+  {
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/keyboard\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "div.kb__key.kb__key right=402 > 390",
+        "span.kb__legend right=401 > 390",
+        "div.kb__key.kb__key right=433 > 390",
+        "span.kb__legend right=432 > 390",
+        "div.kb__key.kb__key right=465 > 390",
+        "span.kb__legend right=464 > 390",
+        "div.kb__key.kb__key.is-os right=516 > 390",
+        "span.kb__legend right=515 > 390",
+        "div.kb__key.kb__key right=546 > 390",
+        "span.kb__legend right=545 > 390",
+        "div.kb__key.kb__key right=576 > 390",
+        "span.kb__legend right=575 > 390",
+        "div.kb__key.kb__key right=418 > 390",
+        "span.kb__legend right=417 > 390",
+        "div.kb__key.kb__key right=478 > 390",
+        "span.kb__legend right=477 > 390",
+        "div.kb__key.kb__key right=403 > 390",
+        "span.kb__legend right=402 > 390",
+        "div.kb__key.kb__key right=411 > 390",
+        "span.kb__legend right=410 > 390",
+        "div.kb__key.kb__key right=396 > 390",
+        "span.kb__legend right=395 > 390",
+        "div.kb__key.kb__key.is-os right=403 > 390",
+        "div.kb__key.kb__key right=440 > 390",
+        "span.kb__legend right=439 > 390"
+      ],
+      "outside": [],
+      "clipped": [
+        "span.kb__legend scrollW=30 clientW=26"
+      ],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/mouse\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-tabs__tab right=426 > 390",
+        "button.kit-tabs__tab right=485 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/gamepad\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/touch",
+    "name": "test-touch",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/touch\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/display",
+    "name": "test-display",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/display\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-tabs__tab right=411 > 390",
+        "button.kit-tabs__tab right=517 > 390",
+        "button.kit-tabs__tab right=631 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/webcam\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/microphone\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/speakers\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-tabs__tab right=461 > 390",
+        "button.kit-tabs__tab right=578 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/sensors\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/battery",
+    "name": "test-battery",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/battery\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/system",
+    "name": "test-system",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/system\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__suggestion-text \"System info collected\" 2.59:1 (need 4.5) 13px/400 rgb(4, 120, 87) on rgb(29,46,41)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "scheme": "light",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/benchmark\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/",
+    "name": "overview",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/kit",
+    "name": "kit",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [
+        "svg left=-9"
+      ],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/report",
+    "name": "report",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": false
+  },
+  {
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [
+        "span.kb__legend scrollW=25 clientW=22"
+      ],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/touch",
+    "name": "test-touch",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/display",
+    "name": "test-display",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/battery",
+    "name": "test-battery",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/system",
+    "name": "test-system",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__suggestion-text \"System info collected\" 2.59:1 (need 4.5) 13px/400 rgb(4, 120, 87) on rgb(29,46,41)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "scheme": "light",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": [
+        "span.tl__status \"Not started\" 1.11:1 (need 4.5) 13px/400 rgb(39, 39, 42) on rgb(31,31,31)",
+        "span.kit-button__label \"Fail\" 2.84:1 (need 4.5) 13px/500 rgb(207, 34, 34) on rgb(48,34,34)"
+      ]
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/",
+    "name": "overview",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item--active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".tabs__item[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-segmented__option right=444 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/kit",
+    "name": "kit",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "svg right=407 > 390",
+        "circle right=394 > 390"
+      ],
+      "outside": [
+        "svg left=-17",
+        "circle left=-4"
+      ],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/report",
+    "name": "report",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/report\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"keyboard\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/test/keyboard\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": false
+  },
+  {
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/keyboard\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "div.kb__key.kb__key right=402 > 390",
+        "span.kb__legend right=401 > 390",
+        "div.kb__key.kb__key right=433 > 390",
+        "span.kb__legend right=432 > 390",
+        "div.kb__key.kb__key right=465 > 390",
+        "span.kb__legend right=464 > 390",
+        "div.kb__key.kb__key.is-os right=516 > 390",
+        "span.kb__legend right=515 > 390",
+        "div.kb__key.kb__key right=546 > 390",
+        "span.kb__legend right=545 > 390",
+        "div.kb__key.kb__key right=576 > 390",
+        "span.kb__legend right=575 > 390",
+        "div.kb__key.kb__key right=418 > 390",
+        "span.kb__legend right=417 > 390",
+        "div.kb__key.kb__key right=478 > 390",
+        "span.kb__legend right=477 > 390",
+        "div.kb__key.kb__key right=403 > 390",
+        "span.kb__legend right=402 > 390",
+        "div.kb__key.kb__key right=411 > 390",
+        "span.kb__legend right=410 > 390",
+        "div.kb__key.kb__key right=396 > 390",
+        "span.kb__legend right=395 > 390",
+        "div.kb__key.kb__key.is-os right=403 > 390",
+        "div.kb__key.kb__key right=440 > 390",
+        "span.kb__legend right=439 > 390"
+      ],
+      "outside": [],
+      "clipped": [
+        "span.kb__legend scrollW=30 clientW=26"
+      ],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/mouse\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-tabs__tab right=426 > 390",
+        "button.kit-tabs__tab right=485 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/gamepad\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/touch",
+    "name": "test-touch",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/touch\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/display",
+    "name": "test-display",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/display\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-tabs__tab right=411 > 390",
+        "button.kit-tabs__tab right=517 > 390",
+        "button.kit-tabs__tab right=631 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/webcam\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/microphone\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/speakers\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [
+        "button.kit-tabs__tab right=461 > 390",
+        "button.kit-tabs__tab right=578 > 390"
+      ],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/sensors\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/battery",
+    "name": "test-battery",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/battery\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/system",
+    "name": "test-system",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/system\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "scheme": "dark",
+    "vp": "390",
+    "violations": [
+      {
+        "id": "link-name",
+        "impact": "serious",
+        "help": "Links must have discernible text",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT",
+          "RGAAv4",
+          "RGAA-6.2.1"
+        ],
+        "nodes": [
+          {
+            "target": [
+              ".tabs__item[href=\"/\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              ".router-link-active"
+            ],
+            "html": "<a data-v-9642d93e=\"\" aria-current=\"page\" href=\"/test/benchmark\" class=\"router-link-active router-link-exact-active tabs__item tabs__item--active\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          },
+          {
+            "target": [
+              "a[href$=\"report\"]"
+            ],
+            "html": "<a data-v-9642d93e=\"\" href=\"/report\" class=\"tabs__item\">",
+            "summary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+          }
+        ]
+      }
+    ],
+    "layout": {
+      "docW": 390,
+      "scrollW": 390,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/",
+    "name": "overview",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/kit",
+    "name": "kit",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [
+        "svg left=-9"
+      ],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/report",
+    "name": "report",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": false
+  },
+  {
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [
+        "span.kb__legend scrollW=25 clientW=22"
+      ],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/touch",
+    "name": "test-touch",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/display",
+    "name": "test-display",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/battery",
+    "name": "test-battery",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/system",
+    "name": "test-system",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  },
+  {
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "scheme": "dark",
+    "vp": "1280",
+    "violations": [],
+    "layout": {
+      "docW": 1280,
+      "scrollW": 1280,
+      "overflowX": [],
+      "outside": [],
+      "clipped": [],
+      "contrast": []
+    },
+    "errors": [],
+    "mounted": true
+  }
+]

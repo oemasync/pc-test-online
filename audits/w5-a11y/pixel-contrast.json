@@ -1,0 +1,304 @@
+[
+  {
+    "scheme": "light",
+    "route": "/",
+    "name": "overview",
+    "checked": 35,
+    "hits": []
+  },
+  {
+    "scheme": "light",
+    "route": "/kit",
+    "name": "kit",
+    "checked": 45,
+    "hits": [
+      "span.kit-button__label \"Primary\" 3.03:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(148,148,149)",
+      "span.kit-button__label \"Danger\" 2.09:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(228,136,136)",
+      "span.kit-badge.kit-badge--success.kit-badge--md \"Success\" 4.11:1 need 4.5 11px/600 fg=rgb(4, 120, 87) bg=rgb(205,228,221)",
+      "span.kit-badge.kit-badge--warning.kit-badge--md \"Warning\" 4.01:1 need 4.5 11px/600 fg=rgb(172, 83, 7) bg=rgb(239,222,205)",
+      "span.kit-badge.kit-badge--danger.kit-badge--md \"Danger\" 3.89:1 need 4.5 11px/600 fg=rgb(207, 34, 34) bg=rgb(243,212,212)",
+      "span.kit-badge.kit-badge--info.kit-badge--md \"Info\" 4.39:1 need 4.5 11px/600 fg=rgb(3, 105, 161) bg=rgb(204,225,236)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/report",
+    "name": "report",
+    "checked": 15,
+    "hits": []
+  },
+  {
+    "scheme": "light",
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "checked": 14,
+    "hits": []
+  },
+  {
+    "scheme": "light",
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "checked": 64,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "checked": 58,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "checked": 53,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/touch",
+    "name": "test-touch",
+    "checked": 38,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/display",
+    "name": "test-display",
+    "checked": 70,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"I understand, continue\" 2.43:1 need 4.5 12px/500 fg=rgb(9, 9, 11) bg=rgb(79,79,80)",
+      "span.kit-button__label \"Start fullscreen test\" 1.16:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(238,238,239)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "checked": 66,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "checked": 63,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "checked": 64,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "checked": 68,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/battery",
+    "name": "test-battery",
+    "checked": 52,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)",
+      "span.kit-button__label \"Pass\" 2.05:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(138,192,177)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/system",
+    "name": "test-system",
+    "checked": 55,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)",
+      "span.kit-button__label \"Pass\" 2.05:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(138,192,177)"
+    ]
+  },
+  {
+    "scheme": "light",
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "checked": 46,
+    "hits": [
+      "span.kit-button__label \"View report\" 2.95:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(150,150,152)",
+      "span.kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/",
+    "name": "overview",
+    "checked": 35,
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "route": "/kit",
+    "name": "kit",
+    "checked": 45,
+    "hits": [
+      "span.kit-button__label \"Danger\" 2.55:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(143,64,65)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/report",
+    "name": "report",
+    "checked": 15,
+    "hits": [
+      "span.kit-button__label \"More\" 3.26:1 need 4.5 13px/500 fg=rgb(250, 250, 250) bg=rgb(139,139,140)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/this-route-does-not-exist",
+    "name": "404",
+    "checked": 14,
+    "hits": [
+      "span.kit-button__label \"Back to overview\" 3.26:1 need 4.5 13px/500 fg=rgb(250, 250, 250) bg=rgb(139,139,140)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/keyboard",
+    "name": "test-keyboard",
+    "checked": 64,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/mouse",
+    "name": "test-mouse",
+    "checked": 58,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/gamepad",
+    "name": "test-gamepad",
+    "checked": 53,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/touch",
+    "name": "test-touch",
+    "checked": 38,
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/display",
+    "name": "test-display",
+    "checked": 70,
+    "hits": [
+      "span.kit-button__label \"I understand, continue\" 1.71:1 need 4.5 12px/500 fg=rgb(250, 250, 250) bg=rgb(194,194,195)",
+      "span.kit-button__label \"Start fullscreen test\" 1.20:1 need 4.5 13px/500 fg=rgb(9, 9, 11) bg=rgb(30,30,32)",
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,67)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/webcam",
+    "name": "test-webcam",
+    "checked": 66,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/microphone",
+    "name": "test-microphone",
+    "checked": 63,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/speakers",
+    "name": "test-speakers",
+    "checked": 64,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/sensors",
+    "name": "test-sensors",
+    "checked": 68,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/battery",
+    "name": "test-battery",
+    "checked": 52,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)",
+      "span.kit-button__label \"Pass\" 3.27:1 need 4.5 13px/500 fg=rgb(2, 44, 30) bg=rgb(27,132,95)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/system",
+    "name": "test-system",
+    "checked": 55,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)",
+      "span.kit-button__label \"Pass\" 3.27:1 need 4.5 13px/500 fg=rgb(2, 44, 30) bg=rgb(27,132,95)"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/benchmark",
+    "name": "test-benchmark",
+    "checked": 46,
+    "hits": [
+      "span.kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)"
+    ]
+  }
+]

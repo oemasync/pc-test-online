@@ -1,0 +1,68 @@
+[
+  {
+    "scheme": "light",
+    "route": "/test/system",
+    "sel": ".tl__dock",
+    "hits": [
+      "kit-button__label \"Fail\" 2.15:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(231,138,138)",
+      "kit-button__label \"Pass\" 2.05:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(138,192,177)"
+    ],
+    "checked": 6
+  },
+  {
+    "scheme": "light",
+    "route": "/kit",
+    "sel": ".kit-page",
+    "hits": [
+      "kit-button__label \"Primary\" 3.03:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(148,148,149)",
+      "kit-button__label \"Danger\" 2.09:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(228,136,136)",
+      "kit-badge.kit-badge--success.kit-badge--md \"Success\" 4.11:1 need 4.5 11px/600 fg=rgb(4, 120, 87) bg=rgb(205,228,221)",
+      "kit-badge.kit-badge--warning.kit-badge--md \"Warning\" 4.01:1 need 4.5 11px/600 fg=rgb(172, 83, 7) bg=rgb(239,222,205)",
+      "kit-badge.kit-badge--danger.kit-badge--md \"Danger\" 3.89:1 need 4.5 11px/600 fg=rgb(207, 34, 34) bg=rgb(243,212,212)",
+      "kit-badge.kit-badge--info.kit-badge--md \"Info\" 4.39:1 need 4.5 11px/600 fg=rgb(3, 105, 161) bg=rgb(204,225,236)"
+    ],
+    "checked": 108
+  },
+  {
+    "scheme": "light",
+    "route": "/kit",
+    "sel": "main",
+    "hits": [
+      "kit-button__label \"Primary\" 3.03:1 need 4.5 13px/500 fg=rgb(255, 255, 255) bg=rgb(148,148,149)",
+      "kit-button__label \"Danger\" 2.09:1 need 4.5 13px/500 fg=rgb(207, 34, 34) bg=rgb(228,136,136)",
+      "kit-badge.kit-badge--success.kit-badge--md \"Success\" 4.11:1 need 4.5 11px/600 fg=rgb(4, 120, 87) bg=rgb(205,228,221)",
+      "kit-badge.kit-badge--warning.kit-badge--md \"Warning\" 4.01:1 need 4.5 11px/600 fg=rgb(172, 83, 7) bg=rgb(239,222,205)",
+      "kit-badge.kit-badge--danger.kit-badge--md \"Danger\" 3.89:1 need 4.5 11px/600 fg=rgb(207, 34, 34) bg=rgb(243,212,212)",
+      "kit-badge.kit-badge--info.kit-badge--md \"Info\" 4.39:1 need 4.5 11px/600 fg=rgb(3, 105, 161) bg=rgb(204,225,236)"
+    ],
+    "checked": 108
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/system",
+    "sel": ".tl__dock",
+    "hits": [
+      "kit-button__label \"Fail\" 2.51:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(144,65,66)",
+      "kit-button__label \"Pass\" 3.27:1 need 4.5 13px/500 fg=rgb(2, 44, 30) bg=rgb(27,132,95)"
+    ],
+    "checked": 6
+  },
+  {
+    "scheme": "dark",
+    "route": "/kit",
+    "sel": ".kit-page",
+    "hits": [
+      "kit-button__label \"Danger\" 2.55:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(143,64,65)"
+    ],
+    "checked": 108
+  },
+  {
+    "scheme": "dark",
+    "route": "/kit",
+    "sel": "main",
+    "hits": [
+      "kit-button__label \"Danger\" 2.55:1 need 4.5 13px/500 fg=rgb(248, 113, 113) bg=rgb(143,64,65)"
+    ],
+    "checked": 108
+  }
+]

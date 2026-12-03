@@ -1,0 +1,203 @@
+{
+  "lang": {
+    "initial": {
+      "lang": "en",
+      "title": "Overview · PC Test Online",
+      "h1": "Your whole PC, tested in minutes.",
+      "nav": [
+        "Overview",
+        "Tests",
+        "Report"
+      ]
+    },
+    "afterEs": {
+      "lang": "es",
+      "title": "Resumen general · PC Test Online",
+      "h1": "Todo tu PC, probado en minutos.",
+      "nav": [
+        "Resumen general",
+        "Pruebas",
+        "Informe"
+      ]
+    },
+    "afterReload": {
+      "lang": "es",
+      "title": "Resumen general · PC Test Online",
+      "h1": "Todo tu PC, probado en minutos.",
+      "nav": [
+        "Resumen general",
+        "Pruebas",
+        "Informe"
+      ]
+    },
+    "backToEn": {
+      "lang": "en",
+      "title": "Overview · PC Test Online",
+      "h1": "Your whole PC, tested in minutes.",
+      "nav": [
+        "Overview",
+        "Tests",
+        "Report"
+      ]
+    }
+  },
+  "reflow320": {
+    "/": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "offenders": [
+        "button.kit-segmented__option right=344",
+        "button.kit-segmented__option right=444"
+      ]
+    },
+    "/kit": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "offenders": []
+    },
+    "/report": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "offenders": [
+        "div.report-page__more right=373",
+        "button.kit-button.kit-button--secondary right=373",
+        "span.kit-button__label right=360"
+      ]
+    },
+    "/test/keyboard": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "offenders": [
+        "div.kb right=704",
+        "div.kb__key.kb__key right=328",
+        "span.kb__legend right=327",
+        "div.kb__key.kb__key right=370",
+        "span.kb__legend right=369",
+        "div.kb__key.kb__key right=402",
+        "span.kb__legend right=401",
+        "div.kb__key.kb__key right=433",
+        "span.kb__legend right=432",
+        "div.kb__key.kb__key right=465",
+        "span.kb__legend right=464",
+        "div.kb__key.kb__key right=516",
+        "span.kb__legend right=515",
+        "div.kb__key.kb__key right=546",
+        "span.kb__legend right=545"
+      ]
+    },
+    "/test/display": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "offenders": [
+        "button.kit-tabs__tab right=411",
+        "button.kit-tabs__tab right=517",
+        "button.kit-tabs__tab right=631"
+      ]
+    },
+    "/test/system": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "offenders": []
+    }
+  },
+  "reduced": {
+    "offenders": [],
+    "count": 0
+  },
+  "report": {
+    "headings": [
+      "H1 Your PC health report",
+      "H3 No results yet",
+      "H2 History 0"
+    ],
+    "tables": [],
+    "live": [
+      "polite toast-host",
+      "polite visually-hidden"
+    ],
+    "buttons": [
+      "Theme: System. Activate to change.",
+      "Download report",
+      "Share link",
+      "More"
+    ]
+  },
+  "kit": {
+    "roles": [
+      "group \"Test progress\"",
+      "group \"CPU load\"",
+      "group \"Memory\"",
+      "group \"Temp\"",
+      "meter \"Level\"",
+      "meter \"VU\"",
+      "meter \"THD\"",
+      "progressbar \"Progress\"",
+      "img \"Signal\"",
+      "switch \"Monitoring\"",
+      "radiogroup \"Range\"",
+      "radio \"Low\"",
+      "radio \"Mid\"",
+      "radio \"High\"",
+      "tablist \"Views\"",
+      "tab \"Overview\"",
+      "tab \"Details\"",
+      "tabpanel \"\"",
+      "status \"Info Informational message.\"",
+      "status \"Success Operation completed.\"",
+      "alert \"Warning Check your settings.\"",
+      "status \"Danger Something went wrong.\"",
+      "meter \"Live level\"",
+      "meter \"Live gauge\"",
+      "status \"\""
+    ],
+    "meters": [
+      {
+        "tag": "DIV",
+        "now": "48.247830240987334",
+        "min": "0",
+        "max": "100",
+        "label": "Level",
+        "text": null
+      },
+      {
+        "tag": "DIV",
+        "now": "60",
+        "min": "0",
+        "max": "100",
+        "label": "VU",
+        "text": null
+      },
+      {
+        "tag": "svg",
+        "now": "4.241801107444526",
+        "min": "0",
+        "max": "100",
+        "label": "THD",
+        "text": null
+      },
+      {
+        "tag": "DIV",
+        "now": "48.247830240987334",
+        "min": "0",
+        "max": "100",
+        "label": "Live level",
+        "text": null
+      },
+      {
+        "tag": "svg",
+        "now": "4.241801107444526",
+        "min": "0",
+        "max": "100",
+        "label": "Live gauge",
+        "text": null
+      }
+    ],
+    "small": []
+  }
+}

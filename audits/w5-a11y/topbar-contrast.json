@@ -1,0 +1,176 @@
+[
+  {
+    "scheme": "light",
+    "vp": "1280",
+    "route": "/",
+    "barBg": [
+      46,
+      46,
+      46
+    ],
+    "hits": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 need 4.5 14px/700",
+      "span.brand-mark__tag \"online\" 2.43:1 need 4.5 11px/400",
+      "span.tabs__label \"Overview\" 1.46:1 need 4.5 13px/500",
+      "span.tabs__label \"Tests\" 2.43:1 need 4.5 13px/500",
+      "span.tabs__label \"Report\" 2.43:1 need 4.5 13px/500",
+      "span.counters__label \"Passed\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num.counters__num--ok \"0\" 2.48:1 need 4.5 12px/600",
+      "span.counters__label \"Failed\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num \"0\" 1.46:1 need 4.5 12px/600",
+      "span.counters__label \"Left\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num \"12\" 1.46:1 need 4.5 12px/600"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "1280",
+    "route": "/test/keyboard",
+    "barBg": [
+      46,
+      46,
+      46
+    ],
+    "hits": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 need 4.5 14px/700",
+      "span.brand-mark__tag \"online\" 2.43:1 need 4.5 11px/400",
+      "span.tabs__label \"Overview\" 2.43:1 need 4.5 13px/500",
+      "span.tabs__label \"Tests\" 1.46:1 need 4.5 13px/500",
+      "span.tabs__label \"Report\" 2.43:1 need 4.5 13px/500",
+      "span.counters__label \"Passed\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num.counters__num--ok \"0\" 2.48:1 need 4.5 12px/600",
+      "span.counters__label \"Failed\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num \"0\" 1.46:1 need 4.5 12px/600",
+      "span.counters__label \"Left\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num \"12\" 1.46:1 need 4.5 12px/600"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "1280",
+    "route": "/report",
+    "barBg": [
+      46,
+      46,
+      46
+    ],
+    "hits": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 need 4.5 14px/700",
+      "span.brand-mark__tag \"online\" 2.43:1 need 4.5 11px/400",
+      "span.tabs__label \"Overview\" 2.43:1 need 4.5 13px/500",
+      "span.tabs__label \"Tests\" 2.43:1 need 4.5 13px/500",
+      "span.tabs__label \"Report\" 1.46:1 need 4.5 13px/500",
+      "span.counters__label \"Passed\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num.counters__num--ok \"0\" 2.48:1 need 4.5 12px/600",
+      "span.counters__label \"Failed\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num \"0\" 1.46:1 need 4.5 12px/600",
+      "span.counters__label \"Left\" 2.43:1 need 4.5 12px/400",
+      "span.counters__num \"12\" 1.46:1 need 4.5 12px/600"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "390",
+    "route": "/",
+    "barBg": [
+      46,
+      46,
+      46
+    ],
+    "hits": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 need 4.5 14px/700"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "390",
+    "route": "/test/keyboard",
+    "barBg": [
+      46,
+      46,
+      46
+    ],
+    "hits": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 need 4.5 14px/700"
+    ]
+  },
+  {
+    "scheme": "light",
+    "vp": "390",
+    "route": "/report",
+    "barBg": [
+      46,
+      46,
+      46
+    ],
+    "hits": [
+      "span.brand-mark__word \"PC Test\" 1.46:1 need 4.5 14px/700"
+    ]
+  },
+  {
+    "scheme": "dark",
+    "vp": "1280",
+    "route": "/",
+    "barBg": [
+      2,
+      2,
+      2
+    ],
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "1280",
+    "route": "/test/keyboard",
+    "barBg": [
+      2,
+      2,
+      2
+    ],
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "1280",
+    "route": "/report",
+    "barBg": [
+      2,
+      2,
+      2
+    ],
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "390",
+    "route": "/",
+    "barBg": [
+      2,
+      2,
+      2
+    ],
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "390",
+    "route": "/test/keyboard",
+    "barBg": [
+      2,
+      2,
+      2
+    ],
+    "hits": []
+  },
+  {
+    "scheme": "dark",
+    "vp": "390",
+    "route": "/report",
+    "barBg": [
+      2,
+      2,
+      2
+    ],
+    "hits": []
+  }
+]

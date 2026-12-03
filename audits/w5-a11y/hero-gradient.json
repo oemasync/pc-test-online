@@ -1,0 +1,56 @@
+[
+  {
+    "scheme": "light",
+    "box": [
+      24,
+      259.609375,
+      569.78125,
+      90.578125
+    ],
+    "bgImage": "linear-gradient(rgb(9, 9, 11) 0%, rgb(82, 82, 91) 100%)",
+    "clip": "text",
+    "color": "rgba(0, 0, 0, 0)",
+    "size": 69.76,
+    "weight": 800,
+    "text": [
+      250,
+      250,
+      250
+    ],
+    "bg": [
+      9,
+      9,
+      11
+    ],
+    "contrast": 19.06,
+    "need": 3,
+    "pass": true
+  },
+  {
+    "scheme": "dark",
+    "box": [
+      24,
+      259.609375,
+      569.78125,
+      90.578125
+    ],
+    "bgImage": "linear-gradient(rgb(250, 250, 250) 0%, rgb(161, 161, 170) 100%)",
+    "clip": "text",
+    "color": "rgba(0, 0, 0, 0)",
+    "size": 69.76,
+    "weight": 800,
+    "text": [
+      250,
+      250,
+      250
+    ],
+    "bg": [
+      9,
+      9,
+      11
+    ],
+    "contrast": 19.06,
+    "need": 3,
+    "pass": true
+  }
+]

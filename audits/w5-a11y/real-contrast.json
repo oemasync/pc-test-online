@@ -1,0 +1,362 @@
+[
+  {
+    "scheme": "light",
+    "route": "/",
+    "selector": ".hero__chip",
+    "color": "rgb(24, 24, 27)",
+    "size": 12,
+    "weight": 500,
+    "box": [
+      24,
+      145.453125,
+      225,
+      26
+    ],
+    "text": "Runs locally · Nothing is uploaded",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(24,24,27)"
+  },
+  {
+    "scheme": "light",
+    "route": "/",
+    "selector": ".hero__lead",
+    "color": "rgb(103, 103, 111)",
+    "size": 16,
+    "weight": 400,
+    "box": [
+      24,
+      361.765625,
+      520,
+      76.78125
+    ],
+    "text": "Keyboard, mouse, camera, microphone, speaker",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(103,103,111)"
+  },
+  {
+    "scheme": "light",
+    "route": "/",
+    "selector": ".hero__facts li",
+    "color": "rgb(103, 103, 111)",
+    "size": 12,
+    "weight": 400,
+    "box": [
+      24,
+      528.546875,
+      171,
+      18
+    ],
+    "text": "Runs 100% on your device",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(103,103,111)"
+  },
+  {
+    "scheme": "light",
+    "route": "/",
+    "selector": ".text-gradient",
+    "color": "rgba(0, 0, 0, 0)",
+    "size": 69.76,
+    "weight": 800,
+    "box": [
+      24,
+      259.609375,
+      569.78125,
+      90.578125
+    ],
+    "text": "tested in minutes.",
+    "childCount": 0,
+    "worst": 1.06,
+    "need": 3,
+    "pass": false,
+    "worstBg": "rgb(9,9,11)"
+  },
+  {
+    "scheme": "light",
+    "route": "/test/display",
+    "selector": ".stage__chip--muted",
+    "color": "rgb(103, 103, 111)",
+    "size": 11,
+    "weight": 600,
+    "box": [
+      436.25,
+      508.671875,
+      101.640625,
+      22
+    ],
+    "text": "1280×900 @1x",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(103,103,111)"
+  },
+  {
+    "scheme": "light",
+    "route": "/test/display",
+    "selector": "[data-testid=\"display-refresh-chip\"]",
+    "color": "rgb(103, 103, 111)",
+    "size": 11,
+    "weight": 600,
+    "box": [
+      545.890625,
+      508.671875,
+      108.640625,
+      22
+    ],
+    "text": "Not measured",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(103,103,111)"
+  },
+  {
+    "scheme": "light",
+    "route": "/test/display",
+    "selector": "[data-testid=\"runner-start\"]",
+    "color": "rgb(255, 255, 255)",
+    "size": 13,
+    "weight": 500,
+    "box": [
+      521.671875,
+      837.171875,
+      144.640625,
+      34
+    ],
+    "text": "Start fullscreen test",
+    "childCount": 1,
+    "worst": 1.06,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(248,248,248)"
+  },
+  {
+    "scheme": "light",
+    "route": "/test/mouse",
+    "selector": "[data-testid=\"mouse-button-0\"] .mb__tile-label",
+    "color": "rgb(39, 39, 42)",
+    "size": 12,
+    "weight": 400,
+    "box": [
+      342.1875,
+      840.671875,
+      22,
+      18
+    ],
+    "text": "Left",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(39,39,42)"
+  },
+  {
+    "scheme": "light",
+    "route": "/test/system",
+    "selector": ".rows__label span",
+    "color": "rgb(103, 103, 111)",
+    "size": 12,
+    "weight": 400,
+    "box": [
+      310,
+      674.78125,
+      76,
+      18
+    ],
+    "text": "Logical cores",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(103,103,111)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/",
+    "selector": ".hero__chip",
+    "color": "rgb(228, 228, 231)",
+    "size": 12,
+    "weight": 500,
+    "box": [
+      24,
+      145.453125,
+      225,
+      26
+    ],
+    "text": "Runs locally · Nothing is uploaded",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(228,228,231)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/",
+    "selector": ".hero__lead",
+    "color": "rgb(161, 161, 170)",
+    "size": 16,
+    "weight": 400,
+    "box": [
+      24,
+      361.765625,
+      520,
+      76.78125
+    ],
+    "text": "Keyboard, mouse, camera, microphone, speaker",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(161,161,170)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/",
+    "selector": ".hero__facts li",
+    "color": "rgb(161, 161, 170)",
+    "size": 12,
+    "weight": 400,
+    "box": [
+      24,
+      528.546875,
+      171,
+      18
+    ],
+    "text": "Runs 100% on your device",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(161,161,170)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/",
+    "selector": ".text-gradient",
+    "color": "rgba(0, 0, 0, 0)",
+    "size": 69.76,
+    "weight": 800,
+    "box": [
+      24,
+      259.609375,
+      569.78125,
+      90.578125
+    ],
+    "text": "tested in minutes.",
+    "childCount": 0,
+    "worst": 1.05,
+    "need": 3,
+    "pass": false,
+    "worstBg": "rgb(8,8,10)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/display",
+    "selector": ".stage__chip--muted",
+    "color": "rgb(161, 161, 170)",
+    "size": 11,
+    "weight": 600,
+    "box": [
+      436.25,
+      508.671875,
+      101.640625,
+      22
+    ],
+    "text": "1280×900 @1x",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(161,161,170)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/display",
+    "selector": "[data-testid=\"display-refresh-chip\"]",
+    "color": "rgb(161, 161, 170)",
+    "size": 11,
+    "weight": 600,
+    "box": [
+      545.890625,
+      508.671875,
+      108.640625,
+      22
+    ],
+    "text": "Not measured",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(161,161,170)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/display",
+    "selector": "[data-testid=\"runner-start\"]",
+    "color": "rgb(9, 9, 11)",
+    "size": 13,
+    "weight": 500,
+    "box": [
+      521.671875,
+      837.171875,
+      144.640625,
+      34
+    ],
+    "text": "Start fullscreen test",
+    "childCount": 1,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(9,9,11)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/mouse",
+    "selector": "[data-testid=\"mouse-button-0\"] .mb__tile-label",
+    "color": "rgb(212, 212, 216)",
+    "size": 12,
+    "weight": 400,
+    "box": [
+      342.1875,
+      840.671875,
+      22,
+      18
+    ],
+    "text": "Left",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(212,212,216)"
+  },
+  {
+    "scheme": "dark",
+    "route": "/test/system",
+    "selector": ".rows__label span",
+    "color": "rgb(161, 161, 170)",
+    "size": 12,
+    "weight": 400,
+    "box": [
+      310,
+      674.78125,
+      76,
+      18
+    ],
+    "text": "Logical cores",
+    "childCount": 0,
+    "worst": 1,
+    "need": 4.5,
+    "pass": false,
+    "worstBg": "rgb(161,161,170)"
+  }
+]

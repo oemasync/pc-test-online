@@ -1,0 +1,142 @@
+{
+  "guided": {
+    "firstTab": {
+      "cls": "skip-link",
+      "text": "Skip to main content"
+    },
+    "landedOn": "http://localhost:4203/test/keyboard",
+    "stops": [
+      {
+        "tag": "button",
+        "cls": "kit-button.kit-button--primary",
+        "name": "Start full check",
+        "fv": true
+      },
+      {
+        "tag": "body"
+      },
+      {
+        "tag": "a",
+        "cls": "",
+        "name": "Overview",
+        "fv": true
+      },
+      {
+        "tag": "button",
+        "cls": "tp-head__guided-stop",
+        "name": "Stop guided check",
+        "fv": true
+      },
+      {
+        "tag": "a",
+        "cls": "kit-button.kit-button--secondary",
+        "name": "Next test: Gamepad Test",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 0 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      },
+      {
+        "tag": "div",
+        "cls": "kb-test",
+        "name": "Interactive keyboard, 1 of 101 key",
+        "fv": true
+      }
+    ],
+    "guidedSemantics": {
+      "dockText": "Not startedRetestSkip Fail Pass",
+      "dockAriaLive": null,
+      "stopBtn": [
+        {
+          "label": "Stop guided check",
+          "pressed": null
+        }
+      ],
+      "live": [
+        {
+          "live": "polite",
+          "cls": "toast-host",
+          "text": ""
+        },
+        {
+          "live": "polite",
+          "cls": "visually-hidden",
+          "text": ""
+        }
+      ]
+    },
+    "passAnnouncement": "Keyboard Test marked as passed ×",
+    "urlAfterPass": "http://localhost:4203/test/gamepad",
+    "advanced": true,
+    "urlAfterEsc": "http://localhost:4203/test/gamepad"
+  },
+  "fullscreen": {
+    "entered": {
+      "fs": 1,
+      "attr": "1",
+      "active": "BODY.",
+      "activeName": "Skip to main contentPC TestonlineOvervie"
+    },
+    "tabSeq": [
+      "button.kit-button",
+      "button.kit-button",
+      "button.kit-button",
+      "button.kit-button",
+      "button.kit-button",
+      "body",
+      "a.skip-link",
+      "a.brand",
+      "a.tabs__item",
+      "a.router-link-active"
+    ],
+    "afterEsc": {
+      "attr": "1",
+      "label": "Tests"
+    }
+  }
+}
