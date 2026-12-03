@@ -1,0 +1,2105 @@
+
+ RUN  v5.1.2 /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules
+
+ ✓ src/lib/audio.test.ts > audio > creates and reuses a shared AudioContext 1096ms
+stdout | src/lib/audio.test.ts > audio > handles resume failure
+audio: failed to resume AudioContext Error: fail
+    at FailingContext.resume (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/lib/audio.test.ts:63:15)
+    at Module.resumeAudioContext (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/lib/audio.ts:19:17)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/lib/audio.test.ts:71:31
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20
+
+ ✓ src/lib/audio.test.ts > audio > uses webkitAudioContext fallback 18ms
+ ✓ src/lib/audio.test.ts > audio > returns null when no constructor 11ms
+ ✓ src/lib/audio.test.ts > audio > resumes a suspended context 14ms
+ ✓ src/lib/audio.test.ts > audio > handles resume failure 56ms
+ ✓ src/lib/audio.test.ts > audio > resumeAudioContext returns null when no context 8ms
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > renders the GPU renderer from the WebGL string 6286ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > calls getBattery bound to navigator 7242ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > publishes a four-row Readings summary with correct labelKeys 5238ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > renders the charge level in the big readout 5506ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > renders every Readings value in the normal text colour 5097ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > publishes the battery metrics with the right labelKeys 11252ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/__tests__/locale-completeness.test.ts > module locale completeness > renders no raw i18n keys in en 33606ms
+   → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > renders one canvas with an accessible label per mode 473ms
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > draws the waveform with a rising-edge trigger 630ms
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > paints the spectrum bars from the analyser data 128ms
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > words the battery feature as an available API, not supported hardware 9530ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > scrolls the waterfall left and paints the newest column at the right edge 839ms
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > renders the spectrogram column by column 1304ms
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > paints non-background magnitudes (integer FFT bins, not fractional) 1035ms
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > survives a null analyser 512ms
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > publishes -1, never Infinity, for unknown charge times 5170ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > formats the color gamut as a standard name 5013ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/microphone/__tests__/ScopeView.test.ts > ScopeView > throttles to ~4 fps under reduced motion 2233ms
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > registers all four battery event listeners 5238ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > shows the Chromium-only empty state with a Skip action when the API is missing 5336ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > updates readouts on levelchange 5137ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > places the GPU copy button next to the label 5155ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > shows Copy all as text as a secondary stage action 5150ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > offers a pass suggestion once data is loaded 5057ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > shows a neutral no-battery empty state when getBattery rejects 5248ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > renders a feature support grid 5072ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/__tests__/locale-completeness.test.ts > module locale completeness > renders no raw i18n keys in es 30031ms
+   → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > shows a distinct neutral-toned message for a genuine API error 5359ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/system/__tests__/SystemTest.test.ts > SystemTest > releases the WebGL context on unmount 5506ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > keeps the description short enough for one line at 1440 2846ms
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > offers no suggestion while the readings are still settling 5207ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > draws the sparkline polyline once there are two samples 5564ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > omits the unit from the level metric when there is no reading 5030ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × src/views/ReportPage.test.ts > ReportPage > shows the failure note even when the result has no metrics 3214ms
+   → expected false to be true // Object.is equality
+ × src/views/ReportPage.test.ts > ReportPage > shows both the metrics and the failure note when both exist 1468ms
+   → expected false to be true // Object.is equality
+ × src/views/ReportPage.test.ts > ReportPage > renders no note block for a clean pass 2170ms
+   → expected false to be true // Object.is equality
+ × src/views/ReportPage.test.ts > ReportPage > R1: shows a full empty state with heading, copy and a primary CTA when nothing ran 1330ms
+   → expected false to be true // Object.is equality
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > removes listeners on unmount 5015ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H1: a card that never ran shows readiness in the footer and no top pill 1728ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H1: the real state once run is the one status, on the badge alone 1249ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H1: a running test shows the running pill, not readiness 767ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R1: the empty state is the only empty message (no bare sentence, no bordered pill) 1341ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > full ANSI has 104 keys 109ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > full ISO adds one key (105) 40ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > 60% has no function row, nav cluster or numpad 40ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > TKL drops the numpad (87 keys) 32ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > key widths match the brief 15ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > 75% keeps arrows but drops numpad and function row gaps 82ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > OS-reserved keys are flagged and excluded from coverage 24ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R4: the duplicate "Not run yet" card is gone 827ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H1: a blocked card shows the Unavailable pill and never "Ready" 553ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H2: an unsupported test uses a neutral Unavailable pill 589ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R2: the health ring shows an em dash, not 0, with no results 1344ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > preset labels are the four required 33ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > keyCount matches the layout 18ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > applyLayoutMap overrides legends without changing geometry 12ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > applyLayoutMap with an empty map is a no-op 23ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > every known code is unique 10ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > no two keys on a layout overlap 1849ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > full-size board is 22.5 units wide and every key fits inside it 37ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > preset widths in units are 22.5 / 21.5 / 15 1ms
+ ✓ src/tests/keyboard/layout.test.ts > keyboard layout > function row clusters align above the nav cluster 3ms
+ ✓ src/tests/keyboard/layout.test.ts > rollover combos > progress counts held keys 2ms
+ ✓ src/tests/keyboard/layout.test.ts > rollover combos > every combo has a distinct id and at least two keys 1ms
+stderr | src/views/ReportPage.test.ts > ReportPage > R2: a concluded result draws a real ring
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+ ✓ src/views/ReportPage.test.ts > ReportPage > P1: the no-results ring draws a full-size track circle 321ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > D1: only the empty state carries a "Start full check" CTA 872ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H2: an unsupported card keeps its real description 518ms
+stderr | src/views/ReportPage.test.ts > ReportPage > R2: a concluded result replaces the dash with a grade
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H4: the filter row is flagged scrollable at 390px when it overflows 1758ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > shows the permission empty state with the privacy sentence 1998ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R2: a concluded result draws a real ring 589ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R2: a concluded result replaces the dash with a grade 883ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > shows the no-sensors empty state in an environment without sensors 2130ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > names the camera select placeholder instead of rendering it blank 512ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R3: the 390px header keeps full labels (no ellipsis clipping) 119ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H4: a narrow viewport that fits shows no fade or hint 2041ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > keeps every pre-data reading neutral with no unit and no verdict 663ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > offers the ranges only after access and never claims unavailable early 530ms
+stderr | src/views/ReportPage.test.ts > ReportPage > R3: download and share enable once a result exists
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+stderr | src/views/ReportPage.test.ts > ReportPage > R3: the secondary actions live behind one More menu, closed by default
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+ ✓ src/views/ReportPage.test.ts > ReportPage > R3: download and share are disabled while there is nothing to report 615ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R3: download and share enable once a result exists 656ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R3: the secondary actions live behind one More menu, closed by default 630ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > terminates worker on unmount 2564ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > terminates worker on abort 2853ms
+stderr | src/views/ReportPage.test.ts > ReportPage > R3: Escape closes the menu and returns focus to the More button
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+ ✓ src/views/ReportPage.test.ts > ReportPage > R3: the export action is disabled inside the menu with no results 324ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H4: the filter row is not scrollable on a wide viewport 1342ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H6: the time card renders a meter, not a row of dashes 1895ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H6: the time meter stays empty until time is recorded 970ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > H7: the device list shows the architecture instead of a repeating platform 1577ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > offers a Skip action inside the no-sensors empty state 770ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > cancels the pending guided advance on unmount 3716ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > offers no suggestion when no motion sensors exist at all 343ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > shows Not requested (neutral) before any permission prompt 168ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > shows Not requested for the generic sensors before any prompt 213ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > uses one vocabulary for the Readings rows and the availability badges 241ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > titles the orientation card and shows each value once 277ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > posts the quick config with the documented run count 3221ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > disables the snapshot control until the stream runs, naming the reason 7357ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > shows the mode segmented control with three modes before a run 1581ms
+stderr | src/views/ReportPage.test.ts > ReportPage > R3: a menu item runs its action and closes the menu
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+ × src/views/ReportPage.test.ts > ReportPage > R3: Escape closes the menu and returns focus to the More button 7839ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/views/ReportPage.test.ts > ReportPage > R3: a menu item runs its action and closes the menu 995ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > reports the module metrics with the labelKey convention 2991ms
+stderr | src/views/ReportPage.test.ts > ReportPage > R5: Clear history appears once an entry is saved
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+ ✓ src/views/ReportPage.test.ts > ReportPage > R5: Clear history is hidden with no history entries 1140ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > shows either the empty state or the live view, never both 335ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > shows the live badge with resolution and rate 2201ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > R5: Clear history appears once an entry is saved 2603ms
+stderr | src/views/ReportPage.test.ts > ReportPage > V1: renders each result details as a labelled key/value list
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.totalKeys' key in 'en' locale messages.
+[intlify] Not found 'report.details.coveragePct' key in 'en' locale messages.
+[intlify] Not found 'report.details.chatterSuspect' key in 'en' locale messages.
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.totalKeys' key in 'en' locale messages.
+[intlify] Not found 'report.details.coveragePct' key in 'en' locale messages.
+[intlify] Not found 'report.details.chatterSuspect' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+stderr | src/views/ReportPage.test.ts > ReportPage > V1: renders each result details as a labelled key/value list
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.totalKeys' key in 'en' locale messages.
+[intlify] Not found 'report.details.coveragePct' key in 'en' locale messages.
+[intlify] Not found 'report.details.chatterSuspect' key in 'en' locale messages.
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.totalKeys' key in 'en' locale messages.
+[intlify] Not found 'report.details.coveragePct' key in 'en' locale messages.
+[intlify] Not found 'report.details.chatterSuspect' key in 'en' locale messages.
+
+ × src/views/OverviewPage.test.ts > OverviewPage test cards > H3: every card description uses the same two-line clamp 7444ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > renders four gauges and a phase list while running 2253ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > shows an em dash for the score with no results 2689ms
+stderr | src/views/ReportPage.test.ts > ReportPage > V1: skips empty strings and caps the list at eight rows
+[intlify] Not found 'report.details.keep' key in 'en' locale messages.
+[intlify] Not found 'report.details.key0' key in 'en' locale messages.
+[intlify] Not found 'report.details.key1' key in 'en' locale messages.
+[intlify] Not found 'report.details.key2' key in 'en' locale messages.
+[intlify] Not found 'report.details.key3' key in 'en' locale messages.
+[intlify] Not found 'report.details.key4' key in 'en' locale messages.
+[intlify] Not found 'report.details.key5' key in 'en' locale messages.
+[intlify] Not found 'report.details.key6' key in 'en' locale messages.
+[intlify] Not found 'report.details.keep' key in 'en' locale messages.
+[intlify] Not found 'report.details.key0' key in 'en' locale messages.
+[intlify] Not found 'report.details.key1' key in 'en' locale messages.
+[intlify] Not found 'report.details.key2' key in 'en' locale messages.
+[intlify] Not found 'report.details.key3' key in 'en' locale messages.
+[intlify] Not found 'report.details.key4' key in 'en' locale messages.
+[intlify] Not found 'report.details.key5' key in 'en' locale messages.
+[intlify] Not found 'report.details.key6' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/test/system"
+
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > reports metrics and a suggestion after a completed run 7210ms
+stderr | src/views/ReportPage.test.ts > ReportPage > V1: skips empty strings and caps the list at eight rows
+[intlify] Not found 'report.details.keep' key in 'en' locale messages.
+[intlify] Not found 'report.details.key0' key in 'en' locale messages.
+[intlify] Not found 'report.details.key1' key in 'en' locale messages.
+[intlify] Not found 'report.details.key2' key in 'en' locale messages.
+[intlify] Not found 'report.details.key3' key in 'en' locale messages.
+[intlify] Not found 'report.details.key4' key in 'en' locale messages.
+[intlify] Not found 'report.details.key5' key in 'en' locale messages.
+[intlify] Not found 'report.details.key6' key in 'en' locale messages.
+[intlify] Not found 'report.details.keep' key in 'en' locale messages.
+[intlify] Not found 'report.details.key0' key in 'en' locale messages.
+[intlify] Not found 'report.details.key1' key in 'en' locale messages.
+[intlify] Not found 'report.details.key2' key in 'en' locale messages.
+[intlify] Not found 'report.details.key3' key in 'en' locale messages.
+[intlify] Not found 'report.details.key4' key in 'en' locale messages.
+[intlify] Not found 'report.details.key5' key in 'en' locale messages.
+[intlify] Not found 'report.details.key6' key in 'en' locale messages.
+
+ ✓ src/views/ReportPage.test.ts > ReportPage > V1: renders each result details as a labelled key/value list 1762ms
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > shows the unsupported empty state on a non-touch device 1544ms
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > mounts the surface and reports live coverage on a touch device 353ms
+stderr | src/views/ReportPage.test.ts > ReportPage > V1: no details block when the result carries none
+[Vue Router warn]: No match found for location with path "/test/display"
+
+ ✓ src/views/ReportPage.test.ts > ReportPage > V1: skips empty strings and caps the list at eight rows 2585ms
+ × src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > shows the axis legend once and an em dash before data 7907ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > tracks the maximum number of simultaneous pointers 289ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > V1: no details block when the result carries none 356ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > V2: removes the hashchange listener on unmount 132ms
+ ✓ src/views/ReportPage.test.ts > ReportPage > V2: a remount does not stack hashchange listeners 129ms
+ ✓ src/views/OverviewPage.test.ts > OverviewPage test cards > a failed test is reflected in the card border class 2991ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > offers the toolbar toggles and they change state 6186ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > never sends a unit with a null metric value 3316ms
+ × src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest unmount during pending getBattery > does not attach listeners if unmounted before resolve 26895ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+stderr | src/views/ReportPage.test.ts > ReportPage > renders a shared report from the hash
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.totalKeys' key in 'en' locale messages.
+[intlify] Not found 'report.details.coveragePct' key in 'en' locale messages.
+[intlify] Not found 'report.details.chatterSuspect' key in 'en' locale messages.
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.totalKeys' key in 'en' locale messages.
+[intlify] Not found 'report.details.coveragePct' key in 'en' locale messages.
+[intlify] Not found 'report.details.chatterSuspect' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[intlify] Not found 'report.details.keep' key in 'en' locale messages.
+[intlify] Not found 'report.details.key0' key in 'en' locale messages.
+[intlify] Not found 'report.details.key1' key in 'en' locale messages.
+[intlify] Not found 'report.details.key2' key in 'en' locale messages.
+[intlify] Not found 'report.details.key3' key in 'en' locale messages.
+[intlify] Not found 'report.details.key4' key in 'en' locale messages.
+[intlify] Not found 'report.details.key5' key in 'en' locale messages.
+[intlify] Not found 'report.details.key6' key in 'en' locale messages.
+[intlify] Not found 'report.details.keep' key in 'en' locale messages.
+[intlify] Not found 'report.details.key0' key in 'en' locale messages.
+[intlify] Not found 'report.details.key1' key in 'en' locale messages.
+[intlify] Not found 'report.details.key2' key in 'en' locale messages.
+[intlify] Not found 'report.details.key3' key in 'en' locale messages.
+[intlify] Not found 'report.details.key4' key in 'en' locale messages.
+[intlify] Not found 'report.details.key5' key in 'en' locale messages.
+[intlify] Not found 'report.details.key6' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/test/system"
+[Vue Router warn]: No match found for location with path "/test/display"
+
+stderr | src/views/ReportPage.test.ts > ReportPage > renders a shared report from the hash
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+
+stderr | src/views/ReportPage.test.ts > ReportPage > renders a shared report from the hash
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+[intlify] Not found 'report.details.keysTested' key in 'en' locale messages.
+
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > reveals the pen panel only after a pen pointer is seen 334ms
+ × src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > never prints 0.00 for a series with no samples 5338ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/views/ReportPage.test.ts > ReportPage > renders a shared report from the hash 1461ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > re-requests the stream when the resolution preset changes 1135ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > stops a stream acquired after unmount 1413ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > workload determinism > intHashLoop matches expected checksum 32ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > workload determinism > primeSieve matches expected checksum 14ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > workload determinism > floatMatrixMultiply matches expected checksum 160ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > captures a mirrored snapshot and offers download and discard 1058ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > shows the permission empty state before access is granted 3184ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > shows the connect prompt once when no pad is available 1025ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > centres the empty state and offers a connect disclosure 1053ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > revokes the previous snapshot url when a new one replaces it 769ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > renders the denial callout with a retry action 604ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > shows the no-camera empty state when the device is missing 199ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > reports capability metrics and keeps the pass button gated on evidence 1727ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > labels the overall score with a tier 3542ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > stops tracks and cancels the frame callback on unmount 503ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > FullscreenRunner > steps forward and wraps with the arrow keys 1083ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > FullscreenRunner > marks the current screen as a defect 792ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > labels the figure under the level dial 2052ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > cancels the animation-frame fallback on unmount 601ms
+ ✓ src/tests/webcam/__tests__/WebcamTest.test.ts > WebcamTest > stops a stream acquired after unmount 141ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > FullscreenRunner > renders one clean toolbar with title-case actions and a defect count 107ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > shows the volume gate before any sound and unlocks on acknowledgement 6027ms
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > paints a covered cell and leaves its neighbour neutral 3051ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > omits the unit from metrics whose value is null 3282ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > shows a neutral not-tested chip and dash readings before any run 542ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > reports real defect readings once a visual sub-test has run 1156ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > mounts and unmounts without errors 2762ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > workload determinism > typedArrayCopyWorkload matches expected checksum 3982ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > workload determinism > is deterministic across calls 32ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > verifyChecksum > accepts matching checksums 9ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > verifyChecksum > rejects mismatched checksums 6ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > verifyChecksum > rejects unknown workload names 1ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > estimateCopyBandwidthMiBps > computes MiB/s from bytes and ms 10ms
+ ✓ src/tests/benchmark/__tests__/workloads.test.ts > estimateCopyBandwidthMiBps > returns 0 for non-positive duration 3ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > hides the sweep axis until a sweep has started 3066ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > shows the photosensitivity gate before the first fullscreen run 358ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > publishes metrics through the metrics prop 798ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > switches sub-test tabs and shows the matching panel 722ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > FullscreenRunner > shows the screen count once, on the HUD pill, not on the gate 506ms
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > shows an em dash for dead zones until Done is pressed, then the count 2951ms
+ ✓ src/tests/touch/__tests__/TouchTest.test.ts > TouchTest component > removes listeners on unmount 1353ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > shows only the playing channel on the stage, not duplicate device chips 679ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > renders the board with 104 keys on the full preset 3844ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > renders no controls card and no Connection section without a pad 287ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > reports metrics and a pass suggestion once the level moves 4836ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > suggests pass with "Benchmark completed" for a stable run 3223ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > withholds the pass suggestion until the visual sub-tests have run 514ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > renders the controls card and the Connection section once a pad is present 4463ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > activates and suggests a pass when motion readings arrive 1320ms
+ ✓ src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > removes listeners, clears timers and stops sensors on unmount 880ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > explains the locked output in words before acknowledgement 1194ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > FullscreenRunner > switches to fullscreen when started and reports when it is unavailable 1672ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > renders options 488ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > aria-checked 19ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > emits on click 42ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > keyboard ArrowRight skips disabled 21ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > keyboard ArrowLeft 22ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > keyboard Home 8ms
+ ✓ src/ui/kit/KitSegmented.test.ts > KitSegmented > keyboard End 11ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > never renders -Infinity for the noise floor while it is unknown 1445ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > renders the five button tiles 2324ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > DeadPixelsPanel > renders capitalised colour names from the locale 1488ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > reads Vibration as an em dash and shows no vibration callout without a pad 197ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > offers the three visualisations 1233ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > marks a button tested after pointerdown 3573ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > renders the denial callout with a retry action 397ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > labels the output meter and hides the value until there is a reading 2714ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > shows the pressed state while a button is held 918ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > DeadPixelsPanel > emits the number of marked defect screens 1424ms
+stdout | src/core/results.test.ts > results store > handles sessionStorage failures gracefully
+results: failed to persist to sessionStorage Error: quota
+    at Proxy.<anonymous> (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:77:13)
+    at Proxy.setItem (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at persist (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:101:20)
+    at enter (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:142:3)
+    at start (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:226:3)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:79:18
+    at Proxy.assertThrows (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:2877:5)
+    at Proxy.methodWrapper (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:1737:25)
+    at Proxy.<anonymous> (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1707:12)
+    at Proxy.overwritingMethodWrapper (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:1796:33)
+results: failed to persist to sessionStorage Error: quota
+    at Proxy.<anonymous> (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:77:13)
+    at Proxy.setItem (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at persist (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:101:20)
+    at markStarted (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:154:3)
+    at start (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:227:3)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:79:18
+    at Proxy.assertThrows (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:2877:5)
+    at Proxy.methodWrapper (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:1737:25)
+    at Proxy.<anonymous> (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1707:12)
+    at Proxy.overwritingMethodWrapper (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:1796:33)
+results: failed to clear sessionStorage Error: fail
+    at Proxy.<anonymous> (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:83:13)
+    at Proxy.removeItem (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at reset (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:283:20)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:85:18
+    at Proxy.assertThrows (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:2877:5)
+    at Proxy.methodWrapper (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:1737:25)
+    at Proxy.<anonymous> (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1707:12)
+    at Proxy.overwritingMethodWrapper (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/chai/index.js:1796:33)
+    at Proxy.<anonymous> (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)
+    at Proxy.<anonymous> (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)
+
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > reads Vibration as Unsupported and shows the callout for a pad with no actuator 2606ms
+ ✓ src/core/results.test.ts > results store > starts and tracks running status 16ms
+ ✓ src/core/results.test.ts > results store > passes with details and duration 5ms
+ ✓ src/core/results.test.ts > results store > fails with note 2ms
+ ✓ src/core/results.test.ts > results store > skips 1ms
+ ✓ src/core/results.test.ts > results store > elapsed uses fake timers while running 1ms
+ ✓ src/core/results.test.ts > results store > reset clears all 12ms
+ ✓ src/core/results.test.ts > results store > persists to sessionStorage 3ms
+ ✓ src/core/results.test.ts > results store > reactivity: computed status updates for a new id 2ms
+stdout | src/core/results.test.ts > results store > loadInitial catches sessionStorage errors
+results: failed to load from sessionStorage Error: blocked
+    at Proxy.<anonymous> (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:162:13)
+    at Proxy.getItem (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at loadInitial (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:62:32)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:79:49
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async VitestModuleEvaluator._runInlinedModule (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at async VitestModuleRunner.directRequest (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vite/dist/node/module-runner.js:1581:64)
+    at async VitestModuleRunner.cachedRequest (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vite/dist/node/module-runner.js:1492:73)
+    at async /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:165:17
+    at async file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20
+
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > marks a key tested after a keydown 3727ms
+ ✓ src/core/results.test.ts > results store > handles sessionStorage failures gracefully 108ms
+ ✓ src/core/results.test.ts > results store > loads valid persisted data 15ms
+ ✓ src/core/results.test.ts > results store > drops invalid persisted data on load 19ms
+ ✓ src/core/results.test.ts > results store > loads empty on null or array persisted data 11ms
+ ✓ src/core/results.test.ts > results store > isResult rejects non-string id 5ms
+ ✓ src/core/results.test.ts > results store > isResult rejects non-number duration 2ms
+ ✓ src/core/results.test.ts > results store > isResult rejects missing details 3ms
+ ✓ src/core/results.test.ts > results store > isResult rejects non-object details 2ms
+ ✓ src/core/results.test.ts > results store > loadInitial catches sessionStorage errors 7ms
+ ✓ src/core/results.test.ts > results store > elapsed returns 0 for unknown id 1ms
+ ✓ src/core/results.test.ts > results new behaviour > enter starts the clock but does not start the test (U3) 2ms
+ ✓ src/core/results.test.ts > results new behaviour > markStarted turns a pending test into running exactly once (U3) 2ms
+ ✓ src/core/results.test.ts > results new behaviour > enter marks running only once the tester interacted (U3) 2ms
+ ✓ src/core/results.test.ts > results new behaviour > setLive reports activity and drives isLive (U2) 3ms
+ ✓ src/core/results.test.ts > results new behaviour > reset clears the interaction and live sets 1ms
+ ✓ src/core/results.test.ts > results new behaviour > leave accumulates activeMs 1ms
+ ✓ src/core/results.test.ts > results new behaviour > activeTime includes current active span 1ms
+ ✓ src/core/results.test.ts > results new behaviour > finish sets durationMs to activeTime 4ms
+ ✓ src/core/results.test.ts > results new behaviour > start resets and enters 4ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > wheel events mark directions tested 677ms
+stdout | src/core/results.test.ts > results new behaviour > loadInitial handles non-object and corrupt json
+results: failed to load from sessionStorage SyntaxError: Unexpected token 'o', "not json" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at loadInitial (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:64:34)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.ts:79:49
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async VitestModuleEvaluator._runInlinedModule (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at async VitestModuleRunner.directRequest (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vite/dist/node/module-runner.js:1581:64)
+    at async VitestModuleRunner.cachedRequest (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vite/dist/node/module-runner.js:1492:73)
+    at async /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/core/results.test.ts:371:18
+    at async file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20
+
+ ✓ src/core/results.test.ts > results new behaviour > setMetrics validates uniqueness in dev 5ms
+ ✓ src/core/results.test.ts > results new behaviour > setMetrics stores metrics 2ms
+ ✓ src/core/results.test.ts > results new behaviour > upsertMetric updates existing 5ms
+ ✓ src/core/results.test.ts > results new behaviour > suggest stores and clears 1ms
+ ✓ src/core/results.test.ts > results new behaviour > concludedCount and progress 5ms
+ ✓ src/core/results.test.ts > results new behaviour > pass accepts metrics opt 4ms
+ ✓ src/core/results.test.ts > results new behaviour > useResults returns readonly computed 1ms
+ ✓ src/core/results.test.ts > results new behaviour > leaveAll leaves active 7ms
+ ✓ src/core/results.test.ts > results new behaviour > loads valid persisted data with new fields 26ms
+ ✓ src/core/results.test.ts > results new behaviour > rejects malformed persisted data 11ms
+ ✓ src/core/results.test.ts > results new behaviour > loadInitial handles non-object and corrupt json 17ms
+ ✓ src/core/results.test.ts > results new behaviour > loadInitial validates suggestion params and metric fields 16ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > reads Vibration as a verdict and shows no callout for a pad with an actuator 1202ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > offers no verdict when the run is unstable 2214ms
+ ✓ src/core/results.test.ts > results new behaviour > leave inactive and attach non-browser 9ms
+ ✓ src/core/results.test.ts > results new behaviour > setMetrics prod dedupe 2ms
+ ✓ src/core/results.test.ts > results new behaviour > persisted invalid value types 9ms
+ ✓ src/core/results.test.ts > results new behaviour > persisted invalid details value 9ms
+ ✓ src/core/results.test.ts > results new behaviour > visibilitychange re-enter 17ms
+ ✓ src/core/results.test.ts > results new behaviour > enter while active accrues prior elapsed 10ms
+ ✓ src/core/results.test.ts > results new behaviour > leave clears currentId 24ms
+ ✓ src/core/results.test.ts > results new behaviour > visibility round trip does not change visits 19ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > UniformityPanel > toggles the zone grid 1185ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > emits the metrics a technician reads 602ms
+ ✓ src/core/results.test.ts > results new behaviour > hidden time is not counted 35ms
+ ✓ src/core/results.test.ts > results new behaviour > attachVisibilityTracking installs and cleans up 10ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > shows the no-device empty state when nothing is connected 712ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > cancels animation-frame polling on unmount 141ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > suggests a fail when a checksum mismatches 2369ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > GradientPanel > emits banding when the runner marks a defect 924ms
+stderr | src/ui/TestLayout.test.ts > TestLayout > clicking Pass updates the store with details
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" details= { keys: 3 }  ... > 
+  at <VTUROOT>
+
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > remembers the acknowledgement for the session 1549ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > clicking Pass updates the store with details 1734ms
+stderr | src/ui/TestLayout.test.ts > TestLayout > Pass is disabled when canPass false
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" canPass=false  ... > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > Fail shows textarea and records note
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" details= { keys: 1 }  ... > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > Skip records skipped
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > renders the #metrics slot once and never a second metric grid from the prop
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" metrics= [
+  { key: 'a', labelKey: 'tests.keyboard.title', value: 1 },
+  { key: 'b', labelKey: 'tests.keyboard.title', value: true }
+]  ... > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > omits the main-column metrics panel when there is no #metrics slot
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" metrics= [ { key: 'a', labelKey: 'tests.keyboard.title', value: 1 } ]  ... > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > Retest calls start
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > the fail-note panel closes on Escape and returns focus to the Fail button
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > shows a neutral Idle badge until the module reports live data (U2)
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="sensors" title="Sensors" metrics= [ { key: 'sample', labelKey: 'testLayout.readings', value: 1 } ]  ... > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > wraps the help slot in the standard callout (U6)
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/ui/TestLayout.test.ts > TestLayout > shows a neutral Idle badge until the module reports live data (U2) 158ms
+stderr | src/ui/TestLayout.test.ts > TestLayout > does not render the help callout without a help slot (U6)
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/ui/TestLayout.test.ts > TestLayout > TestLayout is the single writer of the metrics prop (V5)
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" metrics= [ { key: 'a', labelKey: 'tests.keyboard.title', value: 1 } ]  ... > 
+  at <VTUROOT>
+
+ ✓ src/ui/TestLayout.test.ts > TestLayout > Pass is disabled when canPass false 131ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > Fail shows textarea and records note 1629ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > Skip records skipped 355ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > renders the #metrics slot once and never a second metric grid from the prop 182ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > omits the main-column metrics panel when there is no #metrics slot 73ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > the fail-note panel closes on Escape and returns focus to the Fail button 255ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > does not render the help callout without a help slot (U6) 32ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > wraps the help slot in the standard callout (U6) 125ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > Retest calls start 155ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > TestLayout is the single writer of the metrics prop (V5) 54ms
+stderr | src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > switches the rollover tab
+[intlify] Not found 'tests.keyboard.rollover.combos.wasd' key in 'en' locale messages.
+[intlify] Not found 'tests.keyboard.rollover.combos.shiftSpace' key in 'en' locale messages.
+[intlify] Not found 'tests.keyboard.rollover.combos.qwerAsdf' key in 'en' locale messages.
+
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > shows the pressed state while held 4029ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > lists off-layout keys as extra chips 1220ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > emits the metrics a technician reads 747ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > switches the layout preset and persists it 656ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > switches the rollover tab 388ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > clears the event log 613ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > shows "Not available" for the GPU when WebGL2 is missing and scores the rest 1148ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > stores the run in history and renders the table 1325ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > caps history at five entries 851ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > releases tracks and cancels animation frames on unmount 2068ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > reports no applied processing and no clip verdict before a track exists 1242ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > mounts without crashing when getUserMedia rejects immediately 880ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > shows unsupported message when setSinkId is unavailable 1161ms
+stdout | src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > shows an error when setSinkId fails
+audio: setSinkId failed Error: boom
+    at Object.<anonymous> (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/tests/speakers/__tests__/SpeakersTest.test.ts:197:23)
+    at Object.Mock [as setSinkId] (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at onDevice (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/tests/speakers/SpeakersTest.vue:1101:23)
+    at callWithErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at callWithAsyncErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+    at emit (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:4684:5)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:8716:45
+    at onChange (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/ui/kit/KitSelect.vue:70:3)
+    at callWithErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at Object.callWithAsyncErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > shows an error when setSinkId fails 1923ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > M1: renders the buttons hint exactly once 321ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > M2: the Wheel card has no Buttons tested row 2026ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > M3: each check states its own state 1341ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > renders the standard controller visual once a pad is present 753ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > falls back to the generic grid for a non-standard mapping 1955ms
+ ✓ src/tests/gamepad/__tests__/GamepadTest.test.ts > GamepadTest > marks a pressed button as tested and lights it 864ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > GradientPanel > renders the stepped ramp alongside the smooth ones 326ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > RefreshRatePanel > measures with requestAnimationFrame and emits an estimate 2551ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > RefreshRatePanel > cancels the animation frame on unmount 31ms
+ ✓ src/tests/display/__tests__/DisplayPanels.test.ts > RefreshRatePanel > hides the motion test when reduced motion is on 28ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > guided advance timer (V3) > advances after 700ms once a verdict arms it, and not before 182ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > does not write the layout map after unmounting mid-await 626ms
+ ✓ src/tests/keyboard/__tests__/KeyboardTest.test.ts > KeyboardTest component > applies the layout map when it resolves while mounted 1316ms
+ ✓ src/tests/display/__tests__/DisplayTest.test.ts > DisplayTest > offers a pass suggestion once refresh and capabilities are known 9519ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > guided advance timer (V3) > is cleared on unmount, so it never navigates after teardown 1987ms
+stdout | src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > clears sinkError after a later successful attempt
+audio: setSinkId failed Error: boom
+    at Object.<anonymous> (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/tests/speakers/__tests__/SpeakersTest.test.ts:214:23)
+    at Object.Mock [as setSinkId] (file:///reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+    at onDevice (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/tests/speakers/SpeakersTest.vue:1101:23)
+    at callWithErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at callWithAsyncErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+    at emit (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:4684:5)
+    at /reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:8716:45
+    at onChange (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/src/ui/kit/KitSelect.vue:70:3)
+    at callWithErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19)
+    at Object.callWithAsyncErrorHandling (/reiki/projects/pc-test-online.worktrees/audit-w5-review-modules/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:207:17)
+
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > switches to the polling tab 1017ms
+ ✓ src/tests/microphone/__tests__/MicrophoneTest.test.ts > MicrophoneTest > reports the granted processing from the track settings once it runs 4244ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > clears sinkError after a later successful attempt 3766ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > renders tabs 793ms
+ × src/ui/shell/TestRail.test.ts > TestRail > renders a group per category with a status light per module 8675ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > aria-selected 204ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > guided advance timer (V3) > is cleared on manual navigation, so a pending advance cannot fire 2625ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > click selects 413ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > moves on ArrowRight 292ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > moves on ArrowLeft 201ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > Home/End 168ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > applies selected output device via setSinkId 2568ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > panel slot 447ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > switches to the drag tab and shows the track 2470ms
+ ✓ src/ui/shell/TestRail.test.ts > TestRail > links every module row to its test route 2386ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > marks the list scrollable only when the row overflows 276ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > switches to the chatter tab and counts clicks 3546ms
+ ✓ src/ui/kit/KitTabs.test.ts > KitTabs > scrolls the focused tab into view on a keyboard move 158ms
+ ✓ src/ui/TestLayout.test.ts > TestLayout > guided advance timer (V3) > is cleared before re-arming, so only the last timer can fire 2131ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > offers no suggestion while the test is incomplete 411ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > showValue integer 131ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > role meter and aria 380ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > showValue decimal 31ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > peak renders 18ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > zones tone 19ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > segments renders cells 12ms
+ ✓ src/ui/kit/KitMeter.test.ts > KitMeter > root has height class for each size 21ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > shows progress as an in-stage checklist 177ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > marks the left button tested on the SVG after mousedown/up 527ms
+ ✓ src/ui/shell/TestRail.test.ts > TestRail > marks the active row with aria-current 1602ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > renders one node per module, each linking to its test 3568ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > node labels name the module and its status 354ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > core shows done/total when the score is null 258ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > marks the wheel tested on the SVG once a wheel direction fires 258ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > records a channel as heard and reports it as a metric 6497ms
+ ✓ src/ui/shell/TestRail.test.ts > TestRail > shows a passed status light after a module passes 4636ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > shows a per-sub-score delta against the previous run 9469ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > core shows the score when present 3692ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > renders no controls container when there is nothing to show 1817ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > enables Pass as soon as both channels are confirmed 2657ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > node classes reflect the module status 2181ms
+ ✓ src/tests/speakers/__tests__/SpeakersTest.test.ts > SpeakersTest > shows a pass suggestion once both channels are confirmed 1121ms
+ ✓ src/ui/shell/TestRail.test.ts > TestRail > shows progress copy from the shared counts 6461ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > never suggests anything for an aborted run 5590ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest > surfaces a worker error without nonsense values 1477ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (single value per phase, tones) > shows one identical value per phase across ring, list, readings and card 2122ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (single value per phase, tones) > never shows a unit with no number, or a number with no unit 1509ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > H5: a blocked node keeps a visible icon and carries a neutral marker 985ms
+ ✓ src/ui/shell/SystemMap.test.ts > SystemMap > blocked modules get the blocked modifier 1262ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > puts the skip control in the Buttons tab beside Back/forward 3272ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > clears the wheel-flash timer on unmount 339ms
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MousePad trail loop > cancels the frame and the visibility listener on unmount 248ms
+ × src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > renders the controls toolbar only once chatter needs acknowledging 5378ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/tests/mouse/__tests__/MouseTest.test.ts > MousePad trail loop > stops the rAF loop when the trail is empty and restarts on the first sample 34ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (single value per phase, tones) > fills a ring as soon as its phase reports done, before the run ends 471ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (single value per phase, tones) > colours a good score success/accent, never danger 1820ms
+ ✓ src/core/environment.test.ts > environment > parses chrome on windows 82ms
+ ✓ src/core/environment.test.ts > environment > parses firefox mac 6ms
+ ✓ src/core/environment.test.ts > environment > parses edge 3ms
+ ✓ src/core/environment.test.ts > environment > parses safari ios 4ms
+ ✓ src/core/environment.test.ts > environment > detectCapability workers 8ms
+ ✓ src/core/environment.test.ts > environment > detectCapabilities returns all 4ms
+ ✓ src/core/environment.test.ts > environment > capabilityMessageKey mapping 1ms
+ ✓ src/core/environment.test.ts > environment > isUsable 0ms
+ ✓ src/core/environment.test.ts > environment extra > parses safari fallback 5ms
+ ✓ src/core/environment.test.ts > environment extra > uaData macos/android/ios/chromeos 7ms
+ ✓ src/core/environment.test.ts > environment extra > detectCapability more branches 3ms
+ ✓ src/core/environment.test.ts > env more 2 > uaData windows 3ms
+ ✓ src/core/environment.test.ts > env more 2 > detect window undefined 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect camera granted 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect motion unsupported 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect generic insecure 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect touch unsupported 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect fullscreen available 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect webgl available 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect vibration available 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect wakeLock available 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect outputSelection available 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect audioOutput available 0ms
+ ✓ src/core/environment.test.ts > env more 2 > detect battery available 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect gamepad not-detected 1ms
+ ✓ src/core/environment.test.ts > env more 2 > detect workers available 0ms
+ ✓ src/core/environment.test.ts > env branches 3 > ipad 4ms
+ ✓ src/core/environment.test.ts > env branches 3 > cros 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > uaData no chosen 2ms
+ ✓ src/core/environment.test.ts > env branches 3 > uaData no platformVersion 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > camera no mediaDevices 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > camera denied 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > camera granted no device 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > generic sensors insecure 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > env branches 4 3ms
+ ✓ src/core/environment.test.ts > env branches 3 > env branches 5 3ms
+ ✓ src/core/environment.test.ts > env branches 3 > env branches 6 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > detectCapability no window 0ms
+ ✓ src/core/environment.test.ts > env branches 3 > detectCapability default 0ms
+ ✓ src/core/environment.test.ts > env branches 3 > detectCapabilities catch 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > env branches cros else 1ms
+ ✓ src/core/environment.test.ts > env branches 3 > env branches cros else 2 5ms
+ ✓ src/core/environment.test.ts > env branches 3 > env branches final 4ms
+ ✓ src/core/environment.test.ts > env branches 3 > parse branches 6ms
+ ✓ src/core/environment.test.ts > env branches 3 > uaData OS variants 7ms
+ ✓ src/core/environment.test.ts > env branches 3 > env no globals 2ms
+ ✓ src/core/environment.test.ts > env branches 3 > touch available 0ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (copy, spacing, trend) > derives every duration string from the selected mode 796ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (copy, spacing, trend) > separates number from unit and gives the markers distinct shapes 2573ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > wheel classification > classifies the four directions 325ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > wheel classification > returns null for a zero delta 11ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > wheel classification > prefers the dominant axis 7ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > wheel classification > normalizes deltaMode and labels it 18ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > polling estimate > derives Hz from the median interval 21ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > polling estimate > caps the nearest rate at 4000 3ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > polling estimate > ignores long idle gaps 44ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > polling estimate > drops samples outside the window 9ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > polling estimate > median handles even and odd lists 18ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > polling estimate > every standard rate is reachable 7ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > click timeline and chatter > records intervals between clicks 7ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > click timeline and chatter > flags sub-threshold intervals as chatter 5ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > click timeline and chatter > the threshold is 30 ms 2ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > click timeline and chatter > caps the stored intervals 6ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > drag > begins, moves and completes past the threshold 5ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > drag > does not complete under the threshold 1ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > drag > ignores moves when not dragging 1ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > metrics > counts buttons, wheel and the rest 5ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > metrics > allButtons is true only when every present button is tested 1ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > formatNumber > renders an em dash for unknown values 2ms
+ ✓ src/tests/mouse/__tests__/logic.test.ts > formatNumber > formats finite numbers 301ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 2 (copy, spacing, trend) > shows a dash in the change column until there are two runs 2539ms
+ ✓ src/core/share.test.ts > share > V1: round trips details of every leaf type 26ms
+ ✓ src/core/share.test.ts > share > V6: drops results whose id is not a registered module 61ms
+ ✓ src/core/share.test.ts > share > round trips statuses and metrics 282ms
+ ✓ src/core/share.test.ts > share > tampered returns null 212ms
+ ✓ src/core/share.test.ts > share > notes never appear 59ms
+ ✓ src/core/share.test.ts > share > typical report under 2000 chars 247ms
+ ✓ src/core/share.test.ts > share > V1: drops non-finite numbers and over-long strings on encode 29ms
+ ✓ src/core/share.test.ts > share > V1: a result with no details decodes to an empty object 34ms
+ ✓ src/core/share.test.ts > share > V6: a payload of only unknown ids decodes to an empty result list 4ms
+ ✓ src/core/share.test.ts > share > fallback uncompressed prefix 14ms
+ ✓ src/core/share.test.ts > share > V1: caps the encoded details at 24 entries and 600 chars 25ms
+ ✓ src/core/share.test.ts > share > V1: drops non-whitelisted keys on encode 26ms
+ ✓ src/core/share.test.ts > share > V6: rejects a payload with an unknown status letter 6ms
+ ✓ src/core/share.test.ts > share > decodeShare no decompression stream 4ms
+ ✓ src/core/share.test.ts > share > V1: rejects a payload whose details carry a non-whitelisted key 7ms
+ ✓ src/core/share.test.ts > share > V1: drops non-leaf values on encode 16ms
+ ✓ src/core/share.test.ts > share > shareUrl example 8ms
+ ✓ src/core/share.test.ts > share > decodeShare validates env and score fields 10ms
+ ✓ src/core/share.test.ts > share > V1: rejects a payload whose details carry a non-leaf value 7ms
+ ✓ src/core/share.test.ts > share > shareUrl default origin 4ms
+ ✓ src/core/share.test.ts > share > decodeShare metric tuple variants 14ms
+ ✓ src/core/share.test.ts > share > V1: rejects a payload whose details string is over the length cap 3ms
+ ✓ src/core/share.test.ts > share > decodeShare invalid fields 11ms
+ ✓ src/core/share.test.ts > share > share more invalid branches 8ms
+ ✓ src/core/share.test.ts > share > V1: rejects a payload whose details exceed the total size cap 4ms
+ ✓ src/core/share.test.ts > share > V1: rejects a details payload that is not an object 6ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest overall card (B4) > keeps the GPU note outside the overall ring 2433ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 3 (trend, change, variation, tones) > draws the trend once and labels the change column 3354ms
+ ✓ src/ui/shell/AnnouncerHost.test.ts > announcer > publishes the message through the shared state 147ms
+ ✓ src/ui/shell/AnnouncerHost.test.ts > announcer > ignores an empty message 9ms
+ ✓ src/ui/shell/AnnouncerHost.test.ts > announcer > rate limits a burst to one announcement, latest message wins 2ms
+ ✓ src/ui/shell/AnnouncerHost.test.ts > announcer > re-announces identical text with a fresh id 9ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic: wave 3 presentation helpers > formatDuration localises minutes in Spanish 4ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > converts level to percent 18ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic: wave 3 presentation helpers > ratePercentPerHour converts a per-second slope 4ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > prunes samples outside window 15ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic: wave 3 presentation helpers > fillHeight clamps the level to the pixel height 1ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > returns null with fewer than 3 distinct levels 7ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > computes rate from 3 evenly spaced levels within ~10% 6ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > returns null for insufficient samples 1ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > returns null for zero time span 1ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > estimates time to empty when discharging 2ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > returns null time-to-empty when not discharging 3ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > estimates time to full when charging 5ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > returns null time-to-full when not charging 4ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > estimateEtaSeconds picks direction by charging flag 20ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > returns duration parts 5ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > maps Infinity to null at boundary 1ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic > reduces battery phase 2ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic: wave 3 presentation helpers > levelTone maps charge to a colour zone 1ms
+ ✓ src/tests/battery/__tests__/logic.test.ts > battery logic: wave 3 presentation helpers > formatDuration renders "2 h 14 min" and trims zero units 125ms
+ ✓ src/ui/shell/AnnouncerHost.test.ts > AnnouncerHost > renders a polite, atomic live region 107ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 3 (trend, change, variation, tones) > orders rows newest first and deltas against the previous run 934ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 3 (trend, change, variation, tones) > renames the variation reading and warns above 25% 2492ms
+ ✓ src/ui/kit/KitButton.test.ts > KitButton > renders label 956ms
+ ✓ src/ui/kit/KitButton.test.ts > KitButton > emits click 278ms
+ ✓ src/ui/kit/KitButton.test.ts > KitButton > disabled prevents click 109ms
+ ✓ src/ui/kit/KitButton.test.ts > KitButton > loading sets aria-busy 54ms
+ ✓ src/ui/kit/KitButton.test.ts > KitButton > iconOnly without aria-label warns 82ms
+ ✓ src/ui/kit/KitButton.test.ts > KitButton > disabled click guard 55ms
+ ✓ src/lib/useMediaStream.test.ts > useMediaStream cleanup > stops tracks on stop and unmount 138ms
+ ✓ src/tests/benchmark/__tests__/worker.test.ts > runMultiThread (item 2) > does not hang when a child never answers 70ms
+ ✓ src/tests/benchmark/__tests__/worker.test.ts > runMultiThread (item 2) > settles with a result when every child answers 95ms
+ ✓ src/tests/benchmark/__tests__/worker.test.ts > runMultiThread (item 2) > rejects when a child errors, and terminates its siblings 15ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 3 (trend, change, variation, tones) > shows the variation callout when passes disagree by more than 25% 1761ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > applyDeadzone > returns zero inside the deadzone 278ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > applyDeadzone > preserves values outside the deadzone 81ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > stickOffset > computes the Euclidean offset 51ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > stickOffset > treats non-finite input as zero 74ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > detectStickDrift > reports a centered noisy stick as not drifting 56ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > detectStickDrift > reports a biased stick as drifting 27ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > detectStickDrift > returns zeroed stats for an empty resting window 11ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > detectStickDrift > clamps out-of-range samples to the unit circle 3ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > drift formatting > converts an offset to a percentage 4ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > drift formatting > maps percentages onto tones with 5% and 10% breaks 2ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > circularityError > is approximately zero for a full rotation 10ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > circularityError > reports corner error for a squarish envelope 2ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > circularityError > returns zero for an empty sample list 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > circularityError > reports partial coverage for an incomplete rotation 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > rotation helpers > builds a polygon with nulls for unsampled sectors 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > rotation helpers > sampledSectors marks exactly the sectors that were hit 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > button coverage > initializes from the pad button count 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > button coverage > marks valid buttons without growing the array 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > button coverage > summarizes tested buttons 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > button coverage > summarizes an empty coverage array 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > trigger range > tracks min and max and detects the full range 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > trigger range > does not report full range for a partial range 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > trigger range > labels an untouched trigger with an em dash 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > trigger range > labels a swept trigger as a percentage span 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > trigger range > reports the peak of an untouched trigger as null 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > trigger range > reports the highest value seen as a whole percentage 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > circularity reach > is null before any sector is sampled 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > circularity reach > is the mean sampled radius as a percentage of the rim 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > estimatePollingHz > derives Hz from timestamp deltas 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > estimatePollingHz > needs at least two samples 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > estimatePollingHz > ignores repeated timestamps 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > estimatePollingHz > rounds to one decimal 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > offers a pass when everything is in spec 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > offers a fail when drift exceeds 10% 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > stays silent without a pad 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > stays silent while evidence is incomplete 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > never reports drift before the stick has been seen at rest 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > stays silent when drift is between 5% and 10% but everything else passed 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > evaluateVerdict > exposes the deadzone presets as ascending fractions 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > maps button indices to the Xbox diamond: 0 A bottom, 1 B right, 2 X left, 3 Y top 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > looks a face button up by position and by index 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > places each face button at its own centre with 40px between neighbours 0ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > keeps the left stick above the D-pad and the face buttons above the right stick 1ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > keeps the sticks clear of the D-pad and of each other 4ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > keeps every pair of drawn elements 12px apart, trigger bars included 5ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > centres View, Menu and Guide between the sticks 7ms
+ ✓ src/tests/gamepad/__tests__/logic.test.ts > standard mapping face buttons > puts the bumpers above the face buttons and the triggers at the outer edges 1ms
+stderr | src/App.test.ts > App shell a11y > renders a skip link to main content
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/report"
+
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > lights ~40% of 40 cells at -36 dBFS 668ms
+stderr | src/App.test.ts > App shell a11y > moves focus to the page heading on route change
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/report"
+
+stderr | src/App.test.ts > App shell a11y > moves focus to the page heading on route change
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/report"
+
+ ✓ src/App.test.ts > App shell a11y > renders a skip link to main content 949ms
+stderr | src/tests/speakers/__tests__/ChordTest.test.ts > ChordTest > clears the 650ms timer on unmount
+[intlify] Not found 'tests.speakers.chordTitle' key in 'en' locale messages.
+
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > lights ~80% of 40 cells at -12 dBFS 149ms
+stderr | src/tests/speakers/__tests__/ChordTest.test.ts > ChordTest > clears the 650ms timer on unmount
+[intlify] Not found 'tests.speakers.chordTitle' key in 'en' locale messages.
+
+ ✓ src/tests/speakers/__tests__/ChordTest.test.ts > ChordTest > clears the 650ms timer on unmount 505ms
+stderr | src/tests/speakers/__tests__/ChordTest.test.ts > ChordTest > stops and disconnects oscillators on unmount
+[intlify] Not found 'tests.speakers.chordTitle' key in 'en' locale messages.
+
+stderr | src/tests/speakers/__tests__/ChordTest.test.ts > ChordTest > stops and disconnects oscillators on unmount
+[intlify] Not found 'tests.speakers.chordTitle' key in 'en' locale messages.
+
+ ✓ src/tests/speakers/__tests__/ChordTest.test.ts > ChordTest > stops and disconnects oscillators on unmount 57ms
+stderr | src/views/TestPage.test.ts > TestPage > ignores a stale module load that resolves out of order
+[intlify] Not found 'tests.a.title' key in 'en' locale messages.
+[intlify] Not found 'tests.a.description' key in 'en' locale messages.
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/"
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > lights nothing at the -60 dBFS floor 216ms
+stderr | src/views/TestPage.test.ts > TestPage > ignores a stale module load that resolves out of order
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[intlify] Not found 'tests.b.description' key in 'en' locale messages.
+[intlify] Not found 'tests.a.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+[intlify] Not found 'tests.a.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/"
+
+stderr | src/views/TestPage.test.ts > TestPage > ignores a stale module load that resolves out of order
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[intlify] Not found 'tests.b.description' key in 'en' locale messages.
+[intlify] Not found 'tests.a.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > lights every cell at 0 dBFS 133ms
+stderr | src/App.test.ts > App shell a11y > keeps looking for a late heading instead of settling on main
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/report"
+
+ ✓ src/App.test.ts > App shell a11y > moves focus to the page heading on route change 214ms
+stderr | src/App.test.ts > App shell a11y > keeps looking for a late heading instead of settling on main
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/report"
+
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > never reports a non-finite level in the readout 274ms
+stderr | src/App.test.ts > App shell a11y > does not move focus on initial load
+[Vue Router warn]: No match found for location with path "/test/keyboard"
+[Vue Router warn]: No match found for location with path "/report"
+
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > shows a bare dash with no unit while the level is empty 66ms
+ ✓ src/tests/microphone/__tests__/LevelMeter.test.ts > LevelMeter lit cells > shows the unit once a real level and peak exist 26ms
+ ✓ src/App.test.ts > App shell a11y > keeps looking for a late heading instead of settling on main 641ms
+stderr | src/views/TestPage.test.ts > TestPage > does not mark a blocked module as started when it is visited
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.description' key in 'en' locale messages.
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/"
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[Vue warn]: Invalid prop: type check failed for prop "icon". Expected Object | Function, got Undefined  
+  at <KitEmptyState icon=undefined title="tests.c.title isn't available on this device" body="This browser does not support the required API." > 
+  at <TestPage ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue Router warn]: No match found for location with path "/"
+
+ ✓ src/views/TestPage.test.ts > TestPage > ignores a stale module load that resolves out of order 2278ms
+ ✓ src/ui/kit/KitStatusBadge.test.ts > KitStatusBadge > renders pending 186ms
+ ✓ src/ui/kit/KitStatusBadge.test.ts > KitStatusBadge > renders running 80ms
+ ✓ src/ui/kit/KitStatusBadge.test.ts > KitStatusBadge > renders passed 44ms
+stderr | src/views/TestPage.test.ts > TestPage > says Unavailable in the header and names the problem once (U1/U1b)
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.description' key in 'en' locale messages.
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[intlify] Not found 'tests.c.title' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/"
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[Vue warn]: Invalid prop: type check failed for prop "icon". Expected Object | Function, got Undefined  
+  at <KitEmptyState icon=undefined title="tests.c.title isn't available on this device" body="This browser does not support the required API." > 
+  at <TestPage ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue Router warn]: No match found for location with path "/"
+
+ ✓ src/views/TestPage.test.ts > TestPage > does not mark a blocked module as started when it is visited 370ms
+ ✓ src/ui/kit/KitStatusBadge.test.ts > KitStatusBadge > renders failed 39ms
+ ✓ src/ui/kit/KitStatusBadge.test.ts > KitStatusBadge > renders skipped 49ms
+stderr | src/views/TestPage.test.ts > TestPage > marks a usable module as started when it is visited
+[intlify] Not found 'tests.a.title' key in 'en' locale messages.
+[intlify] Not found 'tests.a.description' key in 'en' locale messages.
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+[Vue Router warn]: No match found for location with path "/"
+[intlify] Not found 'tests.b.title' key in 'en' locale messages.
+
+ ✓ src/views/TestPage.test.ts > TestPage > says Unavailable in the header and names the problem once (U1/U1b) 168ms
+ ✓ src/views/TestPage.test.ts > TestPage > marks a usable module as started when it is visited 86ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 3 (trend, change, variation, tones) > keeps the callout away at or below 25% 490ms
+stderr | src/App.test.ts > TestLayout a11y > announces a verdict exactly once, through the toast status region
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <TestLayout testId="keyboard" title="Keyboard" canPass=true  ... > 
+  at <VTUROOT>
+
+ ✓ src/App.test.ts > App shell a11y > does not move focus on initial load 156ms
+ ✓ src/App.test.ts > TestLayout a11y > announces a verdict exactly once, through the toast status region 404ms
+stderr | src/tests/display/__tests__/useFullscreen.test.ts > useFullscreen > sets unavailable when requestFullscreen is missing
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+[Vue warn]: onUnmounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest round 3 (trend, change, variation, tones) > leaves Mode untold and gives Tier the badge tone 3236ms
+stderr | src/tests/display/__tests__/useFullscreen.test.ts > useFullscreen > sets unavailable when requestFullscreen rejects
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+[Vue warn]: onUnmounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+stderr | src/tests/display/__tests__/useFullscreen.test.ts > useFullscreen > stays available when requestFullscreen resolves
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+[Vue warn]: onUnmounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+ ✓ src/tests/display/__tests__/useFullscreen.test.ts > useFullscreen > sets unavailable when requestFullscreen is missing 23ms
+ ✓ src/tests/display/__tests__/useFullscreen.test.ts > useFullscreen > sets unavailable when requestFullscreen rejects 12ms
+ ✓ src/tests/display/__tests__/useFullscreen.test.ts > useFullscreen > stays available when requestFullscreen resolves 8ms
+ ✓ src/ui/kit/KitBadge.test.ts > KitBadge > renders slot 134ms
+ ✓ src/tests/benchmark/__tests__/BenchmarkTest.test.ts > BenchmarkTest worker failures (item 3) > recovers when the Worker constructor throws 1895ms
+ ✓ src/ui/kit/KitBadge.test.ts > KitBadge > dot renders 37ms
+ ✓ src/ui/kit/KitBadge.test.ts > KitBadge > uppercase class 18ms
+ ✓ src/ui/kit/KitBadge.test.ts > KitBadge > grows with wrapped content instead of clipping it 6ms
+stderr | src/tests/speakers/__tests__/PolarityTest.test.ts > PolarityTest > clears the 650ms timer on unmount
+[intlify] Not found 'tests.speakers.polarityTitle' key in 'en' locale messages.
+
+stderr | src/tests/speakers/__tests__/PolarityTest.test.ts > PolarityTest > clears the 650ms timer on unmount
+[intlify] Not found 'tests.speakers.polarityTitle' key in 'en' locale messages.
+
+stderr | src/tests/speakers/__tests__/PolarityTest.test.ts > PolarityTest > stops and disconnects oscillators on unmount
+[intlify] Not found 'tests.speakers.polarityTitle' key in 'en' locale messages.
+
+stderr | src/tests/speakers/__tests__/PolarityTest.test.ts > PolarityTest > stops and disconnects oscillators on unmount
+[intlify] Not found 'tests.speakers.polarityTitle' key in 'en' locale messages.
+
+ ✓ src/tests/speakers/__tests__/PolarityTest.test.ts > PolarityTest > clears the 650ms timer on unmount 120ms
+ ✓ src/views/NotFoundPage.test.ts > NotFoundPage > shows a small 404 cue, a solid card and both actions (N1, 404) 355ms
+ ✓ src/tests/speakers/__tests__/PolarityTest.test.ts > PolarityTest > stops and disconnects oscillators on unmount 31ms
+ ✓ src/views/NotFoundPage.test.ts > NotFoundPage > uses the shared page container width (404) 84ms
+stderr | src/tests/speakers/__tests__/ToneGenerator.test.ts > ToneGenerator > stops and disconnects on unmount
+[intlify] Not found 'tests.speakers.toneTitle' key in 'en' locale messages.
+
+stderr | src/tests/speakers/__tests__/ToneGenerator.test.ts > ToneGenerator > stops and disconnects on unmount
+[intlify] Not found 'tests.speakers.toneTitle' key in 'en' locale messages.
+
+ ✓ src/tests/speakers/__tests__/ToneGenerator.test.ts > ToneGenerator > stops and disconnects on unmount 505ms
+stderr | src/tests/speakers/__tests__/ChannelTest.test.ts > ChannelTest > stops and disconnects oscillators on unmount
+[intlify] Not found 'tests.speakers.channelsTitle' key in 'en' locale messages.
+
+stderr | src/tests/speakers/__tests__/ChannelTest.test.ts > ChannelTest > stops and disconnects oscillators on unmount
+[intlify] Not found 'tests.speakers.channelsTitle' key in 'en' locale messages.
+
+ ✓ src/tests/speakers/__tests__/ChannelTest.test.ts > ChannelTest > stops and disconnects oscillators on unmount 498ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > reads the same storage key as theme.ts 14ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes dark for stored=dark prefersDark=false 14ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes dark for stored=dark prefersDark=true 6ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes light for stored=light prefersDark=false 4ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes light for stored=light prefersDark=true 3ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes light for stored=system prefersDark=false 2ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes dark for stored=system prefersDark=true 2ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes light for stored=null prefersDark=false 2ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes dark for stored=null prefersDark=true 3ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes light for stored=neon prefersDark=false 4ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > writes dark for stored=neon prefersDark=true 2ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > falls back to the OS for stored=throwing prefersDark=false 2ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > falls back to the OS for stored=throwing prefersDark=true 1ms
+ ✓ src/ui/shell/__tests__/theme-boot.test.ts > public/theme-boot.js parity with theme.ts > never writes "system" as the theme 11ms
+stderr | src/tests/speakers/__tests__/SweepTest.test.ts > SweepTest > stops and disconnects on unmount
+[intlify] Not found 'tests.speakers.sweepTitle' key in 'en' locale messages.
+[intlify] Not found 'tests.speakers.markLow' key in 'en' locale messages.
+[intlify] Not found 'tests.speakers.markHigh' key in 'en' locale messages.
+
+ ✓ src/tests/speakers/__tests__/SweepTest.test.ts > SweepTest > stops and disconnects on unmount 188ms
+ ✓ src/ui/kit/KitGauge.test.ts > KitGauge > role meter 850ms
+ ✓ src/ui/kit/KitGauge.test.ts > KitGauge > renders value 140ms
+ ✓ src/ui/kit/KitGauge.test.ts > KitGauge > zones tone 365ms
+ ✓ src/ui/kit/KitGauge.test.ts > KitGauge > caption 49ms
+ ✓ src/ui/kit/KitGauge.test.ts > KitGauge > unit 63ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sweep > starts at min and ends at max 23ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sweep > is logarithmic midpoint = geometric mean 2ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sweep > inverse round-trips 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sweep > falling sweep starts high ends low 2ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sweep > reaction-time compensation lowers marked frequency on rising sweep 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sweep > compensatedSweepTime clamps 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > note to frequency > A4 = 440 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > note to frequency > C4 ~ 261.63 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > channels > pan values 7ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > gain ramp > produces attack/hold/release envelope 12ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > gain ramp > caps peak at ceiling 3ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > gain ramp > no exponential ramp targets zero 4ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > gain ramp > voiceGain keeps summed peak within ceiling 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > chord > major chord intervals 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > chord > pleasant chord defaults to C4 major 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > polarity > in-phase right multiplier +1 0ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > polarity > inverted right multiplier -1 0ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > audible range reducer > starts empty 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > audible range reducer > marks low/high 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > audible range reducer > reset clears 0ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > audible range reducer > complete sets flag 0ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > audible range reducer > span octaves 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > audible range reducer > isAudibleRangeComplete requires low<high 1ms
+ ✓ src/tests/speakers/__tests__/logic.test.ts > sink id support > detects via booleans 1ms
+ ✓ src/ui/kit/KitSparkline.test.ts > KitSparkline > renders svg 433ms
+ ✓ src/ui/kit/KitSparkline.test.ts > KitSparkline > aria-hidden by default 156ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clampDbfs > clamps into [-100, 0] 54ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clampDbfs > maps non-finite values to the floor instead of NaN or -Infinity 12ms
+ ✓ src/ui/kit/KitSparkline.test.ts > KitSparkline > label sets role img 23ms
+ ✓ src/ui/kit/KitSparkline.test.ts > KitSparkline > fill renders path 28ms
+ ✓ src/ui/kit/KitSparkline.test.ts > KitSparkline > fixed domain 23ms
+ ✓ src/ui/kit/KitSparkline.test.ts > KitSparkline > empty values 23ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeRms > returns 0 for an empty input 5ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeRms > returns 0 for a silent (all zero) signal 2ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeRms > computes RMS for a constant amplitude 2ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeRms > computes RMS for alternating signs 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > rmsToDbfs > maps full scale to 0 dBFS 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > rmsToDbfs > maps half amplitude to about -6.02 dBFS 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > rmsToDbfs > clamps digital silence to the -100 dBFS floor, never -Infinity 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > rmsToDbfs > clamps values below the floor 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isDigitalSilence > is true for an all-zero block 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isDigitalSilence > is false as soon as one sample is non-zero 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isDigitalSilence > is true for an empty block 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > peakHoldReducer > starts at the floor 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > peakHoldReducer > raises the peak when the level exceeds it 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > peakHoldReducer > holds the peak for 1.5 s by default 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > peakHoldReducer > decays at 20 dB/s after the hold window 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > peakHoldReducer > never decays below the current level 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > peakHoldReducer > restarts the hold when the level catches up 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clip events > counts a single clipped block as one event 5ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clip events > merges consecutive clipped blocks inside the refractory period 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clip events > starts a new event once the refractory period has passed 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clip events > ignores unclipped blocks 4ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clip events > treats a sample at exactly 0.999 as clipping 2ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > clip events > does not count a loud but unclipped signal 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > hasClippedRun > counts a sustained run of clipped samples 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > hasClippedRun > ignores isolated full-scale samples (fake-capture spikes) 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > hasClippedRun > honours a custom minimum run length 4ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > samplePeak > returns the absolute sample ceiling, not the RMS 2ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > samplePeak > reads 0 dBFS for the fake device's full-scale beep 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > samplePeak > is 0 for silence and never negative 5ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeNoiseFloor > returns null with no history 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeNoiseFloor > returns null until 3 s of usable data exists 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeNoiseFloor > reports the 10th percentile after 3 s 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeNoiseFloor > ignores digital-silence windows below -99 dBFS 4ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeNoiseFloor > only considers the last 10 s 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > computeNoiseFloor > returns null when every window is digital silence 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isAudioSilent > is false with no history 4ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isAudioSilent > is false while the signal is present 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isAudioSilent > is true after 2 s of all-zero input 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isAudioSilent > is false before 2 s of zeros 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > isAudioSilent > restarts the run after a non-silent window 4ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > evaluateMicVerdict > returns null without signal 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > evaluateMicVerdict > passes a clear, quiet input 4ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > evaluateMicVerdict > warns about clipping at 3 events 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > evaluateMicVerdict > warns when the signal never rises above -30 dBFS 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > evaluateMicVerdict > warns when the noise floor is above -50 dBFS 3ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > evaluateMicVerdict > passes while the noise floor is still unknown 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > heatColor > maps 0 to the first stop 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > heatColor > maps 1 to the last stop 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > heatColor > interpolates in between 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > heatColor > clamps out-of-range and non-finite input 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > heatColor > survives an empty ramp 0ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyBinIndex > returns an integer index that can address a byte array 17ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyBinIndex > is -1 out of range so callers can skip the row 2ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyBinIndex > never yields a fractional index (the empty-canvas bug) 11ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyToBin > maps 0 Hz to bin 0 16ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyToBin > maps a low frequency to a fractional bin near zero 9ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyToBin > maps Nyquist to the last bin 2ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyToBin > clamps above Nyquist 9ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > logFrequencyToBin > returns -1 for invalid input 1ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > risingZeroCrossing > finds the first rising crossing 30ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > risingZeroCrossing > returns -1 when there is no crossing 16ms
+ ✓ src/tests/microphone/__tests__/logic.test.ts > risingZeroCrossing > honours a start offset 16ms
+ ✓ src/ui/kit/KitSection.test.ts > KitSection > renders title and description 284ms
+ ✓ src/ui/kit/KitSection.test.ts > KitSection > eyebrow 22ms
+ ✓ src/ui/kit/KitSection.test.ts > KitSection > actions slot 63ms
+ ✓ src/ui/kit/KitCard.test.ts > KitCard > renders default slot 799ms
+ ✓ src/ui/kit/KitCard.test.ts > KitCard > renders header/footer slots 118ms
+ ✓ src/ui/kit/KitCard.test.ts > KitCard > interactive class 63ms
+ ✓ src/ui/kit/KitSelect.test.ts > KitSelect > renders label and options 202ms
+ ✓ src/ui/kit/KitSelect.test.ts > KitSelect > emits update on change 39ms
+ ✓ src/i18n/locales.test.ts > shell locale parity (en / es) > has the identical set of keys in both locales 14ms
+ ✓ src/i18n/locales.test.ts > shell locale parity (en / es) > uses the identical {placeholder} set per key 12ms
+ ✓ src/i18n/locales.test.ts > shell locale parity (en / es) > contains no empty strings 5ms
+ ✓ src/i18n/locales.test.ts > shell locale parity (en / es) > has a non-trivial number of keys in both locales 3ms
+ ✓ src/i18n/locales.test.ts > dynamic key families > capability.state.* resolves for every member in both locales 4ms
+ ✓ src/i18n/locales.test.ts > dynamic key families > capability.help.* resolves for every member in both locales 2ms
+ ✓ src/i18n/locales.test.ts > dynamic key families > status.* resolves for every member in both locales 2ms
+ ✓ src/i18n/locales.test.ts > dynamic key families > mediaErrors.* resolves for every member in both locales 2ms
+ ✓ src/i18n/locales.test.ts > dynamic key families > shell.theme.* resolves for every member in both locales 5ms
+ ✓ src/ui/kit/KitEmptyState.test.ts > KitEmptyState > renders title and body 175ms
+ ✓ src/ui/kit/KitEmptyState.test.ts > KitEmptyState > renders actions slot 108ms
+ ✓ src/core/history.test.ts > history > saveToHistory returns entry and lists 107ms
+ ✓ src/core/history.test.ts > history > max 10 entries newest first 50ms
+ ✓ src/core/history.test.ts > history > remove and clear 27ms
+ ✓ src/core/history.test.ts > history > survives corrupt JSON 17ms
+ ✓ src/core/history.test.ts > history > ignores bad entries 6ms
+ ✓ src/core/history.test.ts > history > compareWithPrevious detects changes 46ms
+ ✓ src/core/history.test.ts > history > compareWithPrevious edges 31ms
+ ✓ src/core/history.test.ts > history > storage unavailable 32ms
+ ✓ src/core/history.test.ts > history > listHistory getItem throws 29ms
+ ✓ src/core/history.test.ts > history > safeStorage setItem throws 9ms
+ ✓ src/core/history.test.ts > history > newId fallback when crypto throws 19ms
+ ✓ src/core/history.test.ts > history > compareWithPrevious more edges 30ms
+ ✓ src/core/history.test.ts > history > history branches extra 30ms
+ ✓ src/core/history.test.ts > history > compare numeric diff focused 28ms
+ ✓ src/core/history.test.ts > history > listHistory no localStorage 4ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > creates a grid with all cells false 111ms
+ ✓ src/ui/kit/KitRing.test.ts > KitRing > role progressbar and aria 562ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > pointToCell maps normalized coordinates 64ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > pointToCell returns null outside 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > pointToCell includes the right/bottom edge 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > lineCells covers a straight horizontal 29ms
+ ✓ src/ui/kit/KitRing.test.ts > KitRing > renders slot 62ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > lineCells covers a diagonal 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > pointToCell returns null for y out of range 2ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > markPath covers a 100-point path on 40x24 33ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > coverageRatio returns 0 for an empty grid 19ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > two simultaneous pointers far apart do not fill between them 27ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > summary reports covered, total and dead zones 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > markPath with empty samples returns the same state 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > markPath interpolates a single finger path 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > starts empty 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > consecutive batches from one pointer fill between them 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > down adds and updates max 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > end forgets last cell so the next touch does not connect 20ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > max stays after removal 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > interleaved pointers across batches never connect 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > move updates existing only 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > coverageReducer reset/markPath 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > cancel and clear 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > coverage grid > coverageRatio reaches 1 when all cells covered 20ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > up on unknown pointer is no-op 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > clear preserves maxSimultaneous 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer tracker > pen pointer type accepted 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > support > isTouchSupported 19ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > support > hasPen only when a pen was seen 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > precision > returns nine target centres in the middle of each cell block 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > precision > reports NaN when there is no evidence 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > precision > averages the distance from each target to the nearest tap 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > precision > ignores taps that are too far from any target 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > verdicts > passes when the whole surface is covered with multi-touch 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > verdicts > fails when dead zones remain after full coverage 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > verdicts > stays silent without evidence 0ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer colours > cycles the palette deterministically per pointer id 1ms
+ ✓ src/tests/touch/__tests__/logic.test.ts > pointer colours > uses only design tokens 1ms
+ ✓ scripts/htmlInject.test.ts > injectIntoHtml > replaces the placeholder with the given tags 205ms
+ ✓ scripts/htmlInject.test.ts > injectIntoHtml > leaves the file alone when the placeholder is absent 3ms
+ ✓ scripts/htmlInject.test.ts > injectIntoHtml > does nothing when there are no tags 2ms
+ ✓ scripts/htmlInject.test.ts > injectIntoHtml > does nothing when the file does not exist 1ms
+ ✓ scripts/htmlInject.test.ts > injectIntoHtml > replaces only the first occurrence 15ms
+ ✓ src/ui/kit/KitMetric.test.ts > KitMetric > renders label and value 221ms
+ ✓ src/ui/kit/KitMetric.test.ts > KitMetric > null value renders dash 19ms
+ ✓ src/ui/kit/KitMetric.test.ts > KitMetric > aria-label 31ms
+ ✓ src/lib/media.test.ts > media error mapping > maps NotAllowedError to denied 30ms
+ ✓ src/lib/media.test.ts > media error mapping > maps NotFoundError to not-found 14ms
+ ✓ src/lib/media.test.ts > media error mapping > maps NotReadableError to in-use 1ms
+ ✓ src/lib/media.test.ts > media error mapping > maps AbortError to in-use 1ms
+ ✓ src/lib/media.test.ts > media error mapping > maps OverconstrainedError to overconstrained 13ms
+ ✓ src/lib/media.test.ts > media error mapping > maps SecurityError to insecure-context 1ms
+ ✓ src/lib/media.test.ts > media error mapping > maps unknown to unknown 0ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > press marks tested, tracks held and counts rollover 22ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > release removes from held but keeps tested 2ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > records the hold duration on release 9ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > avgPressMs is null with no completed presses 29ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > caps the event log 30ms
+ ✓ src/lib/media.test.ts > requestMediaStream > returns unsupported when getUserMedia missing 1ms
+ ✓ src/lib/media.test.ts > requestMediaStream > returns insecure-context when not secure 16ms
+ ✓ src/lib/media.test.ts > requestMediaStream > returns stream on success 22ms
+ ✓ src/lib/media.test.ts > requestMediaStream > maps error on failure 39ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > clearEvents empties only the log 11ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > buckets off-layout codes into extra 2ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > tracks the fastest repeat and flags chatter under 30 ms 10ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > a slow repeat is not chatter 2ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > the fastest repeat only ever decreases 12ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > computeMetrics reports coverage against scannable keys 14ms
+ ✓ src/tests/keyboard/logic.test.ts > keyboard logic > shouldPreventDefault covers scroll keys but not OS-reserved ones 1ms
+ ✓ src/tests/keyboard/logic.test.ts > escape focus handling > first Esc arms, second within 1 s escapes 1ms
+ ✓ src/tests/keyboard/logic.test.ts > escape focus handling > a slow second Esc re-arms instead of escaping 0ms
+ ✓ src/lib/media.test.ts > useMediaStream > stops tracks on unmount 691ms
+ ✓ src/ui/kit/KitCallout.test.ts > KitCallout > renders title and slot 496ms
+ ✓ src/lib/media.test.ts > useDevices no enumerateDevices > sets empty devices 165ms
+ ✓ src/lib/media.test.ts > useDevices > enumerates devices on mount 160ms
+ ✓ src/lib/media.test.ts > useMediaStream start > returns error and keeps null on failure 80ms
+ ✓ src/ui/kit/KitCallout.test.ts > KitCallout > role status by default 198ms
+ ✓ src/ui/kit/KitCallout.test.ts > KitCallout > assertive role alert 109ms
+ ✓ src/test-utils/withSetup.test.ts > withSetup > runs a composable inside a host component 394ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > granted path 106ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > denied path 26ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > throw path records error name 27ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > vibrate records a yes result when the API returns true 35ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > records a no result when vibrate returns false 30ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > records unsupported when vibrate is missing 26ms
+ ✓ src/tests/sensors/__tests__/useSensors.test.ts > useSensors requestPermission > exposes a unified history object with accel/gyro/gravity arrays 21ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > escapeHtml covers all 39ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > escapeHtml undefined 5ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > renderHtmlReport produces standalone doc 183ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > renderHtmlReport null env no metrics 20ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > renderHtmlReport no-data branch 30ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > renderHtmlReport tones and metrics 18ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > renders details as a labelled key/value list 15ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > escapes detail labels and values 13ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > caps the details table at eight rows 16ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > omits the details table when there are no details 7ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > detailLabel humanises camelCase keys 1ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > detailValueText formats numbers, booleans and blanks 4ms
+ ✓ src/core/htmlReport.test.ts > htmlReport > downloadHtmlReport triggers download 143ms
+ ✓ src/core/htmlReport.test.ts > htmlReport extra2 > undefined times 58ms
+ ✓ src/tests/sensors/__tests__/useSensors.cleanup.test.ts > useSensors cleanup > removes reading and error listeners on unmount 195ms
+ ✓ src/core/report.test.ts > report > buildReportV2 env failure 166ms
+ ✓ src/core/report.test.ts > report > builds a report 13ms
+ ✓ src/core/report.test.ts > report > exportJson default filename 627ms
+ ✓ src/core/report.test.ts > report > exportJson with filename 254ms
+ ✓ src/ui/kit/KitStatGrid.test.ts > KitStatGrid > renders slot 1078ms
+ ✓ src/core/report.test.ts > report > exportJson triggers a download 172ms
+ ✓ src/router.test.ts > router chunk-load error handling > detects chunk load errors 176ms
+ ✓ src/router.test.ts > router chunk-load error handling > reloads once for a chunk load error 126ms
+ ✓ src/router.test.ts > router chunk-load error handling > does not reload when sessionStorage is unavailable 27ms
+ ✓ src/router.test.ts > router chunk-load error handling > does not reload when sessionStorage cannot be written 18ms
+ ✓ src/router.test.ts > router chunk-load error handling > does not reload for non-chunk errors 8ms
+ ✓ src/ui/kit/KitSwitch.test.ts > KitSwitch > aria-checked reflects model 1715ms
+ ✓ src/ui/kit/KitSwitch.test.ts > KitSwitch > emits toggle on click 47ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassFilter > returns the sample when previous is null 943ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassFilter > smooths toward the new sample 225ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassFilter > alpha 0 keeps previous value 285ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassFilter > alpha 1 returns the new sample 12ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassFilter > clamps alpha outside [0,1] 16ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassVector > returns sample copy when previous is null 73ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > lowPassVector > smooths each component 21ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > tiltFromAcceleration > returns zero tilt when level 10ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > tiltFromAcceleration > rolls when y dominates 19ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > tiltFromAcceleration > pitches when x dominates 19ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > tiltFromAcceleration > never produces NaN or Infinity 12ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > estimateSampleRate > returns null with fewer than 2 samples 12ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > estimateSampleRate > estimates 100 Hz for 10 ms intervals 10ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > estimateSampleRate > ignores non-positive deltas 14ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > estimateSampleRate > returns null when no positive deltas 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > estimateSampleRate > stays ~100 Hz despite a long gap (median) 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > starts all unknown with no active sensors 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > api present marks sensor unknown (pending reading) 16ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > api missing marks api-missing 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > a real reading with value activates the sensor 13ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > a null reading does not activate 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > error maps NotAllowedError to denied 5ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > error maps NotReadableError to error 4ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > tick still times out a pending sensor with no reading 25ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > N1: an unprompted denial or error reads as not requested 13ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > tick keeps active sensor active while readings are fresh 17ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > displays no-data for a sensor that answered and went quiet 18ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > tick marks active sensor no-data after a gap 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > reset restores windowMs and unknown state 23ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > reduceSensorList only sets api presence, not active 12ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > realistic sequence: desktop apis present but no readings -> none-detected 20ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > realistic sequence: one real reading yields some-active 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > availability reducer > screenOrientation and vibration are not in the sensor set 25ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: clamp / magnitude / gravity > clamp bounds values and handles NaN 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: clamp / magnitude / gravity > vectorMagnitude computes the euclidean norm 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: clamp / magnitude / gravity > isGravityInSpec accepts the 9.3–10.3 band only 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: clamp / magnitude / gravity > bubbleOffset is zero for a zero vector 20ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: clamp / magnitude / gravity > bubbleOffset points down (positive y) when gravity pulls up on y 1ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: clamp / magnitude / gravity > bubbleOffset clamps to the unit disc 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: device transform > builds rotateX/rotateY/rotateZ from beta/alpha/gamma 22ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: device transform > falls back to zero for non-finite input 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: chart geometry > windowPoints keeps only samples inside the window 35ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: chart geometry > chartPolyline is empty with no points 37ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: chart geometry > chartPolyline maps oldest to the left and newest to the right 37ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: chart geometry > chartPolyline clamps values outside the domain 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: status mapping > maps statuses to i18n keys 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: status mapping > maps statuses to badge tones 0ms
+ ✓ src/tests/sensors/__tests__/logic.test.ts > wave 3 helpers: status mapping > maps every status to the shared state vocabulary 42ms
+ ✓ src/ui/StatTile.test.ts > StatTile > is not a live region by default (continuously updating readouts) 662ms
+ ✓ src/ui/StatTile.test.ts > StatTile > announces via aria-live when the caller opts in 252ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > stateOf returns available when there is no capability or support gate 25ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > stateOf reports unsupported when isSupported is false 4ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > isUsable is false for unsupported modules and true for available ones 2ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > counts tallies passed, failed, skipped and left 11ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > nextUp skips unusable modules and concluded ones 15ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > nextUp excludes the given id 11ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > nextUp returns undefined when everything is concluded 16ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > groups cover the category order and drop empty categories 8ms
+ ✓ src/ui/shell/useModuleStates.test.ts > useModuleStates > prog reflects concluded modules 9ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > parses user agent 9ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > parses firefox on linux 2ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > macOS architecture is unknown (Apple Silicon ambiguity) 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > iPadOS 13+ with maxTouchPoints > 1 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > detects CriOS/FxiOS/EdgiOS 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > isWindows11 from platformVersion 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > parses ANGLE GPU strings 4ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > handles ANGLE string with vendor only 4ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > parses Opera, Android and iOS user agents 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > isWindows11 handles missing version 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > formats single-digit bytes 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > parses ChromeOS user agent 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > isWindows11 handles non-numeric version 3ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > handles empty ANGLE inner 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > handles Firefox sanitized and plain GPU strings 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > formats bytes base 1000 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > computes physical pixels 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > parses x86, arm64, arm architectures 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > reduces system phase and throws on unknown 2ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > detectFeatures returns one result per catalogue entry 14ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > words the battery feature as an available API 1ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > formats the color gamut with its standard name 0ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > detectFeatures honours a custom catalogue and never throws 3ms
+ ✓ src/tests/system/__tests__/logic.test.ts > system logic > specSummary renders a heading and label/value lines 0ms
+ ✓ src/ui/kit/KitKbd.test.ts > KitKbd > renders key 73ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > estimateFps > returns zero for fewer than two timestamps 42ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > estimateFps > estimates 60 fps from 16.67 ms frames 2ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > estimateFps > uses the median interval, so one stall does not skew the readout 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > estimateFps > uses elapsed time rather than sample count alone 7ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > estimateFps > returns zero for non-increasing timestamps 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > luminanceStats > returns zeros for an empty buffer 19ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > luminanceStats > computes a black frame 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > luminanceStats > computes a white frame 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > luminanceStats > computes variance across mixed luminance 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > luminanceStats > ignores alpha and trailing bytes 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > brightness helpers > maps mean luma to a 0-100 percentage 10ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > brightness helpers > clamps non-finite input 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > brightness helpers > flags too dark below 15% and overexposed above 90% 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > sharpnessStats > scores a flat frame as zero 17ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > sharpnessStats > scores a checkerboard far higher than a flat frame 12ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > sharpnessStats > returns zero when the frame is too small for a Laplacian 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > sharpnessStats > never exceeds 100 23ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isCoveredLens > detects a black, low-variance frame with defaults 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isCoveredLens > rejects a bright frame 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isCoveredLens > rejects a dark but noisy frame 13ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isCoveredLens > honors explicit thresholds 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isFrameStalled > is true when there are no frames 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isFrameStalled > is false when the last frame is recent 14ms
+ ✓ src/lib/useReducedMotion.test.ts > useReducedMotion > reports the initial matchMedia result 260ms
+ ✓ src/lib/useReducedMotion.test.ts > useReducedMotion > handles environments without matchMedia 74ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isFrameStalled > is true when the last frame is older than the timeout 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isFrameStalled > uses the default timeout 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > frameDifference > is zero for identical frames 14ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > frameDifference > measures luminance differences 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > frameDifference > returns infinity for different-sized buffers 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isStaticFrame > is false without enough samples 10ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isStaticFrame > detects a run of identical frames 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isStaticFrame > rejects a quiet but live stream 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > isStaticFrame > honors explicit epsilon and count 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > freezeReducer > starts unfrozen and stamps the first frame 13ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > freezeReducer > restarts the clock whenever the frame changes 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > freezeReducer > freezes once identical frames have lasted 2 s 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > freezeReducer > unfreezes as soon as motion returns 19ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > resolution presets > exposes Auto, 720p, 1080p and 4K 26ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > resolution presets > builds ideal constraints, and none for Auto 2ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > resolution presets > analyses at 160x90 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > formatLiveBadge > formats resolution and rate 17ms
+ ✓ src/lib/useReducedMotion.test.ts > useReducedMotion > updates when the media query changes 127ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > median > returns 0 for empty 52ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > median > middle value for odd count 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > median > average of two middle for even count 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > median > does not mutate input 38ms
+ ✓ src/styles/tokens.test.ts > tokens.css > has no self-referential alias (cycle) 9ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > formatLiveBadge > shows a dash for an unknown rate or geometry 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > snapshotFilename > builds pc-test-webcam-<time>.png 21ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > evaluateWebcamVerdict > returns null before a frame arrives 11ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > evaluateWebcamVerdict > passes a healthy 720p30 stream 1ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > evaluateWebcamVerdict > fails a low but non-zero frame rate 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > evaluateWebcamVerdict > fails a frozen image 0ms
+ ✓ src/tests/webcam/__tests__/logic.test.ts > evaluateWebcamVerdict > fails a too-dark image 16ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > starts on black by default 83ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > stddev > returns 0 for 0 or 1 values 15ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > stddev > computes sample stddev 2ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > summarizeRuns > empty summary is not partial 8ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > summarizeRuns > summarizes noisy timings 16ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scoring > singleThreadScore is work units per second 19ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scoring > multiThreadThroughput is total work per second 7ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scoring > scalingEfficiency is multi / (single * workers) 4ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scoring > scalingEfficiency divides through 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > calibration > doubles on 0 ms 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > calibration > doubles on sub-resolution 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > calibration > scales once measurable 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > creates idle scheduler 2ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > rejects invalid totalRuns 5ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > startRun only from idle 14ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > completeRun accumulates and finishes 5ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > finalSummary after completion not partial 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > setRunProgress updates within-run progress 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > setRunProgress is no-op when not running 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > failRun marks failed; terminal unchanged on repeat 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > abortRun marks aborted and partial summary 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > abortRun on terminal returns unchanged 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > scheduler > finalSummary null while idle 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > mode budgets > quick is the shortest and extended the longest 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > mode budgets > every mode has a positive target duration 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > is 0 at and below the floor reference 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > is 100 at and above the desktop reference 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > is the log midpoint at the geometric mean of the references 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > clamps junk input to 0 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > returns 0 for a degenerate reference range 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > is monotonic in the raw value 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > maps each reference point to its documented score 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > gives a 1-core multi-thread result a non-zero score 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > normaliseScore > keeps a slow but working machine off zero 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > referencePercent > places the desktop guide just inside the top of the track 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > referencePercent > places the laptop guide strictly between the floor and the desktop guide 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > referencePercent > orders the guides laptop before desktop in every phase 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > is the weighted geometric mean of the four sub-scores 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > weights CPU single-thread above GPU 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > drops a missing sub-score and renormalises the weights 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > changes when the remaining three change (GPU absent) 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > is null when nothing is measurable 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > never exceeds 100 for in-range inputs 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > overallScore > a single weak area drags the geometric mean below the arithmetic mean 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > tierFor > maps score ranges to tiers 4ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > tierFor > thresholds are ordered and contiguous from zero 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > stabilityPercent > returns the worst phase spread 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > stabilityPercent > ignores null and non-finite entries 4ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > stabilityPercent > is null when no phase reported 4ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > isStable > accepts spreads within ±10% 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > isStable > rejects spreads beyond ±10% and unknown 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history > parses a valid list and caps it at five 9ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history > drops malformed entries instead of throwing 2ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history > returns [] for null, empty or non-JSON input 2ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history > pushHistory orders by time and drops the oldest beyond the limit 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history > compareWithPrevious is null without a previous run 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history > compareWithPrevious reports per-sub-score deltas 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > formatting > formats integers with grouping and falls back to an em dash 2ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > formatting > formats one decimal 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > formatting > formats signed deltas without negative zero 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > formatting > formats a clock as m:ss and clamps negatives 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > documented reference points and weights > the desktop reference is faster than the laptop reference in every phase 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > documented reference points and weights > score weights sum to 1 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > documented reference points and weights > the stability limit is the documented ±10% 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > toneForScore (B3: colour follows the tier thresholds) > is success at enthusiast, accent at performance, warning at mainstream, danger at entry 4ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > toneForScore (B3: colour follows the tier thresholds) > never returns danger for a score that has a passing tier 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > toneForScore (B3: colour follows the tier thresholds) > agrees with the tier label at every threshold 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history ordering (L1) > sorts parsed history newest first regardless of stored order 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history ordering (L1) > keeps the newest five when the stored list is unordered 1ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history ordering (L1) > pushHistory inserts by time, not by arrival 0ms
+ ✓ src/tests/benchmark/__tests__/logic.test.ts > history ordering (L1) > caps at five after sorting, keeping the newest 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > exposes the nine fullscreen colors in order 44ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > wraps forward and backward 31ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > clamps direct selection instead of wrapping 41ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > keeps exactly the two first-viewport faces, hashed names included 9ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > ignores a later font family that is not used by the first viewport 2ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > ignores other subsets and styles of the same families 1ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > ignores non-font assets 1ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > returns an empty list when nothing was emitted 1ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > sorts the result so the injected markup is deterministic 1ms
+ ✓ scripts/fontPreloads.test.ts > selectFirstViewportFonts > exposes the two prefixes the selection is built on 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > advances through keyboard/click events 126ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > clamps a negative start index 11ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display color sequence > ships the uniformity screens and gradient ramps 6ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > converts timestamps to positive intervals 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > rejects outlier intervals and estimates 60 Hz 3ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > returns zeroes for no valid samples 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > counts dropped frames as intervals beyond 1.5x the median 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > estimates 50 Hz from a PAL-region frame stream 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > estimates 165 Hz when a few frames are dropped 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > maps common rates to the nearest standard rate 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > picks the nearest rate by absolute difference 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > returns short interval lists unchanged 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > converts an empty timestamp list 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > refresh-rate estimation > removes a doubled frame without removing normal jitter 2ms
+ ✓ src/tests/display/__tests__/logic.test.ts > jitter statistics > computes central tendency and spread 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > jitter statistics > returns zeroed stats for no samples 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display capabilities > classifies HDR and wide gamut from media-query booleans 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display capabilities > prefers rec2020 over p3 when both match 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display capabilities > falls back to standard sRGB 0ms
+ ✓ src/tests/display/__tests__/logic.test.ts > device pixel helpers > normalizes invalid ratios to 1 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > stepped ramp > emits 32 hard-edged bands 2ms
+ ✓ src/tests/display/__tests__/logic.test.ts > stepped ramp > clamps to at least two steps 1ms
+ ✓ src/tests/display/__tests__/logic.test.ts > display details > records refresh, jitter, capability, resolution and defect data 2ms
+ ✓ src/test-utils/mount.test.ts > mountWithPlugins > merges plugins and extra global options 94ms
+ ✓ src/core/registry.test.ts > registry > discovers the keyboard module 10ms
+ ✓ src/core/registry.test.ts > registry > sorts modules by order 5ms
+ ✓ src/core/registry.test.ts > registry > throws on duplicate id 7ms
+ ✓ src/core/registry.test.ts > registry > getTestModule returns undefined for unknown 2ms
+ ✓ src/core/registry.test.ts > registry > throws when id does not match directory 2ms
+ ✓ src/ui/shell/theme.test.ts > resolveInitialTheme > keeps an explicit dark choice 11ms
+ ✓ src/ui/shell/theme.test.ts > resolveInitialTheme > keeps an explicit light choice 2ms
+ ✓ src/ui/shell/theme.test.ts > resolveInitialTheme > follows the OS when the mode is system 1ms
+ ✓ src/ui/shell/theme.test.ts > resolveInitialTheme > follows the OS when nothing is stored 1ms
+ ✓ src/ui/shell/theme.test.ts > applyInitialTheme > writes dark for a stored dark mode 10ms
+ ✓ src/ui/shell/theme.test.ts > applyInitialTheme > writes light for a stored light mode 4ms
+ ✓ src/ui/shell/theme.test.ts > applyInitialTheme > resolves system through the OS preference instead of writing "system" 10ms
+ ✓ src/ui/shell/theme.test.ts > applyInitialTheme > falls back to the OS when storage is unavailable 20ms
+ ✓ src/ui/shell/theme.test.ts > applyInitialTheme > ignores a junk stored value 6ms
+ ✓ src/ui/shell/theme.test.ts > applyInitialTheme > reads the stored value from the theme key 4ms
+ ✓ src/core/score.test.ts > score > computes score and grade 15ms
+ ✓ src/core/score.test.ts > score > null when no pass/fail 3ms
+ ✓ src/core/score.test.ts > score > grade thresholds 1ms
+ ✓ src/core/order.test.ts > module order (U4) > groups by CATEGORY_ORDER and keeps `order` inside a group 34ms
+ ✓ src/core/order.test.ts > module order (U4) > treats a module with no category as system 4ms
+ ✓ src/core/order.test.ts > module order (U4) > drops empty categories 1ms
+ ✓ src/core/order.test.ts > module order (U4) > is the sequence the registry hands the shell 2ms
+ ✓ src/views/KitPage.test.ts > KitPage i18n > every kit.* key exists in en and es 14ms
+ ✓ src/tests/sensors/__tests__/index.test.ts > sensors index isSupported > returns true when a sensor API is present 8ms
+ ✓ src/tests/sensors/__tests__/index.test.ts > sensors index isSupported > returns false when no sensor API is present 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/OverviewPage.test.ts > OverviewPage test cards > H3: every card description uses the same two-line clamp
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/views/OverviewPage.test.ts:252:3
+    250|
+    251|   /* ---------- H3: two-line descriptions everywhere ---------- */
+    252|   it('H3: every card description uses the same two-line clamp', async …
+       |   ^
+    253|     const wrapper = await mountPage()
+    254|     const descs = wrapper.findAll('.test-card__desc')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/35]⎯
+
+ FAIL  src/views/ReportPage.test.ts > ReportPage > shows the failure note even when the result has no metrics
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ mountLoaded src/views/ReportPage.test.ts:35:56
+     33|     await new Promise((r) => setTimeout(r, 10))
+     34|   }
+     35|   expect(wrapper.find('.report-page__score').exists()).toBe(true)
+       |                                                        ^
+     36|   return wrapper
+     37| }
+ ❯ src/views/ReportPage.test.ts:56:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/35]⎯
+
+ FAIL  src/views/ReportPage.test.ts > ReportPage > shows both the metrics and the failure note when both exist
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ mountLoaded src/views/ReportPage.test.ts:35:56
+     33|     await new Promise((r) => setTimeout(r, 10))
+     34|   }
+     35|   expect(wrapper.find('.report-page__score').exists()).toBe(true)
+       |                                                        ^
+     36|   return wrapper
+     37| }
+ ❯ src/views/ReportPage.test.ts:72:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/35]⎯
+
+ FAIL  src/views/ReportPage.test.ts > ReportPage > renders no note block for a clean pass
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ mountLoaded src/views/ReportPage.test.ts:35:56
+     33|     await new Promise((r) => setTimeout(r, 10))
+     34|   }
+     35|   expect(wrapper.find('.report-page__score').exists()).toBe(true)
+       |                                                        ^
+     36|   return wrapper
+     37| }
+ ❯ src/views/ReportPage.test.ts:81:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/35]⎯
+
+ FAIL  src/views/ReportPage.test.ts > ReportPage > R1: shows a full empty state with heading, copy and a primary CTA when nothing ran
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ mountLoaded src/views/ReportPage.test.ts:35:56
+     33|     await new Promise((r) => setTimeout(r, 10))
+     34|   }
+     35|   expect(wrapper.find('.report-page__score').exists()).toBe(true)
+       |                                                        ^
+     36|   return wrapper
+     37| }
+ ❯ src/views/ReportPage.test.ts:88:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/35]⎯
+
+ FAIL  src/views/ReportPage.test.ts > ReportPage > R3: Escape closes the menu and returns focus to the More button
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/views/ReportPage.test.ts:218:3
+    216|   })
+    217|
+    218|   it('R3: Escape closes the menu and returns focus to the More button'…
+       |   ^
+    219|     pass('keyboard')
+    220|     const wrapper = await mountLoaded()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/35]⎯
+
+ FAIL  src/tests/__tests__/locale-completeness.test.ts > module locale completeness > renders no raw i18n keys in en
+ FAIL  src/tests/__tests__/locale-completeness.test.ts > module locale completeness > renders no raw i18n keys in es
+TestTimeoutError: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/__tests__/locale-completeness.test.ts:15:5
+     13|     // exceed the 5s default: benchmark's heavy tests carry the same e…
+     14|     // budget. The assertions are unchanged.
+     15|     it(`renders no raw i18n keys in ${locale}`, async () => {
+       |     ^
+     16|       setLocale(locale as 'en' | 'es');
+     17|       for (const id of MODULES) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/35]⎯
+
+ FAIL  src/ui/shell/TestRail.test.ts > TestRail > renders a group per category with a status light per module
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/ui/shell/TestRail.test.ts:34:5
+     32|     });
+     33|
+     34|     it('renders a group per category with a status light per module', …
+       |     ^
+     35|         const wrapper = await mountRail();
+     36|         const groups = wrapper.findAll('.test-rail__group');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > calls getBattery bound to navigator
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:54:5
+     52|     // BUG: the page showed "Failed to execute 'getBattery' on 'Naviga…
+     53|     // Illegal invocation" in headless Chromium, where the battery API…
+     54|     it('calls getBattery bound to navigator', async () => {
+       |     ^
+     55|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+     56|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > renders the charge level in the big readout
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:63:5
+     61|     });
+     62|
+     63|     it('renders the charge level in the big readout', async () => {
+       |     ^
+     64|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+     65|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > publishes the battery metrics with the right labelKeys
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:70:5
+     68|     });
+     69|
+     70|     it('publishes the battery metrics with the right labelKeys', async…
+       |     ^
+     71|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+     72|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > publishes -1, never Infinity, for unknown charge times
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:85:5
+     83|     // R6: Infinity serialises to null in JSON, so the key vanished fr…
+     84|     // published details. -1 is the "unknown" sentinel etaSeconds alre…
+     85|     it('publishes -1, never Infinity, for unknown charge times', async…
+       |     ^
+     86|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+     87|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > registers all four battery event listeners
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:100:5
+     98|     });
+     99|
+    100|     it('registers all four battery event listeners', async () => {
+       |     ^
+    101|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+    102|         mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > updates readouts on levelchange
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:109:5
+    107|     });
+    108|
+    109|     it('updates readouts on levelchange', async () => {
+       |     ^
+    110|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+    111|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > shows the Chromium-only empty state with a Skip action when the API is missing
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:119:5
+    117|     });
+    118|
+    119|     it('shows the Chromium-only empty state with a Skip action when th…
+       |     ^
+    120|         vi.resetModules();
+    121|         delete (navigator as { getBattery?: unknown }).getBattery;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > shows a neutral no-battery empty state when getBattery rejects
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:135:5
+    133|     // B1: a desktop with no battery is the common case, not a fault. …
+    134|     // state, no danger tone, and the same Skip action the dock offers.
+    135|     it('shows a neutral no-battery empty state when getBattery rejects…
+       |     ^
+    136|         vi.resetModules();
+    137|         Object.defineProperty(navigator, 'getBattery', {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > shows a distinct neutral-toned message for a genuine API error
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:164:5
+    162|
+    163|     // B1: a genuine API failure keeps its own, neutral-toned message.
+    164|     it('shows a distinct neutral-toned message for a genuine API error…
+       |     ^
+    165|         vi.resetModules();
+    166|         Object.defineProperty(navigator, 'getBattery', {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > offers no suggestion while the readings are still settling
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:195:5
+    193|     });
+    194|
+    195|     it('offers no suggestion while the readings are still settling', a…
+       |     ^
+    196|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+    197|         mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > draws the sparkline polyline once there are two samples
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:204:5
+    202|     });
+    203|
+    204|     it('draws the sparkline polyline once there are two samples', asyn…
+       |     ^
+    205|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+    206|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > omits the unit from the level metric when there is no reading
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:221:5
+    219|     });
+    220|
+    221|     it('omits the unit from the level metric when there is no reading'…
+       |     ^
+    222|         vi.resetModules();
+    223|         delete (navigator as { getBattery?: unknown }).getBattery;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest > removes listeners on unmount
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:234:5
+    232|     });
+    233|
+    234|     it('removes listeners on unmount', async () => {
+       |     ^
+    235|         const BatteryTest = (await import('../BatteryTest.vue')).defau…
+    236|         const wrapper = mountWithPlugins(BatteryTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/35]⎯
+
+ FAIL  src/tests/battery/__tests__/BatteryTest.test.ts > BatteryTest unmount during pending getBattery > does not attach listeners if unmounted before resolve
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/battery/__tests__/BatteryTest.test.ts:250:5
+    248|
+    249| describe('BatteryTest unmount during pending getBattery', () => {
+    250|     it('does not attach listeners if unmounted before resolve', async …
+       |     ^
+    251|         let resolveBattery: (b: unknown) => void = () => {};
+    252|         const batteryPromise = new Promise((res) => { resolveBattery =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/35]⎯
+
+ FAIL  src/tests/mouse/__tests__/MouseTest.test.ts > MouseTest component > renders the controls toolbar only once chatter needs acknowledging
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/mouse/__tests__/MouseTest.test.ts:301:3
+    299|   })
+    300|
+    301|   it('renders the controls toolbar only once chatter needs acknowledgi…
+       |   ^
+    302|     // Two clicks at the same timestamp are chatter by definition; pin
+    303|     // performance.now (happy-dom stamps events from it) so a loaded h…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/35]⎯
+
+ FAIL  src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > shows the axis legend once and an em dash before data
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/sensors/__tests__/SensorsTest.test.ts:169:3
+    167|
+    168|   // N5: one legend per chart, and "—" before any sample arrives.
+    169|   it('shows the axis legend once and an em dash before data', async ()…
+       |   ^
+    170|     vi.useFakeTimers()
+    171|     const wrapper = mount()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/35]⎯
+
+ FAIL  src/tests/sensors/__tests__/SensorsTest.test.ts > SensorsTest > never prints 0.00 for a series with no samples
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/sensors/__tests__/SensorsTest.test.ts:193:3
+    191|
+    192|   // N5: no chart prints 0.00 for a series that has never reported.
+    193|   it('never prints 0.00 for a series with no samples', async () => {
+       |   ^
+    194|     vi.useFakeTimers()
+    195|     const wrapper = mount()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > renders the GPU renderer from the WebGL string
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:50:5
+     48|     });
+     49|
+     50|     it('renders the GPU renderer from the WebGL string', async () => {
+       |     ^
+     51|         const SystemTest = (await import('../SystemTest.vue')).default;
+     52|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > publishes a four-row Readings summary with correct labelKeys
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:60:5
+     58|     // Y1: Readings is a four-row summary (CPU threads, Memory, GPU, B…
+     59|     // a third copy of every detail card.
+     60|     it('publishes a four-row Readings summary with correct labelKeys',…
+       |     ^
+     61|         const SystemTest = (await import('../SystemTest.vue')).default;
+     62|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > renders every Readings value in the normal text colour
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:77:5
+     75|
+     76|     // Y2: a summary value is plain text; info-blue would be decoratio…
+     77|     it('renders every Readings value in the normal text colour', async…
+       |     ^
+     78|         const SystemTest = (await import('../SystemTest.vue')).default;
+     79|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > words the battery feature as an available API, not supported hardware
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:90:5
+     88|
+     89|     // Y3: the battery feature row is about the API being present, not…
+     90|     it('words the battery feature as an available API, not supported h…
+       |     ^
+     91|         const SystemTest = (await import('../SystemTest.vue')).default;
+     92|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > formats the color gamut as a standard name
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:104:5
+    102|
+    103|     // Y4: the color gamut shows the standard name, not the raw CSS ke…
+    104|     it('formats the color gamut as a standard name', async () => {
+       |     ^
+    105|         const SystemTest = (await import('../SystemTest.vue')).default;
+    106|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > places the GPU copy button next to the label
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:116:5
+    114|
+    115|     // Y5: the copy button sits with the label, so it cannot crowd a w…
+    116|     it('places the GPU copy button next to the label', async () => {
+       |     ^
+    117|         const SystemTest = (await import('../SystemTest.vue')).default;
+    118|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > shows Copy all as text as a secondary stage action
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:130:5
+    128|
+    129|     // Y6: "Copy all as text" is a secondary button in the stage toolb…
+    130|     it('shows Copy all as text as a secondary stage action', async () …
+       |     ^
+    131|         const SystemTest = (await import('../SystemTest.vue')).default;
+    132|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > offers a pass suggestion once data is loaded
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:141:5
+    139|     });
+    140|
+    141|     it('offers a pass suggestion once data is loaded', async () => {
+       |     ^
+    142|         const SystemTest = (await import('../SystemTest.vue')).default;
+    143|         mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > renders a feature support grid
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:149:5
+    147|     });
+    148|
+    149|     it('renders a feature support grid', async () => {
+       |     ^
+    150|         const SystemTest = (await import('../SystemTest.vue')).default;
+    151|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/35]⎯
+
+ FAIL  src/tests/system/__tests__/SystemTest.test.ts > SystemTest > releases the WebGL context on unmount
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tests/system/__tests__/SystemTest.test.ts:158:5
+    156|     });
+    157|
+    158|     it('releases the WebGL context on unmount', async () => {
+       |     ^
+    159|         const SystemTest = (await import('../SystemTest.vue')).default;
+    160|         const wrapper = mountWithPlugins(SystemTest);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/35]⎯
+
+
+ Test Files  8 failed | 84 passed (92)
+      Tests  36 failed | 1075 passed (1111)
+   Start at  21:05:21
+   Duration  229.79s (transform 45%, tests 23%, environment 20%, import 12%, worker 1%)
+
+    Isolate  92 workers spawned · ~9.21s startup each (spawn + environment, per file)
+             at least ~47.28s faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT=1
