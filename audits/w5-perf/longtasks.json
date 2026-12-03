@@ -1,0 +1,202 @@
+[
+  {
+    "route": "/",
+    "count": 5,
+    "totalMs": 579,
+    "byContainer": [
+      [
+        "window",
+        {
+          "n": 5,
+          "ms": 579
+        }
+      ]
+    ],
+    "tasks": [
+      {
+        "start": 767,
+        "dur": 279,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 1208,
+        "dur": 135,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 586,
+        "dur": 61,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 419,
+        "dur": 54,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 1156,
+        "dur": 50,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      }
+    ]
+  },
+  {
+    "route": "/test/benchmark",
+    "count": 8,
+    "totalMs": 1354,
+    "byContainer": [
+      [
+        "window",
+        {
+          "n": 8,
+          "ms": 1354
+        }
+      ]
+    ],
+    "tasks": [
+      {
+        "start": 2050,
+        "dur": 656,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 941,
+        "dur": 227,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 2951,
+        "dur": 156,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 1689,
+        "dur": 78,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 1797,
+        "dur": 73,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 883,
+        "dur": 57,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 3123,
+        "dur": 55,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 2863,
+        "dur": 52,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      }
+    ]
+  },
+  {
+    "route": "/kit",
+    "count": 6,
+    "totalMs": 675,
+    "byContainer": [
+      [
+        "window",
+        {
+          "n": 6,
+          "ms": 675
+        }
+      ]
+    ],
+    "tasks": [
+      {
+        "start": 1328,
+        "dur": 378,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 985,
+        "dur": 66,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 2526,
+        "dur": 64,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 896,
+        "dur": 57,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 465,
+        "dur": 55,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 1871,
+        "dur": 55,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      }
+    ]
+  }
+]

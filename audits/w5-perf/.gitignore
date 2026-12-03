@@ -1,0 +1,5 @@
+# Local Lighthouse install (npm install --prefix audits/w5-perf/lh lighthouse@13).
+# Not part of the audit evidence; ~300 MB of node_modules.
+lh/
+lh-*.report.html
+*.stdout.log

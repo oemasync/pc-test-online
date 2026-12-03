@@ -1,0 +1,18 @@
+[
+  {
+    "route": "/",
+    "events": 0,
+    "longTasksMs": 0,
+    "longTaskTotalMs": 0,
+    "longestTasksMs": [],
+    "top": []
+  },
+  {
+    "route": "/test/benchmark",
+    "events": 0,
+    "longTasksMs": 0,
+    "longTaskTotalMs": 0,
+    "longestTasksMs": [],
+    "top": []
+  }
+]
