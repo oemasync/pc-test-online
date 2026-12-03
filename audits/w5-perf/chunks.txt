@@ -1,0 +1,152 @@
+file                                             rawKB     gzKB  entry dyn  importers
+assets/vendor-vue-CoV2fRMS.js                   145.75    52.22             
+assets/i18n-u-fdic6Y.js                          107.1    37.94             
+assets/inter-latin-wght-normal-Dx4kXJAl.woff2     47.13    47.12             
+assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2     39.46    39.49             
+assets/GamepadTest-CfCdjgAn.js                   29.64     9.83        D    
+assets/DisplayTest-D954aDva.js                   27.96      8.6        D    
+assets/SpeakersTest-QCMgf9C6.js                  23.73      7.7        D    
+assets/BenchmarkTest-BYGzlXo1.js                 23.55     7.24        D    
+assets/MicrophoneTest-DWCi_jFZ.js                23.39     8.22        D    
+assets/MouseTest-BKGYUToU.js                     23.25     7.92        D    
+assets/index-k8LRDb5z.js                         22.33     9.37  E          
+assets/SensorsTest-CMvUly-H.js                   22.01     7.48        D    
+assets/ReportPage-VU5-KIYs.js                    18.78     6.13        D    
+assets/KeyboardTest-XNuMJxbn.js                  18.76     6.68        D    
+assets/WebcamTest-Oi0tngfG.js                    17.84     6.22        D    
+assets/OverviewPage-C-EWQvLB.js                  16.59     6.24        D    
+assets/TouchTest-DO276DUj.js                     15.55     5.65        D    
+assets/registry-DyLJFDDS.js                      14.73     5.18             
+assets/SystemTest-B05y8mLS.js                    14.28     4.88        D    
+assets/App-C57hpZ3z.js                           11.85     4.75        D    
+assets/KitPage-DygZ7_Ab.js                        8.93     2.95        D    
+assets/BatteryTest-CMMfkvCg.js                    8.37     3.21        D    
+assets/TestLayout-D5EJOleB.js                     7.98     2.98             
+assets/TestLayout-DMx1Z-as.css                    7.04     1.63             
+assets/worker-5dlKdPJv.js                         6.47     2.79             
+assets/share-QUTCDjvF.js                          5.71     2.06        D    
+assets/TestPage-CbVUKnDW.js                       5.55     2.24        D    
+assets/environment-Ccxgk1rb.js                    5.02     1.89             
+assets/results-BIqM-9Y7.js                        4.82     1.69             
+assets/htmlReport-DZApZu9_.js                      4.7     2.12        D    
+assets/KitButton-CoG670jz.css                     3.33     0.85             
+assets/KitButton-CW_HRCFP.js                      2.92     1.47             
+assets/history-Be_8r8R2.js                        2.42     0.96        D    
+assets/KitSparkline-DCO6_eR8.js                   2.29     1.06             
+assets/KitTabs-B2ZN4D7h.js                        2.13     1.09             
+assets/KitGauge-BFXlL3O_.js                       2.09     0.97             
+assets/KitMeter-Dro_KKYv.js                       1.85     0.85             
+assets/KitSegmented-CyKNhP_E.js                   1.84     0.97             
+assets/KitCallout-DnIdS3Xa.js                      1.8     0.89             
+assets/KitCard-BJICzEWL.css                       1.75     0.54             
+assets/KitMeter-DtrGUaOt.css                      1.59     0.52             
+assets/useModuleStates-C-ECPXfM.js                1.57     0.83             
+assets/KitCallout-BM_-DUKX.css                    1.54     0.43             
+assets/kit-NlzTVnRE.css                            1.5     0.43             
+assets/KitRing-ZxGQodxK.js                         1.5     0.74             
+assets/score-CDcTbS75.js                          1.48     0.82             
+assets/KitSegmented-CiBSIAQ-.css                  1.47     0.52             
+assets/KitSwitch-v01rsXBK.css                     1.41      0.5             
+assets/kit-B6tsGEJm.js                            1.41     0.71             
+assets/KitBadge-BAr0GKHl.css                      1.41     0.48             
+assets/KitTabs-CmtuwZt6.css                        1.4     0.56             
+assets/media-BjktYeDZ.js                          1.26      0.6             
+assets/KitStatusBadge-Bl9JEhSu.js                 1.26     0.67             
+assets/KitSelect-Ca__vaHb.js                      1.17     0.66             
+assets/KitGauge-DYWp3p7z.css                      1.13     0.46             
+assets/announcer-GDsIVG7p.js                      1.09     0.62             
+assets/announcer-BfufOkh3.css                     1.07      0.4             
+assets/KitEmptyState-B2OYrDcj.css                 1.05     0.45             
+assets/KitSection-BEzgBeiw.js                     0.99      0.5             
+assets/KitSwitch-FsExqrg7.js                      0.99     0.55             
+assets/KitSelect-CLRJA23W.css                     0.93     0.41             
+assets/report-PLlZNvgt.js                         0.87     0.54        D    
+assets/KitSection-BvaoPhsv.css                    0.87     0.33             
+assets/KitCard-DKKIgNTF.js                        0.84     0.47             
+assets/NotFoundPage-BArkJTIU.js                   0.82     0.49        D    
+assets/skip-forward-E4eXSHBK.js                   0.78     0.45             
+assets/BrandMark-BZgw7R_n.js                      0.69     0.42             
+assets/KitEmptyState-BYZE7lTf.js                  0.66     0.42             
+assets/KitBadge-FCQRWiKl.js                       0.61     0.39             
+assets/BrandMark-BqS_mUk8.css                     0.58     0.31             
+assets/useReducedMotion-DRNr69za.js               0.54     0.26             
+assets/KitRing-CZptseGI.css                       0.49     0.26             
+assets/KitStatGrid-CYsyn7ZI.js                    0.36     0.29             
+assets/toast-Bt6BeyBh.js                          0.36     0.27             
+assets/KitKbd-B_hcqqfU.css                        0.36     0.23             
+assets/useGuided-C0eLC6zM.js                      0.34     0.23             
+assets/audio-B_CA7ptl.js                          0.31     0.22             
+assets/trending-up-Ds2c9Lz2.js                    0.29     0.21             
+assets/KitKbd-DA3enEzR.js                         0.27     0.24             
+assets/search-x-C1rXXS03.js                       0.24     0.19             
+assets/timer-B2d9n18q.js                          0.23     0.18             
+assets/activity-DKY_OhZ8.js                       0.22     0.19             
+assets/rolldown-runtime-P3Pd_6ND.js               0.21     0.19             
+assets/rotate-ccw-cXiv2D5z.js                     0.19     0.18             
+assets/play-D-dT-cMg.js                           0.18     0.17             
+assets/circle-check-C-8wCM_m.js                   0.17     0.16             
+assets/x-CJ17EpZO.js                              0.14     0.14             
+assets/square-CEsiskvz.js                         0.14     0.15             
+assets/KitStatGrid-BW8Rdswh.css                   0.13     0.13             
+assets/circle-CrNBXMf8.js                         0.12     0.12             
+assets/paths-CeEXLn4u.js                          0.12     0.12             
+assets/KitSparkline-DlKvhA3U.css                  0.05     0.07             
+
+TOTAL js raw 790.1 KB, gzip 342.0 KB
+
+CSS:
+  OverviewPage-gdX9b0Zl.css                16.54 KB raw 3.27 gz
+  BenchmarkTest-BWsgYCWU.css               15.61 KB raw 2.60 gz
+  MouseTest-8Y1YmIRz.css                   11.64 KB raw 2.15 gz
+  DisplayTest-CC2mFspW.css                 11.14 KB raw 2.03 gz
+  ReportPage-CgamJodt.css                  10.79 KB raw 2.11 gz
+  App-CVvZVcBT.css                         10.18 KB raw 2.15 gz
+  index-B6BcA9bf.css                       9.47 KB raw 3.02 gz
+  GamepadTest-bbBKoE0g.css                 9.31 KB raw 1.90 gz
+  KeyboardTest-CBXeaAG6.css                7.39 KB raw 1.65 gz
+  TestLayout-DMx1Z-as.css                  7.04 KB raw 1.63 gz
+  SpeakersTest-BBGojnuP.css                6.45 KB raw 1.46 gz
+  SensorsTest-Cx2BIPcz.css                 6.44 KB raw 1.41 gz
+  WebcamTest-e1BRZLQD.css                  4.65 KB raw 1.23 gz
+  TestPage-fXgDSKPY.css                    3.90 KB raw 1.01 gz
+  TouchTest-DiIHCth3.css                   3.75 KB raw 1.07 gz
+  MicrophoneTest-AkxRHu5y.css              3.48 KB raw 0.89 gz
+  KitButton-CoG670jz.css                   3.33 KB raw 0.85 gz
+  KitPage-CQDwYx8w.css                     3.02 KB raw 0.71 gz
+  BatteryTest-DaW-IFzz.css                 2.93 KB raw 0.78 gz
+  SystemTest-Bfh3ylpN.css                  2.76 KB raw 0.75 gz
+  KitCard-BJICzEWL.css                     1.75 KB raw 0.54 gz
+  KitMeter-DtrGUaOt.css                    1.59 KB raw 0.52 gz
+  KitCallout-BM_-DUKX.css                  1.54 KB raw 0.43 gz
+  kit-NlzTVnRE.css                         1.50 KB raw 0.43 gz
+  KitSegmented-CiBSIAQ-.css                1.47 KB raw 0.52 gz
+  KitSwitch-v01rsXBK.css                   1.41 KB raw 0.50 gz
+  KitBadge-BAr0GKHl.css                    1.41 KB raw 0.48 gz
+  KitTabs-CmtuwZt6.css                     1.40 KB raw 0.56 gz
+  KitGauge-DYWp3p7z.css                    1.13 KB raw 0.46 gz
+  announcer-BfufOkh3.css                   1.07 KB raw 0.40 gz
+  KitEmptyState-B2OYrDcj.css               1.05 KB raw 0.45 gz
+  KitSelect-CLRJA23W.css                   0.93 KB raw 0.41 gz
+  KitSection-BvaoPhsv.css                  0.87 KB raw 0.33 gz
+  NotFoundPage-CrMndwa-.css                0.59 KB raw 0.32 gz
+  BrandMark-BqS_mUk8.css                   0.58 KB raw 0.31 gz
+  KitRing-CZptseGI.css                     0.49 KB raw 0.26 gz
+  KitKbd-B_hcqqfU.css                      0.36 KB raw 0.23 gz
+  KitStatGrid-BW8Rdswh.css                 0.13 KB raw 0.13 gz
+  KitSparkline-DlKvhA3U.css                0.05 KB raw 0.07 gz
+
+fonts:
+  inter-latin-wght-normal-Dx4kXJAl.woff2         47.13 KB
+  jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2 39.46 KB
+
+public:
+  favicon-optimized.svg          3.47 KB
+  favicon.png                    2.89 KB
+  favicon.svg                    0.36 KB
+  icon-192.png                   24.20 KB
+  icon-512.png                   31.97 KB
+  index.html                     1.34 KB
+  logo.svg                       0.36 KB
+  manifest.webmanifest           0.50 KB
+  sw.js                          7.52 KB
+  theme-boot.js                  1.42 KB
