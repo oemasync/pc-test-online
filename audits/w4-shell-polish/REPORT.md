@@ -63,6 +63,12 @@ Full unit suite (run for claim verification, not required by the brief):
 VITEST_EXIT=0
 ```
 
+Re-run after the audit moved into its own worktree
+(`/reiki/projects/pc-test-online.worktrees/audit-w4-shell-polish`, same commit
+2ff5418, `npm ci` exit 0): `TYPECHECK_EXIT=0`, `LINT_EXIT=0`. The shared checkout
+`/reiki/projects/pc-test-online` is back on `rebuild/foundation` and was not
+touched by this audit beyond the branch switch.
+
 ## Findings
 
 1. **U5 "must not tween colour on mount" has no test.** Commit 648f465 claims it;
