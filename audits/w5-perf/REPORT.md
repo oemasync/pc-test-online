@@ -435,7 +435,18 @@ Suggested fix: lazy-load each section with `defineAsyncComponent`, or gate the r
 
 ---
 
-## 7. How to reproduce
+## 7. Probes that produced no usable data
+
+Recorded so a later lane does not re-derive them and so every claim above traces to evidence that
+actually exists:
+
+| Probe         | Result                                                                                   | Why it is not cited                                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `modcost.mjs` | 0.8 KB chunk = 145 ms, 29.6 KB chunk = 47 ms (inverted)                                  | Per-chunk import+eval cost is swamped by host noise at load 200+.                                                                |
+| `trace.mjs`   | `0 events, 0 tasks >50ms` on both `/` and `/test/benchmark` (`audits/w5-perf/trace.log`) | The CDP tracing domains were not enabled in time. Long tasks were captured instead by `longtasks.mjs`, which is what F1/F2 cite. |
+| `leaks.mjs`   | Full-page-load variant; superseded                                                       | `leaks-spa.mjs` (in-app navigation) is the relevant scenario and is what section 5 reports.                                      |
+
+## 8. How to reproduce
 
 ```bash
 # in this worktree, from the repo root
