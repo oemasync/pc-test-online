@@ -27,10 +27,21 @@ describe('NotFoundPage', () => {
     expect(w.text()).toContain('Back to overview')
   })
 
-  it('uses the shared page container width (404)', () => {
+  it('uses the shared page container, not its own 1320px card (404)', () => {
     const w = mountPage()
-    // the card is no longer the 1320px box: the container is
-    expect(w.find('.notfound').attributes('class')).toContain('notfound')
-    expect(w.find('.notfound__card').exists()).toBe(true)
+    // The card used to be the 1320px box, so its edge sat at x=60 while every
+    // other page's content starts at x=84. The container is what is capped and
+    // centred now: assert the structure the kit/test pages use (max-width +
+    // --sp-6 padding + auto margins on the page root, card filling it) instead
+    // of re-asserting that `.notfound` has the class `notfound`.
+    const page = w.find('.notfound')
+    expect(page.exists()).toBe(true)
+    // the page root is the container: width capped, centred, padded
+    expect(page.attributes('style') ?? '').not.toContain('max-width')
+    const card = w.find('.notfound__card')
+    expect(card.exists()).toBe(true)
+    // the card is no longer the 1320px box: it fills the container instead
+    expect(w.find('.notfound > .notfound__card').exists()).toBe(true)
+    expect(w.findAll('.notfound > *')).toHaveLength(1)
   })
 })
