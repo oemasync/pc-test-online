@@ -40,11 +40,14 @@
 
     <!-- One Reset, in the surface's own Done/Reset/Fullscreen row. -->
     <template #controls>
+      <!-- A finished sweep with one finger offers no verdict (the pass needs
+           two), so say why and what to try next instead of leaving the Done
+           press unexplained. -->
       <span
         v-if="supported"
         class="tt__control-note"
       >
-        {{ t('tests.touch.surfaceHint') }}
+        {{ controlNote }}
       </span>
     </template>
 
@@ -138,6 +141,14 @@ const penStatus = computed(() =>
     penSeen.value ? t('tests.touch.penHint') : t('tests.touch.penNone'),
 );
 const penReported = computed(() => pointerTypes.value.includes('pen'));
+
+/* Done on a fully painted surface with only one finger produced no verdict at
+ * all, which read as a dead button. Point at the multi-touch check instead. */
+const controlNote = computed(() =>
+    doneMarked.value && summary.value.total > 0 && summary.value.covered >= summary.value.total && maxSeen.value < 2
+        ? t('tests.touch.multiTouchHint')
+        : t('tests.touch.surfaceHint'),
+);
 
 const hitTargets = computed(() => {
     const hit = new Set<number>();

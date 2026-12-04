@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   median,
-  stddev,
   singleThreadScore,
   multiThreadThroughput,
   scalingEfficiency,
@@ -52,16 +51,6 @@ describe('median', () => {
     const input = [3, 1, 2];
     median(input);
     expect(input).toEqual([3, 1, 2]);
-  });
-});
-
-describe('stddev', () => {
-  it('returns 0 for 0 or 1 values', () => {
-    expect(stddev([])).toBe(0);
-    expect(stddev([5])).toBe(0);
-  });
-  it('computes sample stddev', () => {
-    expect(stddev([2, 4, 4, 4, 5, 5, 7, 9])).toBeCloseTo(2.1380899353, 5);
   });
 });
 

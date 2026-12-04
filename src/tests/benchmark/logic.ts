@@ -31,17 +31,6 @@ export function median(values: readonly number[]): number {
   return (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-// Sample standard deviation (Bessel's correction, n-1).
-export function stddev(values: readonly number[]): number {
-  if (values.length <= 1) {
-    return 0;
-  }
-  const mean = values.reduce((acc, v) => acc + v, 0) / values.length;
-  const variance =
-    values.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / (values.length - 1);
-  return Math.sqrt(variance);
-}
-
 // How many workloads one `timeCpu(repeats)` iteration runs: intHash, primeSieve
 // and the float matrix. Both the single- and the multi-thread phase must score
 // `repeats * CPU_WORKLOADS_PER_REPEAT` (times the worker count), or the
@@ -182,7 +171,6 @@ export function isTerminal(state: SchedulerState): boolean {
     }
   }
 }
-
 
 /* ------------------------------------------------------------------ *
  * Benchmark scoring: normalised sub-scores, tiers, reference points.

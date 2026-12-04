@@ -303,6 +303,37 @@ describe('TouchTest component', () => {
         wrapper.unmount();
     });
 
+    // Audit 4: a finished sweep with one finger offers no verdict (the pass
+    // needs two simultaneous touches). The note must say so, not leave Done
+    // looking broken.
+    it('points at multi-touch when a full sweep used a single finger', async () => {
+        setMaxTouchPoints(5);
+        stubSurfaceBox();
+        const wrapper = mountWithPlugins(TouchTest);
+        await flushPromises();
+        const surface = wrapper.find('.ts__surface');
+
+        for (let row = 0; row < GRID_ROWS; row += 1) {
+            for (let col = 0; col < GRID_COLUMNS; col += 1) {
+                const id = row * GRID_COLUMNS + col + 1;
+                const x = (col + 0.5) * (1000 / GRID_COLUMNS);
+                const y = (row + 0.5) * (1000 / GRID_ROWS);
+                pointerEvent(surface.element, 'pointerdown', id, x, y);
+                pointerEvent(surface.element, 'pointerup', id, x, y);
+            }
+        }
+        const done = wrapper.findAll('.ts__bar button').find(b => b.text() === 'Done');
+        if (!done) throw new Error('no Done button');
+        await done.trigger('click');
+        await flushPromises();
+
+        expect(getResult('touch')?.suggestion).toBeUndefined();
+        expect(wrapper.find('.tt__control-note').text()).toBe(
+            'Every cell is covered with a single touch. Try placing two or more fingers at once to check multi-touch.',
+        );
+        wrapper.unmount();
+    });
+
     it('removes listeners on unmount', async () => {
         setMaxTouchPoints(5);
         const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');

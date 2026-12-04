@@ -296,6 +296,26 @@ describe('precision', () => {
         expect(px.averageOffset).toBeCloseTo(Math.hypot(10, 15), 6);
     });
 
+    it('reports NaN, not a perfect 0.0, when the surface has no measured size', () => {
+        const targets = [{ x: 0.5, y: 0.5 }];
+        const taps = [{ x: 0.5, y: 0.5 }];
+        // A tap exactly on target would be 0.0 px on a real surface; with no
+        // layout every distance scales to 0, which must read as no evidence.
+        for (const surface of [
+            { width: 0, height: 0 },
+            { width: 1000, height: 0 },
+            { width: 0, height: 1000 },
+        ]) {
+            const px = precisionInPixels(targets, taps, surface, 0.06);
+            expect(px.averageOffset, JSON.stringify(surface)).toBeNaN();
+            expect(px.taps).toBe(0);
+        }
+        // The same tap on a measured surface is a real 0.0 px.
+        expect(
+            precisionInPixels(targets, taps, { width: 1000, height: 1000 }, 0.06).averageOffset,
+        ).toBe(0);
+    });
+
     it('reports NaN when there is no evidence, in pixels too', () => {
         const px = precisionInPixels(precisionTargets(), [], { width: 1000, height: 1000 });
         expect(px.averageOffset).toBeNaN();

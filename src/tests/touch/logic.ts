@@ -274,6 +274,12 @@ export function precisionInPixels(
     surface: SurfaceSize,
     tolerance = 0.06
 ): PrecisionResult {
+    // Before the first resize emit (or when the canvas has no layout) the
+    // surface measures 0 x 0. Every distance would scale to 0 and the reading
+    // would be a "perfect" 0.0 px, so report no evidence instead.
+    if (!(surface.width > 0) || !(surface.height > 0)) {
+        return { averageOffset: Number.NaN, taps: 0 };
+    }
     // Each axis is scaled by its own measured size, then the pixel offsets are
     // combined: a fraction of a 1000x500 surface is not the same distance as
     // the same fraction of a 1000x1000 one. The tolerance scales the same way,
