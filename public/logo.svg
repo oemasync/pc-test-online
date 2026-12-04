@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="PC Test Online">
-  <rect x="0" y="0" width="28" height="28" rx="8" ry="8" fill="#c6f432" />
-  <polyline points="3,14 8,14 10,8 13,20 16,10 19,16 21,14 25,14" fill="none" stroke="#0b0d10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 512 512" role="img" aria-label="PC Test Online">
+  <defs>
+    <linearGradient id="brand-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f3f46" />
+      <stop offset="1" stop-color="#18181b" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#brand-fill)" />
+  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="#71717a" stroke-width="8" />
+  <svg x="106" y="106" width="300" height="300" viewBox="0 0 24 24" fill="none">
+    <path d="M2.5 12.5h4l2.2-5.5 3.6 11 2.8-8 1.6 2.5h4.8" stroke="#fafafa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
 </svg>
