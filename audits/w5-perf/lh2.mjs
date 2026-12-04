@@ -80,6 +80,7 @@ const args = [
 ]
 
 const t0 = Date.now()
+const loadBefore = fs.readFileSync('/proc/loadavg', 'utf8').trim()
 const r = spawnSync(process.execPath, args, {
   encoding: 'utf8',
   timeout: 900000,
@@ -87,14 +88,25 @@ const r = spawnSync(process.execPath, args, {
   env: { ...process.env, CHROME_PATH: CHROME },
 })
 const secs = ((Date.now() - t0) / 1000).toFixed(1)
+const loadAfter = fs.readFileSync('/proc/loadavg', 'utf8').trim()
 fs.writeFileSync(path.join(__dirname, `lh-${slug}.stdout.log`), r.stdout ?? '')
 fs.writeFileSync(path.join(__dirname, `lh-${slug}.stderr.log`), r.stderr ?? '')
-console.log(`lighthouse ${route} ${formFactor} exit=${r.status} in ${secs}s`)
+console.log(`lighthouse ${route} ${formFactor} exit=${r.status} in ${secs}s loadBefore=[${loadBefore}] loadAfter=[${loadAfter}]`)
 chrome.kill('SIGKILL')
 
 if (fs.existsSync(outJson)) {
   const j = JSON.parse(fs.readFileSync(outJson, 'utf8'))
   const a = j.audits
+  // A failed run (NO_FCP / non-zero exit) produces an all-zero report. Writing it
+  // over a previous good summary would destroy evidence, so keep the old file and
+  // write the failed attempt to a separate .failed.json instead.
+  const failed = r.status !== 0 || !a['first-contentful-paint'] || a['first-contentful-paint'].numericValue === 0
+  if (failed) {
+    fs.writeFileSync(path.join(__dirname, `lh-${slug}.failed.json`), JSON.stringify({ route, formFactor, exit: r.status, loadBefore, loadAfter, seconds: secs }, null, 2))
+    console.log(`run FAILED (exit=${r.status}, no FCP) — kept previous lh-${slug}.summary.json, wrote lh-${slug}.failed.json`)
+    chrome.kill('SIGKILL')
+    process.exit(2)
+  }
   const row = {
     route,
     formFactor,
