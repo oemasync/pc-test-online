@@ -473,10 +473,6 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-5);
   align-items: start;
-  /* W5 visual F: the sticky verdict dock covers the last rows of scrolled
-     content at 390px, and a docked anchor lands under it. The document scroller
-     is what scrolls, so the padding goes on the page root. */
-  scroll-padding-bottom: calc(var(--control-h-md) + var(--sp-3) * 2 + var(--sp-4) * 2);
 }
 .tl--wide {
   grid-template-columns: minmax(0, 1fr) var(--aside-w);
@@ -835,6 +831,14 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
    where the dock is still one row but the Readings aside is gone). The same wrap
    rules as the narrow layout apply up to 1023px. */
 @media (max-width: 1023px) {
+  /* W5 visual F: the verdict dock is sticky at the bottom of the viewport, so
+     the document scroller (not .tl, which is not a scroll container) needs the
+     bottom padding. 144px covers the tallest dock at this width (two rows plus a
+     wrapped suggestion) and its 16px offset, so an anchored jump or
+     scrollIntoView lands above it instead of behind it. */
+  :global(html:has(.tl__dock)) {
+    scroll-padding-bottom: calc(var(--sp-6) * 6);
+  }
   .tl__suggestion {
     align-items: flex-start;
   }
