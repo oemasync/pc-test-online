@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { KitButton, KitKbd } from '@/ui/kit'
 import { useFullscreen } from './useFullscreen'
@@ -164,6 +164,18 @@ const screenValue = computed(() => {
 
 const hudHidden = computed(() => !hudVisible.value)
 
+// The runner owns window keydown only while its overlay is up. Binding it for
+// the whole lifetime made 'd' on the dead-pixel tab mark a defect in whatever
+// control the user was typing in, and the arrows stole focus navigation.
+watch(
+    overlayVisible,
+    (overlay) => {
+        if (overlay) window.addEventListener('keydown', onKeydown)
+        else window.removeEventListener('keydown', onKeydown)
+    },
+    { immediate: true },
+)
+
 let hideTimer: ReturnType<typeof setTimeout> | null = null
 
 function scheduleHide(): void {
@@ -200,9 +212,18 @@ function exit(): void {
     emit('exit')
 }
 
+function isFormField(target: EventTarget | null): boolean {
+    const el = target as HTMLElement | null
+    if (!el) return false
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return true
+    return el.isContentEditable === true
+}
+
 function onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null
-    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+    // Typing in a control (or a rich-text editor) is never a defect mark or a
+    // step, even while the runner is up.
+    if (isFormField(target)) return
     if (event.key === 'ArrowRight') {
         event.preventDefault()
         step(1)
@@ -230,11 +251,6 @@ async function start(): Promise<void> {
     scheduleHide()
     await request()
 }
-
-onMounted(() => {
-    window.addEventListener('keydown', onKeydown)
-    scheduleHide()
-})
 
 onUnmounted(() => {
     window.removeEventListener('keydown', onKeydown)

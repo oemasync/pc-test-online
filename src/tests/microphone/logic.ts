@@ -39,8 +39,6 @@ export const NOISE_FLOOR_PERCENTILE = 0.1;
 export const NOISE_FLOOR_IGNORE_BELOW_DBFS = -99;
 /** Minimum history before a noise floor is reported. */
 export const NOISE_FLOOR_MIN_MS = 3_000;
-/** All-zero input for this long is "no signal". */
-export const DIGITAL_SILENCE_MS = 2_000;
 /** A level at or above this has been seen at least once. */
 export const SIGNAL_GOOD_DBFS = -30;
 /** Noise floor at or below this is a clean input. */
@@ -245,28 +243,6 @@ export function computeNoiseFloor(
   return { dbfs: clampDbfs(sorted[index] as number), spanMs };
 }
 
-/**
- * True when the input has been all-zero for at least `durationMs`
- * ("is the mic muted?").
- */
-export function isAudioSilent(
-  history: readonly RmsWindow[],
-  durationMs: number = DIGITAL_SILENCE_MS,
-): boolean {
-  if (history.length === 0) return false;
-  const last = history[history.length - 1] as RmsWindow;
-  if (last.rms > DIGITAL_SILENCE_RMS) return false;
-
-  let firstIndex = history.length - 1;
-  while (firstIndex > 0) {
-    const prev = history[firstIndex - 1] as RmsWindow;
-    if (prev.rms > DIGITAL_SILENCE_RMS) break;
-    firstIndex -= 1;
-  }
-  const first = history[firstIndex] as RmsWindow;
-  return last.t - first.t >= durationMs;
-}
-
 export type Verdict = 'pass' | 'warning' | 'pending';
 
 export interface MicVerdict {
@@ -300,7 +276,7 @@ export function evaluateMicVerdict(input: {
 
 /**
  * Map a normalised magnitude (0..1) onto the perceptual ramp
- * bg -> data-2 (cyan) -> accent (lime) -> white.
+ * bg -> data-2 -> data-3 -> text.
  * `stops` are RGB triples so the caller can read them from CSS tokens.
  */
 export function heatColor(value: number, stops: readonly (readonly [number, number, number])[]): string {

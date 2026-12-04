@@ -66,6 +66,7 @@
   "leftHeard": "Left",
   "rightHeard": "Right",
   "audibleRange": "Audible range",
+  "octaves": "octaves",
   "polarityResult": "Polarity",
   "outputDeviceShort": "Output",
   "asideNote": "Headphones give the clearest result. Speakers work too, but bass is harder to judge.",

@@ -10,6 +10,9 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
+    "cert": "bash scripts/dev-cert.sh",
+    "dev:https": "HTTPS=1 vite --host",
+    "preview:https": "HTTPS=1 vite preview --host",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "typecheck": "vue-tsc --noEmit",
@@ -17,6 +20,7 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "icons": "node scripts/generate-icons.mjs",
     "size-check": "node scripts/size-check.mjs",
     "csp-check": "npm run build && node scripts/csp-check.mjs",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build"
@@ -27,7 +31,7 @@
     "lucide-vue-next": "1.0.0",
     "vue": "3.5.46",
     "vue-i18n": "11.4.24",
-    "vue-router": "4.6.5"
+    "vue-router": "5.5.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

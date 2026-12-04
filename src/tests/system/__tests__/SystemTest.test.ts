@@ -155,6 +155,33 @@ describe('SystemTest', () => {
         expect(wrapper.findAll('.features__item').length).toBeGreaterThan(10);
     });
 
+    // Finding 5: collect() published a live reading and a pass suggestion after
+    // unmount, because the `then` had no disposed guard. Here getHighEntropyValues
+    // is held pending, the component is unmounted, and only then does it resolve.
+    it('publishes nothing when unmounted during a pending collect()', async () => {
+        let resolveEntropy: (v: Record<string, string>) => void = () => {};
+        const entropy = new Promise<Record<string, string>>((res) => {
+            resolveEntropy = res;
+        });
+        Object.defineProperty(navigator, 'userAgentData', {
+            value: { getHighEntropyValues: () => entropy },
+            configurable: true,
+        });
+        reset();
+        const SystemTest = (await import('../SystemTest.vue')).default;
+        const wrapper = mountWithPlugins(SystemTest);
+        // No verdict while collection is in flight.
+        expect(getResult('system')?.suggestion).toBeUndefined();
+        wrapper.unmount();
+        resolveEntropy({ platform: 'Linux', platformVersion: '6.0', architecture: 'x86', bitness: '64', model: '', fullVersionList: '' });
+        await new Promise(r => setTimeout(r, 0));
+        await new Promise(r => setTimeout(r, 0));
+        // The late collect() publishes no pass suggestion for a page that is
+        // gone: without the disposed guard the `then` wrote one here.
+        expect(getResult('system')?.suggestion).toBeUndefined();
+        delete (navigator as { userAgentData?: unknown }).userAgentData;
+    });
+
     it('releases the WebGL context on unmount', async () => {
         const SystemTest = (await import('../SystemTest.vue')).default;
         const wrapper = mountWithPlugins(SystemTest);

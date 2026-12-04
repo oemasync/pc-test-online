@@ -300,6 +300,17 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
   }
 }
 
-export function shareUrl(payload: string, origin = (typeof location !== 'undefined' ? location.origin : '')): string {
-  return `${origin}/report#r=${payload}`
+/**
+ * The absolute URL of a shared report.
+ *
+ * `base` is import.meta.env.BASE_URL: "/" for the default build and the
+ * BASE_PATH ("/pc-test-online/") for the GitHub Pages build, so a copied link
+ * opens under the same sub-path the app was served from.
+ */
+export function shareUrl(
+  payload: string,
+  origin = typeof location !== 'undefined' ? location.origin : '',
+  base = import.meta.env.BASE_URL,
+): string {
+  return `${origin}${base}report#r=${payload}`
 }

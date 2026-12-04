@@ -81,23 +81,53 @@ npm run preview    # serve dist/ at http://localhost:4173
 
 Node 24 is recommended (`.nvmrc`); `engines.node >= 22`.
 
+### Testing over HTTPS (camera, mic, sensors on another device)
+
+Camera, microphone, motion sensors, clipboard and the other secure-context APIs are only exposed on
+**HTTPS** (or on `localhost`). Open the app as `http://192.168.1.68:5173` and the browser hands the
+app an insecure context, so those modules can only show the "insecure context" notice — the real
+test needs a self-signed certificate:
+
+```bash
+npm run cert -- 192.168.1.68        # writes .certs/dev-cert.pem + .certs/dev-key.pem
+npm run dev:https                   # https://192.168.1.68:5173
+npm run preview:https               # serve dist/ over https (port 4173)
+```
+
+- Pass every host or IP you want to reach the dev server by
+  (`npm run cert -- 192.168.1.68 mybox.lan`); `localhost`, `127.0.0.1` and `::1` are always
+  included. `--out <dir>` writes the pair elsewhere and `--force` overwrites an existing pair.
+- The certificate is self-signed, so the browser shows a warning the first time — accept it once per
+  device (or trust `.certs/dev-cert.pem` in the OS certificate store: on Windows _Trust Root
+  Certification Authorities → Trusted Root_, on macOS add it to the System keychain and set it to
+  _Always Trust_, on Linux copy it to `/usr/local/share/ca-certificates/` and run
+  `update-ca-certificates`).
+- To use your own certificate, point `HTTPS_CERT` and `HTTPS_KEY` at the two files
+  (`HTTPS_CERT=/path/fullchain.pem HTTPS_KEY=/path/privkey.pem npm run dev`). Setting `HTTPS=1`
+  without a certificate falls back to `.certs/`, and a missing pair fails with the command to run.
+- `.certs/` is git-ignored: never commit a certificate or its key.
+
 ## Scripts
 
-| Script       | Description                                                                        |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `dev`        | Vite dev server                                                                    |
-| `build`      | `vue-tsc --noEmit` then `vite build` into `dist/`                                  |
-| `preview`    | Serve the production build                                                         |
-| `lint`       | ESLint, zero warnings allowed                                                      |
-| `format`     | Prettier write                                                                     |
-| `typecheck`  | `vue-tsc --noEmit`                                                                 |
-| `test`       | Vitest run                                                                         |
-| `test:watch` | Vitest watch                                                                       |
-| `coverage`   | Vitest with V8 coverage                                                            |
-| `e2e`        | Playwright (Chromium, fake media devices)                                          |
-| `size-check` | Fail if the entry chunk or any asset exceeds its gzip budget                       |
-| `csp-check`  | Build, serve `dist/` with the nginx headers, fail on CSP violations or page errors |
-| `check`      | `lint` + `typecheck` + `test` + `build`                                            |
+| Script          | Description                                                                        |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `dev`           | Vite dev server                                                                    |
+| `build`         | `vue-tsc --noEmit` then `vite build` into `dist/`                                  |
+| `preview`       | Serve the production build                                                         |
+| `cert`          | Generate a self-signed dev certificate into `.certs/` (`-- <lan ip>` adds SANs)    |
+| `dev:https`     | Vite dev server over HTTPS using `.certs/`                                         |
+| `preview:https` | Serve the production build over HTTPS using `.certs/`                              |
+| `lint`          | ESLint, zero warnings allowed                                                      |
+| `format`        | Prettier write                                                                     |
+| `typecheck`     | `vue-tsc --noEmit`                                                                 |
+| `test`          | Vitest run                                                                         |
+| `test:watch`    | Vitest watch                                                                       |
+| `coverage`      | Vitest with V8 coverage                                                            |
+| `e2e`           | Playwright (Chromium, fake media devices)                                          |
+| `icons`         | Re-render the PNG app icons from `public/favicon.svg`                              |
+| `size-check`    | Fail if the entry chunk or any asset exceeds its gzip budget                       |
+| `csp-check`     | Build, serve `dist/` with the nginx headers, fail on CSP violations or page errors |
+| `check`         | `lint` + `typecheck` + `test` + `build`                                            |
 
 ## Project layout
 
@@ -114,7 +144,9 @@ src/
   i18n/              # shell locales; module locales merged under tests.<id>
   styles/            # tokens.css (single source of colour), base, fonts
 e2e/                 # Playwright specs: most modules plus shell/report/offline/a11y/guided/kit/layout
-scripts/             # size-check.mjs, csp-check.mjs, generate-icons.mjs
+scripts/             # size-check.mjs, csp-check.mjs, generate-icons.mjs,
+                     # dev-cert.sh + httpsOptions.ts (opt-in HTTPS dev server),
+                     # pagesCsp.ts (meta CSP for the opt-in Pages build)
 nginx/               # default.conf + security-headers.conf (the CSP lives here)
 docs/                # ARCHITECTURE.md (module contract), DEPLOYMENT.md
 ```
@@ -164,6 +196,43 @@ port **8080**. `GET /healthz` returns `200 ok`. Security headers, including the 
 For Coolify use the **Dockerfile** build pack, port **8080**, health check `GET /healthz`, and no
 environment variables. Full notes, including HSTS at the TLS-terminating proxy, are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Deploying to GitHub Pages
+
+The site is also published at **<https://oemasync.github.io/pc-test-online/>** — a *project* site,
+so it is served from the sub-path `/pc-test-online/`, not from the domain root.
+
+It deploys only when the **Deploy to GitHub Pages** workflow is run: open the *Actions* tab, pick
+*Deploy to GitHub Pages*, and press *Run workflow* (or
+`gh workflow run pages.yml --repo oemasync/pc-test-online`). Pushes to `main` do **not** deploy yet;
+the `push` trigger is commented out in the workflow until auto-deploy is approved.
+
+The workflow builds with the sub-path baked in:
+
+```bash
+BASE_PATH=/pc-test-online/ npm run build
+```
+
+`BASE_PATH` is the only difference from the normal build. With it set, Vite emits every asset URL
+under `/pc-test-online/`, the router and the service-worker scope use that base, the share links keep
+the sub-path, and the build additionally writes:
+
+- `dist/404.html` — a copy of `index.html`. GitHub Pages serves `404.html` for any unknown path, so
+  a deep link like `/pc-test-online/test/webcam` renders the app instead of the Pages 404 page.
+- `dist/.nojekyll` — stops Jekyll from skipping files and folders that start with `_`.
+
+Two limitations are inherent to Pages, which cannot send custom HTTP headers:
+
+- The CSP from `nginx/security-headers.conf` is injected as
+  `<meta http-equiv="Content-Security-Policy" …>` into `index.html` and `404.html` instead of being
+  sent as a header. A meta policy cannot carry `frame-ancestors`, `report-uri`, `report-to` or
+  `sandbox`, so those four are dropped; the rest of the allowlist (`script-src 'self'`,
+  `worker-src 'self' blob:`, `manifest-src 'self'`, `font-src 'self'`, …) is unchanged.
+- `Permissions-Policy`, `X-Content-Type-Options`, `Referrer-Policy` and `Cross-Origin-Opener-Policy`
+  are not sent at all — Pages has no way to set them.
+
+The default build (no `BASE_PATH`) is unchanged: base `/`, the nginx/Coolify image, the CSP header
+and the `:4300` preview all behave exactly as before.
 
 ## Contributing
 

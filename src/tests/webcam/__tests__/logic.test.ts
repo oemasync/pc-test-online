@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   ANALYSIS_HEIGHT,
   ANALYSIS_WIDTH,
-  BRIGHTNESS_OVEREXPOSED,
-  BRIGHTNESS_TOO_DARK,
   FROZEN_FRAME_MS,
   RESOLUTION_PRESETS,
   brightnessPercent,
@@ -16,9 +14,6 @@ import {
   freezeReducer,
   isCoveredLens,
   isFrameStalled,
-  isOverexposed,
-  isStaticFrame,
-  isTooDark,
   luminanceStats,
   resolutionIdeal,
   sharpnessStats,
@@ -128,15 +123,6 @@ describe('brightness helpers', () => {
     expect(brightnessPercent(Number.NaN)).toBe(0);
     expect(brightnessPercent(Number.POSITIVE_INFINITY)).toBe(0);
   });
-
-  it('flags too dark below 15% and overexposed above 90%', () => {
-    expect(BRIGHTNESS_TOO_DARK).toBe(15);
-    expect(BRIGHTNESS_OVEREXPOSED).toBe(90);
-    expect(isTooDark(20)).toBe(true);
-    expect(isTooDark(60)).toBe(false);
-    expect(isOverexposed(240)).toBe(true);
-    expect(isOverexposed(120)).toBe(false);
-  });
 });
 
 describe('sharpnessStats', () => {
@@ -221,25 +207,6 @@ describe('frameDifference', () => {
     const a = new Uint8ClampedArray([0, 0, 0, 255]);
     const b = new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 255]);
     expect(frameDifference(a, b)).toBe(Number.POSITIVE_INFINITY);
-  });
-});
-
-describe('isStaticFrame', () => {
-  it('is false without enough samples', () => {
-    expect(isStaticFrame([0.1, 0.2])).toBe(false);
-  });
-
-  it('detects a run of identical frames', () => {
-    expect(isStaticFrame(Array(8).fill(0))).toBe(true);
-  });
-
-  it('rejects a quiet but live stream', () => {
-    expect(isStaticFrame(Array(8).fill(1))).toBe(false);
-  });
-
-  it('honors explicit epsilon and count', () => {
-    expect(isStaticFrame([0.5, 0.5, 0.5], 0.25, 3)).toBe(false);
-    expect(isStaticFrame([0.5, 0.5, 0.5], 1, 2)).toBe(true);
   });
 });
 

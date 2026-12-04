@@ -1,0 +1,61 @@
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+  # Auto-deploy on every push to main is deliberately OFF: deploys are a
+  # deliberate run until the user approves auto-deploy. Uncomment to enable.
+  # push:
+  #   branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a Pages deployment halfway through: a half-uploaded artifact
+# would leave the site serving a mix of two builds.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          # Single Node for the Pages build: .nvmrc (24) is what the container image builds with.
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for GitHub Pages
+        # A project site is served from /<repo>/, so the base path has to be
+        # baked in: asset URLs, the router base, the service-worker scope and
+        # the share links all derive from it. The default build (no BASE_PATH)
+        # is untouched and stays at base "/".
+        run: BASE_PATH=/pc-test-online/ npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

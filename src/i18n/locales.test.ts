@@ -73,6 +73,9 @@ describe('shell locale parity (en / es)', () => {
 const DYNAMIC_FAMILIES: Record<string, readonly string[]> = {
   'capability.state': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
   'capability.help': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
+  // TestPage.vue builds `capability.problem.${state}` at runtime for the
+  // unavailable block's heading, so every member has to exist in both locales.
+  'capability.problem': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
   status: ['pending', 'running', 'passed', 'failed', 'skipped'],
   mediaErrors: ['denied', 'not-found', 'in-use', 'overconstrained', 'insecure-context', 'unsupported', 'unknown'],
   'shell.theme': ['system', 'dark', 'light'],

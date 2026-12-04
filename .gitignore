@@ -32,6 +32,9 @@ build/
 ehthumbs.db
 Thumbs.db
 
+# Local dev TLS certificate (scripts/dev-cert.sh) - never commit a cert or key
+.certs/
+
 # Logs
 logs
 *.log

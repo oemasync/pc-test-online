@@ -42,7 +42,6 @@ const DEFAULT_COVERED_LENS_LUMINANCE_THRESHOLD = 10;
 const DEFAULT_COVERED_LENS_VARIANCE_THRESHOLD = 100;
 const DEFAULT_STALL_TIMEOUT_MS = 1000;
 const DEFAULT_STATIC_EPSILON = 0.25;
-const DEFAULT_STATIC_FRAME_COUNT = 8;
 /** Laplacian variance that maps to a sharpness score of 100. */
 const SHARPNESS_REFERENCE_VARIANCE = 900;
 
@@ -162,14 +161,6 @@ export function brightnessPercent(mean: number): number {
   return Math.min(100, Math.max(0, (mean / 255) * 100));
 }
 
-export function isTooDark(mean: number): boolean {
-  return brightnessPercent(mean) < BRIGHTNESS_TOO_DARK;
-}
-
-export function isOverexposed(mean: number): boolean {
-  return brightnessPercent(mean) > BRIGHTNESS_OVEREXPOSED;
-}
-
 /**
  * Report whether a frame looks like a covered lens: near-black and low variance.
  */
@@ -214,23 +205,6 @@ export function frameDifference(a: Uint8ClampedArray, b: Uint8ClampedArray): num
     sum += Math.abs(luma(a, offset) - luma(b, offset));
   }
   return sum / pixelCountA;
-}
-
-/**
- * Report whether recent frame differences represent a static image.
- */
-export function isStaticFrame(
-  differences: readonly number[],
-  epsilon: number = DEFAULT_STATIC_EPSILON,
-  requiredCount: number = DEFAULT_STATIC_FRAME_COUNT,
-): boolean {
-  if (differences.length < requiredCount) return false;
-
-  for (let index = differences.length - requiredCount; index < differences.length; index += 1) {
-    const difference = differences[index] as number;
-    if (difference > epsilon) return false;
-  }
-  return true;
 }
 
 export interface FreezeState {

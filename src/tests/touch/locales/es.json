@@ -23,6 +23,7 @@
   "unsupportedBody": "Este dispositivo informa cero puntos táctiles. Conecta una pantalla táctil o prueba en un teléfono o tableta.",
   "coverageHint": "Cada celda que toques se rellena. Pulsa Listo cuando hayas cubierto la superficie.",
   "multiHint": "Coloca tantos dedos como permita tu dispositivo a la vez sobre la superficie.",
+  "multiTouchHint": "Todas las celdas están cubiertas con un solo toque. Prueba a colocar dos o más dedos a la vez para comprobar el multitáctil.",
   "precisionHint": "Toca el centro de cada objetivo. El desvío medio se informa en píxeles.",
   "penHint": "Dibuja con un lápiz para ver la presión, la inclinación y el giro.",
   "penNone": "Aún no se ha detectado ningún lápiz. Dibuja sobre la superficie con un punzón.",

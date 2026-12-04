@@ -250,7 +250,12 @@ const guided = useGuided();
 const router = useRouter();
 const { nextUp } = useModuleStates();
 let disposed = false;
-let stableSince: number | null = null;
+// Both refs, not plain `let`s. `stableSince` is when the battery first read
+// steady; `stableEnough` is the window having elapsed. A plain `let` (and a
+// computed reading `Date.now()`, which is not reactive) meant nothing
+// invalidated when the window closed, so the pass suggestion never fired.
+const stableSince = ref<number | null>(null);
+const stableEnough = ref(false);
 
 const WINDOW_MS = 120_000;
 const STABLE_MS = 10_000;
@@ -365,18 +370,35 @@ function syncFromBattery(b: BatteryManagerLike): void {
   dischargingTime.value = toNullableSeconds(b.dischargingTime);
   samples.value = [...samples.value, { level: b.level, timestamp: Date.now() }].slice(-600);
   hasReading.value = true;
+  // A measurable rate means the level is moving again: the window restarts.
+  if (rate.value !== null) {
+    stableSince.value = null;
+    stableEnough.value = false;
+  }
 }
 
 let onChange: (() => void) | null = null;
 let stableTimer: number | null = null;
 
+/**
+ * Start the stability window. The stamp is taken when the battery first reads
+ * steady (a level with no measurable rate yet), not when a timer fires STABLE_MS
+ * later: stamping on the timer restarted the window every time it elapsed, so
+ * `Date.now() - stableSince` could never reach STABLE_MS and the pass
+ * suggestion never fired. The timer only re-evaluates once the window is over.
+ */
 function armStableCheck(): void {
+  if (stableSince.value === null && hasReading.value && rate.value === null) {
+    stableSince.value = Date.now();
+  }
   if (stableTimer !== null) return;
   stableTimer = window.setTimeout(() => {
     stableTimer = null;
-    if (hasReading.value && rate.value === null) {
-      stableSince = Date.now();
-    }
+    // The timer is the only thing that can observe the clock passing, so it
+    // flips the flag; a computed over `Date.now()` would never re-evaluate.
+    stableEnough.value =
+      stableSince.value !== null && Date.now() - stableSince.value >= STABLE_MS;
+    armStableCheck();
   }, STABLE_MS);
 }
 
@@ -435,10 +457,6 @@ function onSkip(): void {
     void router.push(next ? `/test/${next.id}` : '/report');
   }, 700);
 }
-
-const stableEnough = computed(
-  () => hasReading.value && stableSince !== null && Date.now() - stableSince >= STABLE_MS,
-);
 
 watch(
   [hasReading, stableEnough, rate],

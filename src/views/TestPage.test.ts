@@ -3,7 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { i18n } from '@/i18n'
 import TestPage from './TestPage.vue'
-import { enter, leave } from '@/core/results'
+import { enter, leave, markStarted } from '@/core/results'
 
 const deferreds: Record<string, { resolve: (value: unknown) => void }> = {}
 
@@ -45,6 +45,7 @@ vi.mock('@/core/results', () => ({
   start: vi.fn(),
   enter: vi.fn(),
   leave: vi.fn(),
+  markStarted: vi.fn(),
 }))
 
 describe('TestPage', () => {
@@ -52,6 +53,7 @@ describe('TestPage', () => {
     for (const k of Object.keys(deferreds)) delete deferreds[k]
     vi.mocked(enter).mockClear()
     vi.mocked(leave).mockClear()
+    vi.mocked(markStarted).mockClear()
   })
 
   it('ignores a stale module load that resolves out of order', async () => {
@@ -120,7 +122,7 @@ describe('TestPage', () => {
     expect(block.find('.tp-blocked__title').exists()).toBe(false)
   })
 
-  it('marks a usable module as started when it is visited', async () => {
+  it('enters a usable module (the clock runs) without marking it started when it is visited', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/test/:id', component: TestPage }],
@@ -131,5 +133,9 @@ describe('TestPage', () => {
     await flushPromises()
 
     expect(enter).toHaveBeenCalledWith('a')
+    // U3: visiting is not an interaction. `enter` starts the active-time clock
+    // and must never mark the module started — that needs an explicit
+    // `markStarted(id)` from the module itself.
+    expect(markStarted).not.toHaveBeenCalled()
   })
 })
