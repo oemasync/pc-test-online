@@ -15,7 +15,6 @@ import {
     createPeakHoldState,
     evaluateMicVerdict,
     heatColor,
-    isAudioSilent,
     hasClippedRun,
     isClipped,
     isDigitalSilence,
@@ -26,7 +25,7 @@ import {
     rmsToDbfs,
     samplePeak,
 } from '../logic';
-import type { NoiseFloorSample, RmsWindow } from '../logic';
+import type { NoiseFloorSample } from '../logic';
 
 describe('clampDbfs', () => {
     it('clamps into [-100, 0]', () => {
@@ -247,34 +246,6 @@ describe('computeNoiseFloor', () => {
     it('returns null when every window is digital silence', () => {
         const history = samples(60, DBFS_FLOOR, 100);
         expect(computeNoiseFloor(history, 6000).dbfs).toBeNull();
-    });
-});
-
-describe('isAudioSilent', () => {
-    const win = (t: number, rms: number): RmsWindow => ({ t, rms });
-
-    it('is false with no history', () => {
-        expect(isAudioSilent([])).toBe(false);
-    });
-
-    it('is false while the signal is present', () => {
-        const history = [win(0, 0.2), win(500, 0.3), win(3000, 0.25)];
-        expect(isAudioSilent(history)).toBe(false);
-    });
-
-    it('is true after 2 s of all-zero input', () => {
-        const history = [win(0, 0.4), win(1000, 0), win(3000, 0)];
-        expect(isAudioSilent(history)).toBe(true);
-    });
-
-    it('is false before 2 s of zeros', () => {
-        const history = [win(0, 0.4), win(1000, 0), win(1500, 0)];
-        expect(isAudioSilent(history)).toBe(false);
-    });
-
-    it('restarts the run after a non-silent window', () => {
-        const history = [win(0, 0), win(1000, 0.4), win(2000, 0), win(3000, 0)];
-        expect(isAudioSilent(history)).toBe(false);
     });
 });
 

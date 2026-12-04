@@ -68,3 +68,16 @@ describe('LevelMeter lit cells', () => {
         expect(wrapper.get('.vu__peak').text()).toBe('Peak -6.0 dBFS');
     });
 });
+// A: the VU tick labels are text, so they must not use --color-text-4, which
+// tokens.css marks decorative-only (2.56:1 in light, under the 4.5:1 floor).
+// Scoped CSS is not in the rendered HTML, so the component's own style block is
+// the thing under test.
+describe('LevelMeter tick contrast', () => {
+    it('colours the tick labels with text-3, never the decorative text-4', async () => {
+        const source = await import('../LevelMeter.vue?raw');
+        const style = source.default;
+        const tickRule = style.slice(style.indexOf('.vu__tick {'));
+        expect(tickRule).toContain('color: var(--color-text-3)');
+        expect(style).not.toContain('color: var(--color-text-4)');
+    });
+});

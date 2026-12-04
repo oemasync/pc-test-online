@@ -268,6 +268,76 @@ describe('WebcamTest', () => {
         wrapper.unmount();
     });
 
+    // R16: `luminanceVariance` is the spread of the pixel luminance inside the
+    // analysed frame (the same quantity `luminanceMean` is the mean of), so a
+    // flat frame has none and a frame with a wide spread has a large one. The
+    // value must also follow the frames: it is a ref, so the `details` computed
+    // recomputes as new frames arrive instead of publishing a stale number.
+    it('publishes a per-frame luminance variance that follows the frames', async () => {
+        // Half the pixels black, half white: a flat frame has variance 0, this
+        // one has the maximum spread. The closure lets the "scene" change
+        // between frames the way a real camera's does.
+        let spread = false;
+        installMedia();
+        Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+            configurable: true,
+            value: vi.fn(function (this: HTMLCanvasElement) {
+                if (!contexts.has(this)) {
+                    contexts.set(this, {
+                        drawImage: vi.fn(),
+                        save: vi.fn(),
+                        restore: vi.fn(),
+                        translate: vi.fn(),
+                        scale: vi.fn(),
+                        fillRect: vi.fn(),
+                        clearRect: vi.fn(),
+                        getImageData: vi.fn(() => {
+                            const data = new Uint8ClampedArray(160 * 90 * 4);
+                            if (spread) {
+                                for (let i = 0; i < data.length; i += 4) {
+                                    const value = (i / 4) % 2 === 0 ? 0 : 255;
+                                    data[i] = value;
+                                    data[i + 1] = value;
+                                    data[i + 2] = value;
+                                    data[i + 3] = 255;
+                                }
+                            }
+                            return { data };
+                        }),
+                    });
+                }
+                return contexts.get(this);
+            }),
+        });
+        const wrapper = mountWithPlugins(WebcamTest);
+        await openCamera(wrapper);
+        await new Promise((r) => setTimeout(r, 300));
+        await flushPromises();
+
+        const publish = async (): Promise<number> => {
+            // TestLayout publishes `details` to the results store when the
+            // suggested verdict is accepted, the only path a report ever sees.
+            await wrapper.findAll('button').find((b) => b.text() === 'Accept')!.trigger('click');
+            await flushPromises();
+            const value = getAllResults().webcam?.details?.luminanceVariance;
+            expect(typeof value).toBe('number');
+            return value as number;
+        };
+
+        const flat = await publish();
+        expect(flat).toBe(0);
+
+        spread = true;
+        await new Promise((r) => setTimeout(r, 400));
+        await flushPromises();
+        const wide = await publish();
+        expect(wide).toBeGreaterThan(0);
+        // W5: the published value tracks the frames — it is not the stale 0 the
+        // plain `let` left behind, and not a constant.
+        expect(wide).not.toBe(flat);
+        wrapper.unmount();
+    });
+
     it('shows the live badge with resolution and rate', async () => {
         installMedia();
         const wrapper = mountWithPlugins(WebcamTest);
