@@ -131,6 +131,9 @@ let tickId = 0;
 let rafId = 0;
 let liveWave: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(0));
 let liveAnalyser: AnalyserNode | null = null;
+// One context per recording would exhaust Chromium's ~6-context page cap, so the
+// context is kept for the whole take and closed on stop and on unmount.
+let liveContext: AudioContext | null = null;
 
 const elapsedText = computed(() => {
     const total = Math.max(0, Math.floor(elapsedMs.value / 1000));
@@ -193,8 +196,17 @@ function drawLiveWave(): void {
     ctx.stroke();
 }
 
-function attachLiveAnalyser(stream: MediaStream): void {
+function detachLiveAnalyser(): void {
     liveAnalyser = null;
+    const ctx = liveContext;
+    liveContext = null;
+    if (!ctx) return;
+    // close() rejects when the context is already closed; nothing to do then.
+    void ctx.close().catch(() => undefined);
+}
+
+function attachLiveAnalyser(stream: MediaStream): void {
+    detachLiveAnalyser();
     try {
         const Ctor = window.AudioContext;
         if (!Ctor) return;
@@ -203,9 +215,10 @@ function attachLiveAnalyser(stream: MediaStream): void {
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 1024;
         source.connect(analyser);
+        liveContext = ctx;
         liveAnalyser = analyser;
     } catch {
-        liveAnalyser = null;
+        detachLiveAnalyser();
     }
 }
 
@@ -241,7 +254,7 @@ function startRecording(): void {
         tickId = 0;
         if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
         rafId = 0;
-        liveAnalyser = null;
+        detachLiveAnalyser();
         const blob = new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' });
         if (audioUrl.value) URL.revokeObjectURL(audioUrl.value);
         audioUrl.value = URL.createObjectURL(blob);
@@ -313,6 +326,7 @@ onBeforeUnmount(() => {
     if (recorder && recorder.state !== 'inactive') recorder.stop();
     if (tickId) window.clearTimeout(tickId);
     if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+    detachLiveAnalyser();
     if (audioUrl.value) URL.revokeObjectURL(audioUrl.value);
 });
 

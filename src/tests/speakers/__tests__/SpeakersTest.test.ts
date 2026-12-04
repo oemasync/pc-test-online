@@ -12,6 +12,9 @@ vi.setConfig({ testTimeout: 30_000 });
 interface FakeCtx {
     setSinkId: ReturnType<typeof vi.fn>;
     createAnalyser: ReturnType<typeof vi.fn>;
+    createGain: ReturnType<typeof vi.fn>;
+    createStereoPanner: ReturnType<typeof vi.fn>;
+    createOscillator: ReturnType<typeof vi.fn>;
     destination: unknown;
     sampleRate: number;
     currentTime: number;
@@ -34,6 +37,26 @@ function makeCtx(overrides: Partial<FakeCtx> = {}): FakeCtx {
     return {
         setSinkId: vi.fn(async () => undefined),
         createAnalyser: vi.fn(() => analyser),
+        createGain: vi.fn(() => ({
+            gain: {
+                value: 0,
+                setValueAtTime: vi.fn(),
+                linearRampToValueAtTime: vi.fn(),
+                setTargetAtTime: vi.fn(),
+            },
+            connect: vi.fn(),
+            disconnect: vi.fn(),
+        })),
+        createStereoPanner: vi.fn(() => ({ pan: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() })),
+        createOscillator: vi.fn(() => ({
+            type: 'sine',
+            frequency: { value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+            connect: vi.fn(),
+            disconnect: vi.fn(),
+            start: vi.fn(),
+            stop: vi.fn(),
+            onended: null,
+        })),
         destination: {},
         sampleRate: 48000,
         currentTime: 0,
@@ -276,6 +299,71 @@ describe('SpeakersTest', () => {
         expect(result?.suggestion?.verdict).toBe('pass');
         expect(pass.attributes('disabled')).toBeUndefined();
         wrapper.unmount();
+    });
+
+    // The sweep, tone, polarity and chord panels are inline in SpeakersTest.vue
+    // (the old per-panel components are gone); these are their assertions,
+    // moved onto the real implementation.
+    it('stops and disconnects every oscillator on unmount', async () => {
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await acknowledge(wrapper);
+
+        // Tabs: 0 channels, 1 sweep, 2 tone, 3 polarity, 4 device.
+        const tab = (index: number) => wrapper.findAll('[role="tab"]')[index]!.trigger('click');
+        await tab(2);
+        await wrapper.find('[data-testid="play-tone"]').trigger('click');
+        await flushPromises();
+        await tab(1);
+        await wrapper.find('[data-testid="play-sweep"]').trigger('click');
+        await flushPromises();
+        await tab(3);
+        await wrapper.find('[data-testid="play-inphase"]').trigger('click');
+        await flushPromises();
+        await tab(4);
+        await wrapper.find('[data-testid="play-chord"]').trigger('click');
+        await flushPromises();
+
+        expect(fakeCtx.createOscillator).toHaveBeenCalled();
+        const oscillators = fakeCtx.createOscillator.mock.results.map(
+            (r) => r.value as unknown as { stop: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> },
+        );
+        expect(oscillators.length).toBeGreaterThan(0);
+
+        wrapper.unmount();
+        for (const osc of oscillators) {
+            expect(osc.stop).toHaveBeenCalled();
+            expect(osc.disconnect).toHaveBeenCalled();
+        }
+    });
+
+    // The polarity and chord panels each arm a 700 ms reset timer; unmount must
+    // clear it rather than fire it against a dead component.
+    it('clears the polarity and chord timers on unmount', async () => {
+        const clearSpy = vi.spyOn(window, 'clearTimeout');
+        const wrapper = mountWithPlugins(SpeakersTest);
+        await flushPromises();
+        await acknowledge(wrapper);
+
+        await wrapper.findAll('[role="tab"]')[3]!.trigger('click');
+        await wrapper.find('[data-testid="play-inphase"]').trigger('click');
+        await flushPromises();
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click');
+        await wrapper.find('[data-testid="play-chord"]').trigger('click');
+        await flushPromises();
+
+        const armed = clearSpy.mock.calls.length;
+        wrapper.unmount();
+        expect(clearSpy.mock.calls.length).toBeGreaterThan(armed);
+        clearSpy.mockRestore();
+    });
+
+    // B: the native range track is 16px tall, under the 24px WCAG 2.5.8 target.
+    // Scoped CSS is not in the rendered HTML, so the style block is under test.
+    it('gives the range inputs a 24px hit target', async () => {
+        const source = await import('../SpeakersTest.vue?raw');
+        const rule = source.default.slice(source.default.indexOf('.slider__input {'));
+        expect(rule).toContain('min-block-size: 24px');
     });
 
     it('shows a pass suggestion once both channels are confirmed', async () => {
