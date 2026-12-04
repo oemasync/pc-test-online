@@ -1,0 +1,52 @@
+vendor-vue-OHbp6zBc.js                147948  specs=   0  
+i18n-CQYhsPbz.js                      110292  specs=   3  other=3
+GamepadTest-CmZx_LDJ.js                30393  specs=  14  other=14
+DisplayTest-BjhbhMCl.js                28601  specs=  13  other=13
+SpeakersTest-CyZZu4Bk.js               24302  specs=  15  other=15
+BenchmarkTest-DMIOeGwe.js              24120  specs=  18  other=18
+MicrophoneTest-faHKeab9.js             24030  specs=  18  other=18
+MouseTest-DDGu1LiG.js                  23852  specs=  10  other=10
+index-C8uXISSt.js                      22861  specs=   1  other=1
+SensorsTest-DGGcQdRE.js                22539  specs=  12  other=12
+ReportPage-I3RoeFop.js                 19227  specs=  12  other=12
+KeyboardTest-BxW5-enm.js               19212  specs=   9  other=9
+WebcamTest-C9uOiNCW.js                 18284  specs=  11  other=11
+OverviewPage-C1BZUFtP.js               16993  specs=  18  other=18
+TouchTest-CUa7m5RC.js                  16199  specs=  10  other=10
+registry-DTwPKa2c.js                   15086  specs=   5  other=5
+SystemTest-eh_1yaf3.js                 14646  specs=  10  other=10
+App-Bv7vybVS.js                        12143  specs=  12  other=12
+KitPage-BEPFbVDP.js                     9144  specs=  20  other=20
+BatteryTest-8QD04MZU.js                 8646  specs=  12  other=12
+TestLayout-DG4_njFq.js                  8176  specs=  13  other=13
+worker-C2895YHk.js                      6623  specs=   0  
+share-Bl0wc9CH.js                       5849  specs=   1  other=1
+TestPage-BwOlxf7B.js                    5684  specs=  13  other=13
+environment-Ccxgk1rb.js                 5140  specs=   1  other=1
+results-DX7Tf78e.js                     4931  specs=   2  other=2
+htmlReport-DntsDrXp.js                  4812  specs=   1  other=1
+KitButton-Q3F_Mc2r.js                   2988  specs=   1  other=1
+history-Be_8r8R2.js                     2482  specs=   0  
+KitSparkline-B4ZCdiKi.js                2348  specs=   2  other=2
+
+45 module specifiers appear in >1 chunk
+  50x ./KitButton-Q3F_Mc2r.js
+  47x ./vendor-vue-OHbp6zBc.js
+  18x ./results-DX7Tf78e.js
+  14x ./registry-DTwPKa2c.js
+  13x ./KitCallout-u_h4j9zz.js
+  12x ./TestLayout-DG4_njFq.js
+  12x ./KitEmptyState-C9UQ1ITq.js
+  10x ./index-C8uXISSt.js
+  10x ./KitBadge-CWJemzAk.js
+  9x ./KitSegmented-5qx_pKaF.js
+  8x ./skip-forward-DMVfblTp.js
+  7x ./KitTabs-dGH7z3H9.js
+  6x ./useModuleStates-BjrNTI96.js
+  6x ./useReducedMotion-DTVlw8PZ.js
+  6x ./KitMeter-DGpdru0A.js
+  6x ./rolldown-runtime-P3Pd_6ND.js
+  5x ./announcer-Bt29Rrbi.js
+  5x ./KitSparkline-B4ZCdiKi.js
+  5x ./useGuided-DnYwiE5u.js
+  5x ./KitGauge-CFhuGnt3.js

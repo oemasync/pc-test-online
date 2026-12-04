@@ -1618,6 +1618,11 @@
       "gzip": 264
     },
     {
+      "file": "sw-new.js",
+      "raw": 7722,
+      "gzip": 2914
+    },
+    {
       "file": "sw.js",
       "raw": 7702,
       "gzip": 2900
