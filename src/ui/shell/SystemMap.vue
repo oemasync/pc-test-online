@@ -114,6 +114,7 @@
         top: `${(n.y / 400) * 100}%`,
         '--pop-delay': `${n.index * 45}ms`,
         '--pulse-delay': `${n.pulse * 2.4}s`,
+        '--tip-shift': tipShift(n.x),
       }"
       :aria-label="`${n.title}: ${t(`status.${n.status}`)}`"
     >
@@ -162,6 +163,22 @@ const nodes = computed(() => {
     })
   return [...place(inner, 112, -Math.PI / 2, 0), ...place(outer, 172, -Math.PI / 2 + Math.PI / outer.length, inner.length)]
 })
+
+/**
+ * W5 visual H: how far the tooltip of a node at viewBox x must slide back so it
+ * stays inside the map. The map is 460px wide at most and the tooltip is about
+ * 90px, so anything within 10% of either edge would be clipped by the hero's
+ * overflow:hidden. The shift is a percentage of the node's own width, which is
+ * 44px, hence the 100/44 factor.
+ */
+function tipShift(x: number): string {
+  const EDGE = 60
+  const MAX = 52
+  if (x >= EDGE && x <= 400 - EDGE) return '0px'
+  const px = x < EDGE ? -(EDGE - x) * 1.6 : (400 - EDGE - x) * 1.6
+  const clamped = Math.max(-MAX, Math.min(MAX, px))
+  return `${clamped.toFixed(1)}px`
+}
 
 const arcLen = computed(() => {
   const ratio = props.score !== null ? props.score / 100 : prog.value.ratio
@@ -331,7 +348,10 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
-  transform: translateX(-50%);
+  /* W5 visual H: the hero clips with overflow:hidden, so an edge node's centred
+     tooltip was cut in half at 390px. --tip-shift slides the tooltip back inside
+     for the nodes near the left and right edges. */
+  transform: translateX(calc(-50% + var(--tip-shift, 0px)));
   padding: 2px var(--sp-1-5);
   border-radius: var(--radius-xs);
   background: var(--color-surface-3);

@@ -1069,7 +1069,10 @@ a.chip:hover {
   margin: 0;
 }
 .counter-strip {
-  display: flex;
+  display: grid;
+  /* W5 visual B: the strip wrapped 3+1 at 390px in Spanish. Four equal
+     columns that may shrink below their content keep one row. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   flex-wrap: wrap;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -1200,6 +1203,9 @@ a.chip:hover {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* W5 visual A: without a column gap a value ran straight into the next
+     label ("Keys 12Rollover 6") at every width. */
+  column-gap: var(--sp-6);
 }
 .readings__row {
   display: flex;
@@ -1214,9 +1220,9 @@ a.chip:hover {
   font-size: var(--fs-xs);
   color: var(--color-text-3);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* W5 visual C: nowrap+ellipsis cut Spanish labels ("Tiempo hasta la carg…").
+     Two lines are allowed; the row keeps its baseline alignment. */
+  overflow-wrap: anywhere;
 }
 .readings__value {
   margin: 0;
@@ -1348,6 +1354,12 @@ a.chip:hover {
   .readings--details {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* W5 visual D: the worker title ellipsized in Spanish at 390px. */
+  .worker__title {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
   .report-page__title {
     font-size: var(--fs-2xl);
   }
@@ -1381,6 +1393,14 @@ a.chip:hover {
   }
   .table__row--history {
     grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  /* W5 visual B: tighter cells so the Spanish labels fit the 390px row. */
+  .counter-strip__cell {
+    min-width: 0;
+    padding: var(--sp-2);
+  }
+  .counter-strip__label {
+    letter-spacing: 0;
   }
   .table__meta {
     display: none;

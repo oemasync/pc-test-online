@@ -92,6 +92,30 @@ describe('SystemMap', () => {
         expect(breathe![1]).not.toMatch(/opacity:\s*0\.\d/);
     });
 
+    // W5 visual H: the tooltip is centred on the node, and the hero clips with
+    // overflow:hidden, so the edge nodes lost half their tooltip at 390px.
+    it('H: edge nodes shift their tooltip back inside the map', async () => {
+        const { readFileSync } = await import('node:fs');
+        const source = readFileSync(resolve(process.cwd(), 'src/ui/shell/SystemMap.vue'), 'utf8');
+        const rule = /\.system-map__tip\s*\{([^}]*)\}/.exec(source);
+        expect(rule).not.toBeNull();
+        expect(rule![1]).toMatch(/--tip-shift/);
+        // the shift is computed per node from its viewBox x
+        expect(source).toMatch(/'--tip-shift':\s*tipShift\(n\.x\)/);
+        const fn = /function tipShift\(x: number\): string \{([\s\S]*?)\n\}/.exec(source);
+        expect(fn).not.toBeNull();
+        expect(fn![1]).toMatch(/x < EDGE/);
+        expect(fn![1]).toMatch(/400 - EDGE/);
+        // the shift is clamped, so a node on the edge cannot push the tooltip
+        // out of the other side
+        expect(fn![1]).toMatch(/Math\.max\(-MAX, Math\.min\(MAX/);
+
+        const wrapper = await mountMap();
+        const shifts = wrapper.findAll('.system-map__node').map(n => (n.element as HTMLElement).style.getPropertyValue('--tip-shift'));
+        // at least one node sits near an edge and gets a non-zero shift
+        expect(shifts.some(v => v !== '' && v !== '0px')).toBe(true);
+    });
+
     it('blocked modules get the blocked modifier', async () => {
         const wrapper = await mountMap();
         const blocked = wrapper.findAll('.system-map__node--blocked');
