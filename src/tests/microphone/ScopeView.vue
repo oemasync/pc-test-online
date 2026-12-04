@@ -36,12 +36,12 @@ const REDUCED_FRAME_MS = 250;
 /** Spectrogram rows are logarithmic from 50 Hz to 16 kHz. */
 const F_MIN_HZ = 50;
 const F_MAX_HZ = 16_000;
-/** Colour ramp: background -> data-2 (cyan) -> accent -> white. */
+/** Colour ramp: background -> data-2 -> data-3 -> text. */
 const RAMP: Array<[number, number, number]> = [
     [9, 9, 11],
-    [34, 211, 238],
-    [163, 230, 53],
-    [255, 255, 255],
+    [161, 161, 170],
+    [113, 113, 122],
+    [250, 250, 250],
 ];
 
 let rafId = 0;
@@ -85,15 +85,15 @@ function tokenColor(style: CSSStyleDeclaration, name: string, fallback: [number,
 function readColors(): void {
     const style = getComputedStyle(document.documentElement);
     const bg = tokenColor(style, '--color-bg', [9, 9, 11]);
-    const cyan = tokenColor(style, '--color-data-2', [161, 161, 170]);
-    const lime = tokenColor(style, '--color-data-3', [113, 113, 122]);
+    const data2 = tokenColor(style, '--color-data-2', [161, 161, 170]);
+    const data3 = tokenColor(style, '--color-data-3', [113, 113, 122]);
     const white = tokenColor(style, '--color-text', [250, 250, 250]);
     const border = tokenColor(style, '--color-border', [39, 39, 42]);
-    RAMP.splice(0, RAMP.length, bg, cyan, lime, white);
+    RAMP.splice(0, RAMP.length, bg, data2, data3, white);
     colours = Array.from({ length: 256 }, (_, i) => heatColor(i / 255, RAMP));
     gridColour = `rgb(${border[0]}, ${border[1]}, ${border[2]})`;
     bgColour = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
-    lineColour = `rgb(${lime[0]}, ${lime[1]}, ${lime[2]})`;
+    lineColour = `rgb(${data3[0]}, ${data3[1]}, ${data3[2]})`;
 }
 
 function syncSize(): void {

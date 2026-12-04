@@ -276,7 +276,7 @@ export function evaluateMicVerdict(input: {
 
 /**
  * Map a normalised magnitude (0..1) onto the perceptual ramp
- * bg -> data-2 (cyan) -> accent (lime) -> white.
+ * bg -> data-2 -> data-3 -> text.
  * `stops` are RGB triples so the caller can read them from CSS tokens.
  */
 export function heatColor(value: number, stops: readonly (readonly [number, number, number])[]): string {
