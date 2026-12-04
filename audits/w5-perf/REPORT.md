@@ -5,8 +5,14 @@
 measurement window (all timings below are upper bounds; the _relative_ numbers and every
 structural finding are load-independent).
 
+> **Base note.** `origin/main` moved to `b989606` (`merge: b3 opt-in HTTPS for dev and preview`)
+> after this audit was measured. The 7 files it adds — `.gitignore`, `README.md`, three `package.json`
+> scripts, `scripts/dev-cert.sh`, `scripts/httpsOptions*.ts` and the `vite.config.ts` https wiring —
+> add no dependency and do not touch `build`, so the bundle, route and Lighthouse numbers below
+> describe current main as well.
+
 Every script and raw output referenced here lives under `audits/w5-perf/`. No product, test or
-config file was modified — `git diff --name-only origin/main` is `audits/w5-perf/*` only.
+config file was modified — `git diff --name-only 08c492e` is `audits/w5-perf/*` only.
 
 ---
 
