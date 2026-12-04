@@ -345,6 +345,15 @@ describe('share', () => {
     expect(shareUrl('abc')).toContain('/report#r=abc')
   })
 
+  it('shareUrl honours a base path', () => {
+    // The GitHub Pages build sets BASE_PATH, so a copied link must keep the
+    // sub-path instead of pointing at the domain root.
+    expect(shareUrl('abc', 'https://example.com', '/pc-test-online/')).toBe(
+      'https://example.com/pc-test-online/report#r=abc',
+    )
+    expect(shareUrl('abc', 'https://example.com', '/')).toBe('https://example.com/report#r=abc')
+  })
+
   it('decodeShare invalid fields', async () => {
     const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
     expect(await decodeShare('u.!!!')).toBeNull()
