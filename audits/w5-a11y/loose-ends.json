@@ -1,0 +1,95 @@
+{
+  "benchmark": [
+    {
+      "tabs": [
+        {
+          "href": "/",
+          "labelDisplay": "none",
+          "text": "Overview"
+        },
+        {
+          "href": "/test/benchmark",
+          "labelDisplay": "none",
+          "text": "Tests"
+        },
+        {
+          "href": "/report",
+          "labelDisplay": "none",
+          "text": "Report"
+        }
+      ],
+      "h1": "Benchmark",
+      "axe": [
+        {
+          "id": "link-name",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "tabs": [],
+      "axe": []
+    }
+  ],
+  "lang": {
+    "before": {
+      "lang": "en",
+      "title": "PC Test Online — check your hardware in the browser"
+    },
+    "es": {
+      "lang": "en",
+      "title": "PC Test Online — check your hardware in the browser"
+    },
+    "afterReload": {
+      "lang": "en",
+      "title": "Overview · PC Test Online",
+      "h1": "Your whole PC, tested in minut"
+    }
+  },
+  "reduced": {
+    "/": [],
+    "/kit": [],
+    "/report": [],
+    "/nope": [],
+    "/test/keyboard": [],
+    "/test/display": [],
+    "/test/system": []
+  },
+  "reflow": {
+    "/": {
+      "docW": 320,
+      "winW": 320,
+      "hScroll": false
+    },
+    "/kit": {
+      "docW": 320,
+      "winW": 320,
+      "hScroll": false
+    },
+    "/report": {
+      "docW": 320,
+      "winW": 320,
+      "hScroll": false
+    },
+    "/test/keyboard": {
+      "docW": 320,
+      "winW": 320,
+      "hScroll": false
+    },
+    "/test/display": {
+      "docW": 320,
+      "winW": 320,
+      "hScroll": false
+    },
+    "/test/system": {
+      "docW": 320,
+      "winW": 320,
+      "hScroll": false
+    }
+  }
+}

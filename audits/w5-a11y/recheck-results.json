@@ -1,0 +1,1005 @@
+{
+  "linkName": {
+    "320": [
+      {
+        "href": "/",
+        "labelDisplay": "none",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Overview"
+      },
+      {
+        "href": "/test/keyboard",
+        "labelDisplay": "none",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Tests"
+      },
+      {
+        "href": "/report",
+        "labelDisplay": "none",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Report"
+      }
+    ],
+    "390": [
+      {
+        "href": "/",
+        "labelDisplay": "none",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Overview"
+      },
+      {
+        "href": "/test/keyboard",
+        "labelDisplay": "none",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Tests"
+      },
+      {
+        "href": "/report",
+        "labelDisplay": "none",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Report"
+      }
+    ],
+    "1280": [
+      {
+        "href": "/",
+        "labelDisplay": "block",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Overview"
+      },
+      {
+        "href": "/test/keyboard",
+        "labelDisplay": "block",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Tests"
+      },
+      {
+        "href": "/report",
+        "labelDisplay": "block",
+        "aria": null,
+        "title": null,
+        "svgTitle": null,
+        "text": "Report"
+      }
+    ]
+  },
+  "notFound": {
+    "h1": 0,
+    "headings": [
+      "H3 This page doesn't exist"
+    ]
+  },
+  "focusAfterNav": {
+    "tag": "BODY",
+    "cls": "",
+    "h1": "Your PC health report",
+    "h1Focused": false
+  },
+  "guided": {
+    "text": "Guided check · 1/12 Stop guided check",
+    "live": null,
+    "role": null,
+    "session": "true"
+  },
+  "targets": {
+    "320": [
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn",
+        "w": 20,
+        "h": 32,
+        "name": "Open test menu"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn",
+        "w": 20,
+        "h": 32,
+        "name": "Theme: System. Activ"
+      },
+      {
+        "tag": "A",
+        "cls": "icon-btn",
+        "w": 20,
+        "h": 32,
+        "name": "Source code on GitHu"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "w": 55,
+        "h": 18,
+        "name": "Overview"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "kit-button kit-button--ghost kit-button-",
+        "w": 16,
+        "h": 28,
+        "name": "Copy value"
+      }
+    ],
+    "390": [
+      {
+        "tag": "A",
+        "cls": "",
+        "w": 55,
+        "h": 18,
+        "name": "Overview"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "kit-button kit-button--ghost kit-button-",
+        "w": 16,
+        "h": 28,
+        "name": "Copy value"
+      }
+    ],
+    "1280": [
+      {
+        "tag": "A",
+        "cls": "",
+        "w": 55,
+        "h": 18,
+        "name": "Overview"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "kit-button kit-button--ghost kit-button-",
+        "w": 16,
+        "h": 28,
+        "name": "Copy value"
+      }
+    ]
+  },
+  "axe": [
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/",
+      "name": "overview",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/kit",
+      "name": "kit",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/report",
+      "name": "report",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/nope",
+      "name": "404",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/benchmark",
+      "name": "benchmark",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/gamepad",
+      "name": "gamepad",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/webcam",
+      "name": "webcam",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/touch",
+      "name": "touch",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/battery",
+      "name": "battery",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/system",
+      "name": "system",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/display",
+      "name": "display",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/sensors",
+      "name": "sensors",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/mouse",
+      "name": "mouse",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/speakers",
+      "name": "speakers",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/microphone",
+      "name": "microphone",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 390,
+      "route": "/test/keyboard",
+      "name": "keyboard",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/",
+      "name": "overview",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/kit",
+      "name": "kit",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/report",
+      "name": "report",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/nope",
+      "name": "404",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/benchmark",
+      "name": "benchmark",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/gamepad",
+      "name": "gamepad",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/webcam",
+      "name": "webcam",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/touch",
+      "name": "touch",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/battery",
+      "name": "battery",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/system",
+      "name": "system",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/display",
+      "name": "display",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/sensors",
+      "name": "sensors",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/mouse",
+      "name": "mouse",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/speakers",
+      "name": "speakers",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/microphone",
+      "name": "microphone",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "w": 320,
+      "route": "/test/keyboard",
+      "name": "keyboard",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/",
+      "name": "overview",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/kit",
+      "name": "kit",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/report",
+      "name": "report",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/nope",
+      "name": "404",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/benchmark",
+      "name": "benchmark",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/gamepad",
+      "name": "gamepad",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/webcam",
+      "name": "webcam",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/touch",
+      "name": "touch",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/battery",
+      "name": "battery",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/system",
+      "name": "system",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/display",
+      "name": "display",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/sensors",
+      "name": "sensors",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/mouse",
+      "name": "mouse",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/speakers",
+      "name": "speakers",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/microphone",
+      "name": "microphone",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 390,
+      "route": "/test/keyboard",
+      "name": "keyboard",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/",
+      "name": "overview",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/kit",
+      "name": "kit",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/report",
+      "name": "report",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/nope",
+      "name": "404",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/benchmark",
+      "name": "benchmark",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/gamepad",
+      "name": "gamepad",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/webcam",
+      "name": "webcam",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/touch",
+      "name": "touch",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/battery",
+      "name": "battery",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/system",
+      "name": "system",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/display",
+      "name": "display",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/sensors",
+      "name": "sensors",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/mouse",
+      "name": "mouse",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/speakers",
+      "name": "speakers",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/microphone",
+      "name": "microphone",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "w": 320,
+      "route": "/test/keyboard",
+      "name": "keyboard",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3
+        }
+      ]
+    }
+  ]
+}

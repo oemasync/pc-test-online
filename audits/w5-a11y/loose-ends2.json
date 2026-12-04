@@ -1,0 +1,74 @@
+{
+  "lang": {
+    "before": {
+      "lang": "en",
+      "title": "Overview · PC Test Online",
+      "h1": "Your whole PC, tested in minutes.",
+      "nav": "Overview|Tests|Report"
+    },
+    "es": {
+      "lang": "es",
+      "title": "Resumen general · PC Test Online",
+      "h1": "Todo tu PC, probado en minutos.",
+      "nav": "Resumen general|Pruebas|Informe"
+    },
+    "afterReload": {
+      "lang": "es",
+      "title": "Resumen general · PC Test Online",
+      "h1": "Todo tu PC, probado en minutos.",
+      "nav": "Resumen general|Pruebas|Informe"
+    },
+    "backToEn": {
+      "lang": "en",
+      "title": "Overview · PC Test Online",
+      "h1": "Your whole PC, tested in minutes.",
+      "nav": "Overview|Tests|Report"
+    }
+  },
+  "benchmark": [
+    {
+      "tabs": [
+        {
+          "href": "/",
+          "labelDisplay": "none"
+        },
+        {
+          "href": "/test/benchmark",
+          "labelDisplay": "none"
+        },
+        {
+          "href": "/report",
+          "labelDisplay": "none"
+        }
+      ],
+      "axe": [
+        {
+          "id": "link-name",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "tabs": [
+        {
+          "href": "/",
+          "labelDisplay": "none"
+        },
+        {
+          "href": "/test/benchmark",
+          "labelDisplay": "none"
+        },
+        {
+          "href": "/report",
+          "labelDisplay": "none"
+        }
+      ],
+      "axe": [
+        {
+          "id": "link-name",
+          "n": 3
+        }
+      ]
+    }
+  ]
+}

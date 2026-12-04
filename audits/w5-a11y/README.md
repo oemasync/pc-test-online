@@ -1,4 +1,7 @@
-# w5-a11y — read-only accessibility audit of `main` (00d97ed)
+# w5-a11y — read-only accessibility audit of `main`
+
+Audited `origin/main` @ `6b922dc`, merged into this branch as `7939279`.
+**Read the findings in [REPORT.md](REPORT.md).**
 
 Scripts are plain Node ESM (Playwright + `axe-core` injected from `node_modules`).
 Nothing here is imported by the app; `audits/` is outside `src/`.
@@ -6,13 +9,35 @@ Nothing here is imported by the app; `audits/` is outside `src/`.
 ```bash
 npm ci && npm run build
 npm run preview -- --port 4203 --strictPort   # background
-node audits/w5-a11y/scripts/scan.mjs          # axe + layout, every route x scheme x 390/1280
+
+# full axe sweep, every route x scheme x 390/1280  -> scan-results.json
+node audits/w5-a11y/scripts/scan.mjs
+
+# the same sweep at 390/320 on the final base + all five manual findings
+# -> recheck-results.json
+node audits/w5-a11y/scripts/recheck.mjs
+
+# pixel-measured contrast inside the translucent dock (axe's composited value is wrong)
+node audits/w5-a11y/scripts/fail-pixels.mjs   # -> fail-label-pixels.json
+
+# lang switch, reduced motion, 320px reflow, Escape from fullscreen, target sizes
+node audits/w5-a11y/scripts/loose-ends2.mjs   # -> loose-ends2.json
+node audits/w5-a11y/scripts/escape-check.mjs  # -> escape-check.json
+
+# earlier passes kept for provenance
 node audits/w5-a11y/scripts/probe.mjs         # names/roles/live regions/fields/tables
-node audits/w5-a11y/scripts/keyboard.mjs      # keyboard-only walk, every module
-node audits/w5-a11y/scripts/guided.mjs        # guided flow + fullscreen Escape
-node audits/w5-a11y/scripts/misc.mjs          # lang switch, 320px reflow, reduced motion
-node audits/w5-a11y/scripts/axe-contrast.mjs  # axe contrast rule + its "incomplete" list
-node audits/w5-a11y/scripts/chain-contrast.mjs audits/w5-a11y/worklist.json
+node audits/w5-a11y/scripts/manual.mjs        # 14 tab stops per module, ring + names
+node audits/w5-a11y/scripts/misc.mjs          # lang, 320px reflow, reduced motion
 ```
 
-JSON results and screenshots land next to this file.
+The host is heavily loaded, so run browser passes as:
+
+```bash
+systemd-run --scope -q -p MemoryMax=8G -p MemorySwapMax=0 --nice=19 \
+  node audits/w5-a11y/scripts/<script>.mjs
+```
+
+`prlimit --as=8589934592` does **not** work here: Node's undici fails to allocate WASM
+memory under that address-space cap. Use the `systemd-run` form above.
+
+JSON results and screenshots land next to this file (`shots/`).

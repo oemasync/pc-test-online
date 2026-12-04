@@ -1,0 +1,29 @@
+{
+  "afterStart": {
+    "fs": true,
+    "hud": true,
+    "progress": "Screen 1 of 9 · Black"
+  },
+  "afterEsc": {
+    "fs": false,
+    "hudPreview": "runner__hud runner__hud--preview",
+    "exitBtn": true,
+    "progress": "Screen 1 of 9 · Black"
+  },
+  "iconBtns320": [
+    {
+      "name": "Theme: System. Act",
+      "w": 26,
+      "h": 32,
+      "cssW": "26.4531px",
+      "flexShrink": "1"
+    },
+    {
+      "name": "Source code on Git",
+      "w": 26,
+      "h": 32,
+      "cssW": "26.4531px",
+      "flexShrink": "1"
+    }
+  ]
+}
