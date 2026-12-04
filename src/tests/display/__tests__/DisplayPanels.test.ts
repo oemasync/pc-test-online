@@ -80,6 +80,79 @@ describe('FullscreenRunner', () => {
         wrapper.unmount()
     })
 
+    // A9: the runner binds window keydown for its whole lifetime, so 'd' in any
+    // control on the dead-pixel tab marked a defect and preventDefault broke
+    // normal typing. Before the overlay is up the page keeps its keyboard.
+    it('marks nothing on keydown while the runner is inactive', async () => {
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'Black', value: '#000000' }] },
+        })
+        const event = new KeyboardEvent('keydown', { key: 'd', cancelable: true })
+        window.dispatchEvent(event)
+        await flushPromises()
+
+        expect(wrapper.emitted('defect')).toBeUndefined()
+        expect(event.defaultPrevented).toBe(false)
+        expect((wrapper.vm as unknown as { defects: string[] }).defects).toEqual([])
+        wrapper.unmount()
+    })
+
+    // A9: while the overlay is up the keys belong to the runner — except in a
+    // field, where 'd' is typing.
+    it('ignores keydown from form fields while the runner is up', async () => {
+        const element = document.createElement('div')
+        Object.defineProperty(element, 'requestFullscreen', {
+            configurable: true,
+            value: vi.fn().mockResolvedValue(undefined),
+        })
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'Black', value: '#000000' }] },
+            attachTo: element,
+        })
+        const runner = wrapper.vm as unknown as { start: () => Promise<void> }
+        await runner.start()
+        await flushPromises()
+
+        const input = document.createElement('input')
+        document.body.appendChild(input)
+        // Dispatched on window with the input as target: that is what a real
+        // keystroke inside the field looks like to a window-level listener.
+        const event = new KeyboardEvent('keydown', { key: 'd', bubbles: true, cancelable: true })
+        Object.defineProperty(event, 'target', { value: input })
+        window.dispatchEvent(event)
+        await flushPromises()
+
+        expect(wrapper.emitted('defect')).toBeUndefined()
+        expect(event.defaultPrevented).toBe(false)
+        expect((wrapper.vm as unknown as { defects: string[] }).defects).toEqual([])
+        input.remove()
+        wrapper.unmount()
+    })
+
+    // A9: with the overlay up and a non-field target, 'd' is the mark shortcut.
+    it('marks a defect on keydown while the runner is up', async () => {
+        const element = document.createElement('div')
+        Object.defineProperty(element, 'requestFullscreen', {
+            configurable: true,
+            value: vi.fn().mockResolvedValue(undefined),
+        })
+        const wrapper = mountWithPlugins(FullscreenRunner, {
+            props: { screens: [{ name: 'Black', value: '#000000' }] },
+            attachTo: element,
+        })
+        const runner = wrapper.vm as unknown as { start: () => Promise<void> }
+        await runner.start()
+        await flushPromises()
+
+        const event = new KeyboardEvent('keydown', { key: 'd', cancelable: true })
+        window.dispatchEvent(event)
+        await flushPromises()
+
+        expect(wrapper.emitted('defect')).toBeTruthy()
+        expect(event.defaultPrevented).toBe(true)
+        wrapper.unmount()
+    })
+
     it('switches to fullscreen when started and reports when it is unavailable', async () => {
         const element = document.createElement('div')
         Object.defineProperty(element, 'requestFullscreen', {
