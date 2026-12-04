@@ -211,7 +211,12 @@
     "prevLabel": "Previous test: {name}",
     "nextLabel": "Next test: {name}",
     "skipThis": "Skip this test",
-    "httpsHint": "Open this page over HTTPS to run it:"
+    "httpsHint": "Open this page over HTTPS to run it:",
+    "loadError": {
+      "title": "This test couldn't be loaded",
+      "body": "The test's code didn't arrive. It may be a connection problem or an update to the site.",
+      "retry": "Try again"
+    }
   },
   "guided": {
     "step": "Guided check · {current}/{total}",

@@ -146,6 +146,37 @@
     />
 
     <div
+      v-else-if="loadError"
+      class="tp-load-error"
+      data-testid="module-load-error"
+    >
+      <KitEmptyState
+        :icon="SearchX"
+        :title="t('test.loadError.title')"
+        :body="t('test.loadError.body')"
+      >
+        <template #actions>
+          <KitButton
+            variant="primary"
+            data-testid="module-retry"
+            @click="retryLoad"
+          >
+            <template #leading>
+              <RotateCcw :size="15" />
+            </template>
+            {{ t('test.loadError.retry') }}
+          </KitButton>
+          <KitButton
+            variant="secondary"
+            to="/"
+          >
+            {{ t('test.backToAll') }}
+          </KitButton>
+        </template>
+      </KitEmptyState>
+    </div>
+
+    <div
       v-else
       class="tp-loading"
       aria-busy="true"
@@ -185,16 +216,18 @@ import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { handleRouterError } from '@/router'
 import { getTestModule } from '@/core/registry'
 import { enter, leave, skip } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
 import { showToast } from '@/ui/toast'
+import type { TestModule } from '@/core/types'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitBadge from '@/ui/kit/KitBadge.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
-import { ChevronLeft, ChevronRight, Lock, SearchX, SkipForward, Timer } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Lock, RotateCcw, SearchX, SkipForward, Timer } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -216,19 +249,48 @@ const locationPath = typeof location !== 'undefined' ? location.pathname : ''
 
 /* Lazy-load the module component with a staleness guard (fast prev/next navigation). */
 const component = shallowRef<Component | null>(null)
+const loadError = shallowRef(false)
 let loadToken = 0
-watch(
-  [module, usable],
-  async ([m, ok]) => {
-    const token = ++loadToken
-    component.value = null
-    if (!m || !ok) return
+
+/** Import a module's chunk; on failure show a retry state, never a spinner. */
+async function loadModule(m: TestModule, token: number): Promise<void> {
+  try {
     const loaded = await m.component()
     if (token !== loadToken || module.value?.id !== m.id) return
     component.value = 'default' in loaded ? loaded.default : loaded
+  } catch (err) {
+    if (token !== loadToken || module.value?.id !== m.id) return
+    // W5 review #1: the module chunk is imported here, not by the router, so the
+    // router's one-shot reload never sees this failure. Reuse it, and when it
+    // declines (second failure, or storage unavailable) show a retry state
+    // instead of the skeleton, which used to spin forever.
+    console.error('test module chunk failed to load', err)
+    if (handleRouterError(err, { fullPath: route.fullPath })) return
+    loadError.value = true
+  }
+}
+
+watch(
+  [module, usable],
+  ([m, ok]) => {
+    const token = ++loadToken
+    component.value = null
+    loadError.value = false
+    if (!m || !ok) return
+    void loadModule(m, token)
   },
   { immediate: true },
 )
+
+/** Re-run the module import after a chunk-load failure. */
+function retryLoad(): void {
+  const m = module.value
+  if (!m) return
+  const token = ++loadToken
+  component.value = null
+  loadError.value = false
+  void loadModule(m, token)
+}
 
 /* Active-time bookkeeping. A module that is not usable (no camera, no gamepad…)
    must stay "not started" until the tester skips it, so `enter` only fires for
@@ -237,7 +299,10 @@ watch(
   [() => route.params.id, usable],
   ([id, ok], prev) => {
     const prevId = Array.isArray(prev) ? prev[0] : undefined
-    if (prevId) leave(String(prevId))
+    // W5 review #4: only leave when the id actually changed. `usable` flipping
+    // (capability detection resolving) re-runs this watcher with the same id;
+    // leaving and re-entering there would double-count the visit.
+    if (prevId && prevId !== String(id)) leave(String(prevId))
     // U3: opening a test must not change its state — the clock runs, the status
     // stays "Not started" until the tester interacts or the module goes live.
     if (id && ok) enter(String(id))
@@ -255,7 +320,9 @@ function skipModule(): void {
   showToast(t('toast.skipped', { name: t(m.titleKey) }))
   if (guided.guided.value) {
     const following = nextUp(m.id)
-    void router.push(following ? `/test/${following.id}` : '/report')
+    void router.push(following ? `/test/${following.id}` : '/report').catch((err: unknown) => {
+      console.error('guided advance navigation failed', err)
+    })
   }
 }
 </script>

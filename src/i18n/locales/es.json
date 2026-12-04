@@ -211,7 +211,12 @@
     "prevLabel": "Prueba anterior: {name}",
     "nextLabel": "Prueba siguiente: {name}",
     "skipThis": "Saltar esta prueba",
-    "httpsHint": "Abre esta página por HTTPS para ejecutarla:"
+    "httpsHint": "Abre esta página por HTTPS para ejecutarla:",
+    "loadError": {
+      "title": "No se pudo cargar esta prueba",
+      "body": "El código de la prueba no llegó. Puede ser un problema de conexión o una actualización del sitio.",
+      "retry": "Reintentar"
+    }
   },
   "guided": {
     "step": "Revisión guiada · {current}/{total}",
