@@ -28,7 +28,7 @@ const ROUTES = ['/', '/kit', '/test/system']
  * Pass button is disabled from the first frame. Delete the `transition: none`
  * from TestLayout.vue and this fails.
  */
-const DISABLED_PASS_ROUTE = '/test/touch'
+const DISABLED_PASS_ROUTE = '/test/gamepad'
 
 const BODY: Record<'light' | 'dark', string> = {
   light: 'rgb(9, 9, 11)',
@@ -120,8 +120,9 @@ test.describe('theme boot with a stored mode', () => {
 
 test.describe('U5: a disabled Pass button does not tween colour on mount', () => {
   test('the disabled Pass button resolves to transition: none', async ({ page }) => {
-    // /test/touch hardcodes `:can-pass="false"`, so the dock's Pass button is
-    // disabled from the first frame — exactly the case U5 is about.
+    // /test/gamepad has no pad in this Chromium, so canPass is false and the
+    // dock's Pass button is disabled from the first frame — exactly the case U5
+    // is about. (An unavailable module like /test/touch renders no dock at all.)
     await page.goto(DISABLED_PASS_ROUTE)
     const pass = page.getByTestId('pass-button')
     await expect(pass).toBeVisible()
