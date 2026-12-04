@@ -104,6 +104,12 @@ describe('KeyboardTest component', () => {
     await roll!.trigger('click')
     await flush()
     expect(wrapper.find('[data-testid="rollover-result"]').exists()).toBe(true)
+    // S1: the three combo labels come from ROLLOVER_COMBOS' labelKey; a key
+    // missing from the locale renders the raw "tests.keyboard.…' path.
+    for (const label of ['W A S D', 'Shift + Space', 'Q W E R A S D F']) {
+      expect(wrapper.text(), `rollover combo ${label}`).toContain(label)
+    }
+    expect(wrapper.text()).not.toContain('tests.keyboard.rollover.combos')
     wrapper.unmount()
   })
 

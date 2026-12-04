@@ -114,10 +114,11 @@ defineExpose({ board })
   background: var(--color-surface-1);
   color: var(--color-text-2);
   font-family: var(--font-mono);
-  /* 0.42u where 1u = 100cqw / units, clamped to stay legible, then reduced
-     further when the legend is long for its cap. Never ellipsised. */
+  /* 0.42u where 1u = 100cqw / units, floored at --fs-2xs (11px) so a legend
+     never renders as a 9px speck, then reduced further when the legend is
+     long for its cap. Overflow is ellipsised, not silently clipped. */
   font-size: clamp(
-    9px,
+    var(--fs-2xs),
     min(
       calc(42cqw / var(--kb-units)),
       calc((var(--kb-w, 1) * 100cqw / var(--kb-units) - 4px) / (var(--kb-len, 1) * 0.62))
@@ -134,12 +135,14 @@ defineExpose({ board })
     box-shadow var(--dur-1) var(--ease-out);
 }
 .kb__legend {
-  /* No ellipsis: the labels are chosen short enough to always fit, and the
-     font size is derived from the cap width so a 5-character legend on a 1u
-     cap still fits. The span fills the cap so overflow is measurable. */
+  /* The font size is derived from the cap width, but the floor is --fs-2xs
+     (11px), so a long legend on a narrow cap can still be wider than the cap:
+     ellipsise it rather than hard-clipping mid-glyph at 390px. The span fills
+     the cap so overflow is measurable. */
   display: block;
   width: 100%;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   padding: 0;
 }
@@ -185,7 +188,7 @@ defineExpose({ board })
   }
   .kb__key {
     font-size: clamp(
-      10px,
+      var(--fs-2xs),
       min(
         calc(42cqw / var(--kb-units)),
         calc((var(--kb-w, 1) * 100cqw / var(--kb-units) - 4px) / (var(--kb-len, 1) * 0.62))
