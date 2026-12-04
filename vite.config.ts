@@ -5,6 +5,11 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { injectIntoHtml } from './scripts/htmlInject.ts'
 import { selectFirstViewportFonts } from './scripts/fontPreloads.ts'
+import { httpsOptions } from './scripts/httpsOptions.ts'
+
+// HTTPS is opt-in (HTTPS=1 or HTTPS_CERT/HTTPS_KEY) so CI, e2e and the size /
+// CSP checks keep serving plain http. See README "Testing over HTTPS".
+const https = httpsOptions(process.env, (file) => fs.readFileSync(file, 'utf8'))
 
 function precacheManifestPlugin() {
   let outDir = 'dist'
@@ -62,6 +67,7 @@ function precacheManifestPlugin() {
 
 export default defineConfig({
   plugins: [vue(), precacheManifestPlugin()],
+  ...(https ? { server: { https }, preview: { https } } : {}),
   resolve: {
     alias: {
       '@': '/src',
