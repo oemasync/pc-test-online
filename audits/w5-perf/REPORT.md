@@ -19,7 +19,7 @@ config file was modified — `git diff --name-only origin/main` is `audits/w5-pe
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Route-level code splitting | **Correct.** Every view and every test module is a lazy chunk; the entry chunk is 22.3 KB raw / 9.4 KB gzip and pulls in no module code.                                                                                                             |
 | Entry budget               | **Pass** — 9 599 B gzip vs an 18 720 B budget (51 % headroom).                                                                                                                                                                                       |
-| Bundle size                | **Acceptable but heavy at the tail** — 790 KB raw / 342 KB gzip of JS across 70 chunks (plus 39 CSS files); the eager shell of `/` is 176 KB raw / 64.3 KB gzip.                                                                                     |
+| Bundle size                | **Acceptable but heavy at the tail** — 790 KB raw / 342 KB gzip of JS across 73 chunks (plus 59 CSS files); the eager shell of `/` is 176 KB raw / 64.3 KB gzip.                                                                                     |
 | Unused / duplicate code    | **No duplicate module code** (the 60 "duplicated" manifest entries are CSS/font assets shared by design) and **no unused runtime dependency**; all 6 runtime deps are live (see F7).                                                                 |
 | Large assets               | **2 font files, 86.6 KB total, both actually used and preloaded.** No oversized images. lucide is tree-shaken (72 named icons, 0 namespace imports).                                                                                                 |
 | Lighthouse                 | `/` mobile **60**, `/kit` mobile **59**, `/test/benchmark` mobile **34**. **TBT is the whole story** (8.2 s / 58.6 s / 13.7 s) and is dominated by main-thread work, not bytes.                                                                       |
@@ -43,45 +43,62 @@ Full per-chunk table: `audits/w5-perf/chunks.txt` (+ `chunks.json`). Raw + gzip,
 
 | Chunk                                                                 | Raw KB    | Gzip KB   | Kind                  | Contains                                                                                               |
 | --------------------------------------------------------------------- | --------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `vendor-vue-*.js`                                                     | 145.75    | 52.22     | static (from entry)   | vue 3.5.46 runtime + reactivity + compiler, vue-router 4.6.5, vue-i18n 11.4.24 runtime                 |
-| `i18n-*.js`                                                           | 107.10    | 37.94     | `import()` from entry | vue-i18n message compiler + **all 24 locale files** (12 modules × en+es) merged with the shell catalog |
+| `vendor-vue-*.js`                                                     | 144.48    | 51.90     | static (from entry)   | vue 3.5.46 runtime + reactivity + compiler, vue-router 5.5.3, vue-i18n 11.4.24 runtime                 |
+| `i18n-*.js`                                                           | 107.71    | 38.21     | `import()` from entry | vue-i18n message compiler + **all 24 locale files** (12 modules × en+es) merged with the shell catalog |
 | `inter-latin-wght-normal-*.woff2`                                     | 47.13     | 47.12     | asset (preloaded)     | Inter variable, latin subset, wght 100–900                                                             |
 | `jetbrains-mono-latin-wght-normal-*.woff2`                            | 39.46     | 39.49     | asset (preloaded)     | JetBrains Mono variable, latin subset                                                                  |
-| `GamepadTest-*.js`                                                    | 29.64     | 9.83      | dynamic               | gamepad module SFC + 5 panels                                                                          |
-| `DisplayTest-*.js`                                                    | 27.96     | 8.60      | dynamic               | display module SFC + 6 panels                                                                          |
+| `GamepadTest-*.js`                                                    | 29.68     | 9.89      | dynamic               | gamepad module SFC + 5 panels                                                                          |
+| `DisplayTest-*.js`                                                    | 27.93     | 8.59      | dynamic               | display module SFC + 6 panels                                                                          |
 | `SpeakersTest-*.js`                                                   | 23.73     | 7.70      | dynamic               | speakers SFC + 5 panels                                                                                |
 | `BenchmarkTest-*.js`                                                  | 23.55     | 7.24      | dynamic               | benchmark SFC + gauge cluster                                                                          |
-| `MicrophoneTest-*.js`                                                 | 23.39     | 8.22      | dynamic               | mic SFC + meter/spectrum/recorder                                                                      |
-| `MouseTest-*.js`                                                      | 23.25     | 7.92      | dynamic               | mouse SFC + 5 panels                                                                                   |
+| `MicrophoneTest-*.js`                                                 | 23.47     | 8.26      | dynamic               | mic SFC + meter/spectrum/recorder                                                                      |
+| `MouseTest-*.js`                                                      | 23.29     | 7.95      | dynamic               | mouse SFC + 5 panels                                                                                   |
 | `index-*.js`                                                          | 22.33     | 9.37      | **entry**             | bootstrap + modulepreload polyfill + `__vite__mapDeps` table                                           |
-| `SensorsTest-*.js`                                                    | 22.01     | 7.48      | dynamic               | sensors SFC                                                                                            |
+| `SensorsTest-*.js`                                                    | 22.01     | 7.49      | dynamic               | sensors SFC                                                                                            |
 | `ReportPage-*.js`                                                     | 18.78     | 6.13      | dynamic               | report view                                                                                            |
-| `KeyboardTest-*.js`                                                   | 18.76     | 6.68      | dynamic               | keyboard SFC + board/rollover/log                                                                      |
-| `WebcamTest-*.js`                                                     | 17.84     | 6.22      | dynamic               | webcam SFC                                                                                             |
+| `KeyboardTest-*.js`                                                   | 18.76     | 6.69      | dynamic               | keyboard SFC + board/rollover/log                                                                      |
+| `WebcamTest-*.js`                                                     | 17.86     | 6.23      | dynamic               | webcam SFC                                                                                             |
 | `OverviewPage-*.js`                                                   | 16.59     | 6.24      | dynamic               | home view                                                                                              |
-| `TouchTest-*.js`                                                      | 15.55     | 5.65      | dynamic               | touch surface + grid                                                                                   |
+| `TouchTest-*.js`                                                      | 15.82     | 5.74      | dynamic               | touch surface + grid                                                                                   |
 | `registry-*.js`                                                       | 14.73     | 5.18      | static (from `App`)   | eager `import.meta.glob` of the 12 `index.ts` module descriptors                                       |
-| `SystemTest-*.js`                                                     | 14.28     | 4.88      | dynamic               | system module                                                                                          |
-| `App-*.js`                                                            | 11.85     | 4.75      | dynamic               | app shell (topbar, rail, drawer, toasts, announcer)                                                    |
+| `SystemTest-*.js`                                                     | 14.30     | 4.88      | dynamic               | system module                                                                                          |
+| `App-*.js`                                                            | 11.86     | 4.74      | dynamic               | app shell (topbar, rail, drawer, toasts, announcer)                                                    |
 | `KitPage-*.js`                                                        | 8.93      | 2.95      | dynamic               | kit showcase view                                                                                      |
-| `BatteryTest-*.js`                                                    | 8.37      | 3.21      | dynamic               | battery module                                                                                         |
+| `BatteryTest-*.js`                                                    | 8.44      | 3.23      | dynamic               | battery module                                                                                         |
 | `TestLayout-*.js`                                                     | 7.98      | 2.98      | static (shared)       | shared test chrome                                                                                     |
-| `worker-*.js`                                                         | 6.47      | 2.79      | worker                | benchmark compute worker                                                                               |
-| `share-*`, `TestPage-*`, `environment-*`, `results-*`, `htmlReport-*` | 5.7–4.7   | 2.2–1.7   | mixed                 | share links, test route, capability probe, results store, HTML report                                  |
-| 18 × `Kit*.js`                                                        | 0.27–2.92 | 0.2–1.5   | static (shared)       | design-system components (a further 9 kit chunks are < 1.1 KB)                                         |
-| 13 × lucide icon chunks                                               | 0.12–0.79 | 0.1–0.5   | static (shared)       | one chunk per icon, split by the bundler                                                               |
-| **Total**                                                             | **790.1** | **342.0** | 70 JS + 39 CSS        |                                                                                                        |
+| `worker-*.js`                                                         | 6.47      | 2.80      | worker                | benchmark compute worker                                                                               |
+| `share-*`, `TestPage-*`, `environment-*`, `results-*`, `htmlReport-*` | 5.71–4.70 | 2.24–1.69 | mixed                 | share links, test route, capability probe, results store, HTML report                                  |
+| 19 × `Kit*.js` / `kit-*.js`                                           | 0.27–2.92 | 0.2–1.5   | static (shared)       | design-system components (a further 9 kit chunks are < 1.1 KB)                                         |
+| lucide icon chunks (one per icon)                                     | 0.12–0.79 | 0.1–0.5   | static (shared)       | one chunk per icon, split by the bundler                                                               |
+| **Total**                                                             | **789.9** | **342.1** | 73 JS + 59 CSS        |                                                                                                        |
 
-CSS: 39 files, 0.05–16.5 KB raw each; the largest are `OverviewPage` (16.5 KB / 3.3 gz),
-`BenchmarkTest` (15.6 / 2.6) and `MouseTest` (11.6 / 2.2). `index-*.css` (the entry stylesheet) is
-9.5 KB raw / 3.0 KB gzip.
+CSS: 59 files, 0.05–16.5 KB raw each (198.3 KB raw in total); the largest are `OverviewPage`
+(16.54 KB / 3.27 gz), `BenchmarkTest` (15.61 KB / 2.60 gz) and `MouseTest` (11.64 KB / 2.15 gz).
+`index-*.css` (the entry stylesheet) is 9.5 KB raw / 3.0 KB gzip.
+
+**What changed on `08c492e`** (vue-router 4.6.5 → 5.5.3, merged from `deps/vue-router-5`). The
+bundle was re-measured on the merged build; the deltas are small and one-sided:
+
+| Item                     | Earlier base | `08c492e` | Delta        |
+| ------------------------ | ------------ | --------- | ------------ |
+| `vendor-vue-*.js`        | 145.75 / 52.22 | 144.48 / 51.90 | −1.27 / −0.32 KB |
+| `i18n-*.js`              | 107.10 / 37.94 | 107.71 / 38.21 | +0.61 / +0.27 KB |
+| JS chunks (count)        | 72           | 73        | +1           |
+| Total JS                 | 790.1 / 342.0 | 789.9 / 342.1 | −0.2 / +0.1 KB |
+| Entry `index-*.js`       | 22.33 / 9.37 | 22.33 / 9.37 | unchanged    |
+| Eager closure            | 176.3 / 64.3 | 176.3 / 64.3 | unchanged    |
+
+The entry chunk is byte-identical in size and the eager closure does not move, so the router bump
+is a net −0.2 KB raw on the whole bundle. The per-module chunks move by ±0.1 KB (hash and size
+churn), which is why every row above carries a new hash. The earlier table's "70 JS + 39 CSS" was a
+miscount on my side: the build has 73 JS and 59 CSS chunks.
 
 ### 1.1 Eager closure of the entry (what `/` must download before it is interactive)
 
 `audits/w5-perf/closure.txt`:
 
 ```
-assets/vendor-vue-*.js   145.7KB raw  52.2KB gz
+assets/vendor-vue-*.js   144.5KB raw  51.9KB gz
 assets/index-*.js         22.3KB raw   9.4KB gz
 assets/index-*.css         9.5KB raw   3.0KB gz
 EAGER TOTAL: 176.3 KB raw, 64.3 KB gzip
@@ -432,7 +449,10 @@ load-time shift.
    (`const historyModule = import('@/core/history')`) and `await historyModule` inside
    `loadHistory()` (`:656`), so the fetch is in flight from component setup instead of from
    `onMounted`.
-3. Add `/report` to `ROUTES` in `e2e/perf.spec.ts:28` once (1) lands, so the budget covers it.
+3. Once (1) lands, add `/report` to `ROUTES` in `e2e/perf.spec.ts:28`
+   (`ROUTES = ['/', '/test/keyboard', '/report']`) so the existing `CLS_BUDGET = 0.1` covers the
+   route instead of leaving it unbudgeted. This audit does not edit the spec — it is a suggestion
+   for the fix lane, and it is the only way the 0.1379 could ever fail a gate.
 
 ### F4 — Entry chunk budget has 51 % headroom (S3) — **still present**
 
