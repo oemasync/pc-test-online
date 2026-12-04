@@ -3,7 +3,7 @@ import { flushPromises } from '@vue/test-utils';
 import { mountWithPlugins } from '@/test-utils/mount';
 import TouchTest from '../TouchTest.vue';
 import { GRID_CELLS, GRID_COLUMNS, GRID_ROWS } from '../logic';
-import { reset, getResult } from '@/core/results';
+import { getResult } from '@/core/results';
 
 function setMaxTouchPoints(value: number): void {
     Object.defineProperty(navigator, 'maxTouchPoints', {
