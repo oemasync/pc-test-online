@@ -207,33 +207,6 @@ export function frameDifference(a: Uint8ClampedArray, b: Uint8ClampedArray): num
   return sum / pixelCountA;
 }
 
-/**
- * Spread of the collected frame differences: mean and population variance.
- *
- * The report publishes this as `luminanceVariance`, so a camera that sees a
- * changing scene reports a real number instead of a hard-coded 0. Fewer than
- * two samples carry no spread, so the variance is 0 until a second frame has
- * been compared.
- */
-export function frameDifferenceStats(differences: readonly number[]): {
-  mean: number;
-  variance: number;
-} {
-  const finite = differences.filter((value) => Number.isFinite(value));
-  if (finite.length === 0) return { mean: 0, variance: 0 };
-
-  let sum = 0;
-  for (const value of finite) sum += value;
-  const mean = sum / finite.length;
-
-  let squaredSum = 0;
-  for (const value of finite) {
-    const delta = value - mean;
-    squaredSum += delta * delta;
-  }
-  return { mean, variance: squaredSum / finite.length };
-}
-
 export interface FreezeState {
   /** Timestamp of the last frame that differed from the previous one. */
   readonly changedAt: number;

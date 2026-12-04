@@ -11,7 +11,6 @@ import {
   evaluateWebcamVerdict,
   formatLiveBadge,
   frameDifference,
-  frameDifferenceStats,
   freezeReducer,
   isCoveredLens,
   isFrameStalled,
@@ -208,28 +207,6 @@ describe('frameDifference', () => {
     const a = new Uint8ClampedArray([0, 0, 0, 255]);
     const b = new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 255]);
     expect(frameDifference(a, b)).toBe(Number.POSITIVE_INFINITY);
-  });
-});
-
-describe('frameDifferenceStats', () => {
-  it('reports zero spread without samples', () => {
-    expect(frameDifferenceStats([])).toEqual({ mean: 0, variance: 0 });
-  });
-
-  it('reports zero spread for a single difference', () => {
-    expect(frameDifferenceStats([4])).toEqual({ mean: 4, variance: 0 });
-  });
-
-  it('computes the population variance of the collected differences', () => {
-    const stats = frameDifferenceStats([1, 2, 3, 4]);
-    expect(stats.mean).toBeCloseTo(2.5, 6);
-    expect(stats.variance).toBeCloseTo(1.25, 6);
-  });
-
-  it('ignores non-finite differences', () => {
-    const stats = frameDifferenceStats([2, Number.POSITIVE_INFINITY, 4]);
-    expect(stats.mean).toBeCloseTo(3, 6);
-    expect(stats.variance).toBeCloseTo(1, 6);
   });
 });
 

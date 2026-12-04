@@ -67,7 +67,7 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
   await grid.click()
 
   // Snapshot produces a downloadable thumbnail.
-  await expect(page.getByTestId('snapshot-button')).toBeEnabled();
+  await expect(page.getByTestId('snapshot-button')).toBeEnabled()
   await page.getByTestId('snapshot-button').click()
   await expect(page.getByTestId('snapshot-download')).toBeVisible()
   await expect(page.locator('.cam__thumb')).toBeVisible()
@@ -82,15 +82,15 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
   // verdict text is matched against the known suggestion keys instead.
   await expect(page.locator('.tl__suggestion-text').first()).toBeVisible({
     timeout: 20000,
-  });
-  const verdictText = (await page.locator('.tl__suggestion-text').first().textContent()) ?? '';
-  expect(verdictText.trim().length).toBeGreaterThan(0);
+  })
+  const verdictText = (await page.locator('.tl__suggestion-text').first().textContent()) ?? ''
+  expect(verdictText.trim().length).toBeGreaterThan(0)
   expect(verdictText).toMatch(
     /camera works|frame rate is low|image is frozen|image is too dark|cámara funciona|fotogramas por segundo son bajos|imagen está congelada|imagen es demasiado oscura/i,
-  );
+  )
   // The readings that feed the verdict are real numbers, not placeholders.
-  const fpsText = (await fpsValue.textContent()) ?? '0';
-  expect(Number.parseFloat(fpsText)).toBeGreaterThan(0);
+  const fpsText = (await fpsValue.textContent()) ?? '0'
+  expect(Number.parseFloat(fpsText)).toBeGreaterThan(0)
   await page.getByRole('button', { name: 'Accept' }).click()
   await expect(page.locator('[data-testid="status-light-webcam"]')).toHaveAttribute(
     'data-status',
