@@ -1623,6 +1623,8 @@ onUnmounted(() => {
 
 .slider__input {
     width: 100%;
+    /* The native range track is 16px tall, under the 24px WCAG 2.5.8 target. */
+    min-block-size: 24px;
     accent-color: var(--color-accent);
 }
 

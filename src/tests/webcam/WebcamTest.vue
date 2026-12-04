@@ -400,7 +400,9 @@ const announcement = ref('');
 const focusBoxes = ref<Array<{ id: number; style: Record<string, string> }>>([]);
 
 const timestamps: number[] = [];
-let differences: number[] = [];
+// R16: the luminance spread of the frame being analysed. A ref, not a plain
+// let, so the `details` computed recomputes as frames arrive.
+const luminanceVariance = ref(0);
 let previousFrame: Uint8ClampedArray | null = null;
 let freeze: FreezeState = createFreezeState();
 let rVfcId = 0;
@@ -578,7 +580,11 @@ const details = computed(() => ({
   capabilitiesFrameRateMax: rangeMax(capabilities.value?.frameRate),
   mirrored: mirror.value,
   luminanceMean: Number((brightness.value * 2.55).toFixed(2)),
-  luminanceVariance: 0,
+  // R16: the real per-frame luminance spread, not a constant. This is the
+  // variance of the pixel luminance inside the analysed frame — the same
+  // quantity as `luminanceMean`'s spread — not the variance of the
+  // frame-to-frame differences, which is a different measurement.
+  luminanceVariance: Number(luminanceVariance.value.toFixed(4)),
   coveredLens: coveredLens.value,
   frameStalled: frameStalled.value,
   staticFrame: frozen.value,
@@ -628,6 +634,7 @@ function sampleFrame(): void {
 
   const stats: LuminanceStats = luminanceStats(data);
   brightness.value = brightnessPercent(stats.mean);
+  luminanceVariance.value = stats.variance;
   // R16: one sharpness pass per frame; focus peaking reuses the score.
   const sharpnessScore = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score;
   sharpness.value = sharpnessScore;
@@ -636,8 +643,6 @@ function sampleFrame(): void {
   let difference: number | null = null;
   if (previousFrame) {
     difference = frameDifference(previousFrame, data);
-    differences.push(difference);
-    if (differences.length > 12) differences.shift();
   }
   previousFrame = data.slice();
   const focused = focusPeaking.value ? sharpnessScore : 0;
@@ -748,7 +753,7 @@ async function attachAndMeasure(): Promise<void> {
   }
 
   timestamps.length = 0;
-  differences = [];
+  luminanceVariance.value = 0;
   previousFrame = null;
   freeze = createFreezeState();
   frozen.value = false;

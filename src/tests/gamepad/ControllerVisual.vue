@@ -301,7 +301,6 @@ import {
     CONTROLLER_LAYOUT,
     FACE_BUTTONS,
     FACE_CENTRES,
-    faceButtonAt,
 } from './logic';
 import type { FaceCentre, FacePosition } from './logic';
 
@@ -380,9 +379,6 @@ function labelStyle(box: { x: number; y: number; w: number; h: number }): Record
         transform: 'translate(-50%, -100%) translateY(-4px)',
     };
 }
-
-/* Keep the lookup referenced so the index -> position rule is checkable. */
-void faceButtonAt;
 
 function value(index: number): number {
     const raw = props.values[index] ?? 0;

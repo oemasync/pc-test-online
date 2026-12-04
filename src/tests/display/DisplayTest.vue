@@ -275,16 +275,21 @@ const defectChipClass = computed(() => {
     return totalDefects.value === 0 ? 'stage__chip--ok' : 'stage__chip--bad'
 })
 
+// D1: a clean count is only evidence once the three visual sub-tests have
+// actually run in the fullscreen runner, so Pass stays locked until then.
 const canPass = computed(
-    () => totalDefects.value === 0 && refresh.value !== null && capability.value !== null,
+    () =>
+        totalDefects.value === 0 &&
+        refresh.value !== null &&
+        capability.value !== null &&
+        ranDead.value &&
+        ranUniformity.value &&
+        ranGradients.value,
 )
 
-const viewedDead = ref(false)
-const viewedUniformity = ref(false)
-const viewedGradients = ref(false)
-const viewedSharpness = ref(false)
 // D1: a defect count is a result only once that sub-test's fullscreen pass has
-// actually run. Opening a tab is not running it.
+// actually run. Opening a tab is not running it, so the evidence gate is `ran*`
+// (set from the runner's @start); nothing here reads "tab opened".
 const ranDead = ref(false)
 const ranUniformity = ref(false)
 const ranGradients = ref(false)
@@ -301,9 +306,10 @@ function computeSuggestion(): Suggestion | null {
         return { verdict: 'fail', reasonKey: 'tests.display.suggestDefects', params: { count: defects } }
     }
     // 0 defects by default is not evidence: the pass needs the dead-pixel,
-    // uniformity and gradient sub-tests each opened in the fullscreen runner
-    // at least once, plus a completed refresh measurement.
-    const ranAll = viewedDead.value && viewedUniformity.value && viewedGradients.value
+    // uniformity and gradient sub-tests each *run* in the fullscreen runner at
+    // least once, plus a completed refresh measurement. Opening a tab is not
+    // running it, so only `ran*` counts here.
+    const ranAll = ranDead.value && ranUniformity.value && ranGradients.value
     if (measured && ranAll && capability.value) {
         return {
             verdict: 'pass',
@@ -429,14 +435,6 @@ onMounted(() => {
     screenSize.value = { width: window.screen.width, height: window.screen.height }
 })
 
-/* Mark a sub-test as seen as soon as the user opens it, so progress reflects
-   coverage rather than only the results that produced a number. */
-watch(tab, (value) => {
-    if (value === 'dead') viewedDead.value = true
-    if (value === 'uniformity') viewedUniformity.value = true
-    if (value === 'gradients') viewedGradients.value = true
-    if (value === 'sharpness') viewedSharpness.value = true
-}, { immediate: true })
 </script>
 
 <style scoped>

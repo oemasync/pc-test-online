@@ -125,12 +125,12 @@ export interface ClickTimeline {
   last: number | null
   /** Smallest interval seen, or null. */
   min: number | null
-  /** Timestamp of the most recent click, or null before the first. */
-  lastAt: number | null
+  /** Timestamp of the most recent click per button; empty before the first. */
+  lastAt: ReadonlyMap<number, number>
 }
 
 export function createClickTimeline(): ClickTimeline {
-  return { intervals: [], chatter: [], last: null, min: null, lastAt: null }
+  return { intervals: [], chatter: [], last: null, min: null, lastAt: new Map() }
 }
 
 export function pushClick(
@@ -139,10 +139,13 @@ export function pushClick(
   timestamp: number,
   threshold = CHATTER_THRESHOLD_MS,
 ): ClickTimeline {
-  const last = timeline.lastAt
+  // Keyed by button: switch bounce is per button, so a left click followed
+  // quickly by a right click is two buttons pressed, never chatter.
+  const last = timeline.lastAt.get(button) ?? null
+  const lastAt = new Map(timeline.lastAt).set(button, timestamp)
   const interval = last === null ? null : timestamp - last
   if (interval === null || interval < 0) {
-    return { ...timeline, lastAt: timestamp }
+    return { ...timeline, lastAt }
   }
   const chatter =
     interval < threshold
@@ -153,7 +156,7 @@ export function pushClick(
     chatter,
     last: interval,
     min: timeline.min === null ? interval : Math.min(timeline.min, interval),
-    lastAt: timestamp,
+    lastAt,
   }
 }
 

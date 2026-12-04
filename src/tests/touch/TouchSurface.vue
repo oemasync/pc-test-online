@@ -163,6 +163,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     (e: 'update:tab', value: string): void;
+    (e: 'resize', size: { width: number; height: number }): void;
     (e: 'point', payload: { type: 'down' | 'move' | 'up'; x: number; y: number; pointerId: number; pointerType: string; pressure: number; tiltX: number; tiltY: number; twist: number }): void;
     (e: 'done'): void;
     (e: 'reset'): void;
@@ -387,6 +388,9 @@ function resize(): void {
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     const width = canvas.clientWidth || 640;
     const height = canvas.clientHeight || 400;
+    // The parent converts fractional touch coordinates to real pixels, so it
+    // needs the surface's measured CSS size, not the backing-store size.
+    emit('resize', { width, height });
     const targetW = Math.round(width * dpr);
     const targetH = Math.round(height * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {

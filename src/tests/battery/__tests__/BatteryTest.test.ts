@@ -231,6 +231,51 @@ describe('BatteryTest', () => {
         expect(level?.unit).toBeUndefined();
     });
 
+    // Finding 4: `stableSince` was a plain `let`, so the computed that read it
+    // was never invalidated and the pass suggestion could never fire on a steady
+    // battery. Fake timers drive the 10 s stability window.
+    it('offers a pass suggestion once a steady battery passes STABLE_MS', async () => {
+        vi.useFakeTimers();
+        try {
+            // Earlier tests in this file call vi.resetModules(), so the component
+            // and this test must take the SAME freshly imported results module —
+            // a statically imported getResult would read a different store.
+            const BatteryTest = (await import('../BatteryTest.vue')).default;
+            const results = await import('@/core/results');
+            results.reset();
+            const wrapper = mountWithPlugins(BatteryTest);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(results.getResult('battery')?.suggestion).toBeUndefined();
+
+            // The battery never changes: the rate stays null, so the stability
+            // timer is what must open the suggestion.
+            await vi.advanceTimersByTimeAsync(10_000);
+            expect(results.getResult('battery')?.suggestion?.reasonKey).toBe(
+                'tests.battery.suggestOk',
+            );
+            expect(results.getResult('battery')?.suggestion?.verdict).toBe('pass');
+            wrapper.unmount();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('offers no suggestion before the stability window elapses', async () => {
+        vi.useFakeTimers();
+        try {
+            const BatteryTest = (await import('../BatteryTest.vue')).default;
+            const results = await import('@/core/results');
+            results.reset();
+            const wrapper = mountWithPlugins(BatteryTest);
+            await vi.advanceTimersByTimeAsync(0);
+            await vi.advanceTimersByTimeAsync(9_000);
+            expect(results.getResult('battery')?.suggestion).toBeUndefined();
+            wrapper.unmount();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('removes listeners on unmount', async () => {
         const BatteryTest = (await import('../BatteryTest.vue')).default;
         const wrapper = mountWithPlugins(BatteryTest);
