@@ -145,7 +145,8 @@ src/
   styles/            # tokens.css (single source of colour), base, fonts
 e2e/                 # Playwright specs: most modules plus shell/report/offline/a11y/guided/kit/layout
 scripts/             # size-check.mjs, csp-check.mjs, generate-icons.mjs,
-                     # dev-cert.sh + httpsOptions.ts (opt-in HTTPS dev server)
+                     # dev-cert.sh + httpsOptions.ts (opt-in HTTPS dev server),
+                     # pagesCsp.ts (meta CSP for the opt-in Pages build)
 nginx/               # default.conf + security-headers.conf (the CSP lives here)
 docs/                # ARCHITECTURE.md (module contract), DEPLOYMENT.md
 ```
@@ -195,6 +196,43 @@ port **8080**. `GET /healthz` returns `200 ok`. Security headers, including the 
 For Coolify use the **Dockerfile** build pack, port **8080**, health check `GET /healthz`, and no
 environment variables. Full notes, including HSTS at the TLS-terminating proxy, are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Deploying to GitHub Pages
+
+The site is also published at **<https://oemasync.github.io/pc-test-online/>** — a *project* site,
+so it is served from the sub-path `/pc-test-online/`, not from the domain root.
+
+It deploys only when the **Deploy to GitHub Pages** workflow is run: open the *Actions* tab, pick
+*Deploy to GitHub Pages*, and press *Run workflow* (or
+`gh workflow run pages.yml --repo oemasync/pc-test-online`). Pushes to `main` do **not** deploy yet;
+the `push` trigger is commented out in the workflow until auto-deploy is approved.
+
+The workflow builds with the sub-path baked in:
+
+```bash
+BASE_PATH=/pc-test-online/ npm run build
+```
+
+`BASE_PATH` is the only difference from the normal build. With it set, Vite emits every asset URL
+under `/pc-test-online/`, the router and the service-worker scope use that base, the share links keep
+the sub-path, and the build additionally writes:
+
+- `dist/404.html` — a copy of `index.html`. GitHub Pages serves `404.html` for any unknown path, so
+  a deep link like `/pc-test-online/test/webcam` renders the app instead of the Pages 404 page.
+- `dist/.nojekyll` — stops Jekyll from skipping files and folders that start with `_`.
+
+Two limitations are inherent to Pages, which cannot send custom HTTP headers:
+
+- The CSP from `nginx/security-headers.conf` is injected as
+  `<meta http-equiv="Content-Security-Policy" …>` into `index.html` and `404.html` instead of being
+  sent as a header. A meta policy cannot carry `frame-ancestors`, `report-uri`, `report-to` or
+  `sandbox`, so those four are dropped; the rest of the allowlist (`script-src 'self'`,
+  `worker-src 'self' blob:`, `manifest-src 'self'`, `font-src 'self'`, …) is unchanged.
+- `Permissions-Policy`, `X-Content-Type-Options`, `Referrer-Policy` and `Cross-Origin-Opener-Policy`
+  are not sent at all — Pages has no way to set them.
+
+The default build (no `BASE_PATH`) is unchanged: base `/`, the nginx/Coolify image, the CSP header
+and the `:4300` preview all behave exactly as before.
 
 ## Contributing
 

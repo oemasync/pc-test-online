@@ -6,10 +6,26 @@ import crypto from 'node:crypto'
 import { injectIntoHtml } from './scripts/htmlInject.ts'
 import { selectFirstViewportFonts } from './scripts/fontPreloads.ts'
 import { httpsOptions } from './scripts/httpsOptions.ts'
+import { readMetaCsp } from './scripts/pagesCsp.ts'
 
 // HTTPS is opt-in (HTTPS=1 or HTTPS_CERT/HTTPS_KEY) so CI, e2e and the size /
 // CSP checks keep serving plain http. See README "Testing over HTTPS".
 const https = httpsOptions(process.env, (file) => fs.readFileSync(file, 'utf8'))
+
+// The default build (no BASE_PATH) stays at base "/", which is what nginx /
+// Coolify and the :4300 preview serve. BASE_PATH is opt-in for GitHub Pages
+// (a project site lives under /<repo>/), so every other deploy is untouched.
+const base = process.env.BASE_PATH ?? '/'
+const pages = base !== '/'
+
+/** A base-aware absolute URL for a file that lives at the dist root. */
+function rootUrl(file: string): string {
+  return `${base}${file}`
+}
+
+/** The index.html marker the Pages build replaces with the meta CSP tag. */
+const CSP_META_PLACEHOLDER =
+  '<!-- CSP_META: the Pages build (BASE_PATH) replaces this with a meta CSP tag -->'
 
 function precacheManifestPlugin() {
   let outDir = 'dist'
@@ -31,10 +47,26 @@ function precacheManifestPlugin() {
       // first paint uses the fallback face, and the hero reflows when the web
       // font lands - measured as the entire CLS on / (0.054 at 1440x900).
       const fonts = selectFirstViewportFonts(emitted).map(
-        (f) => `    <link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`
+        (f) => `    <link rel="preload" href="${rootUrl(`assets/${f}`)}" as="font" type="font/woff2" crossorigin />`
       )
       const fontCount = injectIntoHtml(htmlPath, '<!--FONT_PRELOADS-->', fonts)
       if (fontCount > 0) console.log(`html preloads: ${fontCount} fonts`)
+
+      if (pages) {
+        // GitHub Pages cannot send custom headers, so the Pages build carries the
+        // nginx CSP as a meta tag instead (frame-ancestors and friends dropped:
+        // a meta policy cannot express them). The default build keeps the header.
+        const csp = readMetaCsp(path.join(process.cwd(), 'nginx', 'security-headers.conf'))
+        const meta = `    <meta http-equiv="Content-Security-Policy" content="${csp}" />`
+        const injected = injectIntoHtml(htmlPath, CSP_META_PLACEHOLDER, [meta])
+        if (injected === 0) throw new Error('pages build: CSP_META placeholder missing from index.html')
+        // Pages serves 404.html for unknown paths: a copy of index.html makes
+        // /<repo>/test/webcam render the app instead of the Pages 404 page.
+        fs.copyFileSync(htmlPath, path.join(dist, '404.html'))
+        // .nojekyll keeps Jekyll from ignoring files/dirs that start with "_".
+        fs.writeFileSync(path.join(dist, '.nojekyll'), '')
+        console.log('pages build: 404.html + .nojekyll written, meta CSP injected')
+      }
 
       function walk(dir: string): string[] {
         const res: string[] = []
@@ -46,11 +78,11 @@ function precacheManifestPlugin() {
         return res
       }
       const files = walk(dist)
-        .map((f) => '/' + path.relative(dist, f).split(path.sep).join('/'))
+        .map((f) => base + path.relative(dist, f).split(path.sep).join('/'))
         .filter((f) => {
-          if (f === '/sw.js') return false
+          if (f === rootUrl('sw.js')) return false
           if (f.endsWith('.map')) return false
-          if (f.startsWith('/.vite/')) return false
+          if (f.startsWith(rootUrl('.vite/'))) return false
           return true
         })
         .sort()
@@ -66,6 +98,7 @@ function precacheManifestPlugin() {
 }
 
 export default defineConfig({
+  base,
   plugins: [vue(), precacheManifestPlugin()],
   ...(https ? { server: { https }, preview: { https } } : {}),
   resolve: {

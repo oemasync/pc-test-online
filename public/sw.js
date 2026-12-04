@@ -84,7 +84,12 @@ self.addEventListener('fetch', (event) => {
           const cached = await caches.match(request, { ignoreVary: true })
           if (cached) return cached
           const precache = await caches.open(PRECACHE_NAME)
-          const fallback = await precache.match('/index.html', { ignoreVary: true })
+          // Resolve index.html against this worker's own scope, not "/": on
+          // GitHub Pages the app lives under /<repo>/, so a root-absolute
+          // fallback would miss the precached copy.
+          const fallback = await precache.match(new URL('index.html', self.registration.scope), {
+            ignoreVary: true,
+          })
           return fallback || Response.error()
         }
       })(),
