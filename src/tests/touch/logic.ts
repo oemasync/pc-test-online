@@ -256,6 +256,51 @@ export function precisionOffset(
     return { averageOffset: total / counted, taps: counted };
 }
 
+/** The measured surface size, in CSS pixels. */
+export interface SurfaceSize {
+    readonly width: number;
+    readonly height: number;
+}
+
+/**
+ * The precision offset in real pixels. `precisionOffset` works on 0..1
+ * fractions of the surface, so the same fraction is 0.02 on a 100 px surface
+ * and 20 px on a 1000 px one: scale each axis by the measured surface size
+ * before reporting, or the reading is a unitless fraction labelled "px".
+ */
+export function precisionInPixels(
+    targets: readonly NormalizedPoint[],
+    taps: readonly NormalizedPoint[],
+    surface: SurfaceSize,
+    tolerance = 0.06
+): PrecisionResult {
+    // Each axis is scaled by its own measured size, then the pixel offsets are
+    // combined: a fraction of a 1000x500 surface is not the same distance as
+    // the same fraction of a 1000x1000 one. The tolerance scales the same way,
+    // or a tap that was in range as a fraction falls out of range in pixels.
+    // `tolerance` is a fraction of the surface diagonal (the same fraction
+    // `precisionOffset` applies in normalized space), converted to pixels here.
+    const tolerancePx =
+        tolerance * Math.hypot(surface.width, surface.height);
+    let total = 0;
+    let counted = 0;
+    for (const target of targets) {
+        let best = Number.POSITIVE_INFINITY;
+        for (const tap of taps) {
+            const dx = (tap.x - target.x) * surface.width;
+            const dy = (tap.y - target.y) * surface.height;
+            const distance = Math.hypot(dx, dy);
+            if (distance < best) best = distance;
+        }
+        if (best <= tolerancePx) {
+            total += best;
+            counted += 1;
+        }
+    }
+    if (counted === 0) return { averageOffset: Number.NaN, taps: 0 };
+    return { averageOffset: total / counted, taps: counted };
+}
+
 /** 3x3 target centres as fractions of the surface. */
 export function precisionTargets(): NormalizedPoint[] {
     const points: NormalizedPoint[] = [];
@@ -272,9 +317,11 @@ export function hasPen(seen: readonly string[]): boolean {
 }
 
 export interface VerdictInput {
-    readonly coverage: number;
-    readonly deadZones: number;
+    readonly covered: number;
+    readonly total: number;
     readonly maxTouches: number;
+    /** The technician pressed Done: the sweep is over and a verdict is due. */
+    readonly finished: boolean;
 }
 
 export interface Verdict {
@@ -283,20 +330,34 @@ export interface Verdict {
     readonly params: Record<string, string | number>;
 }
 
-/** Suggest a verdict only once enough evidence exists. Never auto-concludes. */
+/**
+ * Suggest a verdict only once enough evidence exists. Never auto-concludes.
+ *
+ * `finished` is the technician's Done: before it the sweep is still running and
+ * there is no verdict to offer. Afterwards every cell must be painted (pass,
+ * with at least two simultaneous touches) or the unpainted cells are reported
+ * as a fail.
+ *
+ * The verdict is decided from `covered`/`total` alone. Deriving dead zones as
+ * `total - covered` (as `coverageSummary` does) and then testing
+ * `coverage >= 1 && deadZones > 0` made the fail arm unreachable: full coverage
+ * implied zero dead zones, so the module could only ever pass or stay silent.
+ */
 export function evaluateVerdict(input: VerdictInput): Verdict | null {
-    if (input.coverage >= 1 && input.deadZones === 0 && input.maxTouches >= 2) {
+    if (!input.finished) return null;
+    const deadZones = input.total - input.covered;
+    if (deadZones > 0) {
+        return {
+            verdict: 'fail',
+            reasonKey: 'tests.touch.verdict.deadZones',
+            params: { count: deadZones },
+        };
+    }
+    if (input.maxTouches >= 2) {
         return {
             verdict: 'pass',
             reasonKey: 'tests.touch.verdict.pass',
             params: {},
-        };
-    }
-    if (input.coverage >= 1 && input.deadZones > 0) {
-        return {
-            verdict: 'fail',
-            reasonKey: 'tests.touch.verdict.deadZones',
-            params: { count: input.deadZones },
         };
     }
     return null;

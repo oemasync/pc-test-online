@@ -34,6 +34,7 @@
         @point="onPoint"
         @done="markDone"
         @reset="reset"
+        @resize="surfaceSize = $event"
       />
     </template>
 
@@ -94,7 +95,7 @@ import {
     evaluateVerdict,
     hasPen,
     pointerTrackerReducer,
-    precisionOffset,
+    precisionInPixels,
     precisionTargets,
 } from './logic';
 
@@ -149,8 +150,12 @@ const hitTargets = computed(() => {
     return hit;
 });
 
+/* The surface's measured size in CSS pixels. The precision offset is a
+ * fraction of the surface, so without this the reading is unitless. */
+const surfaceSize = ref({ width: 0, height: 0 });
+
 const precision = computed(() =>
-    precisionOffset(targets, taps.value, 0.06),
+    precisionInPixels(targets, taps.value, surfaceSize.value, 0.06),
 );
 
 function format(value: number, digits: number, suffix = ''): string {
@@ -183,6 +188,8 @@ const precisionText = computed(() =>
 
 const precisionTone = computed<MetricTone>(() => {
     if (!Number.isFinite(precision.value.averageOffset)) return 'neutral';
+    // 12 px is the same tolerance the fractional helper used (0.06 of a
+    // 200 px surface); above it the tap is visibly off target.
     return precision.value.averageOffset <= 12 ? 'success' : 'warning';
 });
 
@@ -338,11 +345,12 @@ function reset(): void {
 function syncSuggestion(): void {
     setMetrics(id, metrics.value);
     const verdict = evaluateVerdict({
-        coverage: summary.value.ratio,
-        deadZones: summary.value.deadZones,
+        covered: summary.value.covered,
+        total: summary.value.total,
         maxTouches: maxSeen.value,
+        finished: doneMarked.value,
     });
-    if (!verdict || !doneMarked.value) {
+    if (!verdict) {
         suggest(id, null);
         return;
     }

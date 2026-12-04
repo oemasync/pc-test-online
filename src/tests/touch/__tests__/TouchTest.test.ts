@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mountWithPlugins } from '@/test-utils/mount';
 import TouchTest from '../TouchTest.vue';
-import { GRID_CELLS } from '../logic';
+import { GRID_CELLS, GRID_COLUMNS, GRID_ROWS } from '../logic';
+import { reset, getResult } from '@/core/results';
 
 function setMaxTouchPoints(value: number): void {
     Object.defineProperty(navigator, 'maxTouchPoints', {
@@ -10,6 +11,24 @@ function setMaxTouchPoints(value: number): void {
         configurable: true,
         writable: true,
     });
+}
+
+/** A 1000 x 1000 surface box, so client coordinates map 1:1 to fractions. */
+function stubSurfaceBox(width = 1000, height = 1000): void {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+        () =>
+            ({
+                x: 0,
+                y: 0,
+                left: 0,
+                top: 0,
+                right: width,
+                bottom: height,
+                width,
+                height,
+                toJSON: () => ({}),
+            }) as DOMRect,
+    );
 }
 
 function pointerEvent(
@@ -168,6 +187,119 @@ describe('TouchTest component', () => {
 
         // After Done the count is the unpainted remainder.
         expect(deadZonesValue()).toBe(String(GRID_CELLS - painted));
+        wrapper.unmount();
+    });
+
+    // Finding 2: the precision reading used to be a 0..1 fraction labelled "px",
+    // so a 20 px misalignment on a 1000 px surface displayed as "0.0 px". The
+    // surface reports its measured size and the reading is converted to real px.
+    // The conversion itself is unit-tested in logic.test.ts; here the component
+    // must scale by the size the surface actually reported.
+    it('reports the precision offset in real pixels using the surface size', async () => {
+        setMaxTouchPoints(5);
+        // The surface measures itself on mount and on resize, so the box is
+        // stubbed before mount and a resize is dispatched after it.
+        stubSurfaceBox(1000, 500);
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+            configurable: true,
+            get: () => 1000,
+        });
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+            configurable: true,
+            get: () => 500,
+        });
+        const wrapper = mountWithPlugins(TouchTest);
+        await flushPromises();
+        window.dispatchEvent(new Event('resize'));
+        await flushPromises();
+        // The surface's own tab strip: the third tab is Precision.
+        const tabs = wrapper.findAll('.kit-tabs__list button');
+        const precisionTab = tabs.find(t => t.text() === 'Precision');
+        if (!precisionTab) throw new Error('no Precision tab');
+        await precisionTab.trigger('click');
+        await flushPromises();
+        const surface = wrapper.find('.ts__surface');
+
+        // One target dead centre (0.5, 0.5) tapped 5% to the right:
+        // 50 px on a 1000 px width, 25 px on a 500 px height. Either way the
+        // offset must be reported in real pixels, never as the 0.05 fraction.
+        pointerEvent(surface.element, 'pointerdown', 1, 550, 250);
+        pointerEvent(surface.element, 'pointerup', 1, 550, 250);
+        await flushPromises();
+        // The tap must have landed on a target, otherwise there is no evidence.
+        expect(wrapper.findAll('.ts__target--hit').length).toBeGreaterThan(0);
+
+        const precisionRow = wrapper
+            .findAll('.tl__reading')
+            .find(item => item.find('.tl__reading-label').text() === 'Precision');
+        if (!precisionRow) throw new Error('no Precision reading row');
+        expect(precisionRow.find('.tl__reading-unit').text()).toBe('px');
+        // 0.05 of the reported 1000 px width = 50 px, never the raw fraction.
+        const shown = Number.parseFloat(precisionRow.find('.tl__reading-value').text());
+        expect(shown).toBeCloseTo(50, 1);
+        wrapper.unmount();
+    });
+
+    // Finding 3: the fail arm was unreachable (deadZones was total - covered, so
+    // coverage >= 1 implied deadZones === 0). A finished sweep with cells left
+    // uncovered must now offer a fail, and a full sweep must offer a pass.
+    it('offers a fail verdict when Done is pressed with cells uncovered', async () => {
+        setMaxTouchPoints(5);
+        const wrapper = mountWithPlugins(TouchTest);
+        await flushPromises();
+        const surface = wrapper.find('.ts__surface');
+
+        pointerEvent(surface.element, 'pointerdown', 1, 10, 10);
+        pointerEvent(surface.element, 'pointermove', 1, 120, 200);
+        pointerEvent(surface.element, 'pointerup', 1, 120, 200);
+        await flushPromises();
+
+        const done = wrapper.findAll('.ts__bar button').find(b => b.text() === 'Done');
+        if (!done) throw new Error('no Done button');
+        await done.trigger('click');
+        await flushPromises();
+
+        const suggestion = getResult('touch')?.suggestion;
+        expect(suggestion?.verdict).toBe('fail');
+        expect(suggestion?.reasonKey).toBe('tests.touch.verdict.deadZones');
+        wrapper.unmount();
+    });
+
+    it('offers a pass verdict once every cell is covered and Done is pressed', async () => {
+        setMaxTouchPoints(5);
+        // Stub the box before mount: onMounted measures the surface once.
+        stubSurfaceBox();
+        const wrapper = mountWithPlugins(TouchTest);
+        await flushPromises();
+        const surface = wrapper.find('.ts__surface');
+
+        // Cover every cell: one down-up per cell centre, 12 x 8 grid.
+        for (let row = 0; row < GRID_ROWS; row += 1) {
+            for (let col = 0; col < GRID_COLUMNS; col += 1) {
+                const id = row * GRID_COLUMNS + col + 1;
+                const x = (col + 0.5) * (1000 / GRID_COLUMNS);
+                const y = (row + 0.5) * (1000 / GRID_ROWS);
+                pointerEvent(surface.element, 'pointerdown', id, x, y);
+                pointerEvent(surface.element, 'pointerup', id, x, y);
+            }
+        }
+        // Two fingers held at once proves multi-touch before the verdict.
+        pointerEvent(surface.element, 'pointerdown', 900, 60, 60);
+        pointerEvent(surface.element, 'pointerdown', 901, 120, 120);
+        pointerEvent(surface.element, 'pointerup', 900, 60, 60);
+        pointerEvent(surface.element, 'pointerup', 901, 120, 120);
+        await flushPromises();
+
+        const done = wrapper.findAll('.ts__bar button').find(b => b.text() === 'Done');
+        if (!done) throw new Error('no Done button');
+        await done.trigger('click');
+        await flushPromises();
+
+        const painted = wrapper.findAll('.ts__cell--painted').length;
+        expect(painted, 'every cell painted').toBe(GRID_CELLS);
+        const suggestion = getResult('touch')?.suggestion;
+        expect(suggestion?.verdict).toBe('pass');
+        expect(suggestion?.reasonKey).toBe('tests.touch.verdict.pass');
         wrapper.unmount();
     });
 

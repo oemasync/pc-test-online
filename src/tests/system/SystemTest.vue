@@ -239,6 +239,9 @@ const copied = ref(false);
 
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
 let glContext: WebGLRenderingContext | null = null;
+// collect() awaits several APIs; without this the `then` published a live
+// reading and a pass suggestion for a page the user had already left.
+let disposed = false;
 
 const supportedCount = computed(() => features.value.filter((f) => f.state === 'supported').length);
 
@@ -543,18 +546,21 @@ function applyUaFallback(): void {
 }
 
 onMounted(() => {
+  disposed = false;
   applyUaFallback();
   // P2: the header and Readings said "Not started"/"IDLE" while the dock
   // reported the collected device — collection is module activity, so the
   // module is live from the moment it starts until the data is in.
   setLive('system', true);
   void collect().then(() => {
+    if (disposed) return;
     setLive('system', false);
     suggest('system', { verdict: 'pass', reasonKey: 'tests.system.suggestOk' });
   });
 });
 
 onUnmounted(() => {
+  disposed = true;
   if (glContext) {
     const ext = glContext.getExtension('WEBGL_lose_context');
     ext?.loseContext();
