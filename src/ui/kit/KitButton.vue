@@ -9,7 +9,7 @@
       { 'kit-button--block': block, 'kit-button--icon-only': iconOnly, 'kit-button--loading': loading },
     ]"
     :type="to ? undefined : type"
-    :disabled="to ? (disabled || loading) : (disabled || loading)"
+    :disabled="disabled || loading"
     :aria-busy="loading ? 'true' : undefined"
     :aria-label="ariaLabel"
     @click="onClick"
@@ -121,6 +121,12 @@ defineExpose({ onClick })
 .kit-button--sm.kit-button--icon-only { width: var(--control-h-sm); }
 .kit-button--md.kit-button--icon-only { width: var(--control-h-md); }
 .kit-button--lg.kit-button--icon-only { width: var(--control-h-lg); }
+/* W5 visual #8: a 14px icon in a 28px box left icon-only sm buttons 16px wide
+   (border-box), under the 24px WCAG 2.5.8 target floor. */
+.kit-button--icon-only {
+  min-inline-size: 24px;
+  min-block-size: 24px;
+}
 
 .kit-button--primary {
   background: var(--color-accent);

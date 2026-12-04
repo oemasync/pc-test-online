@@ -1,6 +1,12 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { createRouter, createMemoryHistory } from 'vue-router'
 import KitButton from './KitButton.vue'
+
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/', component: { template: '<div />' } }, { path: '/report', component: { template: '<div />' } }],
+})
 
 describe('KitButton', () => {
   it('renders label', () => {
@@ -33,6 +39,23 @@ describe('KitButton', () => {
     mount(KitButton, { props: { iconOnly: true }, slots: { default: '' } })
     expect(spy).toHaveBeenCalled()
     spy.mockRestore()
+  })
+  it('loading disables a router-link button too', () => {
+    const w = mount(KitButton, {
+      props: { to: '/report', loading: true },
+      slots: { default: 'Go' },
+      global: { plugins: [router] },
+    })
+    expect(w.attributes('disabled')).toBeDefined()
+    expect(w.attributes('aria-busy')).toBe('true')
+  })
+  it('a plain router-link button is not disabled', () => {
+    const w = mount(KitButton, {
+      props: { to: '/report' },
+      slots: { default: 'Go' },
+      global: { plugins: [router] },
+    })
+    expect(w.attributes('disabled')).toBe('false')
   })
 })
 
