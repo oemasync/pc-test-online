@@ -125,15 +125,20 @@ desktop 1350×940 @1×. Raw JSON per run: `audits/w5-perf/lh-*.json`.
 | Route             | Form    | Perf   | A11y | BP  | SEO | FCP   | LCP    | CLS | TBT           | TTI    | SI     | Req | KB    |
 | ----------------- | ------- | ------ | ---- | --- | --- | ----- | ------ | --- | ------------- | ------ | ------ | --- | ----- |
 | `/`               | mobile  | **59** | 96   | 100 | 91  | 1.8 s | 1.8 s  | 0   | **8 020 ms**  | 12.9 s | 13.1 s | 48  | 544.7 |
-| `/`               | desktop | **25** | 96   | 100 | 91  | 1.9 s | 8.6 s  | 0   | **27 810 ms** | 41.0 s | 25.4 s | 48  | 545.5 |
-| `/test/benchmark` | mobile  | **32** | 100  | 100 | 91  | 2.4 s | 13.1 s | 0   | **13 970 ms** | 19.8 s | 16.9 s | 60  | 590.8 |
-| `/test/benchmark` | desktop | **31** | 100  | 100 | 91  | 2.6 s | 13.6 s | 0   | **14 480 ms** | 19.0 s | 17.1 s | 60  | 550.1 |
+| `/`               | desktop | **25** | 100  | 100 | 91  | 8.6 s | 8.6 s  | 0   | **27 810 ms** | 41.0 s | 31.6 s | 48  | 544.7 |
+| `/test/benchmark` | mobile  | **32** | 95   | 100 | 91  | 2.4 s | 13.1 s | 0   | **13 970 ms** | 19.8 s | 16.1 s | 60  | 590.8 |
+| `/test/benchmark` | desktop | **31** | 98   | 100 | 91  | 1.4 s | 13.6 s | 0   | **14 480 ms** | 19.0 s | 14.3 s | 60  | 550.1 |
 | `/kit`            | mobile  | **71** | 97   | 100 | 91  | 0.9 s | 0.9 s  | 0   | **1 690 ms**  | 8.1 s  | 4.5 s  | 65  | 555.1 |
 | `/kit`            | desktop | **50** | 100  | 100 | 91  | 1.5 s | 1.5 s  | 0   | **49 370 ms** | 65.5 s | 20.9 s | 65  | 551.5 |
 
-**Read these as an upper bound.** The host was at load 170–228 for most of the run, and the desktop
+**Read these as an upper bound.** The host was at load 170–390 for most of the run, and the desktop
 TBT figures (27.8 s, 49.4 s) are not credible on a real desktop — they are what a 16-core box with
-200 runnable tasks produces. The _shape_ is the signal, and it is consistent across all six runs:
+200+ runnable tasks produces. The _shape_ is the signal, and it is consistent across all six runs.
+
+One scenario needed a re-run: the first `/kit` mobile attempt in the batch sweep died with a CDP
+`getImportantStorageWarning` error (exit 1, `audits/w5-perf/lh-all.log`) — a harness/browser flake
+under load, not an app result. The table above is the successful standalone re-run
+(`audits/w5-perf/lh-_kit-mobile.summary.json`, perf 71); the failed attempt produced no summary.
 
 - **CLS is 0 everywhere.** The font preload + `font-display: swap` + the `theme-booting` guard are
   doing their job.
@@ -143,6 +148,10 @@ TBT figures (27.8 s, 49.4 s) are not credible on a real desktop — they are wha
   JavaScript a route evaluates (F1).
 - SEO 91 on every route: `robots.txt`, `llms.txt` and `ard-schema` are the only failures — all "not
   applicable to a static SPA" advisories, not defects.
+- A11y is 95–100 (benchmark mobile 95 is the low: `heading-order`, `link-name`). No serious
+  violations. The authoritative gate is `e2e/a11y.spec.ts` (axe, WCAG 2.2 AA tags, all 12 modules),
+  run via `npm run e2e` — not re-run in this audit, so treat the Lighthouse a11y score as indicative
+  only.
 
 `audits/w5-perf/longtasks.txt` (in-page `PerformanceLongTaskTiming`, no throttling):
 
