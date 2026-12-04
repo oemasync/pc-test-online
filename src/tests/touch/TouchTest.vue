@@ -34,16 +34,20 @@
         @point="onPoint"
         @done="markDone"
         @reset="reset"
+        @resize="surfaceSize = $event"
       />
     </template>
 
     <!-- One Reset, in the surface's own Done/Reset/Fullscreen row. -->
     <template #controls>
+      <!-- A finished sweep with one finger offers no verdict (the pass needs
+           two), so say why and what to try next instead of leaving the Done
+           press unexplained. -->
       <span
         v-if="supported"
         class="tt__control-note"
       >
-        {{ t('tests.touch.surfaceHint') }}
+        {{ controlNote }}
       </span>
     </template>
 
@@ -94,7 +98,7 @@ import {
     evaluateVerdict,
     hasPen,
     pointerTrackerReducer,
-    precisionOffset,
+    precisionInPixels,
     precisionTargets,
 } from './logic';
 
@@ -138,6 +142,14 @@ const penStatus = computed(() =>
 );
 const penReported = computed(() => pointerTypes.value.includes('pen'));
 
+/* Done on a fully painted surface with only one finger produced no verdict at
+ * all, which read as a dead button. Point at the multi-touch check instead. */
+const controlNote = computed(() =>
+    doneMarked.value && summary.value.total > 0 && summary.value.covered >= summary.value.total && maxSeen.value < 2
+        ? t('tests.touch.multiTouchHint')
+        : t('tests.touch.surfaceHint'),
+);
+
 const hitTargets = computed(() => {
     const hit = new Set<number>();
     taps.value.forEach(tap => {
@@ -149,8 +161,12 @@ const hitTargets = computed(() => {
     return hit;
 });
 
+/* The surface's measured size in CSS pixels. The precision offset is a
+ * fraction of the surface, so without this the reading is unitless. */
+const surfaceSize = ref({ width: 0, height: 0 });
+
 const precision = computed(() =>
-    precisionOffset(targets, taps.value, 0.06),
+    precisionInPixels(targets, taps.value, surfaceSize.value, 0.06),
 );
 
 function format(value: number, digits: number, suffix = ''): string {
@@ -183,6 +199,8 @@ const precisionText = computed(() =>
 
 const precisionTone = computed<MetricTone>(() => {
     if (!Number.isFinite(precision.value.averageOffset)) return 'neutral';
+    // 12 px is the same tolerance the fractional helper used (0.06 of a
+    // 200 px surface); above it the tap is visibly off target.
     return precision.value.averageOffset <= 12 ? 'success' : 'warning';
 });
 
@@ -338,11 +356,12 @@ function reset(): void {
 function syncSuggestion(): void {
     setMetrics(id, metrics.value);
     const verdict = evaluateVerdict({
-        coverage: summary.value.ratio,
-        deadZones: summary.value.deadZones,
+        covered: summary.value.covered,
+        total: summary.value.total,
         maxTouches: maxSeen.value,
+        finished: doneMarked.value,
     });
-    if (!verdict || !doneMarked.value) {
+    if (!verdict) {
         suggest(id, null);
         return;
     }

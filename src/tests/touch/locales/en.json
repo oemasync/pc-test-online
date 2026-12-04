@@ -23,6 +23,7 @@
   "unsupportedBody": "This device reports zero touch points. Connect a touchscreen or test on a phone or tablet.",
   "coverageHint": "Every cell you touch fills in. Tap Done when you have covered the surface.",
   "multiHint": "Place as many fingers on the surface as your device allows at once.",
+  "multiTouchHint": "Every cell is covered with a single touch. Try placing two or more fingers at once to check multi-touch.",
   "precisionHint": "Tap the centre of each target. The average offset is reported in pixels.",
   "penHint": "Draw with a stylus to see pressure, tilt and twist.",
   "penNone": "No pen has been detected yet. Draw on the surface with a stylus.",
