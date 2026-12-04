@@ -29,11 +29,6 @@
           aria-hidden="true"
         />
         {{ tab.label }}
-        <span
-          v-if="tab.value === modelValue"
-          class="kit-tabs__underline"
-          aria-hidden="true"
-        />
       </button>
     </div>
     <div
@@ -165,7 +160,6 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-1);
 }
-.kit-tabs__underline { display: none; }
 /* TABS: at narrow widths the row overflows and the right edge fades from the
    surface colour, so it is obvious there is another tab off-screen (the home
    filter chips do the same). The fade is an overlay, not a mask, so it blends

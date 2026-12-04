@@ -8,11 +8,6 @@
     role="radiogroup"
     :aria-label="label"
   >
-    <span
-      class="kit-segmented__pill"
-      :style="{ transform: `translateX(${activeIndex * 100}%)`, width: pillWidth }"
-      aria-hidden="true"
-    />
     <button
       v-for="(opt, i) in options"
       :key="opt.value"
@@ -38,7 +33,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Component } from 'vue'
 
 interface Option {
@@ -63,13 +57,6 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
-
-const activeIndex = computed(() => {
-  const i = props.options.findIndex((o) => o.value === props.modelValue)
-  return i < 0 ? 0 : i
-})
-
-const pillWidth = computed(() => (props.options.length ? `${100 / props.options.length}%` : '0%'))
 
 function select(v: string): void {
   const opt = props.options.find((o) => o.value === v)
@@ -117,7 +104,6 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
 .kit-segmented--block .kit-segmented__option { flex: 1 1 0; }
 .kit-segmented--sm .kit-segmented__option { height: 24px; font-size: var(--fs-xs); padding: 0 var(--sp-2-5); }
 .kit-segmented--md .kit-segmented__option { height: 28px; font-size: var(--fs-sm); padding: 0 var(--sp-3); }
-.kit-segmented__pill { display: none; }
 .kit-segmented__option {
   display: inline-flex;
   flex: 0 0 auto;

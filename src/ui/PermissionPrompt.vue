@@ -16,9 +16,3 @@ import { Lock } from 'lucide-vue-next'
 defineProps<{ kind: MediaErrorKind | null }>()
 const { t } = useI18n()
 </script>
-
-<style scoped>
-.permission-prompt {
-  /* compatibility shim: keep class name for legacy selectors */
-}
-</style>

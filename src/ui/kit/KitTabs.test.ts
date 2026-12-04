@@ -62,5 +62,10 @@ describe('KitTabs', () => {
     expect(seen).toContain('nearest')
     w.unmount()
   })
+  // W5 review #7: the active-tab underline span was display:none and never painted.
+  it('renders no hidden underline element', () => {
+    const w = mount(KitTabs, { props: { modelValue: 'a', tabs, label: 'Views' } })
+    expect(w.find('.kit-tabs__underline').exists()).toBe(false)
+  })
 })
 

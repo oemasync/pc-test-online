@@ -42,5 +42,11 @@ describe('KitSegmented', () => {
     await w.findAll('button').at(0)!.trigger('keydown', { key: 'End' })
     expect(w.emitted('update:modelValue')?.[0]).toEqual(['c'])
   })
+  // W5 review #7: the sliding pill was display:none and never painted.
+  it('renders no hidden pill element', () => {
+    const w = mount(KitSegmented, { props: { modelValue: 'a', options: opts, label: 'Choice' } })
+    expect(w.find('.kit-segmented__pill').exists()).toBe(false)
+    expect(w.findAll('button')).toHaveLength(3)
+  })
 })
 
