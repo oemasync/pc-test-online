@@ -19,9 +19,12 @@ Audited `origin/main` @ `6b922dc` (merged into `audit/w5-a11y` as `7939279`), li
 4. `scripts/fail-pixels.mjs` — WCAG contrast measured from real screenshot pixels inside the
    label box (the dock is translucent with `backdrop-filter`, so axe's composited value is
    wrong) → `fail-label-pixels.json`.
-5. `scripts/loose-ends2.mjs`, `scripts/escape-check.mjs` — lang switch, reduced motion, 320 px
+5. `scripts/focus-probe.mjs` / `scripts/focus-cause.mjs` — `activeElement` sampled every
+   100 ms (3 s) and every 20 ms (1.6 s) across three navigations, to pin down finding 3 →
+   `focus-probe.json`, `focus-cause.json`.
+6. `scripts/loose-ends2.mjs`, `scripts/escape-check.mjs` — lang switch, reduced motion, 320 px
    reflow, Escape from fullscreen, target sizes → `loose-ends2.json`, `escape-check.json`.
-6. Screenshots in `shots/`.
+7. Screenshots in `shots/`.
 
 Host was loaded (loadavg 95–170), so every browser run went through
 `systemd-run --scope -q -p MemoryMax=8G -p MemorySwapMax=0 --nice=19`.
@@ -60,18 +63,28 @@ memory under that cap (`RangeError: WebAssembly.instantiate(): Out of memory`), 
 - **Suggested fix:** add a visually hidden `h1` (e.g. the 404 title) above the card, or let
   `KitEmptyState` take a heading level prop and pass `1` here.
 
-### 3. Focus is dropped to `<body>` after in-app navigation — **moderate**
+### 3. Route-change focus lands on the outgoing page's `h1`, then is lost to `<body>` — **moderate**
 
 - **WCAG:** 2.4.3 Focus Order
-- **Route / viewport / theme:** `/` → `/report` by keyboard, 1280 px, light (behaviour is
-  theme- and width-independent)
-- **Where:** no route-change focus management in `src/App.vue` (the only `focus()` calls are
-  the mobile drawer, `src/App.vue:285-308`)
-- **Evidence:** `recheck-results.json` (`focusAfterNav`: `tag: "BODY"`, `h1Focused: false`)
-- **Repro:** Tab to the "Report" top-bar link, press Enter, then press Tab — focus restarts
-  from the skip link instead of continuing at the new page's `h1`.
-- **Suggested fix:** after a route change, `nextTick(() => document.querySelector('h1')?.focus())`
-  with `tabindex="-1"` on the `h1`, the standard SPA pattern.
+- **Route / viewport / theme:** `/` → `/report` and `/` → `/test/keyboard` by keyboard,
+  1280 px, light (behaviour is theme- and width-independent)
+- **Where:** the watcher at `src/App.vue:312-341` is correct in intent, but it does not
+  check whether the `h1` it found is still leaving. The cause is
+  `<Transition name="route" mode="out-in">` at `src/App.vue:150-156` with a 200 ms leave
+  transition (`--dur-2`, `src/styles/tokens.css:196`, applied at `src/App.vue:634-644`).
+- **Evidence:** `focus-probe.json`, `focus-cause.json` (20 ms sampling for 1.6 s)
+- **Repro:** Tab to the "Report" top-bar link and press Enter. Sampling every 20 ms:
+  at t=259 ms focus is on `H1.hero__title` with `leavingAncestor: true` (the *outgoing*
+  Overview `h1`); at t=716 ms the new `h1.report-page__title` is in the DOM but focus has
+  fallen to `BODY`; it stays on `BODY` for the rest of the window. The watcher's retry
+  budget is spent on the old heading, so it never re-fires for the new one.
+- **Note:** the earlier "focus never reaches the h1" reading was a timing artefact — focus
+  *does* reach an `h1`, just the wrong one. Guided-flow next/prev is unaffected
+  (`nextTest` keeps focus on the new `h1`, e.g. "Gamepad Test").
+- **Suggested fix (fits the existing watcher):** in `attempt()`, skip a heading that is
+  inside a leaving subtree — `if (heading && !heading.closest('.route-leave-active'))`
+  — and only spend a retry when the heading is absent *or* leaving. That way the budget is
+  held until `report-page__title` mounts and focus lands on the incoming page.
 
 ### 4. The guided-flow step indicator is not announced — **moderate**
 
@@ -123,7 +136,7 @@ memory under that cap (`RangeError: WebAssembly.instantiate(): Out of memory`), 
   document scroll (`loose-ends.json`).
 - **Keyboard operation:** 14 tab stops per module at 1280 and 390 px, every stop has a visible
   focus ring and an accessible name (`manual-results.json`); skip link moves focus to
-  `#main-content`; no focus traps.
+  `#main-content`; no focus traps. Route-change focus is finding 3.
 - **Escape from fullscreen:** native Esc leaves fullscreen and the runner switches to its
   preview HUD with the exit button available (`escape-check.json`) — no trap.
 - **Forms and live regions:** every field is labelled (language `<select>` included); two live
@@ -143,7 +156,8 @@ The existing spec is a good baseline but narrow:
 2. **No guided flow.** It visits `/`, `/summary`, `/kit`, 404 and the 12 modules; the guided
    walkthrough and its step indicator (finding 4) are untested.
 3. **No manual checks.** No keyboard-only pass, no focus-order or focus-visibility assertion,
-   no target-size check (findings 3, 5, 6), no reduced-motion or 320 px reflow check.
+   no target-size check (findings 3, 5, 6), no reduced-motion or 320 px reflow check. The
+   route-focus watcher (`src/App.vue:312-341`) is invisible to axe, so finding 3 slips past.
 4. **No 404 heading assertion.** It only asserts axe is clean; axe does not flag a missing
    `h1` (finding 2).
 5. **Contrast is taken on trust.** axe reports "incomplete" for translucent/blurred backdrops,
@@ -159,5 +173,7 @@ The existing spec is a good baseline but narrow:
 | `loose-ends2.json` | lang switch, benchmark recheck |
 | `loose-ends.json` | reduced motion, 320 px reflow |
 | `escape-check.json` | Escape from fullscreen, 320 px icon buttons |
+| `focus-probe.json` | 100 ms sampling of `activeElement` across 3 s, three navigations |
+| `focus-cause.json` | 20 ms sampling proving the focused `h1` is inside `.route-leave-active` |
 | `manual-results.json` | 14 tab stops per module, focus ring + names |
 | `shots/` | 1280/390 px screenshots per route, both themes, 404, dock close-ups |

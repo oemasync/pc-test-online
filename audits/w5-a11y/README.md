@@ -24,6 +24,10 @@ node audits/w5-a11y/scripts/fail-pixels.mjs   # -> fail-label-pixels.json
 node audits/w5-a11y/scripts/loose-ends2.mjs   # -> loose-ends2.json
 node audits/w5-a11y/scripts/escape-check.mjs  # -> escape-check.json
 
+# route-change focus, sampled (finding 3)
+node audits/w5-a11y/scripts/focus-probe.mjs   # -> focus-probe.json
+node audits/w5-a11y/scripts/focus-cause.mjs   # -> focus-cause.json
+
 # earlier passes kept for provenance
 node audits/w5-a11y/scripts/probe.mjs         # names/roles/live regions/fields/tables
 node audits/w5-a11y/scripts/manual.mjs        # 14 tab stops per module, ring + names

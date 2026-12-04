@@ -1,0 +1,38 @@
+{
+  "transitions": [
+    {
+      "t": 3,
+      "tag": "A",
+      "cls": "tabs__item",
+      "h1cls": "other:hero__title",
+      "leavingAncestor": null,
+      "h1InLeaving": false
+    },
+    {
+      "t": 259,
+      "tag": "H1",
+      "cls": "hero__title",
+      "h1cls": "hero__title",
+      "leavingAncestor": true,
+      "h1InLeaving": true
+    },
+    {
+      "t": 716,
+      "tag": "BODY",
+      "cls": "",
+      "h1cls": "other:report-page__title",
+      "leavingAncestor": null,
+      "h1InLeaving": false
+    }
+  ],
+  "focusedOldH1": true,
+  "h1EverInLeaving": true,
+  "endedOn": {
+    "t": 1600,
+    "tag": "BODY",
+    "cls": "",
+    "h1cls": "other:report-page__title",
+    "leavingAncestor": null,
+    "h1InLeaving": false
+  }
+}

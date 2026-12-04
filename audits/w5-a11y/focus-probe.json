@@ -1,0 +1,547 @@
+{
+  "toReport": [
+    {
+      "t": 0,
+      "tag": "A",
+      "cls": "tabs__item",
+      "text": "Report",
+      "isH1": false
+    },
+    {
+      "t": 189,
+      "tag": "A",
+      "cls": "tabs__item",
+      "text": "Report",
+      "isH1": false
+    },
+    {
+      "t": 352,
+      "tag": "A",
+      "cls": "tabs__item",
+      "text": "Report",
+      "isH1": false
+    },
+    {
+      "t": 489,
+      "tag": "H1",
+      "cls": "hero__title",
+      "text": "Your whole PC, tested in",
+      "isH1": true
+    },
+    {
+      "t": 617,
+      "tag": "H1",
+      "cls": "hero__title",
+      "text": "Your whole PC, tested in",
+      "isH1": true
+    },
+    {
+      "t": 949,
+      "tag": "H1",
+      "cls": "hero__title",
+      "text": "Your whole PC, tested in",
+      "isH1": true
+    },
+    {
+      "t": 1079,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 1695,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 1797,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 1900,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2002,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2103,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2203,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2309,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2410,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2511,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2615,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2716,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2817,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2918,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 3020,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    }
+  ],
+  "toKeyboard": [
+    {
+      "t": 0,
+      "tag": "A",
+      "cls": "tabs__item",
+      "text": "Tests",
+      "isH1": false
+    },
+    {
+      "t": 628,
+      "tag": "H1",
+      "cls": "hero__title",
+      "text": "Your whole PC, tested in",
+      "isH1": true
+    },
+    {
+      "t": 729,
+      "tag": "H1",
+      "cls": "hero__title",
+      "text": "Your whole PC, tested in",
+      "isH1": true
+    },
+    {
+      "t": 1165,
+      "tag": "H1",
+      "cls": "hero__title",
+      "text": "Your whole PC, tested in",
+      "isH1": true
+    },
+    {
+      "t": 1345,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2038,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2139,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2240,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2342,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2443,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2544,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2646,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2747,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2848,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 2949,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    },
+    {
+      "t": 3050,
+      "tag": "BODY",
+      "cls": "",
+      "text": "Skip to main contentPC T",
+      "isH1": false
+    }
+  ],
+  "nextTest": {
+    "before": {
+      "tag": "BODY",
+      "isH1": false
+    },
+    "seq": [
+      {
+        "t": 0,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 111,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 212,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 315,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 418,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 518,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 618,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 719,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 820,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 920,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1021,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1122,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1222,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1323,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1423,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1523,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1624,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1724,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1825,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 1925,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2026,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2126,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2227,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2328,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2429,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2529,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2630,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2731,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2832,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 2933,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      },
+      {
+        "t": 3035,
+        "tag": "H1",
+        "cls": "",
+        "text": "Gamepad Test",
+        "isH1": true
+      }
+    ]
+  },
+  "brief": {
+    "toReport": [
+      {
+        "t": 0,
+        "tag": "A",
+        "cls": "tabs__item",
+        "isH1": false,
+        "text": "Report"
+      },
+      {
+        "t": 489,
+        "tag": "H1",
+        "cls": "hero__title",
+        "isH1": true,
+        "text": "Your whole PC, tested in"
+      },
+      {
+        "t": 1079,
+        "tag": "BODY",
+        "cls": "",
+        "isH1": false,
+        "text": "Skip to main contentPC T"
+      }
+    ],
+    "toKeyboard": [
+      {
+        "t": 0,
+        "tag": "A",
+        "cls": "tabs__item",
+        "isH1": false,
+        "text": "Tests"
+      },
+      {
+        "t": 628,
+        "tag": "H1",
+        "cls": "hero__title",
+        "isH1": true,
+        "text": "Your whole PC, tested in"
+      },
+      {
+        "t": 1345,
+        "tag": "BODY",
+        "cls": "",
+        "isH1": false,
+        "text": "Skip to main contentPC T"
+      }
+    ],
+    "nextTest": [
+      {
+        "t": 0,
+        "tag": "H1",
+        "cls": "",
+        "isH1": true,
+        "text": "Gamepad Test"
+      }
+    ]
+  }
+}
