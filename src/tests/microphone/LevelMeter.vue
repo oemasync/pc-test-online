@@ -120,7 +120,8 @@ function tickPosition(tick: number): number {
     transform: translateX(-50%);
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
-    color: var(--color-text-4);
+    /* --color-text-4 is decorative-only (2.56:1 in light); tick labels are text. */
+    color: var(--color-text-3);
     font-variant-numeric: tabular-nums;
 }
 .vu__tick:first-child {
