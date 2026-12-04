@@ -247,6 +247,7 @@ import {
     driftTone,
     estimatePollingHz,
     evaluateVerdict,
+    pushStickSample,
     sampledSectors,
     triggerPeak,
     triggerRangeReducer,
@@ -318,10 +319,14 @@ const selectedPad = computed(
 
 const mapping = computed(() => selectedPad.value?.mapping ?? '');
 
-const leftX = computed(() => applyDeadzone(axes.value[0] ?? 0, 0));
-const leftY = computed(() => applyDeadzone(axes.value[1] ?? 0, 0));
-const rightX = computed(() => applyDeadzone(axes.value[2] ?? 0, 0));
-const rightY = computed(() => applyDeadzone(axes.value[3] ?? 0, 0));
+/* The readout plots the stick with the SELECTED deadzone applied, the same
+   threshold drift is measured against: a hard-coded 0 here made the deadzone
+   control change the drawn circle and the drift figure but never the plotted
+   position. */
+const leftX = computed(() => applyDeadzone(axes.value[0] ?? 0, deadzone.value));
+const leftY = computed(() => applyDeadzone(axes.value[1] ?? 0, deadzone.value));
+const rightX = computed(() => applyDeadzone(axes.value[2] ?? 0, deadzone.value));
+const rightY = computed(() => applyDeadzone(axes.value[3] ?? 0, deadzone.value));
 
 const leftDrift = computed(() => detectStickDrift(leftSamples.value, deadzone.value));
 const rightDrift = computed(() => detectStickDrift(rightSamples.value, deadzone.value));
@@ -624,31 +629,23 @@ function samplePad(): void {
     const rx = axes.value[2] ?? 0;
     const ry = axes.value[3] ?? 0;
 
-    const leftOffset = Math.hypot(lx, ly);
-    if (leftOffset <= deadzone.value) {
-        leftRestCount.value += 1;
-        if (leftSamples.value.length >= 600) leftSamples.value.shift();
-        leftSamples.value.push({ x: lx, y: ly });
-    } else if (leftRestCount.value > 0 && leftOffset > deadzone.value * 2) {
-        leftRestCount.value = 0;
-    }
-    if (leftOffset > deadzone.value && leftSamples.value.length < 1200) {
-        if (leftSamples.value.length >= 1200) leftSamples.value.shift();
-        leftSamples.value.push({ x: lx, y: ly });
-    }
+    const left = pushStickSample(
+        { samples: leftSamples.value, restCount: leftRestCount.value },
+        lx,
+        ly,
+        deadzone.value,
+    );
+    leftSamples.value = [...left.samples];
+    leftRestCount.value = left.restCount;
 
-    const rightOffset = Math.hypot(rx, ry);
-    if (rightOffset <= deadzone.value) {
-        rightRestCount.value += 1;
-        if (rightSamples.value.length >= 600) rightSamples.value.shift();
-        rightSamples.value.push({ x: rx, y: ry });
-    } else if (rightRestCount.value > 0 && rightOffset > deadzone.value * 2) {
-        rightRestCount.value = 0;
-    }
-    if (rightOffset > deadzone.value) {
-        if (rightSamples.value.length >= 1200) rightSamples.value.shift();
-        rightSamples.value.push({ x: rx, y: ry });
-    }
+    const right = pushStickSample(
+        { samples: rightSamples.value, restCount: rightRestCount.value },
+        rx,
+        ry,
+        deadzone.value,
+    );
+    rightSamples.value = [...right.samples];
+    rightRestCount.value = right.restCount;
 
     const lt = pad.buttons[6]?.value ?? 0;
     const rt = pad.buttons[7]?.value ?? 0;

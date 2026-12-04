@@ -50,6 +50,13 @@ export const CIRCULARITY_SECTORS = 36;
 /** Deadzone presets offered by the segmented control, as fractions. */
 export const DEADZONE_PRESETS = [0, 0.05, 0.1, 0.15] as const;
 
+/**
+ * Cap on the stick samples kept per stick. The buffers are bounded so a pad
+ * streaming at 1000 Hz cannot grow them forever; both sticks use this one cap
+ * so the left and right readouts are computed from the same window.
+ */
+export const MAX_STICK_SAMPLES = 600;
+
 /** Where a standard-mapping face button sits on the drawn controller. */
 export type FacePosition = 'top' | 'right' | 'bottom' | 'left';
 
@@ -147,6 +154,49 @@ export function applyDeadzone(value: number, deadzone = 0): number {
 
 export function stickOffset(x: number, y: number): number {
     return Math.hypot(finite(x), finite(y));
+}
+
+/** What one poll of a stick contributes to the sample window. */
+export interface StickSampleState {
+    /** Samples kept for this stick, oldest first, capped at MAX_STICK_SAMPLES. */
+    readonly samples: readonly StickPoint[];
+    /** Consecutive polls at rest, i.e. inside the deadzone. */
+    restCount: number;
+}
+
+/**
+ * Fold one polled stick position into the sample window.
+ *
+ * A sample is kept when the stick is at rest (offset inside the deadzone) or
+ * clearly away from it (offset past twice the deadzone, so the user is not
+ * holding it). Both buffers share MAX_STICK_SAMPLES, so the left and right
+ * readouts summarise the same window.
+ */
+export function pushStickSample(
+    state: StickSampleState,
+    x: number,
+    y: number,
+    deadzone = 0.15,
+): StickSampleState {
+    const offset = stickOffset(x, y);
+    const point = { x, y };
+    let samples = state.samples;
+    let restCount = state.restCount;
+
+    if (offset <= deadzone) {
+        restCount += 1;
+        samples = appendSample(samples, point);
+    } else {
+        if (restCount > 0 && offset > deadzone * 2) restCount = 0;
+        if (offset > deadzone) samples = appendSample(samples, point);
+    }
+
+    return { samples, restCount };
+}
+
+function appendSample(samples: readonly StickPoint[], point: StickPoint): StickPoint[] {
+    const kept = samples.length >= MAX_STICK_SAMPLES ? samples.slice(1) : samples;
+    return [...kept, point];
 }
 
 export function detectStickDrift(

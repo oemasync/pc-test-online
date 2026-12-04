@@ -14,7 +14,8 @@ test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
   const scrolls = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)
   expect(scrolls).toBe(true)
 
-  // Every cap is at least 28px wide, and no legend is smaller than 10px.
+  // Every cap is at least 28px wide, and no legend is smaller than 11px
+  // (--fs-2xs): the floor used to be 9-10px, which is unreadable.
   const keys = await page.locator('.kb__key').evaluateAll((els) =>
     els.map((el) => ({
       w: el.getBoundingClientRect().width,
@@ -24,8 +25,28 @@ test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
   expect(keys.length).toBeGreaterThan(40)
   for (const k of keys) {
     expect(k.w, `key width ${k.w}`).toBeGreaterThanOrEqual(28)
-    expect(k.font, `legend font ${k.font}`).toBeGreaterThanOrEqual(10)
+    expect(k.font, `legend font ${k.font}`).toBeGreaterThanOrEqual(11)
   }
+
+  // S1/C: a legend wider than its cap is ellipsised, never hard-clipped
+  // mid-glyph. PrtSc/ScrLk/Pause are the longest legends on 1u caps.
+  const clipped = await page.locator('.kb__legend').evaluateAll((els) =>
+    els
+      .filter((el) => el.scrollWidth > el.clientWidth + 1)
+      .map((el) => ({
+        text: el.textContent ?? '',
+        overflow: getComputedStyle(el).textOverflow,
+      })),
+  )
+  for (const entry of clipped) {
+    expect(entry.overflow, `${entry.text} overflow style`).toBe('ellipsis')
+  }
+  const legendSample = await page.getByTestId('key-PrintScreen').locator('.kb__legend').evaluate((el) => ({
+    overflow: getComputedStyle(el).textOverflow,
+    font: Number.parseFloat(getComputedStyle(el).fontSize),
+  }))
+  expect(legendSample.overflow).toBe('ellipsis')
+  expect(legendSample.font).toBeGreaterThanOrEqual(11)
 
   // Tested keys read by fill, not by the corner check glyph.
   await expect(page.locator('.kb__check').first()).toBeHidden()
