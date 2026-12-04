@@ -427,7 +427,10 @@ function scheduleAdvance(): void {
     advanceTimer.value = null
     if (!guided.guided.value) return
     const next = nextUp(props.testId)
-    void router?.push(next ? `/test/${next.id}` : '/report')
+    // W5 review #5: the timer must not leave an unhandled rejection behind.
+    void router?.push(next ? `/test/${next.id}` : '/report').catch((err: unknown) => {
+      console.error('guided advance navigation failed', err)
+    })
   }, 700)
 }
 

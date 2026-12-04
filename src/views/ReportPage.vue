@@ -746,7 +746,9 @@ async function confirmReset() {
   const { reset } = await import('@/core/results')
   reset()
   resetDialogOpen.value = false
-  router.push('/')
+  // W5 review #5: a rejected push (a navigation guard, a chunk 404) must not
+  // surface as an unhandled rejection.
+  await router.push('/').catch((err: unknown) => console.error('reset navigation failed', err))
 }
 
 async function removeHistory(id: string) {
@@ -798,7 +800,7 @@ function closeMore(restoreFocus = true): void {
 /** Menu items run their action and close the menu (except the reset dialog). */
 function runFromMenu(fn: () => void | Promise<void>): void {
   closeMore(false)
-  void fn()
+  Promise.resolve(fn()).catch((err: unknown) => console.error('menu action failed', err))
 }
 function onMoreKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
@@ -830,7 +832,7 @@ onMounted(async () => {
 })
 
 function onHashChange(): void {
-  void loadFromHash()
+  loadFromHash().catch((err: unknown) => console.error('share payload decode failed', err))
 }
 
 onUnmounted(() => {

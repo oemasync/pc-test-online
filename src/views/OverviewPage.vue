@@ -530,7 +530,11 @@ function cpuArchitecture(e: EnvironmentInfo): string {
 function startOrContinue(): void {
   guided.start()
   const first = nextUp() ?? modules.find((m) => isUsable(m)) ?? modules[0]
-  if (first) void router.push(`/test/${first.id}`)
+  if (first) {
+    void router.push(`/test/${first.id}`).catch((err: unknown) => {
+      console.error('start navigation failed', err)
+    })
+  }
 }
 function scrollToGrid(): void {
   const target = document.getElementById('all-tests')

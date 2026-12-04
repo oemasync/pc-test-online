@@ -299,5 +299,29 @@ describe('TestLayout', () => {
         vi.useRealTimers()
       }
     })
+
+    // W5 review #5: the timer's router.push must not leave an unhandled rejection.
+    it('logs a rejected advance navigation instead of leaving it unhandled', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountGuided()
+        await flushPromises()
+        const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+        push.mockRejectedValue(new Error('navigation aborted'))
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
+        vi.advanceTimersByTime(700)
+        await flushPromises()
+        expect(errSpy).toHaveBeenCalled()
+        errSpy.mockRestore()
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 })
