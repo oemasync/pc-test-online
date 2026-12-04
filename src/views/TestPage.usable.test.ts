@@ -98,13 +98,41 @@ describe('TestPage usable transitions', () => {
     expect(results.getResult('a')?.activeMs).toBe(frozen)
     expect(results.getResult('a')?.visits).toBe(1)
 
-    // Becoming usable again must not count a second visit, and must not restart
-    // the clock either — the tester never left the page.
+    // Becoming usable again restarts the clock (resume, not enter) and must not
+    // count a second visit.
     globals.caps.value = { camera: 'available' }
     await useCapabilities().refresh()
     await nextTick()
     expect(results.getResult('a')?.visits).toBe(1)
     expect(results.getResult('a')?.activeMs).toBe(frozen)
+
+    // The clock is running again: a later leave() adds to activeMs.
+    await sleep(120)
+    globals.caps.value = { camera: 'unsupported' }
+    await useCapabilities().refresh()
+    await nextTick()
+    expect(results.getResult('a')?.visits).toBe(1)
+    expect(results.getResult('a')?.activeMs ?? 0).toBeGreaterThan(frozen)
+
+    wrapper.unmount()
+  })
+
+  // Audit round 2 #1 (b): a page that opens while capabilities are still loading
+  // (usable=false) and then becomes usable must be entered exactly once.
+  it('a page opened unusable is entered once when it becomes usable', async () => {
+    globals.caps.value = { camera: 'unsupported' }
+    const router = makeRouter()
+    const wrapper = await open(router, 'a')
+
+    expect(results.getResult('a')?.visits).toBeUndefined()
+
+    globals.caps.value = { camera: 'available' }
+    await useCapabilities().refresh()
+    await nextTick()
+
+    expect(results.getResult('a')?.visits).toBe(1)
+    await sleep(120)
+    expect(results.elapsed('a')).toBeGreaterThanOrEqual(80)
 
     wrapper.unmount()
   })

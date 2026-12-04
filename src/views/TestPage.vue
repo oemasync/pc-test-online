@@ -218,7 +218,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { handleRouterError } from '@/router'
 import { getTestModule } from '@/core/registry'
-import { enter, leave, skip } from '@/core/results'
+import { enter, getResult, leave, resume, skip } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
 import { showToast } from '@/ui/toast'
@@ -296,12 +296,14 @@ function retryLoad(): void {
    must stay "not started" until the tester skips it, so `enter` only fires for
    modules that can actually run.
 
-   Audit round 1 #4: `enter()` itself does leave()+re-enter() when the id is
-   already active, so calling it again for the same id would double-count the
-   visit. The three cases are therefore distinct:
+   Audit round 1 #4 / round 2 #1: `enter()` itself does leave()+re-enter() for an
+   id that is already active and always increments `visits`, so the same id must
+   not go through it twice. The cases are:
      - id changed        -> leave(previous id), enter(new id)
-     - same id, ok false -> leave(id), so the active clock stops while unusable
-     - same id, ok true  -> nothing; the module is already entered
+     - same id, ok false -> leave(id), stopping the clock while unusable
+     - same id, ok true  -> resume(id): restart the clock, no new visit
+                            (enter(id) only when the page opened unusable and this
+                            is the first entry for that id)
    The last case matters because capability detection resolves asynchronously:
    `usable` goes false -> true for the id the tester is already on. */
 watch(
@@ -317,8 +319,18 @@ watch(
       if (id && ok) enter(String(id))
       return
     }
-    // Same module: only a usable -> unusable transition needs leave().
-    if (prevOk && !ok && id) leave(String(id))
+    // Same module: only the usable transitions need anything.
+    if (!id) return
+    if (prevOk && !ok) {
+      leave(String(id))
+    } else if (!prevOk && ok) {
+      // The module can run again. Restart the clock without counting a visit —
+      // unless this is the first entry for this id (the page opened while the
+      // capability was still unknown), which does count one visit.
+      const existing = getResult(String(id))
+      if (existing?.visits === undefined) enter(String(id))
+      else resume(String(id))
+    }
   },
   { immediate: true },
 )

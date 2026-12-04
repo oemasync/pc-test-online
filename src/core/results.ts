@@ -112,7 +112,14 @@ function ensure(id: string): TestResult {
   return results.value[id]!
 }
 
-function resume(id: string): void {
+/**
+ * Start (or restart) the active-time clock for a module WITHOUT counting a visit.
+ *
+ * `enter` always increments `visits`, so it cannot be used when the same module
+ * becomes usable again after a capability change: the tester never left the page.
+ * This is the "same id, ok false -> true" leg of the TestPage watcher.
+ */
+export function resume(id: string): void {
   const now = Date.now()
   ensure(id)
   activeSince.set(id, now)

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
-import { activeTime, attachVisibilityTracking, concludedCount, elapsed, enter, fail, getAllResults, getResult, getStatus, isLive, leave, leaveAll, markStarted, pass, progress, reset, setLive, setMetrics, skip, start, suggest, upsertMetric, useResults } from '@/core/results'
+import { activeTime, attachVisibilityTracking, concludedCount, elapsed, enter, fail, getAllResults, getResult, getStatus, isLive, leave, leaveAll, markStarted, pass, progress, reset, resume, setLive, setMetrics, skip, start, suggest, upsertMetric, useResults } from '@/core/results'
 
 describe('results store', () => {
   beforeEach(() => {
@@ -191,6 +191,40 @@ describe('results new behaviour', () => {
     // ... but the active-time clock does run
     vi.setSystemTime(1300)
     expect(activeTime('a')).toBe(300)
+  })
+
+  // Audit round 2 #1: resume() starts the clock without counting a visit, so a
+  // module that becomes usable again after a capability change keeps visits = 1.
+  it('resume starts the clock without counting a visit', () => {
+    vi.setSystemTime(1000)
+    enter('a')
+    expect(getResult('a')?.visits).toBe(1)
+
+    vi.setSystemTime(1500)
+    leave('a')
+    expect(getResult('a')?.activeMs).toBe(500)
+
+    // usable -> unusable -> usable on the same id
+    vi.setSystemTime(2000)
+    resume('a')
+    expect(getResult('a')?.visits).toBe(1)
+    vi.setSystemTime(2300)
+    // activeTime is accumulated + the current run: 500 frozen + 300 resumed.
+    expect(activeTime('a')).toBe(800)
+
+    // the resumed stretch is added to activeMs on the next leave
+    vi.setSystemTime(2600)
+    leave('a')
+    expect(getResult('a')?.activeMs).toBe(1100)
+    expect(getResult('a')?.visits).toBe(1)
+  })
+
+  it('resume creates the record when it does not exist yet', () => {
+    vi.setSystemTime(1000)
+    resume('b')
+    expect(getResult('b')?.visits).toBeUndefined()
+    vi.setSystemTime(1400)
+    expect(activeTime('b')).toBe(400)
   })
 
   it('markStarted turns a pending test into running exactly once (U3)', () => {
