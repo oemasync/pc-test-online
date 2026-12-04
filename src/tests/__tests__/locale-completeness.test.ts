@@ -28,11 +28,21 @@ describe('module locale completeness', () => {
         const mod = await import(`../${id}/${id[0]!.toUpperCase()}${id.slice(1)}Test.vue`);
         const wrapper = mountWithPlugins(mod.default);
         await new Promise((r) => setTimeout(r, 0));
-        const text = wrapper.text();
+        // A module only renders its ACTIVE tab, so a key living in another
+        // tab is invisible unless the guard opens every tab first. Reading
+        // the text once after mount would pass on a raw key in tab 3.
+        const texts = [wrapper.text()];
+        const tabs = wrapper.findAll('[role="tab"]');
+        for (const tab of tabs) {
+          await tab.trigger('click');
+          await new Promise((r) => setTimeout(r, 0));
+          texts.push(wrapper.text());
+        }
+        const text = texts.join('\n');
         expect(text, `${id} in ${locale} leaked a raw key`).not.toMatch(RAW_KEY);
         wrapper.unmount();
       }
       setLocale('en');
-    }, 60000);
+    }, 120000);
   }
 });
