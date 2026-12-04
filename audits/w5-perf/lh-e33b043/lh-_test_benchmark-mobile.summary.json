@@ -1,0 +1,20 @@
+{
+  "route": "/test/benchmark",
+  "formFactor": "mobile",
+  "url": "http://127.0.0.1:4204/test/benchmark",
+  "performance": 32,
+  "accessibility": 95,
+  "bestPractices": 100,
+  "seo": 91,
+  "fcp": "2.4 s",
+  "lcp": "13.1 s",
+  "lcpMs": 13069,
+  "cls": "0",
+  "tbt": "13,970 ms",
+  "tbtMs": 13972,
+  "tti": "19.8 s",
+  "ttiMs": 19824,
+  "speedIndex": "16.1 s",
+  "requests": 60,
+  "transferKB": 590.8
+}

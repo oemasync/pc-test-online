@@ -1,18 +1,18 @@
 {
-  "eagerTotalRaw": 181805,
-  "eagerTotalGzip": 66164,
+  "eagerTotalRaw": 180507,
+  "eagerTotalGzip": 65837,
   "rows": [
     {
-      "key": "_vendor-vue-CoV2fRMS.js",
-      "file": "assets/vendor-vue-CoV2fRMS.js",
-      "rawKB": 145.7,
-      "gzipKB": 52.2,
+      "key": "_vendor-vue-OHbp6zBc.js",
+      "file": "assets/vendor-vue-OHbp6zBc.js",
+      "rawKB": 144.5,
+      "gzipKB": 51.9,
       "eager": true,
       "src": []
     },
     {
       "key": "index.html",
-      "file": "assets/index-k8LRDb5z.js",
+      "file": "assets/index-C8uXISSt.js",
       "rawKB": 22.3,
       "gzipKB": 9.4,
       "eager": true,
@@ -31,49 +31,49 @@
   "lazy": [
     {
       "key": "src/views/OverviewPage.vue",
-      "file": "assets/OverviewPage-C-EWQvLB.js",
+      "file": "assets/OverviewPage-C1BZUFtP.js",
       "from": [
         "index.html"
       ]
     },
     {
       "key": "src/views/TestPage.vue",
-      "file": "assets/TestPage-CbVUKnDW.js",
+      "file": "assets/TestPage-BwOlxf7B.js",
       "from": [
         "index.html"
       ]
     },
     {
       "key": "src/views/ReportPage.vue",
-      "file": "assets/ReportPage-VU5-KIYs.js",
+      "file": "assets/ReportPage-I3RoeFop.js",
       "from": [
         "index.html"
       ]
     },
     {
       "key": "src/views/KitPage.vue",
-      "file": "assets/KitPage-DygZ7_Ab.js",
+      "file": "assets/KitPage-BEPFbVDP.js",
       "from": [
         "index.html"
       ]
     },
     {
       "key": "src/views/NotFoundPage.vue",
-      "file": "assets/NotFoundPage-BArkJTIU.js",
+      "file": "assets/NotFoundPage-BOWdhA11.js",
       "from": [
         "index.html"
       ]
     },
     {
       "key": "src/App.vue",
-      "file": "assets/App-C57hpZ3z.js",
+      "file": "assets/App-Bv7vybVS.js",
       "from": [
         "index.html"
       ]
     },
     {
-      "key": "_i18n-u-fdic6Y.js",
-      "file": "assets/i18n-u-fdic6Y.js",
+      "key": "_i18n-CQYhsPbz.js",
+      "file": "assets/i18n-CQYhsPbz.js",
       "from": [
         "index.html"
       ]

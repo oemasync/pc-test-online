@@ -1,0 +1,20 @@
+{
+  "route": "/kit",
+  "formFactor": "desktop",
+  "url": "http://127.0.0.1:4204/kit",
+  "performance": 30,
+  "accessibility": 100,
+  "bestPractices": 100,
+  "seo": 91,
+  "fcp": "3.7 s",
+  "lcp": "3.7 s",
+  "lcpMs": 3692,
+  "cls": "0",
+  "tbt": "56,290 ms",
+  "tbtMs": 56293,
+  "tti": "69.0 s",
+  "ttiMs": 68969,
+  "speedIndex": "39.5 s",
+  "requests": 65,
+  "transferKB": 560.8
+}

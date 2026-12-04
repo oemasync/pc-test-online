@@ -2,4 +2,5 @@
 # Not part of the audit evidence; ~300 MB of node_modules.
 lh/
 lh-*.report.html
+lh-*.report.json
 *.stdout.log

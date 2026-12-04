@@ -64,15 +64,15 @@
       "state": "activating"
     },
     "caches": {
-      "pc-test-online-precache-2cbd352b": 120
+      "pc-test-online-precache-0b44cc89": 120
     },
-    "buildIdInSource": "2cbd352b",
+    "buildIdInSource": "0b44cc89",
     "hasPlaceholderLeft": false,
     "sourceBytes": 7702,
-    "sourceGzip": 2883,
+    "sourceGzip": 2900,
     "runtimeCacheCounts": {
-      "pc-test-online-precache-2cbd352b": 120,
-      "pc-test-online-runtime-2cbd352b": 13
+      "pc-test-online-precache-0b44cc89": 120,
+      "pc-test-online-runtime-0b44cc89": 13
     },
     "consoleErrors": []
   },
@@ -81,7 +81,7 @@
       "target": "/",
       "status": 200,
       "ok": true,
-      "detail": "46118 chars",
+      "detail": "47589 chars",
       "errors": []
     },
     {
@@ -130,14 +130,14 @@
       "target": "/test/mouse",
       "status": 200,
       "ok": true,
-      "detail": "25038 chars",
+      "detail": "39785 chars",
       "errors": []
     },
     {
       "target": "/test/sensors",
       "status": 200,
       "ok": true,
-      "detail": "25127 chars",
+      "detail": "40754 chars",
       "errors": []
     },
     {
@@ -172,20 +172,20 @@
       "target": "/report",
       "status": 200,
       "ok": true,
-      "detail": "9116 chars",
+      "detail": "11141 chars",
       "errors": []
     },
     {
       "target": "/kit",
       "status": 200,
       "ok": true,
-      "detail": "40987 chars",
+      "detail": "40967 chars",
       "errors": []
     }
   ],
   "deploy": {
     "port": 4205,
-    "firstBuild": "2cbd352b",
+    "firstBuild": "0b44cc89",
     "registerError": null,
     "decoySeeded": true,
     "cachesAfter": [

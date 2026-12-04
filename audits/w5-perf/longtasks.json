@@ -1,53 +1,93 @@
 [
   {
     "route": "/",
-    "count": 5,
-    "totalMs": 579,
+    "count": 10,
+    "totalMs": 2897,
     "byContainer": [
       [
         "window",
         {
-          "n": 5,
-          "ms": 579
+          "n": 10,
+          "ms": 2897
         }
       ]
     ],
     "tasks": [
       {
-        "start": 767,
-        "dur": 279,
+        "start": 4509,
+        "dur": 1241,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 1208,
-        "dur": 135,
+        "start": 6077,
+        "dur": 356,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 586,
-        "dur": 61,
+        "start": 6689,
+        "dur": 265,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 419,
-        "dur": 54,
+        "start": 8314,
+        "dur": 244,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 1156,
-        "dur": 50,
+        "start": 1348,
+        "dur": 182,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 5893,
+        "dur": 177,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 816,
+        "dur": 159,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 5750,
+        "dur": 112,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 628,
+        "dur": 101,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 1539,
+        "dur": 60,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
@@ -57,77 +97,53 @@
   },
   {
     "route": "/test/benchmark",
-    "count": 8,
-    "totalMs": 1354,
+    "count": 5,
+    "totalMs": 822,
     "byContainer": [
       [
         "window",
         {
-          "n": 8,
-          "ms": 1354
+          "n": 5,
+          "ms": 822
         }
       ]
     ],
     "tasks": [
       {
-        "start": 2050,
-        "dur": 656,
+        "start": 1471,
+        "dur": 334,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 941,
-        "dur": 227,
+        "start": 1094,
+        "dur": 201,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 2951,
-        "dur": 156,
+        "start": 687,
+        "dur": 155,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 1689,
-        "dur": 78,
+        "start": 2024,
+        "dur": 70,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 1797,
-        "dur": 73,
-        "name": "self",
-        "containerType": "window",
-        "containerSrc": "",
-        "containerId": ""
-      },
-      {
-        "start": 883,
-        "dur": 57,
-        "name": "self",
-        "containerType": "window",
-        "containerSrc": "",
-        "containerId": ""
-      },
-      {
-        "start": 3123,
-        "dur": 55,
-        "name": "self",
-        "containerType": "window",
-        "containerSrc": "",
-        "containerId": ""
-      },
-      {
-        "start": 2863,
-        "dur": 52,
+        "start": 1950,
+        "dur": 62,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
@@ -137,61 +153,109 @@
   },
   {
     "route": "/kit",
-    "count": 6,
-    "totalMs": 675,
+    "count": 34,
+    "totalMs": 4226,
     "byContainer": [
       [
         "window",
         {
-          "n": 6,
-          "ms": 675
+          "n": 34,
+          "ms": 4226
         }
       ]
     ],
     "tasks": [
       {
-        "start": 1328,
-        "dur": 378,
+        "start": 1644,
+        "dur": 721,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 985,
-        "dur": 66,
+        "start": 5158,
+        "dur": 720,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 2526,
-        "dur": 64,
+        "start": 873,
+        "dur": 205,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 896,
-        "dur": 57,
+        "start": 2368,
+        "dur": 167,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 465,
-        "dur": 55,
+        "start": 2635,
+        "dur": 159,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",
         "containerId": ""
       },
       {
-        "start": 1871,
-        "dur": 55,
+        "start": 2814,
+        "dur": 145,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 4932,
+        "dur": 110,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 3363,
+        "dur": 106,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 4296,
+        "dur": 106,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 762,
+        "dur": 105,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 3566,
+        "dur": 98,
+        "name": "self",
+        "containerType": "window",
+        "containerSrc": "",
+        "containerId": ""
+      },
+      {
+        "start": 4481,
+        "dur": 96,
         "name": "self",
         "containerType": "window",
         "containerSrc": "",

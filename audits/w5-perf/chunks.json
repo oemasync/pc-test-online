@@ -1,32 +1,32 @@
 {
   "rows": [
     {
-      "file": "assets/vendor-vue-CoV2fRMS.js",
-      "raw": 149244,
-      "gzip": 53474,
+      "file": "assets/vendor-vue-OHbp6zBc.js",
+      "raw": 147948,
+      "gzip": 53147,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_vendor-vue-CoV2fRMS.js"
+        "_vendor-vue-OHbp6zBc.js"
       ],
       "importers": [],
       "css": [],
-      "rawKB": 145.75,
-      "gzipKB": 52.22
+      "rawKB": 144.48,
+      "gzipKB": 51.9
     },
     {
-      "file": "assets/i18n-u-fdic6Y.js",
-      "raw": 109666,
-      "gzip": 38848,
+      "file": "assets/i18n-CQYhsPbz.js",
+      "raw": 110292,
+      "gzip": 39122,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_i18n-u-fdic6Y.js"
+        "_i18n-CQYhsPbz.js"
       ],
       "importers": [],
       "css": [],
-      "rawKB": 107.1,
-      "gzipKB": 37.94
+      "rawKB": 107.71,
+      "gzipKB": 38.21
     },
     {
       "file": "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
@@ -57,9 +57,9 @@
       "gzipKB": 39.49
     },
     {
-      "file": "assets/GamepadTest-CfCdjgAn.js",
-      "raw": 30355,
-      "gzip": 10067,
+      "file": "assets/GamepadTest-CmZx_LDJ.js",
+      "raw": 30393,
+      "gzip": 10125,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -67,15 +67,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/GamepadTest-bbBKoE0g.css"
+        "assets/GamepadTest-Ba3IJHEx.css"
       ],
-      "rawKB": 29.64,
-      "gzipKB": 9.83
+      "rawKB": 29.68,
+      "gzipKB": 9.89
     },
     {
-      "file": "assets/DisplayTest-D954aDva.js",
-      "raw": 28632,
-      "gzip": 8807,
+      "file": "assets/DisplayTest-BjhbhMCl.js",
+      "raw": 28601,
+      "gzip": 8800,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -83,15 +83,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/DisplayTest-CC2mFspW.css"
+        "assets/DisplayTest-D1CLvz4Q.css"
       ],
-      "rawKB": 27.96,
-      "gzipKB": 8.6
+      "rawKB": 27.93,
+      "gzipKB": 8.59
     },
     {
-      "file": "assets/SpeakersTest-QCMgf9C6.js",
+      "file": "assets/SpeakersTest-CyZZu4Bk.js",
       "raw": 24302,
-      "gzip": 7887,
+      "gzip": 7886,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -99,15 +99,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/SpeakersTest-BBGojnuP.css"
+        "assets/SpeakersTest-ClN6LiGN.css"
       ],
       "rawKB": 23.73,
       "gzipKB": 7.7
     },
     {
-      "file": "assets/BenchmarkTest-BYGzlXo1.js",
+      "file": "assets/BenchmarkTest-DMIOeGwe.js",
       "raw": 24120,
-      "gzip": 7414,
+      "gzip": 7413,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -121,9 +121,9 @@
       "gzipKB": 7.24
     },
     {
-      "file": "assets/MicrophoneTest-DWCi_jFZ.js",
-      "raw": 23950,
-      "gzip": 8419,
+      "file": "assets/MicrophoneTest-faHKeab9.js",
+      "raw": 24030,
+      "gzip": 8456,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -131,15 +131,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/MicrophoneTest-AkxRHu5y.css"
+        "assets/MicrophoneTest-CNFyLQwB.css"
       ],
-      "rawKB": 23.39,
-      "gzipKB": 8.22
+      "rawKB": 23.47,
+      "gzipKB": 8.26
     },
     {
-      "file": "assets/MouseTest-BKGYUToU.js",
-      "raw": 23807,
-      "gzip": 8111,
+      "file": "assets/MouseTest-DDGu1LiG.js",
+      "raw": 23852,
+      "gzip": 8137,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -149,12 +149,12 @@
       "css": [
         "assets/MouseTest-8Y1YmIRz.css"
       ],
-      "rawKB": 23.25,
-      "gzipKB": 7.92
+      "rawKB": 23.29,
+      "gzipKB": 7.95
     },
     {
-      "file": "assets/index-k8LRDb5z.js",
-      "raw": 22863,
+      "file": "assets/index-C8uXISSt.js",
+      "raw": 22861,
       "gzip": 9599,
       "isEntry": true,
       "isDynamicEntry": false,
@@ -169,9 +169,9 @@
       "gzipKB": 9.37
     },
     {
-      "file": "assets/SensorsTest-CMvUly-H.js",
+      "file": "assets/SensorsTest-DGGcQdRE.js",
       "raw": 22539,
-      "gzip": 7663,
+      "gzip": 7667,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -182,12 +182,12 @@
         "assets/SensorsTest-Cx2BIPcz.css"
       ],
       "rawKB": 22.01,
-      "gzipKB": 7.48
+      "gzipKB": 7.49
     },
     {
-      "file": "assets/ReportPage-VU5-KIYs.js",
+      "file": "assets/ReportPage-I3RoeFop.js",
       "raw": 19227,
-      "gzip": 6279,
+      "gzip": 6274,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -201,9 +201,9 @@
       "gzipKB": 6.13
     },
     {
-      "file": "assets/KeyboardTest-XNuMJxbn.js",
-      "raw": 19206,
-      "gzip": 6844,
+      "file": "assets/KeyboardTest-BxW5-enm.js",
+      "raw": 19212,
+      "gzip": 6851,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -211,15 +211,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/KeyboardTest-CBXeaAG6.css"
+        "assets/KeyboardTest-CmfNPmpm.css"
       ],
       "rawKB": 18.76,
-      "gzipKB": 6.68
+      "gzipKB": 6.69
     },
     {
-      "file": "assets/WebcamTest-Oi0tngfG.js",
-      "raw": 18266,
-      "gzip": 6372,
+      "file": "assets/WebcamTest-C9uOiNCW.js",
+      "raw": 18284,
+      "gzip": 6381,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -227,15 +227,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/WebcamTest-e1BRZLQD.css"
+        "assets/WebcamTest-88S9QTB-.css"
       ],
-      "rawKB": 17.84,
-      "gzipKB": 6.22
+      "rawKB": 17.86,
+      "gzipKB": 6.23
     },
     {
-      "file": "assets/OverviewPage-C-EWQvLB.js",
+      "file": "assets/OverviewPage-C1BZUFtP.js",
       "raw": 16993,
-      "gzip": 6385,
+      "gzip": 6388,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -249,9 +249,9 @@
       "gzipKB": 6.24
     },
     {
-      "file": "assets/TouchTest-DO276DUj.js",
-      "raw": 15928,
-      "gzip": 5782,
+      "file": "assets/TouchTest-CUa7m5RC.js",
+      "raw": 16199,
+      "gzip": 5877,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -259,19 +259,19 @@
       ],
       "importers": [],
       "css": [
-        "assets/TouchTest-DiIHCth3.css"
+        "assets/TouchTest-CHsGhgkI.css"
       ],
-      "rawKB": 15.55,
-      "gzipKB": 5.65
+      "rawKB": 15.82,
+      "gzipKB": 5.74
     },
     {
-      "file": "assets/registry-DyLJFDDS.js",
+      "file": "assets/registry-DTwPKa2c.js",
       "raw": 15086,
       "gzip": 5308,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_registry-DyLJFDDS.js"
+        "_registry-DTwPKa2c.js"
       ],
       "importers": [],
       "css": [],
@@ -279,9 +279,9 @@
       "gzipKB": 5.18
     },
     {
-      "file": "assets/SystemTest-B05y8mLS.js",
-      "raw": 14623,
-      "gzip": 4992,
+      "file": "assets/SystemTest-eh_1yaf3.js",
+      "raw": 14646,
+      "gzip": 5002,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -289,15 +289,15 @@
       ],
       "importers": [],
       "css": [
-        "assets/SystemTest-Bfh3ylpN.css"
+        "assets/SystemTest-D0Ym6X1t.css"
       ],
-      "rawKB": 14.28,
+      "rawKB": 14.3,
       "gzipKB": 4.88
     },
     {
-      "file": "assets/App-C57hpZ3z.js",
-      "raw": 12133,
-      "gzip": 4859,
+      "file": "assets/App-Bv7vybVS.js",
+      "raw": 12143,
+      "gzip": 4857,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -307,13 +307,13 @@
       "css": [
         "assets/App-CVvZVcBT.css"
       ],
-      "rawKB": 11.85,
-      "gzipKB": 4.75
+      "rawKB": 11.86,
+      "gzipKB": 4.74
     },
     {
-      "file": "assets/KitPage-DygZ7_Ab.js",
+      "file": "assets/KitPage-BEPFbVDP.js",
       "raw": 9144,
-      "gzip": 3020,
+      "gzip": 3019,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -327,9 +327,9 @@
       "gzipKB": 2.95
     },
     {
-      "file": "assets/BatteryTest-CMMfkvCg.js",
-      "raw": 8569,
-      "gzip": 3292,
+      "file": "assets/BatteryTest-8QD04MZU.js",
+      "raw": 8646,
+      "gzip": 3303,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -337,19 +337,19 @@
       ],
       "importers": [],
       "css": [
-        "assets/BatteryTest-DaW-IFzz.css"
+        "assets/BatteryTest-TjvrcQsZ.css"
       ],
-      "rawKB": 8.37,
-      "gzipKB": 3.21
+      "rawKB": 8.44,
+      "gzipKB": 3.23
     },
     {
-      "file": "assets/TestLayout-D5EJOleB.js",
+      "file": "assets/TestLayout-DG4_njFq.js",
       "raw": 8176,
       "gzip": 3055,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_TestLayout-D5EJOleB.js"
+        "_TestLayout-DG4_njFq.js"
       ],
       "importers": [],
       "css": [
@@ -373,23 +373,23 @@
       "gzipKB": 1.63
     },
     {
-      "file": "assets/worker-5dlKdPJv.js",
-      "raw": 6621,
-      "gzip": 2862,
+      "file": "assets/worker-C2895YHk.js",
+      "raw": 6623,
+      "gzip": 2863,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_worker_assets/worker-5dlKdPJv.js"
+        "_worker_assets/worker-C2895YHk.js"
       ],
       "importers": [],
       "css": [],
       "rawKB": 6.47,
-      "gzipKB": 2.79
+      "gzipKB": 2.8
     },
     {
-      "file": "assets/share-QUTCDjvF.js",
+      "file": "assets/share-Bl0wc9CH.js",
       "raw": 5849,
-      "gzip": 2108,
+      "gzip": 2107,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -401,9 +401,9 @@
       "gzipKB": 2.06
     },
     {
-      "file": "assets/TestPage-CbVUKnDW.js",
+      "file": "assets/TestPage-BwOlxf7B.js",
       "raw": 5684,
-      "gzip": 2296,
+      "gzip": 2295,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -431,13 +431,13 @@
       "gzipKB": 1.89
     },
     {
-      "file": "assets/results-BIqM-9Y7.js",
-      "raw": 4938,
-      "gzip": 1734,
+      "file": "assets/results-DX7Tf78e.js",
+      "raw": 4931,
+      "gzip": 1728,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_results-BIqM-9Y7.js"
+        "_results-DX7Tf78e.js"
       ],
       "importers": [],
       "css": [],
@@ -445,9 +445,9 @@
       "gzipKB": 1.69
     },
     {
-      "file": "assets/htmlReport-DZApZu9_.js",
+      "file": "assets/htmlReport-DntsDrXp.js",
       "raw": 4812,
-      "gzip": 2175,
+      "gzip": 2171,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -473,13 +473,13 @@
       "gzipKB": 0.85
     },
     {
-      "file": "assets/KitButton-CW_HRCFP.js",
+      "file": "assets/KitButton-Q3F_Mc2r.js",
       "raw": 2988,
-      "gzip": 1507,
+      "gzip": 1506,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitButton-CW_HRCFP.js"
+        "_KitButton-Q3F_Mc2r.js"
       ],
       "importers": [],
       "css": [
@@ -503,13 +503,13 @@
       "gzipKB": 0.96
     },
     {
-      "file": "assets/KitSparkline-DCO6_eR8.js",
+      "file": "assets/KitSparkline-B4ZCdiKi.js",
       "raw": 2348,
-      "gzip": 1084,
+      "gzip": 1081,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitSparkline-DCO6_eR8.js"
+        "_KitSparkline-B4ZCdiKi.js"
       ],
       "importers": [],
       "css": [
@@ -519,13 +519,13 @@
       "gzipKB": 1.06
     },
     {
-      "file": "assets/KitTabs-B2ZN4D7h.js",
+      "file": "assets/KitTabs-dGH7z3H9.js",
       "raw": 2184,
       "gzip": 1114,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitTabs-B2ZN4D7h.js"
+        "_KitTabs-dGH7z3H9.js"
       ],
       "importers": [],
       "css": [
@@ -535,13 +535,13 @@
       "gzipKB": 1.09
     },
     {
-      "file": "assets/KitGauge-BFXlL3O_.js",
+      "file": "assets/KitGauge-CFhuGnt3.js",
       "raw": 2141,
-      "gzip": 997,
+      "gzip": 995,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitGauge-BFXlL3O_.js"
+        "_KitGauge-CFhuGnt3.js"
       ],
       "importers": [],
       "css": [
@@ -551,13 +551,13 @@
       "gzipKB": 0.97
     },
     {
-      "file": "assets/KitMeter-Dro_KKYv.js",
+      "file": "assets/KitMeter-DGpdru0A.js",
       "raw": 1894,
-      "gzip": 873,
+      "gzip": 872,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitMeter-Dro_KKYv.js"
+        "_KitMeter-DGpdru0A.js"
       ],
       "importers": [],
       "css": [
@@ -567,13 +567,13 @@
       "gzipKB": 0.85
     },
     {
-      "file": "assets/KitSegmented-CyKNhP_E.js",
+      "file": "assets/KitSegmented-5qx_pKaF.js",
       "raw": 1882,
-      "gzip": 993,
+      "gzip": 992,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitSegmented-CyKNhP_E.js"
+        "_KitSegmented-5qx_pKaF.js"
       ],
       "importers": [],
       "css": [
@@ -583,13 +583,13 @@
       "gzipKB": 0.97
     },
     {
-      "file": "assets/KitCallout-DnIdS3Xa.js",
+      "file": "assets/KitCallout-u_h4j9zz.js",
       "raw": 1844,
-      "gzip": 916,
+      "gzip": 914,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitCallout-DnIdS3Xa.js"
+        "_KitCallout-u_h4j9zz.js"
       ],
       "importers": [],
       "css": [
@@ -627,20 +627,6 @@
       "gzipKB": 0.52
     },
     {
-      "file": "assets/useModuleStates-C-ECPXfM.js",
-      "raw": 1605,
-      "gzip": 850,
-      "isEntry": false,
-      "isDynamicEntry": false,
-      "src": [
-        "_useModuleStates-C-ECPXfM.js"
-      ],
-      "importers": [],
-      "css": [],
-      "rawKB": 1.57,
-      "gzipKB": 0.83
-    },
-    {
       "file": "assets/KitCallout-BM_-DUKX.css",
       "raw": 1573,
       "gzip": 445,
@@ -669,29 +655,43 @@
       "gzipKB": 0.43
     },
     {
-      "file": "assets/KitRing-ZxGQodxK.js",
+      "file": "assets/KitRing-DxAH5bZJ.js",
       "raw": 1537,
-      "gzip": 753,
+      "gzip": 751,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitRing-ZxGQodxK.js"
+        "_KitRing-DxAH5bZJ.js"
       ],
       "importers": [],
       "css": [
         "assets/KitRing-CZptseGI.css"
       ],
       "rawKB": 1.5,
-      "gzipKB": 0.74
+      "gzipKB": 0.73
     },
     {
-      "file": "assets/score-CDcTbS75.js",
+      "file": "assets/useModuleStates-BjrNTI96.js",
+      "raw": 1522,
+      "gzip": 814,
+      "isEntry": false,
+      "isDynamicEntry": false,
+      "src": [
+        "_useModuleStates-BjrNTI96.js"
+      ],
+      "importers": [],
+      "css": [],
+      "rawKB": 1.49,
+      "gzipKB": 0.79
+    },
+    {
+      "file": "assets/score-CoEwgLpE.js",
       "raw": 1517,
       "gzip": 840,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_score-CDcTbS75.js"
+        "_score-CoEwgLpE.js"
       ],
       "importers": [],
       "css": [],
@@ -727,13 +727,13 @@
       "gzipKB": 0.5
     },
     {
-      "file": "assets/kit-B6tsGEJm.js",
+      "file": "assets/kit-DUkaHz13.js",
       "raw": 1445,
-      "gzip": 730,
+      "gzip": 726,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_kit-B6tsGEJm.js"
+        "_kit-DUkaHz13.js"
       ],
       "importers": [],
       "css": [
@@ -771,13 +771,13 @@
       "gzipKB": 0.56
     },
     {
-      "file": "assets/media-BjktYeDZ.js",
+      "file": "assets/media-B_0j8S4V.js",
       "raw": 1294,
-      "gzip": 611,
+      "gzip": 613,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_media-BjktYeDZ.js"
+        "_media-B_0j8S4V.js"
       ],
       "importers": [],
       "css": [],
@@ -785,13 +785,13 @@
       "gzipKB": 0.6
     },
     {
-      "file": "assets/KitStatusBadge-Bl9JEhSu.js",
+      "file": "assets/KitStatusBadge-CZZBRBp2.js",
       "raw": 1288,
       "gzip": 685,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitStatusBadge-Bl9JEhSu.js"
+        "_KitStatusBadge-CZZBRBp2.js"
       ],
       "importers": [],
       "css": [],
@@ -799,13 +799,13 @@
       "gzipKB": 0.67
     },
     {
-      "file": "assets/KitSelect-Ca__vaHb.js",
+      "file": "assets/KitSelect--sYbzkQq.js",
       "raw": 1202,
       "gzip": 676,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitSelect-Ca__vaHb.js"
+        "_KitSelect--sYbzkQq.js"
       ],
       "importers": [],
       "css": [
@@ -829,13 +829,13 @@
       "gzipKB": 0.46
     },
     {
-      "file": "assets/announcer-GDsIVG7p.js",
+      "file": "assets/announcer-Bt29Rrbi.js",
       "raw": 1118,
-      "gzip": 639,
+      "gzip": 637,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_announcer-GDsIVG7p.js"
+        "_announcer-Bt29Rrbi.js"
       ],
       "importers": [],
       "css": [
@@ -873,13 +873,13 @@
       "gzipKB": 0.45
     },
     {
-      "file": "assets/KitSection-BEzgBeiw.js",
+      "file": "assets/KitSection-JyPaKXiJ.js",
       "raw": 1018,
-      "gzip": 516,
+      "gzip": 513,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitSection-BEzgBeiw.js"
+        "_KitSection-JyPaKXiJ.js"
       ],
       "importers": [],
       "css": [
@@ -889,13 +889,13 @@
       "gzipKB": 0.5
     },
     {
-      "file": "assets/KitSwitch-FsExqrg7.js",
+      "file": "assets/KitSwitch-BB0aFU_b.js",
       "raw": 1014,
-      "gzip": 568,
+      "gzip": 565,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitSwitch-FsExqrg7.js"
+        "_KitSwitch-BB0aFU_b.js"
       ],
       "importers": [],
       "css": [
@@ -919,9 +919,9 @@
       "gzipKB": 0.41
     },
     {
-      "file": "assets/report-PLlZNvgt.js",
+      "file": "assets/report-CT1g7_8e.js",
       "raw": 894,
-      "gzip": 556,
+      "gzip": 554,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -947,25 +947,25 @@
       "gzipKB": 0.33
     },
     {
-      "file": "assets/KitCard-DKKIgNTF.js",
+      "file": "assets/KitCard-B9TpSp7r.js",
       "raw": 858,
-      "gzip": 477,
+      "gzip": 475,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitCard-DKKIgNTF.js"
+        "_KitCard-B9TpSp7r.js"
       ],
       "importers": [],
       "css": [
         "assets/KitCard-BJICzEWL.css"
       ],
       "rawKB": 0.84,
-      "gzipKB": 0.47
+      "gzipKB": 0.46
     },
     {
-      "file": "assets/NotFoundPage-BArkJTIU.js",
+      "file": "assets/NotFoundPage-BOWdhA11.js",
       "raw": 841,
-      "gzip": 503,
+      "gzip": 504,
       "isEntry": false,
       "isDynamicEntry": true,
       "src": [
@@ -979,13 +979,13 @@
       "gzipKB": 0.49
     },
     {
-      "file": "assets/skip-forward-E4eXSHBK.js",
+      "file": "assets/skip-forward-DMVfblTp.js",
       "raw": 798,
-      "gzip": 465,
+      "gzip": 462,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_skip-forward-E4eXSHBK.js"
+        "_skip-forward-DMVfblTp.js"
       ],
       "importers": [],
       "css": [],
@@ -993,13 +993,13 @@
       "gzipKB": 0.45
     },
     {
-      "file": "assets/BrandMark-BZgw7R_n.js",
+      "file": "assets/BrandMark-BA_O6lxE.js",
       "raw": 711,
-      "gzip": 435,
+      "gzip": 433,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_BrandMark-BZgw7R_n.js"
+        "_BrandMark-BA_O6lxE.js"
       ],
       "importers": [],
       "css": [
@@ -1009,29 +1009,29 @@
       "gzipKB": 0.42
     },
     {
-      "file": "assets/KitEmptyState-BYZE7lTf.js",
+      "file": "assets/KitEmptyState-C9UQ1ITq.js",
       "raw": 680,
-      "gzip": 427,
+      "gzip": 424,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitEmptyState-BYZE7lTf.js"
+        "_KitEmptyState-C9UQ1ITq.js"
       ],
       "importers": [],
       "css": [
         "assets/KitEmptyState-B2OYrDcj.css"
       ],
       "rawKB": 0.66,
-      "gzipKB": 0.42
+      "gzipKB": 0.41
     },
     {
-      "file": "assets/KitBadge-FCQRWiKl.js",
+      "file": "assets/KitBadge-CWJemzAk.js",
       "raw": 623,
-      "gzip": 398,
+      "gzip": 395,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitBadge-FCQRWiKl.js"
+        "_KitBadge-CWJemzAk.js"
       ],
       "importers": [],
       "css": [
@@ -1055,13 +1055,13 @@
       "gzipKB": 0.31
     },
     {
-      "file": "assets/useReducedMotion-DRNr69za.js",
+      "file": "assets/useReducedMotion-DTVlw8PZ.js",
       "raw": 550,
-      "gzip": 269,
+      "gzip": 270,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_useReducedMotion-DRNr69za.js"
+        "_useReducedMotion-DTVlw8PZ.js"
       ],
       "importers": [],
       "css": [],
@@ -1083,13 +1083,13 @@
       "gzipKB": 0.26
     },
     {
-      "file": "assets/KitStatGrid-CYsyn7ZI.js",
+      "file": "assets/KitStatGrid-AeOsJM2l.js",
       "raw": 373,
       "gzip": 300,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitStatGrid-CYsyn7ZI.js"
+        "_KitStatGrid-AeOsJM2l.js"
       ],
       "importers": [],
       "css": [
@@ -1099,13 +1099,13 @@
       "gzipKB": 0.29
     },
     {
-      "file": "assets/toast-Bt6BeyBh.js",
+      "file": "assets/toast-PdC-U1S6.js",
       "raw": 373,
-      "gzip": 278,
+      "gzip": 280,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_toast-Bt6BeyBh.js"
+        "_toast-PdC-U1S6.js"
       ],
       "importers": [],
       "css": [],
@@ -1127,13 +1127,13 @@
       "gzipKB": 0.23
     },
     {
-      "file": "assets/useGuided-C0eLC6zM.js",
+      "file": "assets/useGuided-DnYwiE5u.js",
       "raw": 347,
-      "gzip": 232,
+      "gzip": 235,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_useGuided-C0eLC6zM.js"
+        "_useGuided-DnYwiE5u.js"
       ],
       "importers": [],
       "css": [],
@@ -1155,43 +1155,43 @@
       "gzipKB": 0.22
     },
     {
-      "file": "assets/trending-up-Ds2c9Lz2.js",
+      "file": "assets/trending-up-BMsWemof.js",
       "raw": 293,
-      "gzip": 210,
+      "gzip": 207,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_trending-up-Ds2c9Lz2.js"
+        "_trending-up-BMsWemof.js"
       ],
       "importers": [],
       "css": [],
       "rawKB": 0.29,
-      "gzipKB": 0.21
+      "gzipKB": 0.2
     },
     {
-      "file": "assets/KitKbd-DA3enEzR.js",
+      "file": "assets/KitKbd-BC9py7Jh.js",
       "raw": 280,
-      "gzip": 242,
+      "gzip": 240,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_KitKbd-DA3enEzR.js"
+        "_KitKbd-BC9py7Jh.js"
       ],
       "importers": [],
       "css": [
         "assets/KitKbd-B_hcqqfU.css"
       ],
       "rawKB": 0.27,
-      "gzipKB": 0.24
+      "gzipKB": 0.23
     },
     {
-      "file": "assets/search-x-C1rXXS03.js",
+      "file": "assets/search-x-D_VJp8Ub.js",
       "raw": 250,
-      "gzip": 199,
+      "gzip": 196,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_search-x-C1rXXS03.js"
+        "_search-x-D_VJp8Ub.js"
       ],
       "importers": [],
       "css": [],
@@ -1199,13 +1199,13 @@
       "gzipKB": 0.19
     },
     {
-      "file": "assets/timer-B2d9n18q.js",
+      "file": "assets/timer-CFFMvZhQ.js",
       "raw": 231,
-      "gzip": 185,
+      "gzip": 183,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_timer-B2d9n18q.js"
+        "_timer-CFFMvZhQ.js"
       ],
       "importers": [],
       "css": [],
@@ -1213,13 +1213,13 @@
       "gzipKB": 0.18
     },
     {
-      "file": "assets/activity-DKY_OhZ8.js",
+      "file": "assets/activity-DuiBp4nC.js",
       "raw": 227,
-      "gzip": 197,
+      "gzip": 195,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_activity-DKY_OhZ8.js"
+        "_activity-DuiBp4nC.js"
       ],
       "importers": [],
       "css": [],
@@ -1241,27 +1241,27 @@
       "gzipKB": 0.19
     },
     {
-      "file": "assets/rotate-ccw-cXiv2D5z.js",
+      "file": "assets/rotate-ccw-CYqq8nfu.js",
       "raw": 193,
-      "gzip": 180,
+      "gzip": 178,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_rotate-ccw-cXiv2D5z.js"
+        "_rotate-ccw-CYqq8nfu.js"
       ],
       "importers": [],
       "css": [],
       "rawKB": 0.19,
-      "gzipKB": 0.18
+      "gzipKB": 0.17
     },
     {
-      "file": "assets/play-D-dT-cMg.js",
+      "file": "assets/play-ZM9HoW4b.js",
       "raw": 183,
-      "gzip": 177,
+      "gzip": 174,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_play-D-dT-cMg.js"
+        "_play-ZM9HoW4b.js"
       ],
       "importers": [],
       "css": [],
@@ -1269,13 +1269,13 @@
       "gzipKB": 0.17
     },
     {
-      "file": "assets/circle-check-C-8wCM_m.js",
+      "file": "assets/circle-check-Cw-pkOOk.js",
       "raw": 171,
-      "gzip": 168,
+      "gzip": 166,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_circle-check-C-8wCM_m.js"
+        "_circle-check-Cw-pkOOk.js"
       ],
       "importers": [],
       "css": [],
@@ -1283,13 +1283,13 @@
       "gzipKB": 0.16
     },
     {
-      "file": "assets/x-CJ17EpZO.js",
+      "file": "assets/x-DXuSK7G6.js",
       "raw": 147,
       "gzip": 146,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_x-CJ17EpZO.js"
+        "_x-DXuSK7G6.js"
       ],
       "importers": [],
       "css": [],
@@ -1297,18 +1297,18 @@
       "gzipKB": 0.14
     },
     {
-      "file": "assets/square-CEsiskvz.js",
+      "file": "assets/square-DSb3OAuS.js",
       "raw": 140,
-      "gzip": 149,
+      "gzip": 147,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_square-CEsiskvz.js"
+        "_square-DSb3OAuS.js"
       ],
       "importers": [],
       "css": [],
       "rawKB": 0.14,
-      "gzipKB": 0.15
+      "gzipKB": 0.14
     },
     {
       "file": "assets/KitStatGrid-BW8Rdswh.css",
@@ -1325,13 +1325,13 @@
       "gzipKB": 0.13
     },
     {
-      "file": "assets/circle-CrNBXMf8.js",
+      "file": "assets/circle-BzBR1XTR.js",
       "raw": 123,
       "gzip": 126,
       "isEntry": false,
       "isDynamicEntry": false,
       "src": [
-        "_circle-CrNBXMf8.js"
+        "_circle-BzBR1XTR.js"
       ],
       "importers": [],
       "css": [],
@@ -1384,9 +1384,9 @@
       "gzip": 2197
     },
     {
-      "file": "DisplayTest-CC2mFspW.css",
+      "file": "DisplayTest-D1CLvz4Q.css",
       "raw": 11411,
-      "gzip": 2083
+      "gzip": 2084
     },
     {
       "file": "ReportPage-CgamJodt.css",
@@ -1404,14 +1404,14 @@
       "gzip": 3091
     },
     {
-      "file": "GamepadTest-bbBKoE0g.css",
+      "file": "GamepadTest-Ba3IJHEx.css",
       "raw": 9529,
-      "gzip": 1945
+      "gzip": 1944
     },
     {
-      "file": "KeyboardTest-CBXeaAG6.css",
-      "raw": 7567,
-      "gzip": 1691
+      "file": "KeyboardTest-CmfNPmpm.css",
+      "raw": 7609,
+      "gzip": 1686
     },
     {
       "file": "TestLayout-DMx1Z-as.css",
@@ -1419,9 +1419,9 @@
       "gzip": 1669
     },
     {
-      "file": "SpeakersTest-BBGojnuP.css",
-      "raw": 6604,
-      "gzip": 1490
+      "file": "SpeakersTest-ClN6LiGN.css",
+      "raw": 6624,
+      "gzip": 1499
     },
     {
       "file": "SensorsTest-Cx2BIPcz.css",
@@ -1429,7 +1429,7 @@
       "gzip": 1443
     },
     {
-      "file": "WebcamTest-e1BRZLQD.css",
+      "file": "WebcamTest-88S9QTB-.css",
       "raw": 4761,
       "gzip": 1262
     },
@@ -1439,14 +1439,14 @@
       "gzip": 1036
     },
     {
-      "file": "TouchTest-DiIHCth3.css",
+      "file": "TouchTest-CHsGhgkI.css",
       "raw": 3837,
       "gzip": 1092
     },
     {
-      "file": "MicrophoneTest-AkxRHu5y.css",
+      "file": "MicrophoneTest-CNFyLQwB.css",
       "raw": 3563,
-      "gzip": 913
+      "gzip": 910
     },
     {
       "file": "KitButton-CoG670jz.css",
@@ -1459,14 +1459,14 @@
       "gzip": 725
     },
     {
-      "file": "BatteryTest-DaW-IFzz.css",
+      "file": "BatteryTest-TjvrcQsZ.css",
       "raw": 2997,
       "gzip": 799
     },
     {
-      "file": "SystemTest-Bfh3ylpN.css",
+      "file": "SystemTest-D0Ym6X1t.css",
       "raw": 2822,
-      "gzip": 773
+      "gzip": 774
     },
     {
       "file": "KitCard-BJICzEWL.css",
@@ -1605,7 +1605,7 @@
     {
       "file": "index.html",
       "raw": 1370,
-      "gzip": 690
+      "gzip": 687
     },
     {
       "file": "logo.svg",
@@ -1620,7 +1620,7 @@
     {
       "file": "sw.js",
       "raw": 7702,
-      "gzip": 2883
+      "gzip": 2900
     },
     {
       "file": "theme-boot.js",
@@ -1628,6 +1628,6 @@
       "gzip": 791
     }
   ],
-  "totalRaw": 809068,
-  "totalGzip": 350233
+  "totalRaw": 808845,
+  "totalGzip": 350325
 }

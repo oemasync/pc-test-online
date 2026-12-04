@@ -1,0 +1,20 @@
+{
+  "route": "/test/benchmark",
+  "formFactor": "desktop",
+  "url": "http://127.0.0.1:4204/test/benchmark",
+  "performance": 32,
+  "accessibility": 98,
+  "bestPractices": 100,
+  "seo": 91,
+  "fcp": "1.2 s",
+  "lcp": "13.8 s",
+  "lcpMs": 13801,
+  "cls": "0",
+  "tbt": "35,360 ms",
+  "tbtMs": 35357,
+  "tti": "39.8 s",
+  "ttiMs": 39759,
+  "speedIndex": "23.8 s",
+  "requests": 60,
+  "transferKB": 498.1
+}
