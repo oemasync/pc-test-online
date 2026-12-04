@@ -294,18 +294,31 @@ function retryLoad(): void {
 
 /* Active-time bookkeeping. A module that is not usable (no camera, no gamepad…)
    must stay "not started" until the tester skips it, so `enter` only fires for
-   modules that can actually run. */
+   modules that can actually run.
+
+   Audit round 1 #4: `enter()` itself does leave()+re-enter() when the id is
+   already active, so calling it again for the same id would double-count the
+   visit. The three cases are therefore distinct:
+     - id changed        -> leave(previous id), enter(new id)
+     - same id, ok false -> leave(id), so the active clock stops while unusable
+     - same id, ok true  -> nothing; the module is already entered
+   The last case matters because capability detection resolves asynchronously:
+   `usable` goes false -> true for the id the tester is already on. */
 watch(
   [() => route.params.id, usable],
   ([id, ok], prev) => {
     const prevId = Array.isArray(prev) ? prev[0] : undefined
-    // W5 review #4: only leave when the id actually changed. `usable` flipping
-    // (capability detection resolving) re-runs this watcher with the same id;
-    // leaving and re-entering there would double-count the visit.
-    if (prevId && prevId !== String(id)) leave(String(prevId))
+    const prevOk = Array.isArray(prev) ? prev[1] : undefined
+    const same = prevId !== undefined && prevId === String(id)
     // U3: opening a test must not change its state — the clock runs, the status
     // stays "Not started" until the tester interacts or the module goes live.
-    if (id && ok) enter(String(id))
+    if (!same) {
+      if (prevId) leave(String(prevId))
+      if (id && ok) enter(String(id))
+      return
+    }
+    // Same module: only a usable -> unusable transition needs leave().
+    if (prevOk && !ok && id) leave(String(id))
   },
   { immediate: true },
 )
