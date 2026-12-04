@@ -60,6 +60,28 @@ describe('ReportPage floating promises', () => {
     expect(wrapper.find('[role="menu"]').exists()).toBe(false)
   })
 
+  // Audit round 1 #3: Promise.resolve(fn()) still lets a SYNCHRONOUS throw from
+  // fn escape; printReport is the menu action that throws synchronously when
+  // window.print is stubbed to blow up.
+  it('runFromMenu logs a synchronous throw from a menu action', async () => {
+    pass('keyboard')
+    const wrapper = await mountLoaded()
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal('print', () => {
+      throw new Error('print blew up')
+    })
+
+    await wrapper.get('[data-testid="report-more"]').trigger('click')
+    await wrapper.findAll('[role="menuitem"]').at(1)!.trigger('click')
+    await flushPromises()
+    await new Promise((r) => setTimeout(r, 20))
+    await flushPromises()
+
+    expect(errSpy).toHaveBeenCalled()
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
   it('a hashchange with a bad payload logs instead of throwing', async () => {
     pass('keyboard')
     const wrapper = await mountLoaded()

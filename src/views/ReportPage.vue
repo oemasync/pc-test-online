@@ -800,7 +800,11 @@ function closeMore(restoreFocus = true): void {
 /** Menu items run their action and close the menu (except the reset dialog). */
 function runFromMenu(fn: () => void | Promise<void>): void {
   closeMore(false)
-  Promise.resolve(fn()).catch((err: unknown) => console.error('menu action failed', err))
+  // Promise.resolve().then(fn): a synchronous throw from fn becomes a rejection
+  // instead of escaping the handler.
+  Promise.resolve()
+    .then(fn)
+    .catch((err: unknown) => console.error('menu action failed', err))
 }
 function onMoreKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
@@ -1073,7 +1077,6 @@ a.chip:hover {
   /* W5 visual B: the strip wrapped 3+1 at 390px in Spanish. Four equal
      columns that may shrink below their content keep one row. */
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  flex-wrap: wrap;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-1);

@@ -167,9 +167,11 @@ const nodes = computed(() => {
 /**
  * W5 visual H: how far the tooltip of a node at viewBox x must slide back so it
  * stays inside the map. The map is 460px wide at most and the tooltip is about
- * 90px, so anything within 10% of either edge would be clipped by the hero's
- * overflow:hidden. The shift is a percentage of the node's own width, which is
- * 44px, hence the 100/44 factor.
+ * 90px, so anything within 15% of either edge (EDGE = 60 of 400 viewBox units)
+ * would be clipped by the hero's overflow:hidden. Inside that band the shift is
+ * 0; across the band it ramps at 1.6px per viewBox unit and is clamped to MAX =
+ * 52px, which is roughly half the tooltip width, so a node on the edge cannot
+ * push the tooltip out of the other side.
  */
 function tipShift(x: number): string {
   const EDGE = 60
