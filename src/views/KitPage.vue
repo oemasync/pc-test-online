@@ -16,16 +16,16 @@
       <div class="kit-page__stack">
         <div class="kit-page__row">
           <KitButton variant="primary">
-            Primary
+            {{ t('kit.primary') }}
           </KitButton>
           <KitButton variant="secondary">
-            Secondary
+            {{ t('kit.secondary') }}
           </KitButton>
           <KitButton variant="ghost">
-            Ghost
+            {{ t('kit.ghost') }}
           </KitButton>
           <KitButton variant="danger">
-            Danger
+            {{ t('kit.danger') }}
           </KitButton>
         </div>
         <div class="kit-page__row">
@@ -34,19 +34,19 @@
             variant="primary"
             :loading="true"
           >
-            Loading
+            {{ t('kit.loading') }}
           </KitButton>
           <KitButton
             size="lg"
             variant="secondary"
             :block="false"
           >
-            Large
+            {{ t('kit.large') }}
           </KitButton>
           <KitButton
             variant="primary"
             icon-only
-            aria-label="Add"
+            :aria-label="t('kit.add')"
           >
             <Plus />
           </KitButton>
@@ -60,30 +60,30 @@
       <div class="kit-page__grid">
         <KitCard tone="default">
           <template #header>
-            Default card
+            {{ t('kit.defaultCard') }}
           </template>
-          Body content with default tone.
+          {{ t('kit.defaultCardBody') }}
           <template #footer>
-            Footer
+            {{ t('kit.footer') }}
           </template>
         </KitCard>
         <KitCard tone="raised">
           <template #header>
-            Raised card
+            {{ t('kit.raisedCard') }}
           </template>
-          Raised tone with deeper shadow.
+          {{ t('kit.raisedCardBody') }}
         </KitCard>
         <KitCard tone="inset">
           <template #header>
-            Inset card
+            {{ t('kit.insetCard') }}
           </template>
-          Inset surface.
+          {{ t('kit.insetCardBody') }}
         </KitCard>
         <KitCard
           tone="default"
           interactive
         >
-          Interactive card (hover)
+          {{ t('kit.interactiveCard') }}
         </KitCard>
       </div>
     </KitSection>
@@ -94,22 +94,22 @@
       <div class="kit-page__stack">
         <div class="kit-page__row">
           <KitBadge tone="neutral">
-            Neutral
+            {{ t('kit.neutral') }}
           </KitBadge>
           <KitBadge tone="accent">
-            Accent
+            {{ t('kit.accent') }}
           </KitBadge>
           <KitBadge tone="success">
-            Success
+            {{ t('kit.success') }}
           </KitBadge>
           <KitBadge tone="warning">
-            Warning
+            {{ t('kit.warning') }}
           </KitBadge>
           <KitBadge tone="danger">
-            Danger
+            {{ t('kit.danger') }}
           </KitBadge>
           <KitBadge tone="info">
-            Info
+            {{ t('kit.info') }}
           </KitBadge>
         </div>
         <div class="kit-page__row">
@@ -118,7 +118,7 @@
             dot
             uppercase
           >
-            Live
+            {{ t('kit.live') }}
           </KitBadge>
           <KitStatusBadge status="pending" />
           <KitStatusBadge status="running" />
@@ -134,20 +134,20 @@
     >
       <KitStatGrid>
         <KitMetric
-          label="CPU load"
+          :label="t('kit.cpuLoad')"
           :value="cpu"
           unit="%"
-          hint="Across all cores"
+          :hint="t('kit.cpuHint')"
           tone="accent"
         />
         <KitMetric
-          label="Memory"
+          :label="t('kit.memory')"
           :value="null"
           unit="GB"
-          hint="Unavailable"
+          :hint="t('kit.unavailable')"
         />
         <KitMetric
-          label="Temp"
+          :label="t('kit.temp')"
           value="62.4"
           unit="°C"
           tone="warning"
@@ -163,7 +163,7 @@
         <KitMeter
           :value="level"
           :peak="peak"
-          label="Level"
+          :label="t('kit.level')"
           unit="dBFS"
           show-value
           :zones="meterZones"
@@ -171,27 +171,27 @@
         <KitMeter
           :value="60"
           :segments="12"
-          label="VU"
+          :label="t('kit.vu')"
           :zones="meterZones"
         />
         <div class="kit-page__row">
           <KitGauge
             :value="gaugeValue"
-            label="THD"
+            :label="t('kit.thd')"
             unit="%"
             :decimals="1"
             :zones="gaugeZones"
           />
           <KitRing
             :progress="ringProgress"
-            label="Progress"
+            :label="t('kit.progress')"
           >
             <span class="kit-page__ring-text">{{ Math.round(ringProgress * 100) }}%</span>
           </KitRing>
           <KitSparkline
             :values="sparkValues"
             :fill="true"
-            label="Signal"
+            :label="t('kit.signal')"
           />
         </div>
       </div>
@@ -204,23 +204,23 @@
         <KitSelect
           v-model="selectValue"
           :options="selectOptions"
-          label="Input device"
-          hint="Choose a microphone"
+          :label="t('kit.inputDevice')"
+          :hint="t('kit.inputHint')"
         />
         <KitSwitch
           v-model="switchValue"
-          label="Monitoring"
-          description="Enable live monitoring"
+          :label="t('kit.monitoring')"
+          :description="t('kit.monitoringHint')"
         />
         <KitSegmented
           v-model="segValue"
           :options="segOptions"
-          label="Range"
+          :label="t('kit.range')"
         />
         <KitTabs
           v-model="tabValue"
           :tabs="tabOptions"
-          label="Views"
+          :label="t('kit.views')"
         >
           <template #panel />
         </KitTabs>
@@ -233,28 +233,28 @@
       <div class="kit-page__stack">
         <KitCallout
           tone="info"
-          title="Info"
+          :title="t('kit.info')"
         >
-          Informational message.
+          {{ t('kit.infoBody') }}
         </KitCallout>
         <KitCallout
           tone="success"
-          title="Success"
+          :title="t('kit.success')"
         >
-          Operation completed.
+          {{ t('kit.successBody') }}
         </KitCallout>
         <KitCallout
           tone="warning"
-          title="Warning"
+          :title="t('kit.warning')"
           assertive
         >
-          Check your settings.
+          {{ t('kit.warningBody') }}
         </KitCallout>
         <KitCallout
           tone="danger"
-          title="Danger"
+          :title="t('kit.danger')"
         >
-          Something went wrong.
+          {{ t('kit.dangerBody') }}
         </KitCallout>
         <KitEmptyState
           :icon="Gamepad2"
@@ -268,7 +268,7 @@
           </template>
         </KitEmptyState>
         <p>
-          Press <KitKbd>Space</KitKbd> to continue.
+          {{ t('kit.pressSpace', { key: t('kit.keySpace') }) }}
         </p>
       </div>
     </KitSection>
@@ -278,23 +278,23 @@
     >
       <div class="kit-page__type">
         <p class="kit-page__display">
-          Display type
+          {{ t('kit.displayType') }}
         </p>
         <h1 class="kit-page__h1">
-          Heading 1
+          {{ t('kit.heading1') }}
         </h1>
         <h2 class="kit-page__h2">
-          Heading 2
+          {{ t('kit.heading2') }}
         </h2>
         <h3 class="kit-page__h3">
-          Heading 3
+          {{ t('kit.heading3') }}
         </h3>
         <h4 class="kit-page__h4">
-          Heading 4
+          {{ t('kit.heading4') }}
         </h4>
-        <p>Body text in Inter Variable.</p>
+        <p>{{ t('kit.bodyText') }}</p>
         <p class="kit-page__small">
-          Small text
+          {{ t('kit.smallText') }}
         </p>
         <p class="kit-page__mono">
           -12.4 dBFS
@@ -326,12 +326,12 @@
       <div class="kit-page__row kit-page__row--fill">
         <KitMeter
           :value="level"
-          label="Live level"
+          :label="t('kit.liveLevel')"
           show-value
         />
         <KitGauge
           :value="gaugeValue"
-          label="Live gauge"
+          :label="t('kit.liveGauge')"
           :decimals="1"
         />
         <KitSparkline
@@ -344,7 +344,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   KitBadge,
@@ -353,7 +353,6 @@ import {
   KitCard,
   KitEmptyState,
   KitGauge,
-  KitKbd,
   KitMeter,
   KitMetric,
   KitRing,
@@ -383,21 +382,21 @@ const ringProgress = ref(0.4)
 const sparkValues = ref<number[]>(Array.from({ length: 24 }, () => 20 + Math.random() * 60))
 const switchValue = ref(false)
 const selectValue = ref('a')
-const selectOptions = [
-  { value: 'a', label: 'Built-in mic' },
-  { value: 'b', label: 'USB mic' },
-]
+const selectOptions = computed(() => [
+  { value: 'a', label: t('kit.builtinMic') },
+  { value: 'b', label: t('kit.usbMic') },
+])
 const segValue = ref('mid')
-const segOptions = [
-  { value: 'low', label: 'Low' },
-  { value: 'mid', label: 'Mid' },
-  { value: 'high', label: 'High' },
-]
+const segOptions = computed(() => [
+  { value: 'low', label: t('kit.low') },
+  { value: 'mid', label: t('kit.mid') },
+  { value: 'high', label: t('kit.high') },
+])
 const tabValue = ref('a')
-const tabOptions = [
-  { value: 'a', label: 'Overview' },
-  { value: 'b', label: 'Details' },
-]
+const tabOptions = computed(() => [
+  { value: 'a', label: t('kit.overview') },
+  { value: 'b', label: t('kit.details') },
+])
 
 const meterZones = [
   { from: 0, tone: 'success' as const },
