@@ -22,4 +22,3 @@ const { t } = useI18n()
   /* compatibility shim: keep class name for legacy selectors */
 }
 </style>
-EOF

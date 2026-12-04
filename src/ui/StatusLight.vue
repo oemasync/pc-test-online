@@ -62,4 +62,3 @@ const { t } = useI18n()
   .status-light--running { animation: none; }
 }
 </style>
-EOF

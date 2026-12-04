@@ -32,4 +32,3 @@ const options = computed(() =>
   min-width: 12rem;
 }
 </style>
-EOF
