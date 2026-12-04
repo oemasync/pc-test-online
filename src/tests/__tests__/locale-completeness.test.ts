@@ -3,18 +3,28 @@ import { mountWithPlugins } from '@/test-utils/mount';
 import { setLocale } from '@/i18n';
 
 // Every module's locales must be complete: a missing key renders the raw
-// "tests.<id>.…" path instead of text, which is a visible defect.
-const MODULES = ['sensors', 'battery', 'system'] as const;
-const RAW_KEY = /tests\.(sensors|battery|system)\./;
+// "tests.<id>.…" path instead of text, which is a visible defect. The module
+// list is derived from the locales directories on disk, so a new module is
+// covered the moment it lands and cannot be forgotten here.
+const MODULES = import.meta.glob('../*/locales/en.json', { eager: true });
+const IDS = Object.keys(MODULES)
+  .map((path) => path.replace('../', '').replace('/locales/en.json', ''))
+  .sort();
+const RAW_KEY = new RegExp(`tests\\.(${IDS.join('|')})\\.`);
 
 describe('module locale completeness', () => {
+  it('covers every module that ships locales', () => {
+    // A guard over 3 of 12 modules is worse than no guard: it reads as coverage.
+    expect(IDS.length).toBeGreaterThanOrEqual(12);
+  });
+
   for (const locale of ['en', 'es']) {
     // Mounts every module twice (en + es), and under a loaded host that can
     // exceed the 5s default: benchmark's heavy tests carry the same explicit
     // budget. The assertions are unchanged.
     it(`renders no raw i18n keys in ${locale}`, async () => {
       setLocale(locale as 'en' | 'es');
-      for (const id of MODULES) {
+      for (const id of IDS) {
         const mod = await import(`../${id}/${id[0]!.toUpperCase()}${id.slice(1)}Test.vue`);
         const wrapper = mountWithPlugins(mod.default);
         await new Promise((r) => setTimeout(r, 0));
@@ -23,6 +33,6 @@ describe('module locale completeness', () => {
         wrapper.unmount();
       }
       setLocale('en');
-    }, 30000);
+    }, 60000);
   }
 });
