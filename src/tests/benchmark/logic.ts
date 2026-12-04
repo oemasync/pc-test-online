@@ -1,15 +1,6 @@
 // Framework-free pure logic: statistics, scoring, and run-scheduler state machine.
 // No Vue imports, no src/core imports.
 
-export interface RunSummary {
-  count: number;
-  median: number;
-  stddev: number; // sample stddev (n-1)
-  min: number;
-  max: number;
-  partial: boolean;
-}
-
 export type SchedulerStatus = 'idle' | 'running' | 'completed' | 'aborted' | 'failed';
 
 export interface SchedulerState {
@@ -40,33 +31,11 @@ export function median(values: readonly number[]): number {
   return (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-// Sample standard deviation (Bessel's correction, n-1).
-// TEST-ONLY: the UI reports phaseSpread, never a standard deviation.
-export function stddev(values: readonly number[]): number {
-  if (values.length <= 1) {
-    return 0;
-  }
-  const mean = values.reduce((acc, v) => acc + v, 0) / values.length;
-  const variance =
-    values.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / (values.length - 1);
-  return Math.sqrt(variance);
-}
-
-/** TEST-ONLY: kept for the unit tests; nothing in the app reports a summary. */
-export function summarizeRuns(values: readonly number[], partial = false): RunSummary {
-  if (values.length === 0) {
-    return { count: 0, median: 0, stddev: 0, min: 0, max: 0, partial };
-  }
-  const sorted = [...values].sort((a, b) => a - b);
-  return {
-    count: values.length,
-    median: median(values),
-    stddev: stddev(values),
-    min: sorted[0]!,
-    max: sorted[sorted.length - 1]!,
-    partial,
-  };
-}
+// How many workloads one `timeCpu(repeats)` iteration runs: intHash, primeSieve
+// and the float matrix. Both the single- and the multi-thread phase must score
+// `repeats * CPU_WORKLOADS_PER_REPEAT` (times the worker count), or the
+// multi-thread figure is understated by this factor.
+export const CPU_WORKLOADS_PER_REPEAT = 3;
 
 export function singleThreadScore(workUnits: number, durationMs: number): number {
   return workUnits / (durationMs / 1000);
@@ -201,13 +170,6 @@ export function isTerminal(state: SchedulerState): boolean {
       return _exhaustive;
     }
   }
-}
-
-export function finalSummary(state: SchedulerState): RunSummary | null {
-  if (state.status === 'idle' || state.status === 'running') {
-    return null;
-  }
-  return summarizeRuns(state.completed, state.status !== 'completed');
 }
 
 /* ------------------------------------------------------------------ *

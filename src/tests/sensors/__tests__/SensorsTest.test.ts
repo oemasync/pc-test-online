@@ -5,14 +5,58 @@ import SensorsTest from '../SensorsTest.vue'
 
 describe('SensorsTest', () => {
   // Every mount starts a requestAnimationFrame poll loop and a 200 ms tick.
-  // Leaving them running leaks a loop per test and starves the host, so each
-  // wrapper is unmounted in afterEach.
+  // Fake timers alone do not cover the rAF loop (happy-dom schedules it on its
+  // own clock), so the loop is stubbed with a manual frame the test drives.
+  // That keeps each test deterministic and stops one leaked loop per mount
+  // from starving the host. Each wrapper is unmounted in afterEach.
   const mounted: Array<{ unmount: () => void }> = [];
 
-  function mount(): ReturnType<typeof mountWithPlugins> {
+  /**
+   * Mount with the rAF loop under the test's control. The returned `frame`
+   * runs one animation frame, so a test that needs a painted readout drives
+   * the loop instead of racing the host's frame scheduling.
+   */
+  function mount(): {
+    wrapper: ReturnType<typeof mountWithPlugins>;
+    frame: (now?: number) => Promise<void>;
+    pending: () => number;
+  } {
+    const raf = installManualRaf();
     const wrapper = mountWithPlugins(SensorsTest);
     mounted.push(wrapper);
-    return wrapper;
+    return {
+      wrapper,
+      frame: (now = 16) => frame(raf, now),
+      pending: raf.pending,
+    };
+  }
+
+  /** A manual requestAnimationFrame: the test decides when a frame runs. */
+  function installManualRaf(): { frame: (now: number) => void; pending: () => number } {
+    let next = 1;
+    let cb: FrameRequestCallback | null = null;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
+      cb = fn;
+      return next++;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+      cb = null;
+    });
+    return {
+      frame: (now: number) => {
+        const fn = cb;
+        cb = null;
+        fn?.(now);
+      },
+      pending: () => (cb === null ? 0 : 1),
+    };
+  }
+
+  /** Run one animation frame and let Vue flush the DOM. */
+  async function frame(raf: { frame: (now: number) => void }, now = 16): Promise<void> {
+    raf.frame(now);
+    await Promise.resolve();
+    await Promise.resolve();
   }
 
   beforeEach(() => {
@@ -22,12 +66,13 @@ describe('SensorsTest', () => {
   afterEach(() => {
     while (mounted.length > 0) mounted.pop()!.unmount();
     vi.useRealTimers()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
   it('shows the no-sensors empty state in an environment without sensors', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(true)
@@ -36,7 +81,7 @@ describe('SensorsTest', () => {
 
   it('offers a Skip action inside the no-sensors empty state', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const skip = wrapper.find('[data-testid="no-sensors"] [data-testid="no-sensors-skip"]')
@@ -53,7 +98,7 @@ describe('SensorsTest', () => {
     const { useGuided } = await import('@/ui/shell/useGuided')
     useGuided().start()
 
-    const wrapper = mount()
+    const { wrapper } = mount()
     const router = wrapper.vm.$router
     const push = vi.spyOn(router, 'push')
     vi.advanceTimersByTime(1200)
@@ -75,7 +120,7 @@ describe('SensorsTest', () => {
 
   it('offers no suggestion when no motion sensors exist at all', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     // A desktop with no motion sensors is not a failing device.
@@ -87,7 +132,7 @@ describe('SensorsTest', () => {
   // a red "Denied".
   it('shows Not requested (neutral) before any permission prompt', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const badge = wrapper.get('[data-testid="sensor-status-deviceMotion"]')
@@ -101,7 +146,7 @@ describe('SensorsTest', () => {
   // Chromium; neither badge may claim a denial.
   it('shows Not requested for the generic sensors before any prompt', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     for (const key of ['accelerometer', 'gyroscope']) {
@@ -118,7 +163,7 @@ describe('SensorsTest', () => {
   // N2: Readings and Availability speak the same words about the same sensor.
   it('uses one vocabulary for the Readings rows and the availability badges', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const orientationBadge = wrapper.get('[data-testid="sensor-status-deviceOrientation"]').text();
@@ -132,7 +177,7 @@ describe('SensorsTest', () => {
   // N3: the card is titled, and each value is shown exactly once.
   it('titles the orientation card and shows each value once', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const cards = wrapper.findAll('.specs');
@@ -156,7 +201,7 @@ describe('SensorsTest', () => {
   // enable button is not offered next to "no sensors detected".
   it('shows either the empty state or the live view, never both', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(true);
@@ -168,7 +213,7 @@ describe('SensorsTest', () => {
   // N5: one legend per chart, and "—" before any sample arrives.
   it('shows the axis legend once and an em dash before data', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     // Drive one real motion sample so the live view renders.
     for (let i = 0; i < 20; i += 1) {
       const m = new Event('devicemotion') as unknown as Record<string, unknown>
@@ -192,7 +237,7 @@ describe('SensorsTest', () => {
   // N5: no chart prints 0.00 for a series that has never reported.
   it('never prints 0.00 for a series with no samples', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     for (let i = 0; i < 20; i += 1) {
       const m = new Event('devicemotion') as unknown as Record<string, unknown>
       m.accelerationIncludingGravity = { x: 0, y: 0, z: 9.8 }
@@ -210,7 +255,7 @@ describe('SensorsTest', () => {
   // N6: the figure under the level dial is labelled.
   it('labels the figure under the level dial', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     for (let i = 0; i < 20; i += 1) {
       const m = new Event('devicemotion') as unknown as Record<string, unknown>
       m.accelerationIncludingGravity = { x: 0, y: 0, z: 9.8 }
@@ -224,7 +269,7 @@ describe('SensorsTest', () => {
 
   it('omits the unit from metrics whose value is null', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const stored = getResult('sensors')?.metrics ?? []
@@ -238,7 +283,7 @@ describe('SensorsTest', () => {
 
   it('publishes metrics through the metrics prop', async () => {
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const stored = getResult('sensors')?.metrics ?? []
@@ -262,7 +307,7 @@ describe('SensorsTest', () => {
     // sleep is a race under host load. Driving the clock forward makes the
     // assertion deterministic.
     vi.useFakeTimers()
-    const wrapper = mount()
+    const { wrapper } = mount()
 
     // happy-dom aliases DeviceMotionEvent/DeviceOrientationEvent to Event and
     // drops the init dict, so attach the payload as own properties (real
@@ -287,6 +332,41 @@ describe('SensorsTest', () => {
     expect(suggestion?.reasonKey).toBe('tests.sensors.suggestMotionOk')
   })
 
+  // N7: the rAF poll loop is the module's frame clock. It must be armed on
+  // mount, keep re-arming itself while mounted, and be cancelled on unmount —
+  // a loop that survives unmount paints a detached component forever.
+  it('arms one frame on mount, re-arms while mounted and cancels on unmount', async () => {
+    vi.useFakeTimers()
+    const { wrapper, frame, pending } = mount()
+    expect(pending()).toBe(1)
+
+    await frame(16)
+    expect(pending(), 'the loop re-arms after every frame').toBe(1)
+    await frame(32)
+    expect(pending()).toBe(1)
+
+    wrapper.unmount()
+    expect(pending(), 'unmount hands the pending frame back').toBe(0)
+  })
+
+  it('stops the loop while the tab is hidden and restarts when it returns', async () => {
+    vi.useFakeTimers()
+    const { frame, pending } = mount()
+    expect(pending()).toBe(1)
+
+    // happy-dom's document.hidden is a getter; stub it per state.
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(pending(), 'a hidden tab keeps no frame alive').toBe(0)
+
+    hidden.mockReturnValue(false)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(pending(), 'returning to the tab re-arms the loop').toBe(1)
+
+    await frame(48)
+    expect(pending()).toBe(1)
+  })
+
   it('removes listeners, clears timers and stops sensors on unmount', () => {
     const stopSpy = vi.fn()
     class FakeSensor {
@@ -304,7 +384,7 @@ describe('SensorsTest', () => {
     const removeSpy = vi.spyOn(window, 'removeEventListener')
     const clearSpy = vi.spyOn(window, 'clearInterval')
 
-    const wrapper = mount()
+    const { wrapper } = mount()
     wrapper.unmount()
 
     expect(removeSpy).toHaveBeenCalledWith('deviceorientation', expect.any(Function))

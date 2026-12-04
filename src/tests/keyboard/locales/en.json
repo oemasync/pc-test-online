@@ -40,6 +40,13 @@
   "rolloverPass": "All {n} keys registered together",
   "rolloverPartial": "{held} of {n} registered",
   "rolloverNotRun": "Not run yet",
+  "rollover": {
+    "combos": {
+      "wasd": "W A S D",
+      "shiftSpace": "Shift + Space",
+      "qwerAsdf": "Q W E R A S D F"
+    }
+  },
   "focusHint": "Press Esc twice to leave the keyboard area.",
   "focusArmed": "Press Esc again to leave.",
   "osReservedNote": "Win/Cmd, Print Screen and some F-keys may never reach the browser. They are excluded from coverage until seen.",

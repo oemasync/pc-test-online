@@ -73,6 +73,10 @@ test('mouse module', async ({ page }) => {
   // chatter tab: the timeline records intervals; a slow pair must NOT be chatter
   await page.getByRole('tab', { name: /Chatter/i }).click()
   const target = page.getByTestId('chatter-target')
+  // The wheel events above scroll the page, and the stage is taller than a
+  // 720p viewport, so bring the target into view before clicking it — the same
+  // reason the drag section below scrolls its track in.
+  await target.scrollIntoViewIfNeeded()
   const tb = await target.boundingBox()
   expect(tb).not.toBeNull()
   await page.mouse.click(tb!.x + tb!.width / 2, tb!.y + tb!.height / 2)

@@ -76,8 +76,6 @@ about a covered lens or frozen frame.
   presented within 1000 ms by default.
 - `frameDifference(a, b)`: mean absolute luminance difference between two RGBA
   buffers.
-- `isStaticFrame(differences, epsilon, requiredCount)`: true when the last 30
-  differences are at most 0.25 by default.
 
 ## Recorded details
 
@@ -97,7 +95,9 @@ about a covered lens or frozen frame.
 - `capabilitiesFrameRateMax`: number
 - `mirrored`: boolean
 - `luminanceMean`: number
-- `luminanceVariance`: number
+- `luminanceVariance`: number (population variance of the pixel luminance inside
+  the analysed frame, from `luminanceStats`; 0 until the first frame is
+  analysed)
 - `coveredLens`: boolean
 - `frameStalled`: boolean
 - `staticFrame`: boolean

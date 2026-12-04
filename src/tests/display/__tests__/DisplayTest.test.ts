@@ -85,6 +85,100 @@ describe('DisplayTest', () => {
         wrapper.unmount()
     })
 
+    // A7: `canPass` gates the Pass button, and 0 defects by default is not
+    // evidence: the button must stay locked until the dead-pixel, uniformity and
+    // gradient passes have actually run in the fullscreen runner.
+    it('keeps Pass locked until the dead-pixel, uniformity and gradient runs', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+
+        const locked = (): boolean =>
+            (wrapper.find('[data-testid="pass-button"]').element as HTMLButtonElement).disabled
+        expect(locked(), 'locked-at-start').toBe(true)
+
+        // Opening the tabs is not running them.
+        for (const index of [0, 1, 2]) {
+            await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
+        }
+        expect(locked(), 'locked-after-tabs').toBe(true)
+
+        for (const index of [0, 1, 2]) {
+            await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
+            await wrapper.find('[data-testid="runner-start"]').trigger('click')
+        }
+        expect(locked(), 'locked-after-runs').toBe(true)
+
+        // The refresh measurement is the other half of the gate; drive the rAF
+        // queue by hand because happy-dom never advances the 5 s window.
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click')
+        let pending: FrameRequestCallback | null = null
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            pending = cb
+            return 1
+        })
+        vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+        const panel = wrapper.findComponent({ name: 'RefreshRatePanel' })
+        ;(panel.vm as unknown as { start: () => void }).start()
+        let t = 0
+        for (let i = 0; i < 400 && pending; i += 1) {
+            const cb = pending as unknown as FrameRequestCallback
+            pending = null
+            t += 16.7
+            cb(t)
+            await Promise.resolve()
+        }
+        await flushPromises()
+
+        expect(locked(), 'pass-unlocked').toBe(false)
+        wrapper.unmount()
+    })
+
+    // A8: the clean-display suggestion is gated on the runs, not on the tabs
+    // having been opened.
+    it('withholds the clean-display suggestion until the runs, not the tabs', async () => {
+        reset()
+        const wrapper = mountWithPlugins(DisplayTest)
+        await flushPromises()
+
+        // Open every visual tab in turn: still no evidence.
+        for (const index of [0, 1, 2]) {
+            await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
+        }
+        expect(getResult('display')?.suggestion ?? null).toBeNull()
+
+        // Run the three passes.
+        for (const index of [0, 1, 2]) {
+            await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
+            await wrapper.find('[data-testid="runner-start"]').trigger('click')
+        }
+        expect(getResult('display')?.suggestion ?? null).toBeNull()
+
+        // Complete the refresh measurement: the suggestion can now fire.
+        await wrapper.findAll('[role="tab"]')[4]!.trigger('click')
+        let pending: FrameRequestCallback | null = null
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            pending = cb
+            return 1
+        })
+        vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+        const panel = wrapper.findComponent({ name: 'RefreshRatePanel' })
+        const exposed = panel.vm as unknown as { start: () => void }
+        exposed.start()
+        let t = 0
+        for (let i = 0; i < 400 && pending; i += 1) {
+            const cb = pending as unknown as FrameRequestCallback
+            pending = null
+            t += 16.7
+            cb(t)
+            await Promise.resolve()
+        }
+        await flushPromises()
+
+        expect(getResult('display')?.suggestion?.verdict).toBe('pass')
+        wrapper.unmount()
+    })
+
     // 0 defects by default is not evidence: without running the three visual
     // sub-tests in the fullscreen runner the suggestion must stay null.
     it('withholds the pass suggestion until the visual sub-tests have run', async () => {

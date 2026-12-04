@@ -103,7 +103,9 @@ function percent(value: number): string {
 }
 .tp__full {
     margin-left: auto;
-    color: var(--color-text-4);
+    /* text-3, not text-4: tokens.css marks text-4 decorative-only, and this
+       label is 11px body text that has to clear 4.5:1. */
+    color: var(--color-text-3);
 }
 .tp__full--on {
     color: var(--color-success);
