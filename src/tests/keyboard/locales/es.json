@@ -40,6 +40,13 @@
   "rolloverPass": "Las {n} teclas se registraron a la vez",
   "rolloverPartial": "{held} de {n} registradas",
   "rolloverNotRun": "Sin ejecutar",
+  "rollover": {
+    "combos": {
+      "wasd": "W A S D",
+      "shiftSpace": "Mayús + Espacio",
+      "qwerAsdf": "Q W E R A S D F"
+    }
+  },
   "focusHint": "Pulsa Esc dos veces para salir del área del teclado.",
   "focusArmed": "Pulsa Esc de nuevo para salir.",
   "osReservedNote": "Win/Cmd, Impr Pant y algunas teclas F puede que nunca lleguen al navegador. Se excluyen de la cobertura hasta verlas.",

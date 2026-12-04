@@ -106,6 +106,38 @@ describe('click timeline and chatter', () => {
     expect(tl.chatter[0]!.intervalMs).toBe(10)
   })
 
+  // A left click followed 20 ms later by a right click is two different
+  // buttons, not switch bounce: chatter is measured per button.
+  it('does not count a left click and a right click 20 ms apart as chatter', () => {
+    let tl = createClickTimeline()
+    tl = pushClick(tl, 0, 1000)
+    tl = pushClick(tl, 2, 1020)
+    expect(tl.chatter).toEqual([])
+    expect(tl.intervals).toEqual([])
+    expect(tl.last).toBeNull()
+  })
+
+  it('still flags two clicks on the same button 20 ms apart', () => {
+    let tl = createClickTimeline()
+    tl = pushClick(tl, 0, 1000)
+    tl = pushClick(tl, 0, 1020)
+    expect(tl.chatter.length).toBe(1)
+    expect(tl.chatter[0]!.button).toBe(0)
+    expect(tl.chatter[0]!.intervalMs).toBe(20)
+  })
+
+  it('measures the interval against the same button, not the last click', () => {
+    let tl = createClickTimeline()
+    tl = pushClick(tl, 0, 1000)
+    tl = pushClick(tl, 2, 1010)
+    tl = pushClick(tl, 0, 1100)
+    // 100 ms since the previous LEFT click, even though a right click landed
+    // 90 ms earlier.
+    expect(tl.intervals).toEqual([100])
+    expect(tl.last).toBe(100)
+    expect(tl.chatter).toEqual([])
+  })
+
   it('the threshold is 30 ms', () => {
     expect(CHATTER_THRESHOLD_MS).toBe(30)
     expect(DOUBLE_CLICK_MAX_MS).toBe(500)

@@ -242,6 +242,27 @@ test.describe('gamepad', () => {
         }
     })
 
+    // The deadzone control must reach the plotted position, not just the drift
+    // figure: at 15% a 12% offset is inside the deadzone (centred dot), at 10%
+    // it is outside and the readout must show 0.12.
+    test('deadzone selector moves the plotted stick position', async ({ page }) => {
+        await installPad(page)
+        await page.goto('/test/gamepad')
+        await expect(page.locator('svg.cv__svg')).toBeVisible()
+
+        await page.evaluate(() => {
+            const pad = (window as PadWindow).__pad
+            if (!pad) return
+            pad.axes = [0.12, 0, 0, 0]
+        })
+
+        const leftStick = page.locator('.sp__canvas').first()
+        await waitForReading(page, async () => (await leftStick.getAttribute('aria-label'))?.includes('position 0.00, 0.00') ?? false)
+
+        await page.locator('.kit-segmented').getByRole('radio', { name: '10%' }).click()
+        await waitForReading(page, async () => (await leftStick.getAttribute('aria-label'))?.includes('position 0.12, 0.00') ?? false)
+    })
+
     test('vibration buttons appear only when an actuator exists', async ({ page }) => {
         await installPad(page, 'standard', false)
         await page.goto('/test/gamepad')
