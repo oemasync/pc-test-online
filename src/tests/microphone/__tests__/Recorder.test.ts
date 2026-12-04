@@ -39,7 +39,10 @@ class FakeMediaRecorder {
     mimeType = 'audio/webm';
     ondataavailable: ((event: { data: Blob }) => void) | null = null;
     onstop: (() => void) | null = null;
-    constructor(_stream: MediaStream, _options?: { mimeType?: string }) {}
+    constructor(stream: MediaStream, options?: { mimeType?: string }) {
+        void stream;
+        void options;
+    }
     start() {
         this.state = 'recording';
     }
