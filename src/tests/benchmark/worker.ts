@@ -14,6 +14,7 @@ import {
     multiThreadThroughput,
     scalingEfficiency,
     median,
+    CPU_WORKLOADS_PER_REPEAT,
     type BenchMode,
 } from './logic';
 
@@ -307,7 +308,10 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
         post({
             type: 'phase-done',
             phase: 'cpuSingle',
-            value: singleThreadScore(singleRepeats * 3, single.durationMs),
+            value: singleThreadScore(
+                singleRepeats * CPU_WORKLOADS_PER_REPEAT,
+                single.durationMs
+            ),
         });
         singleDurations.push(single.durationMs);
         singleChecksums = single.checksums;
@@ -333,7 +337,10 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
             return;
         }
         phaseMs.cpuMulti = (phaseMs.cpuMulti ?? 0) + (now() - phaseStartMulti);
-        const tp = multiThreadThroughput(singleRepeats * hw, multi.durationMs);
+        const tp = multiThreadThroughput(
+            singleRepeats * CPU_WORKLOADS_PER_REPEAT * hw,
+            multi.durationMs
+        );
         post({ type: 'phase-done', phase: 'cpuMulti', value: tp });
         multiThroughputs.push(tp);
 
@@ -382,7 +389,10 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
     const allChecksumsVerified = v1 && v2 && v3 && vMem
 
     const singleMedianMs = median(singleDurations);
-    const singleScore = singleThreadScore(singleRepeats * 3, singleMedianMs);
+    const singleScore = singleThreadScore(
+        singleRepeats * CPU_WORKLOADS_PER_REPEAT,
+        singleMedianMs
+    );
     const multiMedianTp = median(multiThroughputs);
     const memMedianBw = median(memoryBws);
     const gpuMedian = gpuRates.length ? median(gpuRates) : 0;

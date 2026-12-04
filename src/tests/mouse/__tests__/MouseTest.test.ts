@@ -4,6 +4,14 @@ import { getResult } from '@/core/results'
 import MouseTest from '../MouseTest.vue'
 import MousePad from '../MousePad.vue'
 
+/** happy-dom stamps events from performance.now(); pin it so two clicks are
+ *  exactly `gap` ms apart however loaded the host is. */
+function pinClock(start = 1000): { advance: (ms: number) => void } {
+  let now = start
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
+  return { advance: (ms: number) => (now += ms) }
+}
+
 async function flush(n = 4): Promise<void> {
   for (let i = 0; i < n; i += 1) await Promise.resolve()
 }
@@ -323,6 +331,41 @@ describe('MouseTest component', () => {
     await flush()
     expect(wrapper.find('[data-testid="ack-chatter"]').text()).toMatch(/acknowledged/i)
     expect(wrapper.find('.tl__toolbar').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  // The chatter target is one button, but the pad behind it is not: alternating
+  // left/right on the surface must not be reported as switch bounce.
+  it('does not flag a left click and a right click 20 ms apart as chatter', async () => {
+    const clock = pinClock()
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    clock.advance(20)
+    await pad.trigger('pointerdown', { button: 2, pointerId: 2 })
+    await pad.trigger('pointerup', { button: 2, pointerId: 2 })
+    await flush()
+    // Both buttons are tested, and no chatter interval was recorded for either.
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/2 \/ 3/)
+    expect(getResult('mouse')?.metrics?.find((m) => m.key === 'chatterEvents')?.value).toBe(0)
+    wrapper.unmount()
+  })
+
+  it('flags two left clicks 20 ms apart as chatter', async () => {
+    const clock = pinClock()
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    clock.advance(20)
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    await flush()
+    expect(getResult('mouse')?.metrics?.find((m) => m.key === 'chatterEvents')?.value).toBe(1)
+    expect(getResult('mouse')?.suggestion?.verdict).toBe('fail')
     wrapper.unmount()
   })
 

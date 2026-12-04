@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { getTestModules } from '@/core/registry'
-import { getStatus, isLive, markStarted, progress } from '@/core/results'
+import { getStatus, progress } from '@/core/results'
 import type { CapabilityState, TestModule, TestStatus } from '@/core/types'
 import { useCapabilities } from './useCapabilities'
 import { groupModules, orderedModules } from '@/core/order'
@@ -25,16 +25,6 @@ export function useModuleStates() {
 
   function statusOf(id: string): TestStatus {
     return getStatus(id)
-  }
-
-  /** True only while the module itself reports live data. */
-  function liveOf(id: string): boolean {
-    return isLive(id)
-  }
-
-  /** The tester interacted with the module (or it reported activity). */
-  function started(id: string): void {
-    markStarted(id)
   }
 
   const groups = computed(() =>
@@ -70,5 +60,5 @@ export function useModuleStates() {
     })
   }
 
-  return { caps, modules, stateOf, isUsable, statusOf, liveOf, started, groups, counts, prog, nextUp }
+  return { caps, modules, stateOf, isUsable, statusOf, groups, counts, prog, nextUp }
 }
