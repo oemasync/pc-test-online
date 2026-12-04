@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { StickPoint } from '../logic';
 import {
     CONTROLLER_LAYOUT,
     DEADZONE_PRESETS,
@@ -22,6 +23,8 @@ import {
     rotationPolygon,
     sampledSectors,
     stickOffset,
+    pushStickSample,
+    MAX_STICK_SAMPLES,
     triggerPeak,
     triggerRangeReducer,
     triggerSpanLabel,
@@ -46,6 +49,44 @@ describe('stickOffset', () => {
 
     it('treats non-finite input as zero', () => {
         expect(stickOffset(Number.NaN, Number.POSITIVE_INFINITY)).toBe(0);
+    });
+});
+
+describe('pushStickSample', () => {
+    it('keeps a resting sample and counts it', () => {
+        const state = pushStickSample({ samples: [], restCount: 0 }, 0.02, 0, 0.15);
+        expect(state.samples).toEqual([{ x: 0.02, y: 0 }]);
+        expect(state.restCount).toBe(1);
+    });
+
+    it('keeps a sample well outside the deadzone and clears the rest count', () => {
+        const resting = { samples: [{ x: 0, y: 0 }], restCount: 4 };
+        const state = pushStickSample(resting, 0.9, 0, 0.15);
+        expect(state.restCount).toBe(0);
+        expect(state.samples).toEqual([
+            { x: 0, y: 0 },
+            { x: 0.9, y: 0 },
+        ]);
+    });
+
+    // One cap for both sticks: the buffers used to be 600 on the left and 1200
+    // on the right, so the two readouts summarised different windows, and the
+    // left-hand `>= 1200` test inside a `< 1200` guard was unreachable.
+    it('caps the buffer at MAX_STICK_SAMPLES and drops the oldest sample', () => {
+        let state: { samples: readonly StickPoint[]; restCount: number } = {
+            samples: [],
+            restCount: 0,
+        };
+        for (let i = 0; i < MAX_STICK_SAMPLES + 25; i += 1) {
+            state = pushStickSample(state, 0.9, 0, 0.15);
+        }
+        expect(state.samples).toHaveLength(MAX_STICK_SAMPLES);
+        // The window slid: the newest sample is the last one pushed.
+        expect(state.samples[state.samples.length - 1]).toEqual({ x: 0.9, y: 0 });
+    });
+
+    it('exposes one shared cap, not one per stick', () => {
+        expect(MAX_STICK_SAMPLES).toBe(600);
     });
 });
 

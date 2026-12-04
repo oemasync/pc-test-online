@@ -193,4 +193,30 @@ describe('GamepadTest', () => {
         expect(wrapper.find('.cv__tile--active').exists()).toBe(true);
         wrapper.unmount();
     });
+
+    // The deadzone selector used to be plumbed into drift detection and the
+    // drawn circle but not into the plotted position: applyDeadzone was called
+    // with a hard-coded 0, so the stick dot ignored the control entirely.
+    it('plots the stick position with the selected deadzone applied', async () => {
+        stubGamepads([fakePad({ axes: [0.12, 0, 0, 0] })]);
+
+        const wrapper = mountWithPlugins(GamepadTest);
+        await flushPromises();
+        await runFrame();
+
+        // 15% is the default: a 12% offset is inside it, so the dot is centred.
+        const stick = () => wrapper.get('.sp__canvas').attributes('aria-label');
+        expect(stick()).toContain('position 0.00, 0.00');
+
+        // Select 10%: 12% is now outside the deadzone and must reach the readout.
+        const ten = wrapper.findAll('[role="radio"]').find((r) => r.text() === '10%');
+        expect(ten, 'the 10% deadzone option').toBeTruthy();
+        await ten!.trigger('click');
+        await flushPromises();
+        await runFrame();
+
+        expect(stick()).toContain('position 0.12, 0.00');
+        wrapper.unmount();
+    });
+
 });
