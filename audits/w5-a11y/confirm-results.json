@@ -1,0 +1,21 @@
+{
+  "report": {
+    "headings": [
+      "H1 Your PC health report",
+      "H2 History 0"
+    ]
+  },
+  "focusAfterNav": {
+    "tag": "BODY",
+    "cls": "",
+    "text": "Skip to main contentPC TestonlineOvervie",
+    "h1": "Your PC health report",
+    "h1IsFocused": false
+  },
+  "notFound": {
+    "headings": [
+      "H3 This page doesn't exist"
+    ],
+    "h1Count": 0
+  }
+}

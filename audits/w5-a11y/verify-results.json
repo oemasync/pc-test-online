@@ -1,0 +1,165 @@
+{
+  "names": {
+    "320": [
+      {
+        "href": "/",
+        "labelDisplay": "none",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Overview"
+      },
+      {
+        "href": "/test/keyboard",
+        "labelDisplay": "none",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Tests"
+      },
+      {
+        "href": "/report",
+        "labelDisplay": "none",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Report"
+      }
+    ],
+    "390": [
+      {
+        "href": "/",
+        "labelDisplay": "none",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Overview"
+      },
+      {
+        "href": "/test/keyboard",
+        "labelDisplay": "none",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Tests"
+      },
+      {
+        "href": "/report",
+        "labelDisplay": "none",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Report"
+      }
+    ],
+    "1280": [
+      {
+        "href": "/",
+        "labelDisplay": "block",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Overview"
+      },
+      {
+        "href": "/test/keyboard",
+        "labelDisplay": "block",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Tests"
+      },
+      {
+        "href": "/report",
+        "labelDisplay": "block",
+        "hasAriaLabel": false,
+        "hasTitle": false,
+        "svgTitle": null,
+        "text": "Report"
+      }
+    ]
+  },
+  "focusAfterNav": {
+    "tag": "H1",
+    "id": "",
+    "cls": "hero__title",
+    "text": "Your whole PC, tested in minut",
+    "h1": "Your whole PC, tested in minutes."
+  },
+  "notFound": {
+    "headings": [
+      "H3 This page doesn't exist"
+    ]
+  },
+  "targets": {
+    "320": [
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn",
+        "w": 20,
+        "h": 32,
+        "name": "Open test menu"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "icon-btn",
+        "w": 20,
+        "h": 32,
+        "name": "Theme: System. Activat"
+      },
+      {
+        "tag": "A",
+        "cls": "icon-btn",
+        "w": 20,
+        "h": 32,
+        "name": "Source code on GitHub"
+      },
+      {
+        "tag": "A",
+        "cls": "",
+        "w": 55,
+        "h": 18,
+        "name": "Overview"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "kit-button kit-button--ghost kit-button--sm ",
+        "w": 16,
+        "h": 28,
+        "name": "Copy value"
+      }
+    ],
+    "390": [
+      {
+        "tag": "A",
+        "cls": "",
+        "w": 55,
+        "h": 18,
+        "name": "Overview"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "kit-button kit-button--ghost kit-button--sm ",
+        "w": 16,
+        "h": 28,
+        "name": "Copy value"
+      }
+    ],
+    "1280": [
+      {
+        "tag": "A",
+        "cls": "",
+        "w": 55,
+        "h": 18,
+        "name": "Overview"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "kit-button kit-button--ghost kit-button--sm ",
+        "w": 16,
+        "h": 28,
+        "name": "Copy value"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "320": {
+    "dockH": 92,
+    "dockTop": 777,
+    "btnBg": "rgba(239, 68, 68, 0.08)",
+    "labelColor": "rgb(207, 34, 34)",
+    "dockBg": "color(srgb 1 1 1 / 0.88)",
+    "dockBackdrop": "saturate(1.6) blur(16px)",
+    "behindTag": "BUTTON.kit-button kit-button--danger ",
+    "behindBg": "rgba(239, 68, 68, 0.08)",
+    "vw": 320
+  },
+  "390": {
+    "dockH": 92,
+    "dockTop": 777,
+    "btnBg": "rgba(239, 68, 68, 0.08)",
+    "labelColor": "rgb(207, 34, 34)",
+    "dockBg": "color(srgb 1 1 1 / 0.88)",
+    "dockBackdrop": "saturate(1.6) blur(16px)",
+    "behindTag": "BUTTON.kit-button kit-button--danger ",
+    "behindBg": "rgba(239, 68, 68, 0.08)",
+    "vw": 390
+  },
+  "1280": {
+    "dockH": 52,
+    "dockTop": 816,
+    "btnBg": "rgba(239, 68, 68, 0.08)",
+    "labelColor": "rgb(207, 34, 34)",
+    "dockBg": "color(srgb 1 1 1 / 0.88)",
+    "dockBackdrop": "saturate(1.6) blur(16px)",
+    "behindTag": "BUTTON.kit-button kit-button--danger ",
+    "behindBg": "rgba(239, 68, 68, 0.08)",
+    "vw": 1280
+  }
+}
