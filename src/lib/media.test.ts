@@ -126,6 +126,26 @@ describe('useDevices', () => {
         expect(result.devices.value.length).toBe(1);
         unmount();
     });
+
+    // W5 review #14: a rejecting enumerateDevices must not escape as an
+    // unhandled rejection, and the list must fall back to empty.
+    it('empties devices and swallows the error when enumerateDevices rejects', async () => {
+        const enumerateDevices = vi.fn().mockRejectedValue(new Error('device gone'));
+        const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+        // @ts-expect-error test override
+        navigator.mediaDevices = {
+            enumerateDevices,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        };
+
+        const { result, unmount } = withSetup(() => useDevices('videoinput'));
+        await new Promise(r => setTimeout(r, 0));
+        expect(result.devices.value).toEqual([]);
+        expect(debug).toHaveBeenCalled();
+        debug.mockRestore();
+        unmount();
+    });
 });
 
 describe('useMediaStream start', () => {

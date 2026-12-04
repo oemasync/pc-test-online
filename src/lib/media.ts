@@ -56,8 +56,15 @@ export function useDevices(kind: MediaDeviceKind) {
       devices.value = []
       return
     }
-    const all = await navigator.mediaDevices.enumerateDevices()
-    devices.value = all.filter((d) => d.kind === kind)
+    // W5 review #14: enumerateDevices() can reject (a devicechange listener must
+    // never leave an unhandled rejection), and a stale list is worse than none.
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices()
+      devices.value = all.filter((d) => d.kind === kind)
+    } catch (err) {
+      devices.value = []
+      console.debug('media: enumerateDevices failed', err)
+    }
   }
 
   onMounted(() => {
