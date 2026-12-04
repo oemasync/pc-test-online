@@ -36,8 +36,8 @@
       <span class="kb-roll__result-label">{{ t('tests.keyboard.rolloverResult') }}</span>
       <span
         class="kb-roll__result-value"
-        :class="resultTone"
-      >{{ resultLabel }}</span>
+        :class="resultTone()"
+      >{{ resultLabel() }}</span>
     </div>
   </div>
 </template>

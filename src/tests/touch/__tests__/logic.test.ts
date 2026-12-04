@@ -18,6 +18,7 @@ import {
     pointerTrackerReducer,
     pointToCell,
     precisionOffset,
+    precisionInPixels,
     precisionTargets,
 } from '../logic';
 import type { PointerSample } from '../logic';
@@ -274,28 +275,98 @@ describe('precision', () => {
         expect(result.taps).toBe(0);
         expect(result.averageOffset).toBeNaN();
     });
+
+    // Finding 2: precisionOffset works on 0..1 fractions, so a 20 px error on a
+    // 1000 px surface read as "0.0 px". The UI-facing reading must be real pixels.
+    it('converts a fractional offset to pixels on a 1000px surface', () => {
+        const targets = [{ x: 0.5, y: 0.5 }];
+        const taps = [{ x: 0.52, y: 0.5 }];
+        const fractional = precisionOffset(targets, taps, 0.06);
+        expect(fractional.averageOffset).toBeCloseTo(0.02, 6);
+        const px = precisionInPixels(targets, taps, { width: 1000, height: 1000 }, 0.06);
+        expect(px.averageOffset).toBeCloseTo(20, 6);
+        expect(px.taps).toBe(1);
+    });
+
+    it('scales x and y by the measured surface size independently', () => {
+        const targets = [{ x: 0.5, y: 0.5 }];
+        const taps = [{ x: 0.51, y: 0.53 }];
+        const px = precisionInPixels(targets, taps, { width: 1000, height: 500 }, 0.06);
+        // dx = 10 px, dy = 15 px -> hypot = 18.03 px
+        expect(px.averageOffset).toBeCloseTo(Math.hypot(10, 15), 6);
+    });
+
+    it('reports NaN, not a perfect 0.0, when the surface has no measured size', () => {
+        const targets = [{ x: 0.5, y: 0.5 }];
+        const taps = [{ x: 0.5, y: 0.5 }];
+        // A tap exactly on target would be 0.0 px on a real surface; with no
+        // layout every distance scales to 0, which must read as no evidence.
+        for (const surface of [
+            { width: 0, height: 0 },
+            { width: 1000, height: 0 },
+            { width: 0, height: 1000 },
+        ]) {
+            const px = precisionInPixels(targets, taps, surface, 0.06);
+            expect(px.averageOffset, JSON.stringify(surface)).toBeNaN();
+            expect(px.taps).toBe(0);
+        }
+        // The same tap on a measured surface is a real 0.0 px.
+        expect(
+            precisionInPixels(targets, taps, { width: 1000, height: 1000 }, 0.06).averageOffset,
+        ).toBe(0);
+    });
+
+    it('reports NaN when there is no evidence, in pixels too', () => {
+        const px = precisionInPixels(precisionTargets(), [], { width: 1000, height: 1000 });
+        expect(px.averageOffset).toBeNaN();
+        expect(px.taps).toBe(0);
+    });
 });
 
 describe('verdicts', () => {
     it('passes when the whole surface is covered with multi-touch', () => {
-        expect(evaluateVerdict({ coverage: 1, deadZones: 0, maxTouches: 3 })).toEqual({
+        expect(evaluateVerdict({ covered: 96, total: 96, maxTouches: 3, finished: true })).toEqual({
             verdict: 'pass',
             reasonKey: 'tests.touch.verdict.pass',
             params: {},
         });
     });
 
-    it('fails when dead zones remain after full coverage', () => {
-        expect(evaluateVerdict({ coverage: 1, deadZones: 4, maxTouches: 2 })).toEqual({
+    // Finding 3: deadZones used to be total - covered, so `coverage >= 1` always
+    // implied deadZones === 0 and the fail arm was unreachable. The verdict now
+    // comes from covered/total alone, and a real fail path exists.
+    it('fails when the surface is finished with cells uncovered', () => {
+        const verdict = evaluateVerdict({ covered: 92, total: 96, maxTouches: 2, finished: true });
+        expect(verdict).toEqual({
             verdict: 'fail',
             reasonKey: 'tests.touch.verdict.deadZones',
             params: { count: 4 },
         });
     });
 
+    it('fails at a 50% coverage finish', () => {
+        const verdict = evaluateVerdict({ covered: 48, total: 96, maxTouches: 1, finished: true });
+        expect(verdict?.verdict).toBe('fail');
+        expect(verdict?.params).toEqual({ count: 48 });
+    });
+
+    it('passes only when every cell is covered with multi-touch', () => {
+        expect(evaluateVerdict({ covered: 96, total: 96, maxTouches: 2, finished: true })).toEqual({
+            verdict: 'pass',
+            reasonKey: 'tests.touch.verdict.pass',
+            params: {},
+        });
+    });
+
+    it('stays silent until the surface is finished', () => {
+        expect(evaluateVerdict({ covered: 0, total: 96, maxTouches: 0, finished: false })).toBeNull();
+        expect(evaluateVerdict({ covered: 96, total: 96, maxTouches: 1, finished: true })).toBeNull();
+    });
+
     it('stays silent without evidence', () => {
-        expect(evaluateVerdict({ coverage: 0, deadZones: GRID_ROWS * GRID_COLUMNS, maxTouches: 0 })).toBeNull();
-        expect(evaluateVerdict({ coverage: 1, deadZones: 0, maxTouches: 1 })).toBeNull();
+        const total = GRID_ROWS * GRID_COLUMNS;
+        expect(evaluateVerdict({ covered: 0, total, maxTouches: 0, finished: false })).toBeNull();
+        expect(evaluateVerdict({ covered: total, total, maxTouches: 1, finished: true })).toBeNull();
     });
 });
 
