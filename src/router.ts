@@ -29,7 +29,10 @@ export function handleRouterError(err: unknown, to: { fullPath: string }): boole
 }
 
 export const router = createRouter({
-  history: createWebHistory(),
+  // import.meta.env.BASE_URL is "/" for the default build and the BASE_PATH
+  // (e.g. "/pc-test-online/") for the GitHub Pages build, so the same router
+  // serves both the root deploy and a project sub-path.
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'overview', component: () => import('./views/OverviewPage.vue') },
     { path: '/test/:id', name: 'test', component: () => import('./views/TestPage.vue') },
