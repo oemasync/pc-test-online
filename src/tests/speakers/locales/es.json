@@ -66,6 +66,7 @@
   "leftHeard": "Izquierdo",
   "rightHeard": "Derecho",
   "audibleRange": "Rango audible",
+  "octaves": "octavas",
   "polarityResult": "Polaridad",
   "outputDeviceShort": "Salida",
   "asideNote": "Los auriculares dan el resultado mas claro. Los altavoces tambien sirven, pero los graves son mas dificiles de juzgar.",
