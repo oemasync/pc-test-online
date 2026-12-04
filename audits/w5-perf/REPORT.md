@@ -93,7 +93,7 @@ Everything else — `App`, all five views, `i18n`, the registry, every module �
 
 ## 2. Route-level code splitting — verified in a real browser
 
-`audits/w5-perf/reqs.txt` (cold load, service worker blocked, per route):
+`audits/w5-perf/reqs.json` (cold load, service worker blocked, per route):
 
 | Route             | Requests | Scripts | Styles | Fonts | JS KB | Total KB |
 | ----------------- | -------- | ------- | ------ | ----- | ----- | -------- |
@@ -153,7 +153,7 @@ under load, not an app result. The table above is the successful standalone re-r
   run via `npm run e2e` — not re-run in this audit, so treat the Lighthouse a11y score as indicative
   only.
 
-`audits/w5-perf/longtasks.txt` (in-page `PerformanceLongTaskTiming`, no throttling):
+`audits/w5-perf/longtasks.json` (in-page `PerformanceLongTaskTiming`, no throttling):
 
 ```
 /                5 long tasks,  579ms total   longest 279ms@767, 135ms@1208
@@ -213,7 +213,7 @@ rAF _creation_ is non-zero (6–82 over 10 rounds — the modules do animate whi
 handle is cancelled: pending is 0 at every sample. No module leaked a listener, a track, an
 AudioContext, an object URL or a worker.
 
-### 4.3 Long session — `audits/w5-perf/leak-long.json`
+### 4.3 Long session — `audits/w5-perf/leak-long-_test_benchmark.json`
 
 30 in-app cycles to `/test/benchmark` with a forced GC after each:
 
@@ -335,7 +335,7 @@ concentrated exactly there: `/test/benchmark` 1 354 ms of long tasks vs `/` 579 
 longest task (656 ms) starting at 2 050 ms — i.e. _after_ first paint, during module chunk
 evaluation, not during initial parse.
 
-Evidence: `audits/w5-perf/longtasks.txt`, `audits/w5-perf/lh-_test_benchmark-mobile.json` (TBT 13
+Evidence: `audits/w5-perf/longtasks.json`, `audits/w5-perf/lh-_test_benchmark-mobile.json` (TBT 13
 970 ms).
 
 Caveat, stated plainly: I also tried to isolate per-chunk import+eval cost
@@ -361,8 +361,8 @@ stylesheets and produces 49.4 s of blocking time, 6× `/` mobile's 8.0 s on a co
 The cause is F9 — the kit route mounts every design-system component at once — and the fix is
 recorded there rather than duplicated here.
 
-Evidence: `audits/w5-perf/lh-_kit-desktop.json`, `audits/w5-perf/reqs.txt` (`/kit`: 22 styles, 37
-scripts), `audits/w5-perf/longtasks.txt` (`/kit` 675 ms).
+Evidence: `audits/w5-perf/lh-_kit-desktop.json`, `audits/w5-perf/reqs.json` (`/kit`: 22 styles, 37
+scripts), `audits/w5-perf/longtasks.json` (`/kit` 675 ms).
 
 Suggested fix: see F9.
 
@@ -395,7 +395,7 @@ Every kit component emits its own CSS chunk, so `/kit` pays 22 stylesheet reques
 pays 10. `nginx/default.conf:2` has a plain `listen 8080;` with no `http2`, so at HTTP/1.1 that is
 22 round trips.
 
-Evidence: `audits/w5-perf/reqs.txt`, `nginx/default.conf:2`.
+Evidence: `audits/w5-perf/reqs.json`, `nginx/default.conf:2`.
 
 Suggested fix: enable `http2` on the listen directive in `nginx/default.conf`, or set
 `build.cssCodeSplit: false` for the kit route only. The first is a one-line change with a wider
@@ -436,7 +436,7 @@ existing two.
 scripts and 22 stylesheets. It is a development showcase, not a user-facing page, yet it ships in
 the production bundle and is reachable at `/kit`.
 
-Evidence: `src/views/KitPage.vue:13-342`, `audits/w5-perf/reqs.txt`,
+Evidence: `src/views/KitPage.vue:13-342`, `audits/w5-perf/reqs.json`,
 `audits/w5-perf/lh-_kit-desktop.json` (TBT 49 370 ms).
 
 Suggested fix: lazy-load each section with `defineAsyncComponent`, or gate the route behind
