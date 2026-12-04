@@ -81,23 +81,52 @@ npm run preview    # serve dist/ at http://localhost:4173
 
 Node 24 is recommended (`.nvmrc`); `engines.node >= 22`.
 
+### Testing over HTTPS (camera, mic, sensors on another device)
+
+Camera, microphone, motion sensors, clipboard and the other secure-context APIs are only exposed on
+**HTTPS** (or on `localhost`). Open the app as `http://192.168.1.68:5173` and the browser hands the
+app an insecure context, so those modules can only show the "insecure context" notice — the real
+test needs a self-signed certificate:
+
+```bash
+npm run cert -- 192.168.1.68        # writes .certs/dev-cert.pem + .certs/dev-key.pem
+npm run dev:https                   # https://192.168.1.68:5173
+npm run preview:https               # serve dist/ over https (port 4173)
+```
+
+- Pass every host or IP you want to reach the dev server by
+  (`npm run cert -- 192.168.1.68 mybox.lan`); `localhost`, `127.0.0.1` and `::1` are always
+  included. `--out <dir>` writes the pair elsewhere and `--force` overwrites an existing pair.
+- The certificate is self-signed, so the browser shows a warning the first time — accept it once per
+  device (or trust `.certs/dev-cert.pem` in the OS certificate store: on Windows _Trust Root
+  Certification Authorities → Trusted Root_, on macOS add it to the System keychain and set it to
+  _Always Trust_, on Linux copy it to `/usr/local/share/ca-certificates/` and run
+  `update-ca-certificates`).
+- To use your own certificate, point `HTTPS_CERT` and `HTTPS_KEY` at the two files
+  (`HTTPS_CERT=/path/fullchain.pem HTTPS_KEY=/path/privkey.pem npm run dev`). Setting `HTTPS=1`
+  without a certificate falls back to `.certs/`, and a missing pair fails with the command to run.
+- `.certs/` is git-ignored: never commit a certificate or its key.
+
 ## Scripts
 
-| Script       | Description                                                                        |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `dev`        | Vite dev server                                                                    |
-| `build`      | `vue-tsc --noEmit` then `vite build` into `dist/`                                  |
-| `preview`    | Serve the production build                                                         |
-| `lint`       | ESLint, zero warnings allowed                                                      |
-| `format`     | Prettier write                                                                     |
-| `typecheck`  | `vue-tsc --noEmit`                                                                 |
-| `test`       | Vitest run                                                                         |
-| `test:watch` | Vitest watch                                                                       |
-| `coverage`   | Vitest with V8 coverage                                                            |
-| `e2e`        | Playwright (Chromium, fake media devices)                                          |
-| `size-check` | Fail if the entry chunk or any asset exceeds its gzip budget                       |
-| `csp-check`  | Build, serve `dist/` with the nginx headers, fail on CSP violations or page errors |
-| `check`      | `lint` + `typecheck` + `test` + `build`                                            |
+| Script          | Description                                                                        |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `dev`           | Vite dev server                                                                    |
+| `build`         | `vue-tsc --noEmit` then `vite build` into `dist/`                                  |
+| `preview`       | Serve the production build                                                         |
+| `cert`          | Generate a self-signed dev certificate into `.certs/` (`-- <lan ip>` adds SANs)    |
+| `dev:https`     | Vite dev server over HTTPS using `.certs/`                                         |
+| `preview:https` | Serve the production build over HTTPS using `.certs/`                              |
+| `lint`          | ESLint, zero warnings allowed                                                      |
+| `format`        | Prettier write                                                                     |
+| `typecheck`     | `vue-tsc --noEmit`                                                                 |
+| `test`          | Vitest run                                                                         |
+| `test:watch`    | Vitest watch                                                                       |
+| `coverage`      | Vitest with V8 coverage                                                            |
+| `e2e`           | Playwright (Chromium, fake media devices)                                          |
+| `size-check`    | Fail if the entry chunk or any asset exceeds its gzip budget                       |
+| `csp-check`     | Build, serve `dist/` with the nginx headers, fail on CSP violations or page errors |
+| `check`         | `lint` + `typecheck` + `test` + `build`                                            |
 
 ## Project layout
 
@@ -114,7 +143,8 @@ src/
   i18n/              # shell locales; module locales merged under tests.<id>
   styles/            # tokens.css (single source of colour), base, fonts
 e2e/                 # Playwright specs: most modules plus shell/report/offline/a11y/guided/kit/layout
-scripts/             # size-check.mjs, csp-check.mjs, generate-icons.mjs
+scripts/             # size-check.mjs, csp-check.mjs, generate-icons.mjs,
+                     # dev-cert.sh + httpsOptions.ts (opt-in HTTPS dev server)
 nginx/               # default.conf + security-headers.conf (the CSP lives here)
 docs/                # ARCHITECTURE.md (module contract), DEPLOYMENT.md
 ```
