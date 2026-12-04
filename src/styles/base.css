@@ -201,3 +201,32 @@ html.theme-booting *::before,
 html.theme-booting *::after {
   transition: none;
 }
+
+/* Last-resort UI rendered by main.ts when bootstrap() itself fails. Plain flow
+   layout on the token colours: no inline styles, so a strict CSP is fine. */
+.boot-fallback {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-6);
+  color: var(--color-text);
+}
+.boot-fallback__title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+.boot-fallback__body {
+  margin: 0 0 var(--sp-5);
+  color: var(--color-text-2);
+}
+.boot-fallback__retry {
+  height: var(--control-h-md);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}

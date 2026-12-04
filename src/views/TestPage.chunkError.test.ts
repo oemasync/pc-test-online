@@ -11,7 +11,14 @@ import { enter, leave } from '@/core/results'
 
 const CHUNK_RELOAD_KEY = 'pc-test-online:chunk-reload'
 
-const modules = [
+const modules: Array<{
+  id: string
+  order: number
+  titleKey: string
+  descriptionKey: string
+  component: () => Promise<unknown>
+  isSupported: () => boolean
+}> = [
   {
     id: 'a',
     order: 1,

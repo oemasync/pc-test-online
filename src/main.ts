@@ -2,6 +2,7 @@ import './styles/index.css'
 import { createApp } from 'vue'
 import { router } from './router'
 import { applyInitialTheme } from './ui/shell/theme'
+import { renderFallback } from './bootFallback'
 
 async function bootstrap() {
   // Resolve the theme before the first render: App.vue owns the theme afterwards, but
@@ -39,7 +40,7 @@ async function bootstrap() {
   )
 }
 
-void bootstrap()
+void bootstrap().catch(renderFallback)
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
