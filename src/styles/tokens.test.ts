@@ -67,15 +67,11 @@ function tokenInBlock(name: string, at: string): string {
   return m[1]!.trim()
 }
 
-/** Every rgba() declaration in the block whose selector contains `at`. */
-function rgbasInBlock(at: string): { rgb: Rgb; alpha: number }[] {
-  const out: { rgb: Rgb; alpha: number }[] = []
-  const re = /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)/g
-  let m: RegExpExecArray | null
-  while ((m = re.exec(blockFor(at))) !== null) {
-    out.push({ rgb: [Number(m[1]), Number(m[2]), Number(m[3])], alpha: Number(m[4]) })
-  }
-  return out
+/** Parse one `rgba(r, g, b, a)` declaration. */
+function parseRgba(text: string): { rgb: Rgb; alpha: number } | null {
+  const m = /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)/.exec(text)
+  if (!m) return null
+  return { rgb: [Number(m[1]), Number(m[2]), Number(m[3])], alpha: Number(m[4]) }
 }
 
 const THEMES = ['light', 'dark'] as const
@@ -89,11 +85,14 @@ function backdrops(theme: string): { name: string; hex: string }[] {
     { name: '--color-bg', hex: bg },
     ...surfaces.map((hex, i) => ({ name: `--color-surface-${i + 1}`, hex })),
   ]
-  // the warning-soft tint is the backdrop the warning badges/callouts sit on
-  const tint = rgbasInBlock(theme).find(t => t.alpha > 0 && t.alpha < 1)
-  if (tint) {
-    out.push({ name: 'warning-soft tint on bg', hex: rgbToHex(over(tint.rgb, parseHex(bg), tint.alpha)) })
-  }
+  // The warning-soft tint is the backdrop the warning badges/callouts sit on.
+  // Look it up by NAME: picking "the first rgba() in the block" would silently
+  // grab some other translucent token (accent-soft, overlay, a grid line) and
+  // the contrast pin would be measuring the wrong backdrop.
+  const soft = tokenInBlock('--color-warning-soft', theme)
+  const tint = parseRgba(soft)
+  if (!tint) throw new Error(`--color-warning-soft in ${theme} is not an rgba(): ${soft}`)
+  out.push({ name: 'warning-soft tint on bg', hex: rgbToHex(over(tint.rgb, parseHex(bg), tint.alpha)) })
   return out
 }
 
@@ -126,14 +125,13 @@ describe('--color-warning-fill (K6): the graphic tone for warning fills', () => 
         ratio: Number(contrast(fill, b.hex).toFixed(2)),
       }))
       const failing = results.filter(r => r.ratio < MIN_GRAPHIC)
+      // the measured ratios ride in the assertion message, so a token change
+      // shows every ratio on failure without the test printing anything
+      const measured = results.map(r => `${r.backdrop}(${r.hex})=${r.ratio}:1`).join(', ')
       expect(
         failing,
-        `--color-warning-fill ${fill} below ${MIN_GRAPHIC}:1 in ${theme}: ${JSON.stringify(failing)}`,
+        `--color-warning-fill ${fill} below ${MIN_GRAPHIC}:1 in ${theme} — measured: ${measured}`,
       ).toEqual([])
-      // printed so a token change shows its measured ratios in the test output
-      console.log(
-        `${theme} --color-warning-fill ${fill}: ${results.map(r => `${r.backdrop}(${r.hex})=${r.ratio}`).join(', ')}`,
-      )
     })
 
     it(`keeps the text tone --color-warning at 4.5:1 for text in ${theme}`, () => {
