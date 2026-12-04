@@ -110,6 +110,10 @@ describe('KeyboardTest component', () => {
       expect(wrapper.text(), `rollover combo ${label}`).toContain(label)
     }
     expect(wrapper.text()).not.toContain('tests.keyboard.rollover.combos')
+    // The result line is a function call in the template: `{{ resultLabel }}`
+    // (no parens) rendered the function's SOURCE into the DOM.
+    expect(wrapper.text()).not.toContain('=> {')
+    expect(wrapper.find('[data-testid="rollover-result"]').text()).toContain('Not run yet')
     wrapper.unmount()
   })
 
