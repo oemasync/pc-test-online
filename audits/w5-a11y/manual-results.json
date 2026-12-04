@@ -1,0 +1,263 @@
+{
+  "focus": {
+    "keyboard-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "mouse-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "gamepad-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "touch-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "display-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "webcam-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "microphone-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "speakers-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "sensors-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "battery-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "system-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "benchmark-1280": {
+      "bad": [],
+      "noName": []
+    },
+    "keyboard-390": {
+      "bad": [],
+      "noName": []
+    },
+    "mouse-390": {
+      "bad": [],
+      "noName": []
+    },
+    "gamepad-390": {
+      "bad": [],
+      "noName": []
+    },
+    "touch-390": {
+      "bad": [],
+      "noName": []
+    },
+    "display-390": {
+      "bad": [],
+      "noName": []
+    },
+    "webcam-390": {
+      "bad": [],
+      "noName": []
+    },
+    "microphone-390": {
+      "bad": [],
+      "noName": []
+    },
+    "speakers-390": {
+      "bad": [],
+      "noName": []
+    },
+    "sensors-390": {
+      "bad": [],
+      "noName": []
+    },
+    "battery-390": {
+      "bad": [],
+      "noName": []
+    },
+    "system-390": {
+      "bad": [],
+      "noName": []
+    },
+    "benchmark-390": {
+      "bad": [],
+      "noName": []
+    }
+  },
+  "targets": {
+    "keyboard-1280": [
+      "a. 55x18"
+    ],
+    "mouse-1280": [
+      "a. 55x18"
+    ],
+    "gamepad-1280": [
+      "a. 55x18"
+    ],
+    "touch-1280": [
+      "a. 55x18"
+    ],
+    "display-1280": [
+      "a. 55x18"
+    ],
+    "webcam-1280": [
+      "a. 55x18"
+    ],
+    "microphone-1280": [
+      "a. 55x18"
+    ],
+    "speakers-1280": [
+      "a. 55x18"
+    ],
+    "sensors-1280": [
+      "a. 55x18"
+    ],
+    "battery-1280": [
+      "a. 55x18"
+    ],
+    "system-1280": [
+      "a. 55x18",
+      "button.kit-button.kit-button--ghost.kit-button--sm.kit-button--icon-only 16x28"
+    ],
+    "benchmark-1280": [
+      "a. 55x18"
+    ],
+    "keyboard-390": [
+      "a. 55x18"
+    ],
+    "mouse-390": [
+      "a. 55x18"
+    ],
+    "gamepad-390": [
+      "a. 55x18"
+    ],
+    "touch-390": [
+      "a. 55x18"
+    ],
+    "display-390": [
+      "a. 55x18"
+    ],
+    "webcam-390": [
+      "a. 55x18"
+    ],
+    "microphone-390": [
+      "a. 55x18"
+    ],
+    "speakers-390": [
+      "a. 55x18"
+    ],
+    "sensors-390": [
+      "a. 55x18"
+    ],
+    "battery-390": [
+      "a. 55x18"
+    ],
+    "system-390": [
+      "a. 55x18",
+      "button.kit-button.kit-button--ghost.kit-button--sm.kit-button--icon-only 16x28"
+    ],
+    "benchmark-390": [
+      "a. 55x18"
+    ]
+  },
+  "report": {
+    "headings": [
+      "H1 Your PC health report",
+      "H3 No results yet",
+      "H2 History 0"
+    ],
+    "tables": [],
+    "fields": [
+      {
+        "tag": "SELECT",
+        "labelled": "LanguageENES"
+      }
+    ],
+    "live": [
+      "polite toast-host",
+      "polite visually-hidden"
+    ]
+  },
+  "reflow": {
+    "/": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": [
+        "span.system-map__tip right=323 scroller=NONE",
+        "button.kit-segmented__option right=344 scroller=div.kit-segmented.kit-segmented--sm",
+        "button.kit-segmented__option right=444 scroller=div.kit-segmented.kit-segmented--sm"
+      ]
+    },
+    "/report": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": [
+        "div.report-page__more right=373 scroller=div.report-page__actions",
+        "button.kit-button.kit-button--secondary right=373 scroller=div.report-page__actions",
+        "span.kit-button__label right=360 scroller=div.report-page__actions"
+      ]
+    },
+    "/kit": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": []
+    },
+    "/test/keyboard": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": [
+        "div.kb right=704 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "div.kb__key.kb__key right=328 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "span.kb__legend right=327 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "div.kb__key.kb__key right=370 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "span.kb__legend right=369 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "div.kb__key.kb__key right=402 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "span.kb__legend right=401 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "div.kb__key.kb__key right=433 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "span.kb__legend right=432 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "div.kb__key.kb__key right=465 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "span.kb__legend right=464 scroller=div.kb-scroll.kb-scroll--fade-right",
+        "div.kb__key.kb__key right=516 scroller=div.kb-scroll.kb-scroll--fade-right"
+      ]
+    },
+    "/test/display": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": [
+        "button.kit-tabs__tab right=411 scroller=div.kit-tabs__list.is-scrollable",
+        "button.kit-tabs__tab right=517 scroller=div.kit-tabs__list.is-scrollable",
+        "button.kit-tabs__tab right=631 scroller=div.kit-tabs__list.is-scrollable"
+      ]
+    },
+    "/test/mouse": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": []
+    },
+    "/test/system": {
+      "docW": 320,
+      "scrollW": 320,
+      "hScroll": false,
+      "bad": []
+    }
+  }
+}

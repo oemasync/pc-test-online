@@ -1,0 +1,582 @@
+{
+  "axe320": [
+    {
+      "scheme": "light",
+      "route": "/",
+      "name": "overview",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item--active",
+            ".tabs__item[href$=\"keyboard\"]",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/kit",
+      "name": "kit",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            "a[href$=\"keyboard\"]",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/report",
+      "name": "report",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            "a[href$=\"keyboard\"]",
+            ".router-link-active"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/this-route-does-not-exist",
+      "name": "404",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            "a[href$=\"keyboard\"]",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/keyboard",
+      "name": "test-keyboard",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/mouse",
+      "name": "test-mouse",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/gamepad",
+      "name": "test-gamepad",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/touch",
+      "name": "test-touch",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/display",
+      "name": "test-display",
+      "v": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "n": 1,
+          "targets": [
+            ".kit-button--danger > .kit-button__label[data-v-d0e1a119=\"\"]"
+          ]
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/webcam",
+      "name": "test-webcam",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/microphone",
+      "name": "test-microphone",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/speakers",
+      "name": "test-speakers",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/sensors",
+      "name": "test-sensors",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/battery",
+      "name": "test-battery",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/system",
+      "name": "test-system",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "light",
+      "route": "/test/benchmark",
+      "name": "test-benchmark",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/",
+      "name": "overview",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item--active",
+            ".tabs__item[href$=\"keyboard\"]",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/kit",
+      "name": "kit",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            "a[href$=\"keyboard\"]",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/report",
+      "name": "report",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            "a[href$=\"keyboard\"]",
+            ".router-link-active"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/this-route-does-not-exist",
+      "name": "404",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            "a[href$=\"keyboard\"]",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/keyboard",
+      "name": "test-keyboard",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/mouse",
+      "name": "test-mouse",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/gamepad",
+      "name": "test-gamepad",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/touch",
+      "name": "test-touch",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/display",
+      "name": "test-display",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/webcam",
+      "name": "test-webcam",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/microphone",
+      "name": "test-microphone",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/speakers",
+      "name": "test-speakers",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/sensors",
+      "name": "test-sensors",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/battery",
+      "name": "test-battery",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/system",
+      "name": "test-system",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "route": "/test/benchmark",
+      "name": "test-benchmark",
+      "v": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "n": 3,
+          "targets": [
+            ".tabs__item[href=\"/\"]",
+            ".router-link-active",
+            "a[href$=\"report\"]"
+          ]
+        }
+      ]
+    }
+  ],
+  "reduced": {
+    "404": [],
+    "overview": [],
+    "kit": [],
+    "report": [],
+    "test-keyboard": [],
+    "test-mouse": [],
+    "test-gamepad": [],
+    "test-touch": [],
+    "test-display": [],
+    "test-webcam": [],
+    "test-microphone": [],
+    "test-speakers": [],
+    "test-sensors": [],
+    "test-battery": [],
+    "test-system": [],
+    "test-benchmark": []
+  },
+  "guided": {
+    "text": "Guided check · 1/12 Stop guided check",
+    "ariaLive": null,
+    "role": null,
+    "stopTag": "BUTTON",
+    "stopName": "Stop guided check",
+    "stopAria": null
+  }
+}

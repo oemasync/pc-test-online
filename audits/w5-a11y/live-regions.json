@@ -1,0 +1,22 @@
+{
+  "verdictAnnouncement": {
+    "before": "",
+    "after": "Speakers Test skipped ×",
+    "changed": true
+  },
+  "dockStatusLive": {
+    "ariaLive": null,
+    "role": null
+  },
+  "meter": {
+    "samples": [
+      {
+        "missing": true,
+        "html": "<div data-v-4fe1d836=\"\" data-v-9642d93e=\"\" class=\"test-page\"><header data-v-4fe1d836=\"\" class=\"tp-head\"><div data-v-4fe1d836=\"\" class=\"tp-head__crumbs\"><a data-v-4fe1d836=\"\" href=\"/\" class=\"\">Overview</a><svg data-v-4fe1d836=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 2"
+      }
+    ],
+    "distinctValues": 0,
+    "values": []
+  },
+  "guidedIndicator": {}
+}

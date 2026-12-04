@@ -19,7 +19,16 @@ try {
       const el = document.querySelector(sel)
       if (!el) return null
       const parse = (s) => {
-        const m = (s ?? '').match(/[\d.]+/g)
+        const t = (s ?? '').trim()
+        // Chrome resolves color-mix() to `color(srgb r g b / a)` with 0..1 floats
+        const srgb = t.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/)
+        if (srgb) {
+          return {
+            rgb: [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255],
+            a: srgb[4] === undefined ? 1 : Number(srgb[4]),
+          }
+        }
+        const m = t.match(/[\d.]+/g)
         if (!m) return null
         return { rgb: m.slice(0, 3).map(Number), a: m.length > 3 ? Number(m[3]) : 1 }
       }

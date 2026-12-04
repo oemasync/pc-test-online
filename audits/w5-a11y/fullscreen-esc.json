@@ -1,0 +1,22 @@
+{
+  "afterStart": {
+    "log": [
+      "requestFullscreen",
+      "fullscreenchange:true"
+    ],
+    "fullscreen": true,
+    "overlay": null,
+    "hudVisible": "1"
+  },
+  "afterEsc": {
+    "log": [
+      "requestFullscreen",
+      "fullscreenchange:true"
+    ],
+    "fullscreen": true
+  },
+  "control": {
+    "req": "ok:true",
+    "ex": "ok:true"
+  }
+}
