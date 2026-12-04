@@ -68,7 +68,7 @@ export function renderHtmlReport(
       case 'warning':
         return '#ffb020'
       case 'info':
-        return '#c6f432'
+        return '#38bdf8'
       default:
         return '#e9edf2'
     }
@@ -120,10 +120,10 @@ export function renderHtmlReport(
   body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0d10; color: #e9edf2; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 24px; }
   header.page { margin-bottom: 24px; }
-  h1 { font-size: 28px; margin: 0 0 4px; color: #c6f432; }
+  h1 { font-size: 28px; margin: 0 0 4px; color: #fafafa; }
   .meta { color: #9aa3ad; font-size: 13px; }
   .score { background: #12151a; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 16px; }
-  .score-num { font-size: 64px; font-weight: 700; color: #c6f432; }
+  .score-num { font-size: 64px; font-weight: 700; color: #fafafa; }
   .grade { font-size: 20px; color: #3ddc84; }
   .no-data { color: #9aa3ad; }
   .summary { text-align: center; margin-bottom: 24px; color: #9aa3ad; }

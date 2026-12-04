@@ -124,6 +124,7 @@ npm run preview:https               # serve dist/ over https (port 4173)
 | `test:watch`    | Vitest watch                                                                       |
 | `coverage`      | Vitest with V8 coverage                                                            |
 | `e2e`           | Playwright (Chromium, fake media devices)                                          |
+| `icons`         | Re-render the PNG app icons from `public/favicon.svg`                              |
 | `size-check`    | Fail if the entry chunk or any asset exceeds its gzip budget                       |
 | `csp-check`     | Build, serve `dist/` with the nginx headers, fail on CSP violations or page errors |
 | `check`         | `lint` + `typecheck` + `test` + `build`                                            |
