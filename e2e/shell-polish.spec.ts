@@ -147,28 +147,31 @@ test.describe('rail full height (U8)', () => {
     test('the rail background reaches the bottom of a tall page', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 })
 
-        // The module polish landed on main, so no single route is guaranteed to
-        // overflow any more: measure a few and keep the tallest document.
-        let tallest = { doc: 0, bottom: 0, h: 0 }
-        for (const route of ['/test/sensors', '/test/display', '/test/keyboard', '/test/benchmark']) {
-            await page.goto(route)
-            await expect(page.locator('.test-page')).toBeVisible()
-            const m = await page.evaluate(() => {
-                const rail = document.querySelector('.rail')
-                const r = rail?.getBoundingClientRect()
-                return {
-                    doc: document.documentElement.scrollHeight,
-                    bottom: r ? r.bottom + window.scrollY : 0,
-                    h: r?.height ?? 0,
-                }
-            })
-            if (m.doc > tallest.doc) tallest = m
-        }
+        // U8 was flaky: it depended on some route happening to be taller than the
+        // viewport, which stopped being true once the module polish landed on main.
+        // Make the page taller than the viewport here instead of hoping a route is.
+        await page.goto('/test/keyboard')
+        await expect(page.locator('.test-page')).toBeVisible()
+        await page.evaluate(() => {
+            const main = document.querySelector('.app__main')
+            if (main) (main as HTMLElement).style.minHeight = '1600px'
+        })
 
-        expect(tallest.doc, 'no route was taller than the viewport').toBeGreaterThan(900)
+        const m = await page.evaluate(() => {
+            const rail = document.querySelector('.rail')
+            const r = rail?.getBoundingClientRect()
+            return {
+                doc: document.documentElement.scrollHeight,
+                bottom: r ? r.bottom + window.scrollY : 0,
+                h: r?.height ?? 0,
+            }
+        })
+
+        // the test established the precondition, so this is not a route assumption
+        expect(m.doc, 'the page was not made taller than the viewport').toBeGreaterThan(900)
         // the rail's background runs to the document bottom, not one viewport
-        expect(tallest.bottom, `rail bottom ${tallest.bottom} vs doc ${tallest.doc}`).toBeGreaterThanOrEqual(tallest.doc - 1)
-        expect(tallest.h).toBeGreaterThan(900)
+        expect(m.bottom, `rail bottom ${m.bottom} vs doc ${m.doc}`).toBeGreaterThanOrEqual(m.doc - 1)
+        expect(m.h).toBeGreaterThan(900)
     })
 })
 

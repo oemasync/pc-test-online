@@ -20,6 +20,16 @@ import type { Page } from '@playwright/test'
 
 const ROUTES = ['/', '/kit', '/test/system']
 
+/**
+ * U5: the Pass button is disabled on some modules, so it paints the enabled
+ * (success) colour and then switches to the neutral disabled look on mount.
+ * The "animates nothing" assertion above only proves the absence of a running
+ * transition on the routes it visits; this pins the rule itself on a route whose
+ * Pass button is disabled from the first frame. Delete the `transition: none`
+ * from TestLayout.vue and this fails.
+ */
+const DISABLED_PASS_ROUTE = '/test/gamepad'
+
 const BODY: Record<'light' | 'dark', string> = {
   light: 'rgb(9, 9, 11)',
   dark: 'rgb(250, 250, 250)',
@@ -104,6 +114,35 @@ test.describe('theme boot with a stored mode', () => {
 
     await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 })
     await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+    expect(await runningColourTransitions(page)).toEqual([])
+  })
+})
+
+test.describe('U5: a disabled Pass button does not tween colour on mount', () => {
+  test('the disabled Pass button resolves to transition: none', async ({ page }) => {
+    // /test/gamepad has no pad in this Chromium, so canPass is false and the
+    // dock's Pass button is disabled from the first frame — exactly the case U5
+    // is about. (An unavailable module like /test/touch renders no dock at all.)
+    await page.goto(DISABLED_PASS_ROUTE)
+    const pass = page.getByTestId('pass-button')
+    await expect(pass).toBeVisible()
+    await expect(pass).toBeDisabled()
+
+    const computed = await pass.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return { property: s.transitionProperty, duration: s.transitionDuration }
+    })
+    // The rule under test: no colour/background may be in the transition list.
+    // Without `transition: none` in TestLayout.vue this resolves to
+    // `background-color, border-color, color, box-shadow, transform, opacity`.
+    expect(
+      computed.property,
+      `transition-property of ${DISABLED_PASS_ROUTE} .tl__pass:disabled`,
+    ).not.toMatch(/color|background/)
+    expect(computed.property).toBe('none')
+    expect(computed.duration).toBe('0s')
+
+    // and no colour transition is actually running after mount
     expect(await runningColourTransitions(page)).toEqual([])
   })
 })
