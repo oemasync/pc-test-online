@@ -374,10 +374,17 @@ fails.
 
 Evidence: `audits/w5-perf/measure-perf.log`, `e2e/perf.spec.ts:27-29`.
 
+The single shift is one layout shift of 0.1379 at **5101 ms**, i.e. 233 ms after FCP (4868 ms) — not
+a first-paint shift. The cause is `onMounted` → `loadHistory()` (`src/views/ReportPage.vue:824` →
+`:655`), whose first statement is `await import('@/core/history')` (`:656`): the history section is
+rendered only after that chunk resolves, so it inserts below the fold and pushes content. The other
+lazy imports (`htmlReport`/`share`/`toast`, `:671-696`) sit in event handlers and cannot cause a
+load-time shift.
+
 Suggested fix: either add `/report` to `ROUTES` (and fix the shift), or document why the report
-route is exempt. The likely source is the lazily-imported `history` / `htmlReport` / `share` /
-`toast` modules (`src/views/ReportPage.vue:656-687`) inserting a section after first paint — the
-same class of bug the comment at `e2e/perf.spec.ts:9-14` says was already fixed for `/report` once.
+route is exempt. To fix the shift itself, reserve the history section's height (or render a
+placeholder) until the chunk resolves — the same class of bug the comment at `e2e/perf.spec.ts:9-14`
+says was already fixed for `/report` once.
 
 ### F4 — Entry chunk budget has 51 % headroom (S3)
 
