@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   ANALYSIS_HEIGHT,
   ANALYSIS_WIDTH,
-  BRIGHTNESS_OVEREXPOSED,
-  BRIGHTNESS_TOO_DARK,
   FROZEN_FRAME_MS,
   RESOLUTION_PRESETS,
   brightnessPercent,
