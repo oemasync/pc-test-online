@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildReport, exportJson, buildReportV2 } from '@/core/report'
+import { exportJson, buildReportV2 } from '@/core/report'
 import { pass, reset, start } from '@/core/results'
 
 describe('report', () => {
@@ -10,18 +10,6 @@ describe('report', () => {
     const report = await buildReportV2()
     expect(report.environment).toBeNull()
     vi.unstubAllGlobals()
-  })
-
-  it('builds a report', () => {
-    reset()
-    start('keyboard')
-    pass('keyboard', { keys: 2 })
-    const report = buildReport()
-    expect(report.appVersion).toBeTruthy()
-    expect(report.timestamp).toMatch(/^\d{4}-/)
-    expect(typeof report.userAgent).toBe('string')
-    expect(report.results).toHaveLength(1)
-    expect(report.results[0]!.id).toBe('keyboard')
   })
 
   it('exportJson default filename', async () => {

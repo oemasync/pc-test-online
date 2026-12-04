@@ -7,13 +7,6 @@ import type { TestResult } from './types'
 import type { EnvironmentInfo } from './environment'
 import type { HealthScore } from './score'
 
-export interface Report {
-  appVersion: string
-  timestamp: string
-  userAgent: string
-  results: TestResult[]
-}
-
 export interface ReportV2 {
   schema: 2
   appVersion: string
@@ -21,15 +14,6 @@ export interface ReportV2 {
   environment: EnvironmentInfo | null
   score: HealthScore
   results: Array<TestResult & { titleKey: string }>
-}
-
-export function buildReport(): Report {
-  return {
-    appVersion: pkg.version,
-    timestamp: new Date().toISOString(),
-    userAgent: navigator.userAgent,
-    results: Object.values(getAllResults()),
-  }
 }
 
 export async function buildReportV2(): Promise<ReportV2> {
