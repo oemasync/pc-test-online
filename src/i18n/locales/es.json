@@ -322,7 +322,7 @@
     "readings": "Lecturas",
     "failQuestion": "¿Qué salió mal? (opcional)",
     "failPlaceholder": "p. ej. el altavoz izquierdo crepita",
-    "markFailed": "Marcar como fallida",
+    "markFailed": "Fallar y continuar",
     "yes": "Sí",
     "no": "No"
   }

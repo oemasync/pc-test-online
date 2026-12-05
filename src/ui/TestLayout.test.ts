@@ -187,10 +187,10 @@ describe('TestLayout', () => {
     expect(getResult('keyboard')?.metrics?.[0]?.value).toBe(2)
   })
 
-  // U3: Pass advances the tester to the next test in rail order whether or not
-  // guided mode is on. Skip is the one verdict that does NOT advance: it cancels
-  // a pending advance instead.
-  describe('advance on Pass (U3)', () => {
+  // V1: every verdict (Pass, Fail, Skip) advances the tester to the next test
+  // in rail order whether or not guided mode is on, or to the report after the
+  // last one. Retest never advances; manual navigation cancels a pending advance.
+  describe('advance on a verdict (V1)', () => {
     async function mountAt(id: string) {
       const router = createRouter({
         history: createMemoryHistory(),
@@ -249,7 +249,7 @@ describe('TestLayout', () => {
       }
     })
 
-    it('Skip does not advance and cancels a pending advance', async () => {
+    it('Skip schedules the advance to the next test (V1)', async () => {
       vi.useFakeTimers()
       try {
         reset()
@@ -257,9 +257,96 @@ describe('TestLayout', () => {
         guided.start()
         const { wrapper, push } = await mountAt('keyboard')
         await flushPromises()
-        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await wrapper.find('[data-testid="skip-button"]').trigger('click')
+        await flushPromises()
+        vi.advanceTimersByTime(699)
+        expect(push).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(1)
+        expect(push).toHaveBeenCalledTimes(1)
+        expect(push).toHaveBeenCalledWith('/test/mouse')
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('Skip goes to the report after the last test in the flow (V1)', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        // benchmark is the last module in rail order (performance, order 70)
+        const { wrapper, push } = await mountAt('benchmark')
         await flushPromises()
         await wrapper.find('[data-testid="skip-button"]').trigger('click')
+        await flushPromises()
+        vi.advanceTimersByTime(700)
+        expect(push).toHaveBeenCalledWith('/report')
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('confirmFail advances to the next test (V2)', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountAt('keyboard')
+        await flushPromises()
+        await wrapper.find('[data-testid="fail-button"]').trigger('click')
+        await flushPromises()
+        await wrapper.find('textarea').setValue('crackles')
+        await wrapper.find('[data-testid="fail-confirm-button"]').trigger('click')
+        await flushPromises()
+        expect(getStatus('keyboard')).toBe('failed')
+        vi.advanceTimersByTime(700)
+        expect(push).toHaveBeenCalledWith('/test/mouse')
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('cancelFail neither records a fail nor advances (V2)', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountAt('keyboard')
+        await flushPromises()
+        await wrapper.find('[data-testid="fail-button"]').trigger('click')
+        await flushPromises()
+        await wrapper.find('textarea').setValue('crackles')
+        // the first button in the panel is Cancel
+        await wrapper.find('[data-testid="fail-panel"] button').trigger('click')
+        await flushPromises()
+        expect(getStatus('keyboard')).not.toBe('failed')
+        vi.advanceTimersByTime(5000)
+        expect(push).not.toHaveBeenCalled()
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('Retest never advances (V3)', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountAt('keyboard')
+        await flushPromises()
+        await wrapper.find('[data-testid="retest-button"]').trigger('click')
         await flushPromises()
         vi.advanceTimersByTime(5000)
         expect(push).not.toHaveBeenCalled()

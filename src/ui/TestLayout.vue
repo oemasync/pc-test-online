@@ -316,10 +316,10 @@ function confirmFail(): void {
 function onSkip(): void {
   skip(props.testId, props.details, metrics.value.length ? { metrics: metrics.value } : undefined)
   showToast(t('toast.skipped', { name: props.title }))
-  // V3: a verdict is the tester's decision — cancel any pending advance rather
-  // than re-arming one, so the page they are on does not navigate away 700 ms
-  // later. Modules must not keep their own advance timer (single owner).
-  clearAdvance()
+  // V1: every verdict advances — a Skip is a verdict like Pass and Fail, so it
+  // moves the tester on to the next test in flow order (or the report after the
+  // last one). Modules must not keep their own advance timer (single owner).
+  scheduleAdvance()
 }
 
 function onRetest(): void {
@@ -355,8 +355,9 @@ function clearAdvance(): void {
 }
 
 function scheduleAdvance(): void {
-  // U3: Pass always advances, guided mode or not. Fail (confirmFail) and an
-  // accepted suggestion advance too; Skip deliberately does not — it cancels.
+  // V1: every verdict, Pass, Fail and Skip, advances to the next test in flow
+  // order, or to the report after the last one; an extra (not in the flow) goes
+  // to the report, like Pass. Retest never calls this.
   clearAdvance()
   advanceTimer.value = window.setTimeout(() => {
     advanceTimer.value = null
