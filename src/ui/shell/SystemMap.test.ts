@@ -6,9 +6,12 @@ import { nextTick } from 'vue';
 import SystemMap from '@/ui/shell/SystemMap.vue';
 import { i18n } from '@/i18n';
 import { getTestModules } from '@/core/registry';
+import { flowModules } from '@/core/order';
 import { pass, reset } from '@/core/results';
 
 const modules = getTestModules();
+// U4: the core readout counts the main flow, not the extras.
+const flow = flowModules(modules);
 
 async function mountMap(score: number | null = null) {
     const router = createRouter({
@@ -50,7 +53,7 @@ describe('SystemMap', () => {
         pass('keyboard');
         const wrapper = await mountMap(null);
         await nextTick();
-        expect(wrapper.find('.system-map__core-value').text()).toBe(`1/${modules.length}`);
+        expect(wrapper.find('.system-map__core-value').text()).toBe(`1/${flow.length}`);
         expect(wrapper.find('.system-map__core-label').text()).toBe(
             i18n.global.t('home.map.tested')
         );

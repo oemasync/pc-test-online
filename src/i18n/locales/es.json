@@ -41,7 +41,7 @@
     "title": "Esta página no existe",
     "message": "Página no encontrada.",
     "body": "Puede que el enlace esté roto o que la página se haya movido.",
-    "backToOverview": "Volver al resumen"
+    "backToReport": "Volver al informe"
   },
   "mediaErrors": {
     "denied": "Permiso denegado. Permite el acceso en la configuración del navegador.",
@@ -140,7 +140,8 @@
       "unsupported": "No compatible con este navegador",
       "insecure-context": "Necesita una conexión segura (HTTPS)",
       "not-detected": "No se detectó ningún dispositivo",
-      "unavailable": "No disponible"
+      "unavailable": "No disponible",
+      "unknown": "Comprobando…"
     },
     "help": {
       "available": "Esta función está lista para usar.",
@@ -148,7 +149,8 @@
       "denied": "Permite el acceso en la configuración de sitios de tu navegador y vuelve a cargar la página.",
       "unsupported": "Este navegador no admite la API necesaria.",
       "insecure-context": "El navegador solo permite esto por HTTPS o en localhost. Abre el sitio con https:// para ejecutar la prueba.",
-      "not-detected": "No se detectó ningún dispositivo compatible."
+      "not-detected": "No se detectó ningún dispositivo compatible.",
+      "unknown": "Comprobando qué funciones puede usar este navegador."
     },
     "unavailable": "No disponible",
     "problem": {
@@ -157,7 +159,8 @@
       "denied": "{name} está bloqueado por tu navegador",
       "unsupported": "{name} no está disponible en este dispositivo",
       "insecure-context": "{name} necesita una conexión segura (HTTPS)",
-      "not-detected": "{name} no tiene un dispositivo compatible"
+      "not-detected": "{name} no tiene un dispositivo compatible",
+      "unknown": "Comprobando {name}…"
     }
   },
   "score": {
@@ -197,7 +200,8 @@
     "av": "Audio y video",
     "display": "Pantalla",
     "system": "Sistema",
-    "performance": "Rendimiento"
+    "performance": "Rendimiento",
+    "extras": "Extras (opcional)"
   },
   "home": {
     "eyebrow": "Se ejecuta en local · No se sube nada",

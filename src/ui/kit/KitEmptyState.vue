@@ -7,9 +7,12 @@
         aria-hidden="true"
       />
     </div>
-    <h3 class="kit-empty__title">
+    <component
+      :is="`h${level}`"
+      class="kit-empty__title"
+    >
       {{ title }}
-    </h3>
+    </component>
     <p
       v-if="body"
       class="kit-empty__body"
@@ -33,9 +36,11 @@ withDefaults(
     icon: Component
     title: string
     body?: string
+    level?: 1 | 2 | 3 | 4 | 5 | 6
   }>(),
   {
     body: undefined,
+    level: 3,
   },
 )
 </script>

@@ -60,7 +60,7 @@
               <WifiOff :size="14" />{{ t('home.trust.offline') }}
             </li>
             <li>
-              <Timer :size="14" />{{ t('home.facts.time', { count: modules.length, minutes: totalMinutes }) }}
+              <Timer :size="14" />{{ t('home.facts.time', { count: flow.length, minutes: totalMinutes }) }}
             </li>
           </ul>
         </div>
@@ -373,7 +373,7 @@ const { t } = useI18n()
 const router = useRouter()
 const guided = useGuided()
 const results = useResults()
-const { modules, stateOf, isUsable, statusOf, counts, nextUp } = useModuleStates()
+const { modules, flow, stateOf, isUsable, statusOf, counts, nextUp } = useModuleStates()
 
 const version = pkg.version
 const env = shallowRef<EnvironmentInfo | null>(null)
@@ -409,9 +409,12 @@ function measureFilter(narrow: boolean): void {
   filterScrollable.value = narrow && !!seg && seg.scrollWidth > seg.clientWidth + 1
 }
 
-const totalMinutes = Math.max(1, Math.round(modules.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60))
+// U6: the estimate covers the main flow; an extra is optional and not counted.
+const totalMinutes = Math.max(1, Math.round(flow.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60))
 
-const score = computed(() => computeScore(results.value, modules.map((m) => m.id)))
+// U6: the health score covers the main flow only — gamepad is an optional extra
+// and is never scored, so it can neither raise nor lower the number.
+const score = computed(() => computeScore(results.value, flow.map((m) => m.id)))
 const scoreTone = computed(() => {
   const s = score.value.score
   if (s === null) return ''
@@ -468,6 +471,8 @@ const filterOptions = computed(() => [
   { value: 'display', label: t('categories.display') },
   { value: 'system', label: t('categories.system') },
   { value: 'performance', label: t('categories.performance') },
+  // U4: the extras get their own filter, last.
+  { value: 'extras', label: t('categories.extras') },
 ])
 const filteredModules = computed(() =>
   filter.value === 'all' ? modules : modules.filter((m) => (m.category ?? 'system') === filter.value),
@@ -529,7 +534,8 @@ function cpuArchitecture(e: EnvironmentInfo): string {
 
 function startOrContinue(): void {
   guided.start()
-  const first = nextUp() ?? modules.find((m) => isUsable(m)) ?? modules[0]
+  // U4: Start full check walks the main flow; an extra is never the first step.
+  const first = nextUp() ?? flow.find((m) => isUsable(m)) ?? flow[0]
   if (first) {
     void router.push(`/test/${first.id}`).catch((err: unknown) => {
       console.error('start navigation failed', err)

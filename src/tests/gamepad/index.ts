@@ -10,7 +10,10 @@ const module: TestModule = {
     component: () => import('./GamepadTest.vue'),
     isSupported: () => 'getGamepads' in navigator,
     capability: 'gamepad',
-    category: 'input',
+    // U4: an optional extra. It is not part of the main flow: not in Start full
+    // check / guided order, not in prev/next or "Test N of N", and not counted in
+    // the progress, the health score or the report totals.
+    category: 'extras',
     estimatedSeconds: 60,
 };
 

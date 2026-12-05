@@ -8,6 +8,7 @@
         :icon="SearchX"
         :title="t('notFound.title')"
         :body="t('notFound.body')"
+        :level="1"
       >
         <template #actions>
           <KitButton
@@ -17,12 +18,14 @@
           >
             {{ t('home.goHome') }}
           </KitButton>
+          <!-- R13: the secondary action pointed at "/" too, so both buttons did
+               the same thing. It goes to the report now. -->
           <KitButton
             variant="secondary"
             size="md"
-            to="/"
+            to="/report"
           >
-            {{ t('notFound.backToOverview') }}
+            {{ t('notFound.backToReport') }}
           </KitButton>
         </template>
       </KitEmptyState>

@@ -41,6 +41,10 @@ export type CapabilityId =
   | 'workers'
 
 export type CapabilityState =
+  // R3: capabilities that have not been probed yet are 'unknown', not
+  // 'available'. Reporting them as available is what let the shell send a
+  // visitor into a module that cannot run.
+  | 'unknown'
   | 'available'
   | 'needs-permission'
   | 'denied'
@@ -62,7 +66,10 @@ export interface TestResult {
   suggestion?: Suggestion
 }
 
-export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance'
+// U4: 'extras' are optional modules (gamepad). They are shown in the rail and
+// the home grid but are never part of the main flow, the progress count, the
+// health score or the report totals.
+export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance' | 'extras'
 
 export interface TestModule {
   id: string

@@ -281,4 +281,25 @@ describe('OverviewPage test cards', () => {
     const card = cardFor(wrapper, 'Keyboard Test')
     expect(card.classes()).toContain('test-card--failed')
   })
+
+  /* ---------- U6: an optional extra is never scored ---------- */
+  it('U6: gamepad is an extra, so it is not part of the health score total', async () => {
+    currentModules = [
+      mod(),
+      mod({ id: 'battery', order: 2, titleKey: 'tests.battery.title', descriptionKey: 'tests.battery.description' }),
+      mod({
+        id: 'gamepad',
+        order: 3,
+        category: 'extras',
+        titleKey: 'tests.gamepad.title',
+        descriptionKey: 'tests.gamepad.description',
+      }),
+    ]
+    const wrapper = await mountPage()
+    // The hero's "N tests · ~M min" fact counts the main flow (2), not the
+    // module count (3): an extra is optional and is not part of the check.
+    const facts = wrapper.findAll('.hero__facts li').map((li) => li.text())
+    expect(facts.some((f) => /2 tests/.test(f))).toBe(true)
+    expect(facts.some((f) => /3 tests/.test(f))).toBe(false)
+  })
 })

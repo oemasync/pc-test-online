@@ -71,11 +71,39 @@ describe('shell locale parity (en / es)', () => {
  * key in the UI. Pin every member of every dynamic family in both locales.
  */
 const DYNAMIC_FAMILIES: Record<string, readonly string[]> = {
-  'capability.state': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
-  'capability.help': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
+  // R11: `capability.state.unavailable` is read literally by OverviewPage.vue
+  // and `unknown` by useModuleStates/TestPage, so both are pinned here even
+  // though the rest of the family is reached through `capability.state.${state}`.
+  'capability.state': [
+    'available',
+    'needs-permission',
+    'denied',
+    'unsupported',
+    'insecure-context',
+    'not-detected',
+    'unknown',
+    'unavailable',
+  ],
+  'capability.help': [
+    'available',
+    'needs-permission',
+    'denied',
+    'unsupported',
+    'insecure-context',
+    'not-detected',
+    'unknown',
+  ],
   // TestPage.vue builds `capability.problem.${state}` at runtime for the
   // unavailable block's heading, so every member has to exist in both locales.
-  'capability.problem': ['available', 'needs-permission', 'denied', 'unsupported', 'insecure-context', 'not-detected'],
+  'capability.problem': [
+    'available',
+    'needs-permission',
+    'denied',
+    'unsupported',
+    'insecure-context',
+    'not-detected',
+    'unknown',
+  ],
   status: ['pending', 'running', 'passed', 'failed', 'skipped'],
   mediaErrors: ['denied', 'not-found', 'in-use', 'overconstrained', 'insecure-context', 'unsupported', 'unknown'],
   'shell.theme': ['system', 'dark', 'light'],

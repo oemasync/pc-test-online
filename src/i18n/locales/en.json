@@ -41,7 +41,7 @@
     "title": "This page doesn't exist",
     "message": "Page not found.",
     "body": "The link may be broken or the page was moved.",
-    "backToOverview": "Back to overview"
+    "backToReport": "Back to report"
   },
   "mediaErrors": {
     "denied": "Permission denied. Allow access in browser settings.",
@@ -140,7 +140,8 @@
       "unsupported": "Not supported in this browser",
       "insecure-context": "Needs a secure (HTTPS) connection",
       "not-detected": "No device detected",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "unknown": "Checking…"
     },
     "help": {
       "available": "This capability is ready to use.",
@@ -148,7 +149,8 @@
       "denied": "Allow access in your browser's site settings, then reload.",
       "unsupported": "This browser does not support the required API.",
       "insecure-context": "Your browser only allows this over HTTPS or on localhost. Open the site with https:// to run this test.",
-      "not-detected": "No compatible device was detected."
+      "not-detected": "No compatible device was detected.",
+      "unknown": "Checking which features this browser can use."
     },
     "unavailable": "Unavailable",
     "problem": {
@@ -157,7 +159,8 @@
       "denied": "{name} is blocked by your browser",
       "unsupported": "{name} isn't available on this device",
       "insecure-context": "{name} needs a secure (HTTPS) connection",
-      "not-detected": "{name} has no compatible device"
+      "not-detected": "{name} has no compatible device",
+      "unknown": "Checking {name}…"
     }
   },
   "score": {
@@ -197,7 +200,8 @@
     "av": "Audio & video",
     "display": "Display",
     "system": "System",
-    "performance": "Performance"
+    "performance": "Performance",
+    "extras": "Extras (optional)"
   },
   "home": {
     "eyebrow": "Runs locally · Nothing is uploaded",

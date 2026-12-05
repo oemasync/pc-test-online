@@ -24,7 +24,22 @@ describe('NotFoundPage', () => {
     const links = w.findAll('a')
     expect(links).toHaveLength(2)
     expect(links[0]?.attributes('href')).toBe('/')
-    expect(w.text()).toContain('Back to overview')
+    expect(w.text()).toContain('Back to report')
+  })
+
+  it('R13: the two calls to action go to different routes', () => {
+    const w = mountPage()
+    const hrefs = w.findAll('a').map((a) => a.attributes('href'))
+    expect(hrefs).toEqual(['/', '/report'])
+  })
+
+  it('A2: the page has exactly one h1, and it is the empty-state title', () => {
+    const w = mountPage()
+    const h1s = w.findAll('h1')
+    expect(h1s).toHaveLength(1)
+    expect(h1s[0]!.text()).toBe("This page doesn't exist")
+    // the h3 the kit used to render unconditionally must be gone
+    expect(w.findAll('.kit-empty__title').map((t) => t.element.tagName)).toEqual(['H1'])
   })
 
   it('uses the shared page container, not its own 1320px card (404)', () => {
