@@ -14,20 +14,20 @@
     <template #visual>
       <div class="stage-wrap">
         <KitCallout
-          v-if="!acknowledged"
+          v-if="!dismissed"
           tone="warning"
           :title="t('tests.speakers.lowerVolumeTitle')"
           data-testid="lower-volume"
         >
           {{ t('tests.speakers.lowerVolume') }}
           <template #actions>
-            <KitButton variant="secondary" size="sm" data-testid="ack-volume" @click="acknowledge">
-              {{ t('tests.speakers.ackVolume') }}
+            <KitButton variant="secondary" size="sm" data-testid="dismiss-volume" @click="dismiss">
+              {{ t('tests.speakers.dismissVolume') }}
             </KitButton>
           </template>
         </KitCallout>
 
-        <div class="stage" :class="{ 'stage--locked': !acknowledged }">
+        <div class="stage">
           <div class="stage__glow" aria-hidden="true" />
           <svg class="stage__svg" viewBox="0 0 480 200" role="group" :aria-label="stageLabel">
             <g
@@ -40,11 +40,10 @@
                 { 'speaker--heard': heard[side.key] },
               ]"
               role="button"
-              :tabindex="acknowledged ? 0 : -1"
+              :tabindex="0"
               :aria-label="
                 side.key === 'left' ? t('tests.speakers.playLeft') : t('tests.speakers.playRight')
               "
-              :aria-disabled="!acknowledged"
               @click="onSpeaker(side.key)"
               @pointerleave="stopChannels"
               @keydown.enter.prevent="onSpeaker(side.key)"
@@ -90,18 +89,13 @@
           </svg>
 
           <div class="stage__readout">
-            <!-- T2: the stage says in words what is locked and why, instead of a
-                 bare "Locked" chip. Once acknowledged it shows what is playing. -->
-            <span v-if="!acknowledged" class="stage__locknote" data-testid="stage-locknote">{{
-              t('tests.speakers.lockedNote')
-            }}</span>
-            <span v-else class="stage__chip">
+            <span class="stage__chip">
               <span data-testid="channel-playing" aria-live="polite">{{ activeLabel }}</span>
             </span>
           </div>
         </div>
 
-        <div v-if="acknowledged" class="stage__meter">
+        <div class="stage__meter">
           <span class="stage__meter-label">{{ t('tests.speakers.outputLevel') }}</span>
           <KitMeter
             :value="levelPercent"
@@ -133,7 +127,6 @@
                   :key="ch.value"
                   :variant="channelVariant(ch.value)"
                   size="md"
-                  :disabled="!acknowledged"
                   :data-testid="`play-${ch.value}`"
                   @click="playChannel(ch.value)"
                 >
@@ -170,7 +163,7 @@
                 <KitButton
                   variant="primary"
                   size="md"
-                  :disabled="!acknowledged || sweepRunning"
+                  :disabled="sweepRunning"
                   data-testid="play-sweep"
                   @click="playSweep"
                 >
@@ -270,7 +263,6 @@
                   step="0.001"
                   class="slider__input"
                   data-testid="tone-frequency"
-                  :disabled="!acknowledged"
                 />
               </label>
               <div class="panel__row">
@@ -295,7 +287,6 @@
                   step="0.01"
                   class="slider__input"
                   data-testid="tone-volume"
-                  :disabled="!acknowledged"
                 />
               </label>
               <div class="panel__row">
@@ -303,7 +294,6 @@
                   v-if="!tonePlaying"
                   variant="primary"
                   size="md"
-                  :disabled="!acknowledged"
                   data-testid="play-tone"
                   @click="startTone"
                 >
@@ -332,7 +322,6 @@
                 <KitButton
                   variant="secondary"
                   size="md"
-                  :disabled="!acknowledged"
                   data-testid="play-inphase"
                   @click="playPolarity('inPhase')"
                 >
@@ -341,7 +330,6 @@
                 <KitButton
                   variant="secondary"
                   size="md"
-                  :disabled="!acknowledged"
                   data-testid="play-inverted"
                   @click="playPolarity('inverted')"
                 >
@@ -393,13 +381,7 @@
               </KitCallout>
               <div class="panel__row">
                 <span class="stage__chip stage__chip--muted">{{ sampleRateText }}</span>
-                <KitButton
-                  variant="ghost"
-                  size="sm"
-                  data-testid="play-chord"
-                  :disabled="!acknowledged"
-                  @click="playChord"
-                >
+                <KitButton variant="ghost" size="sm" data-testid="play-chord" @click="playChord">
                   <template #leading>
                     <Music :size="14" />
                   </template>
@@ -438,7 +420,7 @@ import { KitButton, KitCallout, KitMeter, KitSegmented, KitSelect, KitTabs } fro
 import { useDevices } from '@/lib/media'
 import { getAudioContext, resumeAudioContext } from '@/lib/audio'
 import { suggest } from '@/core/results'
-import { useVolumeGate } from './useGate'
+import { useVolumeNotice } from './useGate'
 import {
   DEFAULT_TONE_VOLUME,
   MAX_OUTPUT_GAIN,
@@ -477,7 +459,7 @@ const { t } = useI18n()
 const { devices } = useDevices('audiooutput')
 
 const tab = ref<TabKey>('channels')
-const { acknowledged, acknowledge } = useVolumeGate()
+const { dismissed, dismiss } = useVolumeNotice()
 
 const tabs = computed(() => [
   { value: 'channels', label: t('tests.speakers.tabChannels') },
@@ -511,7 +493,6 @@ const heardButtons = computed(() => [
 ])
 
 const activeLabel = computed(() => {
-  if (!acknowledged.value) return t('tests.speakers.locked')
   if (activeSide.value === 'left') return t('tests.speakers.playingLeft')
   if (activeSide.value === 'right') return t('tests.speakers.playingRight')
   if (activeSide.value === 'both') return t('tests.speakers.playingBoth')
@@ -529,7 +510,6 @@ function toggleHeard(side: 'left' | 'right'): void {
 }
 
 function onSpeaker(side: 'left' | 'right'): void {
-  if (!acknowledged.value) return
   void playChannel(side)
 }
 
@@ -1164,10 +1144,10 @@ watch(
 
 /* ---------------- lifecycle ---------------- */
 
+// The sample rate is read once at setup: the context is created here (inside a
+// user gesture, as browsers require) and the acknowledged watcher that used to
+// re-read it after the gate is gone with the gate.
 readSampleRate()
-watch(acknowledged, (v) => {
-  if (v) readSampleRate()
-})
 
 onUnmounted(() => {
   stopMeter()
@@ -1204,17 +1184,6 @@ onUnmounted(() => {
   border-radius: var(--radius-lg);
   background: var(--color-surface-1);
   overflow: hidden;
-}
-
-.stage--locked {
-  opacity: 0.55;
-}
-
-/* P2: the lock note explains the disabled state, so it stays out of the dimmed
-   opacity and uses text-2 (>= 4.5:1 on the light surface). */
-.stage--locked .stage__locknote {
-  opacity: 1;
-  color: var(--color-text-2);
 }
 
 .stage__glow {
@@ -1359,14 +1328,6 @@ onUnmounted(() => {
   font-size: var(--fs-2xs);
   color: var(--color-text-3);
   white-space: nowrap;
-}
-
-.stage__locknote {
-  flex: 0 1 auto;
-  max-width: 32ch;
-  font-size: var(--fs-2xs);
-  color: var(--color-text-3);
-  text-align: center;
 }
 
 .stage__meter :deep(.kit-meter) {

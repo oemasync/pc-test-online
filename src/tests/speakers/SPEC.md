@@ -11,8 +11,7 @@ output-device routing.
 - All output gain is capped at `MAX_OUTPUT_GAIN` (0.25 linear, ~-12 dBFS). Every gain path,
   including the tone generator and envelopes, is clamped to this ceiling.
 - Default tone volume is low (`DEFAULT_TONE_VOLUME` = 0.1).
-- A "lower your volume" notice is shown before any tone plays (sweeps and pure tones can damage
-  tweeters/hearing).
+- A "lower your volume" notice is shown on first visit; it is advisory and never blocks playback.
 
 ## Browser APIs (MDN-accurate)
 
