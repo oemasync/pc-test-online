@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { walkPage } from './scroll'
 
 const MODULES = [
   'benchmark',
@@ -79,6 +80,10 @@ for (const scheme of ['light', 'dark'] as const) {
     test('/kit', async ({ page }) => {
       await page.goto('/kit')
       await settle(page)
+      // F2: /kit mounts its sections lazily, so axe would otherwise only scan
+      // the ones near the top. Walk the page first so every component is in the
+      // DOM for the scan.
+      await walkPage(page)
       const v = await runAxe(page)
       expect(v, JSON.stringify(v, null, 2)).toEqual([])
     })

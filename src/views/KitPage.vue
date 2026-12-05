@@ -10,7 +10,13 @@
       {{ t('kit.subtitle') }}
     </p>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'buttons'"
+    />
     <KitSection
+      v-if="shown['buttons']"
       :title="t('kit.sections.buttons')"
     >
       <div class="kit-page__stack">
@@ -54,7 +60,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'cards'"
+    />
     <KitSection
+      v-if="shown['cards']"
       :title="t('kit.sections.cards')"
     >
       <div class="kit-page__grid">
@@ -88,7 +100,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'badges'"
+    />
     <KitSection
+      v-if="shown['badges']"
       :title="t('kit.sections.badges')"
     >
       <div class="kit-page__stack">
@@ -129,7 +147,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'metrics'"
+    />
     <KitSection
+      v-if="shown['metrics']"
       :title="t('kit.sections.metrics')"
     >
       <KitStatGrid>
@@ -156,7 +180,13 @@
       </KitStatGrid>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'meters'"
+    />
     <KitSection
+      v-if="shown['meters']"
       :title="t('kit.sections.meters')"
     >
       <div class="kit-page__stack">
@@ -197,7 +227,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'inputs'"
+    />
     <KitSection
+      v-if="shown['inputs']"
       :title="t('kit.sections.inputs')"
     >
       <div class="kit-page__stack">
@@ -227,7 +263,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'feedback'"
+    />
     <KitSection
+      v-if="shown['feedback']"
       :title="t('kit.sections.feedback')"
     >
       <div class="kit-page__stack">
@@ -273,7 +315,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'typography'"
+    />
     <KitSection
+      v-if="shown['typography']"
       :title="t('kit.sections.typography')"
     >
       <div class="kit-page__type">
@@ -302,7 +350,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'layout'"
+    />
     <KitSection
+      v-if="shown['layout']"
       :title="t('kit.swatches')"
     >
       <div class="kit-page__swatches">
@@ -320,7 +374,13 @@
       </div>
     </KitSection>
 
+    <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
+    <div
+      class="kit-page__sentinel"
+      :data-kit-for="'sign'"
+    />
     <KitSection
+      v-if="shown['sign']"
       :title="t('kit.liveSignal')"
     >
       <div class="kit-page__row kit-page__row--fill">
@@ -344,7 +404,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   KitBadge,
@@ -369,8 +429,35 @@ import { Gamepad2, Plus } from 'lucide-vue-next'
 
 const { t } = useI18n()
 
+/* F2 (S3): the kit route used to mount all ten sections at once, which is the
+   whole of its 58.6 s mobile TBT on a loaded host. Each section is now gated on
+   a flag that flips when its 1px sentinel comes within 300px of the viewport, so
+   the first render only pays for what is on screen. */
+const shown = reactive<Record<string, boolean>>({})
+let observer: IntersectionObserver | null = null
+
 onMounted(() => {
   startSignal()
+  if (typeof IntersectionObserver === 'undefined') {
+    for (const el of document.querySelectorAll<HTMLElement>('.kit-page__sentinel')) {
+      shown[el.dataset.kitFor ?? ''] = true
+    }
+    return
+  }
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const key = (e.target as HTMLElement).dataset.kitFor
+        if (key) shown[key] = true
+        observer?.unobserve(e.target)
+      }
+    },
+    { rootMargin: '300px 0px' },
+  )
+  for (const el of document.querySelectorAll<HTMLElement>('.kit-page__sentinel')) {
+    observer.observe(el)
+  }
 })
 
 // live signal
@@ -470,10 +557,17 @@ function startSignal(): void {
 
 onUnmounted(() => {
   if (raf) cancelAnimationFrame(raf)
+  observer?.disconnect()
+  observer = null
 })
 </script>
 
 <style scoped>
+.kit-page__sentinel {
+  /* The observed placeholder: 1px tall so an unmounted section takes no space,
+     and the observer still fires when it nears the viewport. */
+  min-block-size: 1px;
+}
 .kit-page {
   max-width: var(--content-max);
   margin: 0 auto;

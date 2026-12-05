@@ -535,17 +535,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TestLayout from '@/ui/TestLayout.vue';
 import KitButton from '@/ui/kit/KitButton.vue';
 import KitBadge from '@/ui/kit/KitBadge.vue';
 import KitCallout from '@/ui/kit/KitCallout.vue';
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
-import KitGauge from '@/ui/kit/KitGauge.vue';
-import KitRing from '@/ui/kit/KitRing.vue';
 import KitSegmented from '@/ui/kit/KitSegmented.vue';
-import KitSparkline from '@/ui/kit/KitSparkline.vue';
 import {
     Check,
     Cpu,
@@ -588,6 +585,13 @@ import {
     type BenchSubScores,
     type BenchTier,
 } from './logic';
+
+// The gauge cluster only carries information once a run has finished, so it is
+// loaded on first render of the results instead of being evaluated with the
+// route chunk. Everything else the page needs immediately stays static.
+const KitGauge = defineAsyncComponent(() => import('@/ui/kit/KitGauge.vue'));
+const KitRing = defineAsyncComponent(() => import('@/ui/kit/KitRing.vue'));
+const KitSparkline = defineAsyncComponent(() => import('@/ui/kit/KitSparkline.vue'));
 
 type PhaseState = 'waiting' | 'running' | 'done' | 'skipped';
 

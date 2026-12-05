@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { walkPage } from './scroll'
 
 test('kit page', async ({ page }) => {
   // the kit page asserts the dark token values, so pin the scheme
@@ -11,6 +12,11 @@ test('kit page', async ({ page }) => {
 
   await page.goto('/kit')
   await expect(page.getByRole('heading', { level: 1, name: 'UI kit' })).toBeVisible()
+
+  // F2: the kit sections mount lazily as they approach the viewport, so walk the
+  // page once before asserting on components further down. Without this the
+  // meter/switch/tabs sections are not in the DOM yet.
+  await walkPage(page)
 
   // token sanity
   const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim())

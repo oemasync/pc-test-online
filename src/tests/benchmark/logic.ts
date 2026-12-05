@@ -482,20 +482,28 @@ export function compareWithPrevious(
 
 /* --------------------------- formatting ---------------------------- */
 
-/** Fixed-locale formatters: the app is not a per-user-locale product. */
-const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-const oneFmt = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
+/**
+ * Fixed-locale formatters: the app is not a per-user-locale product.
+ *
+ * Constructed on first use, not at module load: this module is evaluated as part
+ * of the benchmark route chunk, and building an Intl.NumberFormat there puts the
+ * cost on the first render instead of on the interaction that needs it.
+ */
+let intFmt: Intl.NumberFormat | undefined;
+let oneFmt: Intl.NumberFormat | undefined;
 
 export function formatInt(value: number): string {
   if (!Number.isFinite(value)) return '—';
+  intFmt ??= new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   return intFmt.format(Math.round(value));
 }
 
 export function formatOne(value: number): string {
   if (!Number.isFinite(value)) return '—';
+  oneFmt ??= new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   return oneFmt.format(value);
 }
 
