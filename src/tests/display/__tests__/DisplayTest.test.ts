@@ -33,18 +33,20 @@ describe('DisplayTest', () => {
     wrapper.unmount()
   })
 
-  // D1: a green "No defects" chip before any fullscreen pass is a verdict
-  // with no measurement behind it.
-  it('shows a neutral not-tested chip and dash readings before any run', async () => {
+  // D7: the idle preview stage is gone; the sub-tests are the main stage.
+  it('renders the sub-test tabs inside the main stage with no preview chips', async () => {
     reset()
     const wrapper = mountWithPlugins(DisplayTest)
     await flushPromises()
 
-    const chip = wrapper.find('.stage__readout .stage__chip--muted')
-    expect(chip.exists()).toBe(true)
-    expect(wrapper.text()).toContain('Not tested')
-    expect(wrapper.text()).not.toContain('No defects')
+    expect(wrapper.find('.tl__stage-body .display .tabwrap').exists()).toBe(true)
+    expect(wrapper.findAll('.tl__stage-body [role="tab"]')).toHaveLength(6)
+    expect(wrapper.find('[data-testid="preview-motion"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="preview-motion-hidden"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="display-refresh-chip"]').exists()).toBe(false)
+    expect(wrapper.find('.stage__readout').exists()).toBe(false)
 
+    // The readings are dashes before any run, and the metrics stay neutral.
     const metrics = getResult('display')?.metrics ?? []
     for (const key of ['deadPixelDefects', 'uniformityDefects', 'bandingVisible']) {
       const metric = metrics.find((m) => m.key === key)
