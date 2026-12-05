@@ -145,8 +145,9 @@ test.describe('one order everywhere (U4)', () => {
     ])
 
     // the extras section comes after the main grid, and the main grid no longer
-    // holds System or Sensors
-    const grid = page.locator('.tests__grid .overview__title')
+    // holds System or Sensors (both sections use .tests__grid, so scope to the
+    // main one)
+    const grid = page.locator('section.tests:not(#extras) .tests__grid .overview__title')
     const gridTitles = (await grid.allInnerTexts()).map((t) => t.trim())
     expect(gridTitles).not.toContain('System Test')
     expect(gridTitles).not.toContain('Sensors Test')
