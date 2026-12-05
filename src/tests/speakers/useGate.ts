@@ -1,39 +1,36 @@
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { Info } from 'lucide-vue-next'
+import { onMounted, ref } from 'vue'
 
 /**
- * "Lower your volume" gate. The parent renders this before any sound can be
- * played; the returned `acknowledged` ref drives whether the play controls are
- * unlocked. The acknowledgement lives in sessionStorage so it survives a tab
- * switch within the session but never leaks across sessions.
+ * "Lower your volume" advisory notice. The parent renders it above the stage on
+ * the first visit; it never locks playback, and every play control works whether
+ * or not it has been dismissed. Dismissing it is remembered in sessionStorage so
+ * it stays hidden for the session but never leaks across sessions.
  */
 const STORAGE_KEY = 'pc-test-online:speakers:volume-ack'
 
-export function useVolumeGate() {
-  const { t } = useI18n()
-  const acknowledged = ref(false)
+export function useVolumeNotice() {
+  const dismissed = ref(false)
 
   function read(): void {
     try {
-      acknowledged.value = sessionStorage.getItem(STORAGE_KEY) === '1'
+      dismissed.value = sessionStorage.getItem(STORAGE_KEY) === '1'
     } catch {
-      acknowledged.value = false
+      dismissed.value = false
     }
   }
 
-  function acknowledge(): void {
-    acknowledged.value = true
+  function dismiss(): void {
+    dismissed.value = true
     try {
       sessionStorage.setItem(STORAGE_KEY, '1')
     } catch {
-      /* storage unavailable: the in-memory acknowledgement still holds */
+      /* storage unavailable: the in-memory dismissal still holds */
     }
   }
 
   onMounted(read)
 
-  return { t, acknowledged, acknowledge, icon: Info }
+  return { dismissed, dismiss }
 }
 
 /** Small helper for canvases: keep the backing store crisp on any DPR. */
