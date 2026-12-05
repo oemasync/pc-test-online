@@ -154,7 +154,10 @@
               v-else
               class="stage__chip"
             >
-              <span data-testid="channel-playing">{{ activeLabel }}</span>
+              <span
+                data-testid="channel-playing"
+                aria-live="polite"
+              >{{ activeLabel }}</span>
             </span>
           </div>
         </div>
