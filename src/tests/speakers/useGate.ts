@@ -1,4 +1,5 @@
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 /**
  * "Lower your volume" advisory notice. The parent renders it above the stage on
