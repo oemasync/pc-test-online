@@ -36,8 +36,11 @@ test('Pass advances to the next test with guided mode off', async ({ page }) => 
 })
 
 test('Pass on the last test in the flow goes to the report', async ({ page }) => {
-  // benchmark is last in rail order (performance, order 70)
+  // benchmark is last in rail order (performance, order 70). Its Pass is gated on
+  // a completed run, so drive the real run rather than clicking a disabled button.
   await page.goto('/test/benchmark')
+  await page.getByRole('button', { name: 'Run benchmark' }).click()
+  await expect(page.getByRole('button', { name: 'Pass' })).toBeEnabled({ timeout: 120_000 })
   await page.getByRole('button', { name: 'Pass' }).click()
   await expect(page).toHaveURL(/\/report$/)
 })

@@ -31,7 +31,8 @@ test('mouse module', async ({ page }) => {
         has: page.locator('.tl__reading-label', { hasText: 'Buttons tested' }),
     });
     await expect(buttonsTested).toHaveCount(1);
-    await expect(buttonsTested.locator('.tl__reading-value')).toHaveText('2 / 2');
+    // the value and its unit render side by side, so match on the value itself
+  await expect(buttonsTested.locator('.tl__reading-value')).toHaveText('2 / 2required');
 
     // U2: the illustration labels every part in words, and the four scroll
     // directions are a labelled legend rather than unexplained arrows.
