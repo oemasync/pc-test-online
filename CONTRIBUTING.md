@@ -39,6 +39,25 @@ CI=1 npx vitest run src/views/KitPage.test.ts
 `npm run coverage` writes its report even when a test fails (`coverage.reportOnFailure`), so the
 floors in `vite.config.ts` are checked in exactly the runs where you need them.
 
+## Formatting
+
+Prettier owns formatting, and CI enforces it (`npm run format:check`, the **Format** step in the
+Quality job). The house style is 2-space indent, no semicolons, single quotes, `printWidth` 100,
+trailing commas `all`, `arrowParens` `always` — the Vue/Vite default, and the style of `src/core`,
+`src/ui/shell` and `src/views`.
+
+```bash
+npm run format          # write
+npm run format:check    # what CI runs
+```
+
+The repo-wide reformat is one commit, listed in `.git-blame-ignore-revs`, so it does not bury real
+history:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## Conventions
 
 - TypeScript throughout; run `npm run typecheck` before committing.
