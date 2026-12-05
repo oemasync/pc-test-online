@@ -628,7 +628,8 @@ onUnmounted(() => {
   gap: 4px;
 }
 .mouse-test__check.is-optional {
-  opacity: 0.55;
+  /* M1: optional rows are muted, not faded out — the word has to stay legible. */
+  opacity: 0.72;
 }
 
 .mouse-test__check-state {
