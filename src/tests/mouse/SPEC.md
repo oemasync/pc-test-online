@@ -18,8 +18,7 @@ from one physical click).
 
 ## Browser support caveats
 - Back/forward buttons (3/4) are not present on all mice; the module still shows them, marks them
-  optional and never counts them as missing (U1). A Skip control is offered only to silence the
-  reminder.
+  optional and never counts them as missing (U1).
 - `getCoalescedEvents()` is Chromium-oriented; other browsers fall back to one sample per event, lowering the estimate.
 - Without `getCoalescedEvents()`, `pointermove` fires about once per animation frame, so a non-coalesced estimate would read ~60-144 Hz. The estimator must be fed coalesced-event timestamps.
 - Browsers coarsen `event.timeStamp` (often ~100 us in Chrome, ~5 us when cross-origin isolated), so 4000 and 8000 Hz cannot be told apart reliably; the reported nearest rate is capped at 4000 Hz.
