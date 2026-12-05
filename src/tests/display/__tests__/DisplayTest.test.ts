@@ -10,7 +10,7 @@ import DisplayTest from '../DisplayTest.vue'
 vi.setConfig({ testTimeout: 30_000 })
 
 describe('DisplayTest', () => {
-  it('reports capability metrics and keeps the pass button gated on evidence', async () => {
+  it('enables the pass button on mount with no action, and keeps metrics gated on evidence', async () => {
     reset()
     const wrapper = mountWithPlugins(DisplayTest)
     await flushPromises()
@@ -27,8 +27,9 @@ describe('DisplayTest', () => {
     )
     expect(metrics.every((m) => m.labelKey.startsWith('tests.display.metrics.'))).toBe(true)
 
+    // D1: Pass needs no action at all — the button is enabled on load.
     const passButton = wrapper.find('[data-testid="pass-button"]')
-    expect(passButton.attributes('disabled')).toBeDefined()
+    expect(passButton.attributes('disabled')).toBeUndefined()
     wrapper.unmount()
   })
 
@@ -91,53 +92,34 @@ describe('DisplayTest', () => {
     wrapper.unmount()
   })
 
-  // A7: `canPass` gates the Pass button, and 0 defects by default is not
-  // evidence: the button must stay locked until the dead-pixel, uniformity and
-  // gradient passes have actually run in the fullscreen runner.
-  it('keeps Pass locked until the dead-pixel, uniformity and gradient runs', async () => {
+  // D1: Pass is enabled from load with no action; only a marked defect
+  // disables it (Fail is the honest verdict then), and a clean run has it
+  // enabled again.
+  it('enables Pass with no action and disables it while a defect is marked', async () => {
     reset()
     const wrapper = mountWithPlugins(DisplayTest)
     await flushPromises()
 
-    const locked = (): boolean =>
-      (wrapper.find('[data-testid="pass-button"]').element as HTMLButtonElement).disabled
-    expect(locked(), 'locked-at-start').toBe(true)
+    const passDisabled = (w: typeof wrapper): boolean =>
+      (w.find('[data-testid="pass-button"]').element as HTMLButtonElement).disabled
+    expect(passDisabled(wrapper), 'enabled-on-mount').toBe(false)
 
-    // Opening the tabs is not running them.
-    for (const index of [0, 1, 2]) {
-      await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
-    }
-    expect(locked(), 'locked-after-tabs').toBe(true)
-
-    for (const index of [0, 1, 2]) {
-      await wrapper.findAll('[role="tab"]')[index]!.trigger('click')
-      await wrapper.find('[data-testid="runner-start"]').trigger('click')
-    }
-    expect(locked(), 'locked-after-runs').toBe(true)
-
-    // The refresh measurement is the other half of the gate; drive the rAF
-    // queue by hand because happy-dom never advances the 5 s window.
-    await wrapper.findAll('[role="tab"]')[4]!.trigger('click')
-    let pending: FrameRequestCallback | null = null
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-      pending = cb
-      return 1
-    })
-    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
-    const panel = wrapper.findComponent({ name: 'RefreshRatePanel' })
-    ;(panel.vm as unknown as { start: () => void }).start()
-    let t = 0
-    for (let i = 0; i < 400 && pending; i += 1) {
-      const cb = pending as unknown as FrameRequestCallback
-      pending = null
-      t += 16.7
-      cb(t)
-      await Promise.resolve()
-    }
-    await flushPromises()
-
-    expect(locked(), 'pass-unlocked').toBe(false)
+    // Mark a defect in the dead-pixel runner: Pass must go dark, and the
+    // suggestion becomes an honest fail.
+    await wrapper.findAll('[role="tab"]')[0]!.trigger('click')
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await wrapper.find('[data-testid="runner-mark"]').trigger('click')
+    expect(passDisabled(wrapper), 'disabled-after-defect').toBe(true)
+    expect(getResult('display')?.suggestion?.verdict).toBe('fail')
     wrapper.unmount()
+
+    // A run with nothing marked leaves Pass enabled.
+    reset()
+    const clean = mountWithPlugins(DisplayTest)
+    await flushPromises()
+    await clean.find('[data-testid="runner-start"]').trigger('click')
+    expect(passDisabled(clean), 'enabled-when-nothing-marked').toBe(false)
+    clean.unmount()
   })
 
   // A8: the clean-display suggestion is gated on the runs, not on the tabs

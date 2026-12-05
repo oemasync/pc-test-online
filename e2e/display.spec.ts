@@ -21,6 +21,11 @@ test('display module', async ({ page }) => {
   // The SPA renders after the initial chunk evaluates; wait for the app root.
   await expect(page.getByRole('heading', { name: 'Display Test', exact: true })).toBeVisible()
 
+  // D1: the pass button is enabled the moment the page loads, with nothing
+  // run, measured or acknowledged. Marking a defect disables it.
+  await expect(page.getByTestId('pass-button')).toBeEnabled()
+  await expect(page.getByTestId('pass-button')).toBeVisible()
+
   // The photosensitivity warning gates the first fullscreen run. It is held
   // in memory (never persisted), so a reload asks again.
   await expect(page.getByTestId('photosensitivity-warning')).toBeVisible()
@@ -79,6 +84,8 @@ test('display module', async ({ page }) => {
   await page.keyboard.press('d')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('dead-pixel-defects')).not.toHaveText('0')
+  // D1: a marked defect is the one thing that disables Pass.
+  await expect(page.getByTestId('pass-button')).toBeDisabled()
 
   // D6: the aside help note is a callout card.
   await expect(page.getByTestId('display-aside-note')).toBeVisible()
