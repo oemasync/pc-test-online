@@ -143,22 +143,8 @@
       </div>
     </template>
 
-    <!-- The controls slot is only provided when there is a control to show:
-         TestLayout draws a bordered toolbar for any provided controls slot, so
-         an always-present wrapper renders as an empty card under the stage. -->
-    <template
-      v-if="showChatterAck"
-      #controls
-    >
-      <KitButton
-        variant="ghost"
-        size="sm"
-        data-testid="ack-chatter"
-        @click="ackChatter"
-      >
-        {{ chatterAcked ? t('tests.mouse.chatterAcked') : t('tests.mouse.acknowledgeChatter') }}
-      </KitButton>
-    </template>
+    <!-- No controls slot: M1 leaves nothing to acknowledge. Chatter blocks Pass
+         outright, and back/forward is optional, so neither needs a control. -->
 
     <template #aside>
       <KitCallout
@@ -239,7 +225,6 @@ const hasInteracted = ref(false)
 // promote to five the moment a side button actually fires.
 const presentButtons = ref(3)
 const backForwardSkipped = ref(false)
-const chatterAcked = ref(false)
 
 const polling = ref<PollingWindow>({ samples: [], intervals: [], medianHz: null, nearestRate: null })
 const series = ref<number[]>([])
@@ -279,11 +264,6 @@ const deltaModeText = computed(() => {
 })
 
 const chatterCount = computed(() => clickTimeline.value.chatter.length)
-
-// The Acknowledge-chatter control only exists on the Double-click tab once
-// chatter has been recorded; every other state has nothing to put in the
-// TestLayout controls slot.
-const showChatterAck = computed(() => tab.value === 'chatter' && chatterCount.value > 0)
 
 interface Check {
   key: string
@@ -517,9 +497,6 @@ function onPointerDown(ev: PointerEvent): void {
   if (b === 0 || b === 2) {
     const now = ev.timeStamp
     clickTimeline.value = pushClick(clickTimeline.value, b, now) as typeof clickTimeline.value
-    if (lastChatterClickAt !== null && now - lastChatterClickAt < CHATTER_THRESHOLD_MS) {
-      chatterAcked.value = false
-    }
     lastChatterClickAt = now
     lastClicks.push({ button: b, timestamp: now })
   }
@@ -597,10 +574,6 @@ const chipY = computed(() => chip.value.y)
 
 function skipBackForward(): void {
   backForwardSkipped.value = true
-}
-
-function ackChatter(): void {
-  chatterAcked.value = true
 }
 
 function refreshSuggestion(): void {

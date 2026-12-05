@@ -110,15 +110,9 @@ test('mouse module', async ({ page }) => {
   await page.mouse.up()
   await expect(page.getByTestId('drag-done')).toBeVisible()
 
-  // back/forward optional: skip in automated run
+  // M1: there is no acknowledge-chatter control any more — the slow pair above
+  // is not chatter, so Pass is already armed.
   await page.getByRole('tab', { name: /Buttons/i }).click()
-  const skip = page.getByTestId('skip-back-forward')
-  if (await skip.isVisible().catch(() => false)) await skip.click()
-
-  // the chatter sub-test recorded an interval, so acknowledge it before passing
-  const ack = page.getByTestId('ack-chatter')
-  if (await ack.isVisible().catch(() => false)) await ack.click()
-
   await page.getByTestId('pass-button').click()
   await expect(page.getByTestId('status-light-mouse')).toHaveAttribute('data-status', 'passed')
 
@@ -146,6 +140,31 @@ test('mouse Pass unlocks on buttons + wheel up/down alone', async ({ page }) => 
   await expect(page.getByTestId('check-drag')).toHaveAttribute('aria-label', /: optional$/)
   await expect(page.getByTestId('check-wheel')).toHaveAttribute('aria-label', /: done$/)
   await expect(page.getByTestId('pass-button')).toBeEnabled()
+})
+
+// M1: chatter is a blocker with no acknowledgement — a real double-click on
+// the chatter target keeps Pass disabled and raises the Fail suggestion.
+test('mouse chatter keeps Pass disabled and suggests Fail', async ({ page }) => {
+  await page.goto('/test/mouse')
+  const pad = page.locator('[data-testid="mouse-surface"]')
+  await expect(pad).toBeVisible()
+  await pad.click({ button: 'left' })
+  await pad.click({ button: 'right' })
+  await page.getByTestId('wheel-surface').hover()
+  await page.mouse.wheel(0, -120)
+  await page.mouse.wheel(0, 120)
+  await expect(page.getByTestId('pass-button')).toBeEnabled()
+
+  await page.getByRole('tab', { name: /Chatter/i }).click()
+  const target = page.getByTestId('chatter-target')
+  await target.scrollIntoViewIfNeeded()
+  const tb = await target.boundingBox()
+  expect(tb).not.toBeNull()
+  // A real double-click: two presses inside the 30 ms threshold.
+  await page.mouse.dblclick(tb!.x + tb!.width / 2, tb!.y + tb!.height / 2)
+
+  await expect(page.locator('.tl__suggestion--fail')).toBeVisible()
+  await expect(page.getByTestId('pass-button')).toBeDisabled()
 })
 
 // M1, the other side: an up-only scroll is not the required pair.

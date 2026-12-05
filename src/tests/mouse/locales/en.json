@@ -46,9 +46,7 @@
   "dragDistance": "Drag distance",
   "dragDone": "Drag completed",
   "skipBackForward": "Skip back/forward",
-  "acknowledgeChatter": "Acknowledge chatter",
   "backForwardSkipped": "Back/forward skipped",
-  "chatterAcked": "Chatter acknowledged",
   "contextSuppressed": "Context menu, back/forward and middle-click autoscroll are suppressed inside the pad only.",
   "metrics": {
     "buttonsTested": "Buttons tested",

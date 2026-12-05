@@ -46,9 +46,7 @@
   "dragDistance": "Distancia de arrastre",
   "dragDone": "Arrastre completado",
   "skipBackForward": "Omitir atrás/adelante",
-  "acknowledgeChatter": "Reconocer el rebote",
   "backForwardSkipped": "Atrás/adelante omitido",
-  "chatterAcked": "Rebote reconocido",
   "contextSuppressed": "El menú contextual, atrás/adelante y el desplazamiento automático del clic medio se suprimen solo dentro del área.",
   "metrics": {
     "buttonsTested": "Botones probados",

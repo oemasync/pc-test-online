@@ -325,11 +325,15 @@ describe('MouseTest component', () => {
     // always-present wrapper renders as an empty card under the stage.
     expect(wrapper.find('.tl__toolbar').exists()).toBe(false)
     expect(wrapper.find('.mouse-test__actions').exists()).toBe(false)
+    // M1: there is no acknowledge-chatter control, so no toolbar ever appears.
     expect(wrapper.find('[data-testid="ack-chatter"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('renders the controls toolbar only once chatter needs acknowledging', async () => {
+  // M1: chatter is a blocker with nothing to acknowledge. The old
+  // acknowledge-chatter control is gone, so the toolbar never renders and the
+  // suggestion is Fail while chatter is on the timeline.
+  it('M1: chatter blocks Pass and suggests Fail with no acknowledge control', async () => {
     // Two clicks at the same timestamp are chatter by definition; pin
     // performance.now (happy-dom stamps events from it) so a loaded host cannot
     // space the two clicks past the 30 ms threshold and make this flake.
@@ -340,20 +344,17 @@ describe('MouseTest component', () => {
     const chatterTab = tabs.find((tb) => tb.text().includes('Double-click'))
     await chatterTab!.trigger('click')
     await flush()
-    // On the chatter tab with no chatter recorded there is still nothing to show.
+    // No chatter recorded yet: still nothing to show.
     expect(wrapper.find('.tl__toolbar').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="ack-chatter"]').exists()).toBe(false)
     const target = wrapper.find('[data-testid="chatter-target"]')
     await target.trigger('pointerdown', { button: 0, pointerId: 1 })
     await target.trigger('pointerdown', { button: 0, pointerId: 1 })
     await flush()
-    const ack = wrapper.find('[data-testid="ack-chatter"]')
-    expect(ack.exists()).toBe(true)
-    expect(wrapper.find('.tl__toolbar').exists()).toBe(true)
-    // The ack button stays, showing the acknowledged state.
-    await ack.trigger('click')
-    await flush()
-    expect(wrapper.find('[data-testid="ack-chatter"]').text()).toMatch(/acknowledged/i)
-    expect(wrapper.find('.tl__toolbar').exists()).toBe(true)
+    // The control does not come back, and chatter now holds the verdict.
+    expect(wrapper.find('[data-testid="ack-chatter"]').exists()).toBe(false)
+    expect(wrapper.find('.tl__toolbar').exists()).toBe(false)
+    expect(getResult('mouse')?.suggestion?.verdict).toBe('fail')
     wrapper.unmount()
   })
 
