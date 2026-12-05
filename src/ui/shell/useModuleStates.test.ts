@@ -91,4 +91,34 @@ describe('useModuleStates', () => {
         expect(prog.value.total).toBe(modules.length);
         expect(prog.value.ratio).toBeCloseTo(1 / modules.length, 5);
     });
+
+    // R3: capability detection is a dynamic import, so `states` is null on the
+    // first render. Reporting 'available' there let nextUp() pick a module that
+    // cannot run (a desktop with no gamepad), and "Start full check" navigated
+    // straight into an "Unavailable" page.
+    describe('R3 unknown capability state', () => {
+        it('stateOf reports unknown for a capability module before detection resolves', () => {
+            const { stateOf } = useModuleStates();
+            // keyboard has no capability gate, so it is available regardless
+            expect(stateOf(mod('keyboard'))).toBe('available');
+            // benchmark is capability-gated (workers) with no isSupported gate,
+            // and detection has not run in this file
+            expect(stateOf(mod('benchmark'))).toBe('unknown');
+        });
+
+        it('isUsable is false while the state is unknown', () => {
+            const { isUsable } = useModuleStates();
+            expect(isUsable(mod('benchmark'))).toBe(false);
+            expect(isUsable(mod('keyboard'))).toBe(true);
+        });
+
+        it('nextUp never returns a module whose capability is still unknown', () => {
+            const { nextUp, isUsable, stateOf } = useModuleStates();
+            const next = nextUp();
+            if (next) {
+                expect(stateOf(next)).not.toBe('unknown');
+                expect(isUsable(next)).toBe(true);
+            }
+        });
+    });
 });
