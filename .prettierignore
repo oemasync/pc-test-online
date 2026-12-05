@@ -12,3 +12,5 @@ package-lock.json
 public/icon-*.png
 public/favicon-*.svg
 public/sw.js
+# No prettier parser for this file.
+.git-blame-ignore-revs

@@ -405,17 +405,15 @@ test.describe('wrapping chip (CHIP)', () => {
     for (const route of ['/test/keyboard', '/test/touch', '/test/display', '/kit']) {
       await page.goto(route)
       await expect(page.locator('.test-page, .kit-page')).toBeVisible()
-      const spilling = await page
-        .locator('.kit-badge')
-        .evaluateAll((els) =>
-          els
-            .map((el) => ({
-              t: (el.textContent ?? '').trim().slice(0, 24),
-              sh: el.scrollHeight,
-              ch: el.clientHeight,
-            }))
-            .filter((m) => m.sh > m.ch + 1),
-        )
+      const spilling = await page.locator('.kit-badge').evaluateAll((els) =>
+        els
+          .map((el) => ({
+            t: (el.textContent ?? '').trim().slice(0, 24),
+            sh: el.scrollHeight,
+            ch: el.clientHeight,
+          }))
+          .filter((m) => m.sh > m.ch + 1),
+      )
       expect(spilling, `badges spilling on ${route}`).toEqual([])
     }
   })
