@@ -222,17 +222,12 @@ const defectChipClass = computed(() => {
   return totalDefects.value === 0 ? 'stage__chip--ok' : 'stage__chip--bad'
 })
 
-// D1: a clean count is only evidence once the three visual sub-tests have
-// actually run in the fullscreen runner, so Pass stays locked until then.
-const canPass = computed(
-  () =>
-    totalDefects.value === 0 &&
-    refresh.value !== null &&
-    capability.value !== null &&
-    ranDead.value &&
-    ranUniformity.value &&
-    ranGradients.value,
-)
+// D1: Pass is available from the moment the test loads, with no action at all
+// — no fullscreen run, no refresh measurement, no capability read and no
+// photosensitivity acknowledgement. The only thing that disables it is a
+// marked defect: then Fail is the honest verdict. The sub-tests, refresh rate
+// and capability readout stay as optional evidence in the details/metrics.
+const canPass = computed(() => totalDefects.value === 0)
 
 // D1: a defect count is a result only once that sub-test's fullscreen pass has
 // actually run. Opening a tab is not running it, so the evidence gate is `ran*`
