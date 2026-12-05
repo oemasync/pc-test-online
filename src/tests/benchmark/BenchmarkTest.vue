@@ -383,10 +383,7 @@
                       variant="ghost"
                       size="sm"
                       :aria-label="t('tests.benchmark.compareRun', { date: formatDate(h.at) })"
-                      @click="
-                        compareIndex = i
-                        compareOpen = true
-                      "
+                      @click="openCompare(i)"
                     >
                       {{ t('tests.benchmark.compareLabel') }}
                     </KitButton>
@@ -571,6 +568,13 @@ const nowMs = ref(0)
 const history = ref<BenchHistoryEntry[]>(readHistory())
 const compareIndex = ref(0)
 const compareOpen = ref(false)
+// A named handler rather than an inline `@click`: prettier breaks a
+// multi-statement inline handler across lines, and `a = i\nb = true` is not a
+// valid Vue expression.
+function openCompare(i: number): void {
+  compareIndex.value = i
+  compareOpen.value = true
+}
 const narrowViewport = ref(false)
 const benchEpoch = ref(0)
 
