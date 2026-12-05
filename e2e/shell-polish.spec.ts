@@ -89,7 +89,8 @@ test.describe('one order everywhere (U4)', () => {
 
         // the rail's first group is Input, in this order
         const railNames = await page.locator('.test-rail__group').first().locator('.test-rail__name').allInnerTexts()
-        expect(railNames.length).toBeGreaterThanOrEqual(4)
+        // U4: the Input group is Keyboard, Mouse, Touch (Gamepad is an extra).
+        expect(railNames.length).toBeGreaterThanOrEqual(3)
 
         // "Test 1 of N" on the first module of the rail order
         await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+1\s+of\s+\d+/)
@@ -98,10 +99,10 @@ test.describe('one order everywhere (U4)', () => {
         // `to` is set), so select them as links, not buttons.
         const nav = page.locator('.tp-head__nav a')
 
-        // Next goes to the second module in the rail order (gamepad), not the
-        // home-grid order's second entry (battery).
+        // U4: Gamepad moved to the optional extras, so the flow's second module
+        // is Mouse, not the home-grid order's second entry (battery).
         await nav.last().click()
-        await expect(page).toHaveURL(/\/test\/gamepad/)
+        await expect(page).toHaveURL(/\/test\/mouse/)
         await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+2\s+of\s+\d+/)
 
         // Previous returns to keyboard
@@ -114,13 +115,9 @@ test.describe('one order everywhere (U4)', () => {
         await expect(page.locator('.topbar')).toBeVisible()
         const grid = page.locator('.tests__grid .overview__title')
         const titles = (await grid.allInnerTexts()).map((t) => t.trim())
-        // the first four in the grid are the Input group, rail order
-        expect(titles.slice(0, 4)).toEqual([
-            'Keyboard Test',
-            'Gamepad Test',
-            'Mouse Test',
-            'Touch Test',
-        ])
+        // U4: the first three in the grid are the Input group in rail order;
+        // Gamepad is an optional extra and sits under its own heading at the end.
+        expect(titles.slice(0, 3)).toEqual(['Keyboard Test', 'Mouse Test', 'Touch Test'])
     })
 })
 
@@ -185,10 +182,11 @@ test.describe('404 card (N1)', () => {
         expect(style).toBe('solid')
         // small "404" cue
         await expect(page.locator('.notfound__eyebrow')).toHaveText('404')
-        // a primary action plus a secondary "Back to overview" link (the
-        // breadcrumb also says "Overview", so scope the match to the card)
-        await expect(card.getByRole('link', { name: /overview/i })).toHaveCount(1)
+        // R13: a primary home action plus a secondary "Back to report" link --
+        // the two used to point at the same route. The breadcrumb also says
+        // "Overview", so scope the match to the card.
         await expect(card.getByRole('link', { name: /all tests/i })).toHaveCount(1)
+        await expect(card.getByRole('link', { name: /report/i })).toHaveCount(1)
     })
 })
 
