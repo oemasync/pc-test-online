@@ -324,9 +324,15 @@ watch(
     const attempt = (): void => {
       const main = mainRef.value
       const heading = main?.querySelector<HTMLElement>('h1')
-      if (heading) {
-        heading.tabIndex = -1
-        heading.focus({ preventScroll: true })
+      // 2.4.3: <Transition name="route" mode="out-in"> keeps the OUTGOING page in
+      // the DOM for the 200ms leave. Focusing that h1 is worse than not focusing:
+      // it unmounts a moment later and focus drops to <body>, and the retry
+      // budget spent on it is gone before the incoming h1 ever mounts. Skip any
+      // heading inside a leaving subtree and keep looking.
+      const settled = heading && !heading.closest('.route-leave-active') ? heading : undefined
+      if (settled) {
+        settled.tabIndex = -1
+        settled.focus({ preventScroll: true })
         return
       }
       tries -= 1
