@@ -222,8 +222,9 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
-const W = 220;
-const H = 340;
+const W = 220
+/** U2: tall enough for the mouse plus the scroll legend under it. */
+const H = 400
 
 const props = defineProps<{
   pressed: ReadonlySet<number>;
@@ -277,8 +278,8 @@ const wheelH = 48;
 const wheelX = splitX - wheelW / 2;
 const wheelY = 60;
 const sideY = 152;
-/** U2: the scroll legend sits under the mouse, clear of the outline. */
-const scrollY = bodyY + bodyH + 26;
+/** U2: the scroll legend sits just under the mouse, inside the viewBox. */
+const scrollY = bodyY + bodyH + 8;
 
 /** Body outline: rounded front, pinched waist, full palm, rounded base. */
 const bodyPath = [
