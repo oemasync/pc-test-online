@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
 
-// U3: Pass advances to the next test in rail order whether or not guided mode
-// is on. Skip is the one verdict that does not advance. The last-test-goes-to-
-// the-report arm is covered by src/ui/TestLayout.test.ts, which can drive the
-// final module without running the benchmark for real.
+// V1: every verdict advances to the next test in rail order whether or not
+// guided mode is on — Pass, Fail (after the note panel is confirmed) and Skip
+// all move the tester on. The last-test-goes-to-the-report arm is covered by
+// src/ui/TestLayout.test.ts, which can drive the final module without running
+// the benchmark for real.
 
 test('Pass advances to the next test with guided mode off', async ({ page }) => {
   await page.goto('/test/keyboard')
@@ -37,11 +38,20 @@ test('the last test in the flow has no next step', async ({ page }) => {
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0)
 })
 
-test('Skip does not advance', async ({ page }) => {
+test('Skip advances to the next test', async ({ page }) => {
   await page.goto('/test/keyboard')
   await page.getByTestId('skip-button').click()
-  await page.waitForTimeout(900)
-  await expect(page).toHaveURL(/\/test\/keyboard/)
+  await expect(page).toHaveURL(/\/test\/mouse/)
+  await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+2\s+of\s+\d+/)
+})
+
+test('Fail advances to the next test', async ({ page }) => {
+  await page.goto('/test/keyboard')
+  await page.getByTestId('fail-button').click()
+  await expect(page.getByTestId('fail-panel')).toBeVisible()
+  await page.getByTestId('fail-confirm-button').click()
+  await expect(page).toHaveURL(/\/test\/mouse/)
+  await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+2\s+of\s+\d+/)
 })
 
 test('an extra is not part of the flow: no position, no prev/next', async ({ page }) => {
