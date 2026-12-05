@@ -21,6 +21,9 @@
         <span
           v-if="guided.guided.value"
           class="tp-head__guided"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
         >
           <span class="tp-head__guided-dot" />
           {{ t('guided.step', { current: idx + 1, total: modules.length }) }}
