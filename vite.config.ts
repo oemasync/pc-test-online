@@ -114,8 +114,12 @@ export default defineConfig({
     // forks 1306s vs vmThreads >2873s (still running when the host load average
     // passed 260) — vmThreads was slower here, so the default 'forks' is kept
     // and this comment records the measurement.
-    // CI runs on a loaded shared host, so allow slower tests to finish instead of flaking.
-    testTimeout: process.env.CI ? 20000 : 5000,
+    // Local and CI use the same budget on purpose. The loaded machine is the
+    // developer's own (pve/ct), not the GitHub runner, so a 5s local budget
+    // against CI's 20s made the same commit red locally and green in CI. One
+    // number means "green" means the same thing in both places.
+    testTimeout: 20000,
+    hookTimeout: 20000,
     environment: 'happy-dom',
     globals: false,
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
@@ -123,9 +127,42 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/**/*.ts', 'src/**/*.vue'],
+      // Without this a failing test writes no report at all, so the floors below
+      // go unverified in exactly the runs where you want them checked.
+      reportOnFailure: true,
+      // Ratchet: every floor is a few points under the coverage measured on main
+      // (2026-12-05, commit 158ee9e), so today's code passes and a large
+      // regression fails. Per-module floors under src/tests/** rather than one
+      // glob: a single aggregate lets one module collapse behind the others,
+      // while a per-module floor makes each module its own ratchet.
       thresholds: {
+        // Global totals: 83.08 / 75.02 / 84.09 / 85.27 measured.
+        lines: 82,
+        branches: 72,
+        functions: 81,
+        statements: 80,
         'src/core/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
         'src/lib/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+        // src/ui 89.47 / 81.91 / 93.18 / 91.53, kit 94.87 / 83.42 / 100 /
+        // 98.64, shell 96.95 / 97.29 / 91.48 / 96.5, views 71.89 / 61.25 /
+        // 71.87 / 75.71 measured.
+        'src/ui/**': { lines: 86, branches: 78, functions: 90, statements: 86 },
+        'src/ui/kit/**': { lines: 91, branches: 80, functions: 97, statements: 91 },
+        'src/ui/shell/**': { lines: 93, branches: 94, functions: 88, statements: 93 },
+        'src/views/**': { lines: 68, branches: 58, functions: 68, statements: 68 },
+        // src/tests/<id> measured (stmts / branch / funcs / lines).
+        'src/tests/battery/**': { statements: 90, branches: 81, functions: 91, lines: 91 },
+        'src/tests/benchmark/**': { statements: 72, branches: 70, functions: 80, lines: 74 },
+        'src/tests/display/**': { statements: 84, branches: 77, functions: 85, lines: 85 },
+        'src/tests/gamepad/**': { statements: 74, branches: 67, functions: 80, lines: 77 },
+        'src/tests/keyboard/**': { statements: 82, branches: 69, functions: 87, lines: 83 },
+        'src/tests/microphone/**': { statements: 82, branches: 66, functions: 80, lines: 85 },
+        'src/tests/mouse/**': { statements: 76, branches: 71, functions: 77, lines: 77 },
+        'src/tests/sensors/**': { statements: 80, branches: 62, functions: 75, lines: 82 },
+        'src/tests/speakers/**': { statements: 69, branches: 55, functions: 68, lines: 72 },
+        'src/tests/system/**': { statements: 86, branches: 79, functions: 84, lines: 87 },
+        'src/tests/touch/**': { statements: 76, branches: 71, functions: 87, lines: 78 },
+        'src/tests/webcam/**': { statements: 87, branches: 83, functions: 88, lines: 89 },
       },
     },
   },

@@ -3,13 +3,18 @@ import { defineConfig, devices } from '@playwright/test'
 const port = Number(process.env.E2E_PORT ?? 4173)
 
 export default defineConfig({
-  // CI runs on a loaded shared host, so allow slower specs and assertions to settle.
-  timeout: process.env.CI ? 90_000 : 30_000,
-  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
+  // One budget locally and in CI, on purpose. The loaded machine is the
+  // developer's own (pve/ct), not the GitHub runner, so the old 30s/5s local
+  // split against CI's 90s/15s made the same commit red here and green there.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   testDir: './e2e',
   fullyParallel: true,
+  // Worker counts are unchanged: 4 local, 2 in CI.
   workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
+  // Retries are CI-only: a local retry hides the flake you are trying to
+  // reproduce, and the CI job is the one that has to be deterministic.
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
   use: {
@@ -31,6 +36,8 @@ export default defineConfig({
     command: `npm run build && npm run preview -- --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
-    timeout: process.env.CI ? 600000 : 180000,
+    // Same webServer budget locally and in CI: the build is the same work
+    // either way, and a cold local build on a loaded host is the slow case.
+    timeout: 600000,
   },
 })
