@@ -61,7 +61,7 @@
   "yes": "Yes",
   "no": "No",
   "suggest": {
-    "allButtons": "Left and right tested, wheel scrolled up and down",
+    "passRule": "Left and right tested, wheel scrolled up and down",
     "chatter": "Possible double-click chatter",
     "incomplete": "Keep testing: {done} of {total} checks"
   },

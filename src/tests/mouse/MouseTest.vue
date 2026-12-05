@@ -573,7 +573,7 @@ function refreshSuggestion(): void {
   // M1: the suggestion is the Pass rule itself, not the whole checklist —
   // polling and drag are optional and must not hold the suggestion back.
   if (canPass.value) {
-    suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.allButtons' })
+    suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.passRule' })
     return
   }
   suggest(id, null)
