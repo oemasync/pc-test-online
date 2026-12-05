@@ -1,5 +1,7 @@
 # Commits to skip in `git blame`. Enable with:
 #   git config blame.ignoreRevsFile .git-blame-ignore-revs
 #
-# 59014922e936a5dcd8f175d594a21b67afab2b35 — repo-wide `prettier --write` (formatting only)
-# af955a0feb0119073b00385ac7ae1fc537b9f034 — second prettier pass (shell-polish.spec.ts)
+# Repo-wide `prettier --write` (formatting only)
+59014922e936a5dcd8f175d594a21b67afab2b35
+# Second prettier pass (shell-polish.spec.ts member chain)
+af955a0feb0119073b00385ac7ae1fc537b9f034
