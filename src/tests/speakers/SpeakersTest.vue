@@ -40,7 +40,7 @@
                 { 'speaker--heard': heard[side.key] },
               ]"
               role="button"
-              :tabindex="0"
+              tabindex="0"
               :aria-label="
                 side.key === 'left' ? t('tests.speakers.playLeft') : t('tests.speakers.playRight')
               "
@@ -1144,9 +1144,9 @@ watch(
 
 /* ---------------- lifecycle ---------------- */
 
-// The sample rate is read once at setup: the context is created here (inside a
-// user gesture, as browsers require) and the acknowledged watcher that used to
-// re-read it after the gate is gone with the gate.
+// Read the sample rate once at setup. The context is created here suspended
+// (setup is not a user gesture); the first play click resumes it. The old
+// acknowledged watcher that re-read it after the gate is gone with the gate.
 readSampleRate()
 
 onUnmounted(() => {
