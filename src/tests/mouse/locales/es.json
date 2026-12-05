@@ -11,6 +11,7 @@
   "buttonsTitle": "Botones y rueda",
   "buttonsHint": "Pulsa cada botón y desplázate en las cuatro direcciones.",
   "wheel": "Rueda",
+  "scrollTitle": "Desplazar",
   "wheelUp": "Arriba",
   "wheelDown": "Abajo",
   "wheelLeft": "Izquierda",
@@ -25,6 +26,7 @@
   "buttonBack": "Atrás",
   "buttonForward": "Adelante",
   "buttonsTested": "Botones probados",
+  "checkButtonsCount": "Botones probados {tested} / {required} obligatorios · {optional} opcionales",
   "wheelDirections": "Direcciones de la rueda",
   "pollingRate": "Tasa de sondeo",
   "median": "Mediana",
@@ -52,6 +54,8 @@
   "contextSuppressed": "El menú contextual, atrás/adelante y el desplazamiento automático del clic medio se suprimen solo dentro del área.",
   "metrics": {
     "buttonsTested": "Botones probados",
+    "required": "obligatorios",
+    "buttonsOptional": "Botones opcionales",
     "wheelDirections": "Direcciones de la rueda",
     "pollingHz": "Tasa de sondeo",
     "nearestRate": "Tasa cercana",
@@ -79,5 +83,5 @@
   "checkPolling": "Sondeo",
   "checkChatter": "Chatter",
   "checkDrag": "Arrastre",
-  "skipHint": "Usa esto si tu ratón no tiene botones laterales"
+  "skipHint": "Atrás y adelante son opcionales: Pass solo necesita izquierdo y derecho"
 }

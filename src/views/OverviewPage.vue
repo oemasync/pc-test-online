@@ -373,7 +373,7 @@ const { t } = useI18n()
 const router = useRouter()
 const guided = useGuided()
 const results = useResults()
-const { modules, stateOf, isUsable, statusOf, counts, nextUp } = useModuleStates()
+const { modules, flow, stateOf, isUsable, statusOf, counts, nextUp } = useModuleStates()
 
 const version = pkg.version
 const env = shallowRef<EnvironmentInfo | null>(null)
@@ -468,6 +468,8 @@ const filterOptions = computed(() => [
   { value: 'display', label: t('categories.display') },
   { value: 'system', label: t('categories.system') },
   { value: 'performance', label: t('categories.performance') },
+  // U4: the extras get their own filter, last.
+  { value: 'extras', label: t('categories.extras') },
 ])
 const filteredModules = computed(() =>
   filter.value === 'all' ? modules : modules.filter((m) => (m.category ?? 'system') === filter.value),
@@ -529,7 +531,8 @@ function cpuArchitecture(e: EnvironmentInfo): string {
 
 function startOrContinue(): void {
   guided.start()
-  const first = nextUp() ?? modules.find((m) => isUsable(m)) ?? modules[0]
+  // U4: Start full check walks the main flow; an extra is never the first step.
+  const first = nextUp() ?? flow.find((m) => isUsable(m)) ?? flow[0]
   if (first) {
     void router.push(`/test/${first.id}`).catch((err: unknown) => {
       console.error('start navigation failed', err)

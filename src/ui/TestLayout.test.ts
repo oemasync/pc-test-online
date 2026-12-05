@@ -187,6 +187,90 @@ describe('TestLayout', () => {
     expect(getResult('keyboard')?.metrics?.[0]?.value).toBe(2)
   })
 
+  // U3: Pass advances the tester to the next test in rail order whether or not
+  // guided mode is on. Skip is the one verdict that does NOT advance: it cancels
+  // a pending advance instead.
+  describe('advance on Pass (U3)', () => {
+    async function mountAt(id: string) {
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: '/', component: { template: '<div />' } },
+          { path: '/test/:id', component: { template: '<div />' } },
+          { path: '/report', component: { template: '<div />' } },
+        ],
+      })
+      await router.push(`/test/${id}`)
+      await router.isReady()
+      const push = vi.spyOn(router, 'push')
+      const wrapper = mount(TestLayout, {
+        props: { testId: id, title: id, canPass: true },
+        global: { plugins: [i18n, router], stubs: { RouterLink } },
+      })
+      return { wrapper, router, push }
+    }
+
+    it('advances with guided mode OFF', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.stop()
+        const { wrapper, push } = await mountAt('keyboard')
+        await flushPromises()
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
+        vi.advanceTimersByTime(699)
+        expect(push).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(1)
+        expect(push).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('goes to the report after the last test in the flow', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.stop()
+        // benchmark is the last module in rail order (performance, order 70)
+        const { wrapper, push } = await mountAt('benchmark')
+        await flushPromises()
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
+        vi.advanceTimersByTime(700)
+        expect(push).toHaveBeenCalledWith('/report')
+        wrapper.unmount()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('Skip does not advance and cancels a pending advance', async () => {
+      vi.useFakeTimers()
+      try {
+        reset()
+        const guided = useGuided()
+        guided.start()
+        const { wrapper, push } = await mountAt('keyboard')
+        await flushPromises()
+        await wrapper.find('[data-testid="pass-button"]').trigger('click')
+        await flushPromises()
+        await wrapper.find('[data-testid="skip-button"]').trigger('click')
+        await flushPromises()
+        vi.advanceTimersByTime(5000)
+        expect(push).not.toHaveBeenCalled()
+        wrapper.unmount()
+        guided.stop()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+  })
+
   describe('guided advance timer (V3)', () => {
     async function mountGuided() {
       const router = createRouter({

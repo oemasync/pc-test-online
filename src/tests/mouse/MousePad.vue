@@ -19,10 +19,11 @@
       :aria-label="canvasLabel"
     />
 
-    <!-- Top view of a mouse. Body = rounded path; LEFT and RIGHT are the two
-         top halves of that path split by a centre line; the wheel is a rounded
-         rect in the split; side buttons are two small rounded rects on the
-         left edge. -->
+    <!-- U2: a real mouse, drawn top-down. An ergonomic outline (narrow waist,
+         tapered front), two main buttons split by a centre line, a ridged wheel
+         in the split, two side buttons on the left flank, and every part
+         labelled in words. Tested state uses the same fill/tone system as the
+         keyboard: surface -> accent-soft + accent line -> solid accent. -->
     <svg
       class="mpad__diagram"
       :viewBox="`0 0 ${W} ${H}`"
@@ -40,7 +41,7 @@
         :d="bodyPath"
       />
 
-      <!-- left / right buttons, clipped to the body outline -->
+      <!-- left / right main buttons, clipped to the body outline -->
       <g clip-path="url(#mpad-body-clip)">
         <rect
           class="mpad__btn"
@@ -60,69 +61,153 @@
         />
       </g>
 
-      <!-- tested tick: the monochrome accent-soft wash is subtle, so the
-           check glyph is the unambiguous tested signal -->
-      <text
-        v-if="tested.has(0)"
-        class="mpad__tick"
-        :x="bodyX + (splitX - bodyX) / 2"
-        :y="bodyY + (splitY - bodyY) / 2"
-      >✓</text>
-      <text
-        v-if="tested.has(2)"
-        class="mpad__tick"
-        :x="splitX + (bodyX + bodyW - splitX) / 2"
-        :y="bodyY + (splitY - bodyY) / 2"
-      >✓</text>
-
-      <!-- centre split line -->
+      <!-- centre split line between the two main buttons -->
       <line
         class="mpad__split"
         :x1="splitX"
-        :y1="bodyY + 8"
+        :y1="bodyY + 10"
         :x2="splitX"
         :y2="splitY"
       />
 
-      <!-- wheel sits in the split -->
-      <rect
-        class="mpad__wheel"
+      <!-- wheel sits in the split, with grip ridges -->
+      <g
+        class="mpad__wheel-group"
         :class="wheelClass()"
-        :x="wheelX"
-        :y="wheelY"
-        :width="wheelW"
-        :height="wheelH"
-        :rx="wheelW / 2"
-      />
+      >
+        <rect
+          class="mpad__wheel"
+          :x="wheelX"
+          :y="wheelY"
+          :width="wheelW"
+          :height="wheelH"
+          :rx="wheelW / 2"
+        />
+        <line
+          v-for="r in wheelRidges"
+          :key="`ridge-${r}`"
+          class="mpad__ridge"
+          :x1="wheelX + 4"
+          :x2="wheelX + wheelW - 4"
+          :y1="r"
+          :y2="r"
+        />
+      </g>
 
-      <!-- side buttons on the left edge -->
+      <!-- side buttons on the left flank -->
       <rect
         class="mpad__btn mpad__btn--side"
         :class="buttonClass(3)"
-        :x="bodyX - 7"
+        :x="bodyX - 8"
         :y="sideY"
-        :width="11"
-        :height="28"
-        :rx="4"
+        :width="12"
+        :height="30"
+        :rx="5"
       />
       <rect
         class="mpad__btn mpad__btn--side"
         :class="buttonClass(4)"
-        :x="bodyX - 7"
-        :y="sideY + 34"
-        :width="11"
-        :height="28"
-        :rx="4"
+        :x="bodyX - 8"
+        :y="sideY + 36"
+        :width="12"
+        :height="30"
+        :rx="5"
       />
 
-      <!-- wheel tick arrows -->
-      <g
-        v-for="a in wheelArrows"
-        :key="`arrow-${a.dir}`"
-        class="mpad__arrow"
-        :class="{ 'is-on': activeWheel === a.dir }"
+      <!-- part labels, in words -->
+      <text
+        class="mpad__label"
+        :class="{ 'is-tested': tested.has(0) }"
+        data-testid="mouse-part-0"
+        :x="bodyX + (splitX - bodyX) / 2"
+        :y="bodyY + 46"
       >
-        <path :d="a.d" />
+        {{ label(0) }}
+      </text>
+      <text
+        class="mpad__label"
+        :class="{ 'is-tested': tested.has(2) }"
+        data-testid="mouse-part-2"
+        :x="splitX + (bodyX + bodyW - splitX) / 2"
+        :y="bodyY + 46"
+      >
+        {{ label(2) }}
+      </text>
+      <text
+        class="mpad__label mpad__label--side"
+        :class="{ 'is-tested': tested.has(3) }"
+        :x="bodyX - 22"
+        :y="sideY + 20"
+      >
+        {{ label(3) }}
+      </text>
+      <text
+        class="mpad__label mpad__label--side"
+        :class="{ 'is-tested': tested.has(4) }"
+        :x="bodyX - 22"
+        :y="sideY + 56"
+      >
+        {{ label(4) }}
+      </text>
+      <text
+        class="mpad__label mpad__label--wheel"
+        :class="{ 'is-tested': wheelTested.size > 0 }"
+        data-testid="mouse-part-1"
+        :x="splitX + wheelW / 2 + 12"
+        :y="wheelY + wheelH / 2"
+      >
+        {{ label(1) }}
+      </text>
+
+      <!-- tested ticks: the accent-soft wash is subtle, so the glyph is the
+           unambiguous tested signal -->
+      <text
+        v-if="tested.has(0)"
+        class="mpad__tick"
+        :x="bodyX + (splitX - bodyX) / 2"
+        :y="bodyY + 74"
+      >
+        ✓
+      </text>
+      <text
+        v-if="tested.has(2)"
+        class="mpad__tick"
+        :x="splitX + (bodyX + bodyW - splitX) / 2"
+        :y="bodyY + 74"
+      >
+        ✓
+      </text>
+
+      <!-- U2: the four scroll directions, as a labelled legend under the mouse.
+           Each entry ticks when that direction has been seen. -->
+      <g class="mpad__scroll">
+        <text
+          class="mpad__scroll-title"
+          :x="splitX"
+          :y="scrollY - 14"
+        >
+          {{ scrollTitle }}
+        </text>
+        <g
+          v-for="d in scrollDirs"
+          :key="`scroll-${d.dir}`"
+          class="mpad__scroll-item"
+          :class="{ 'is-on': wheelTested.has(d.dir) }"
+          :data-testid="`mouse-scroll-${d.dir}`"
+        >
+          <text
+            class="mpad__scroll-arrow"
+            :x="d.x"
+            :y="scrollY + 6"
+          >{{ d.arrow }}</text>
+          <text
+            class="mpad__scroll-name"
+            :x="d.x + 13"
+            :y="scrollY + 6"
+          >
+            {{ d.name }}
+          </text>
+        </g>
       </g>
     </svg>
 
@@ -134,251 +219,294 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useReducedMotion } from '@/lib/useReducedMotion'
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useReducedMotion } from '@/lib/useReducedMotion';
 
-const W = 220
-const H = 340
+const W = 220;
+const H = 340;
 
 const props = defineProps<{
-  pressed: ReadonlySet<number>
-  tested: ReadonlySet<number>
+  pressed: ReadonlySet<number>;
+  tested: ReadonlySet<number>;
   /** Wheel directions exercised. The wheel's tested state keys on these, not
    *  on the middle button, so the diagram matches the Readings count. */
-  wheelTested: ReadonlySet<string>
-  presentButtons: number
-  activeWheel: string | null
-  hint: string
-  canvasLabel: string
-  diagramLabel: string
-  hasInteracted: boolean
-}>()
+  wheelTested: ReadonlySet<string>;
+  presentButtons: number;
+  activeWheel: string | null;
+  hint: string;
+  canvasLabel: string;
+  diagramLabel: string;
+  hasInteracted: boolean;
+  /** U2: the part names, in words, from the module's locale file. */
+  labels: {
+    left: string;
+    middle: string;
+    right: string;
+    back: string;
+    forward: string;
+    up: string;
+    down: string;
+  };
+  /** U2: the scroll legend's title, from the module's locale file. */
+  scrollTitle: string;
+}>();
 
 const emit = defineEmits<{
-  (e: 'pointermove', ev: PointerEvent): void
-  (e: 'pointerdown', ev: PointerEvent): void
-  (e: 'pointerup', ev: PointerEvent): void
-  (e: 'pointerleave'): void
-}>()
+  (e: 'pointermove', ev: PointerEvent): void;
+  (e: 'pointerdown', ev: PointerEvent): void;
+  (e: 'pointerup', ev: PointerEvent): void;
+  (e: 'pointerleave'): void;
+}>();
 
-const { reduced } = useReducedMotion()
-const pad = ref<HTMLElement | null>(null)
-const canvas = ref<HTMLCanvasElement | null>(null)
+const { reduced } = useReducedMotion();
+const pad = ref<HTMLElement | null>(null);
+const canvas = ref<HTMLCanvasElement | null>(null);
 
 // ---- geometry, in SVG user units ----
-const bodyX = 34
-const bodyY = 16
-const bodyW = 152
-const bodyH = 306
-const bodyR = 54
-const splitX = W / 2
-const splitY = 120
-const wheelW = 26
-const wheelH = 48
-const wheelX = splitX - wheelW / 2
-const wheelY = 60
-const sideY = 152
+// U2: an ergonomic outline — 152 wide at the palm, pinched to a 116 waist just
+// behind the buttons, then tapering to a 96 rounded front.
+const bodyX = 34;
+const bodyY = 16;
+const bodyW = 152;
+const bodyH = 306;
+const bodyR = 54;
+const splitX = W / 2;
+const splitY = 120;
+const wheelW = 26;
+const wheelH = 48;
+const wheelX = splitX - wheelW / 2;
+const wheelY = 60;
+const sideY = 152;
+/** U2: the scroll legend sits under the mouse, clear of the outline. */
+const scrollY = bodyY + bodyH + 26;
 
-/** Body outline: a slab with rounded top and bottom. */
+/** Body outline: rounded front, pinched waist, full palm, rounded base. */
 const bodyPath = [
   `M ${bodyX} ${bodyY + bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyR} ${bodyY}`,
   `H ${bodyX + bodyW - bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyW} ${bodyY + bodyR}`,
-  `V ${bodyY + bodyH - bodyR}`,
+  // right flank down to the waist, then in to the palm
+  `C ${bodyX + bodyW} ${bodyY + 150} ${bodyX + bodyW - 18} ${bodyY + 176} ${bodyX + bodyW - 18} ${bodyY + 200}`,
+  `C ${bodyX + bodyW - 18} ${bodyY + 240} ${bodyX + bodyW} ${bodyY + 252} ${bodyX + bodyW} ${bodyY + bodyH - bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyW - bodyR} ${bodyY + bodyH}`,
   `H ${bodyX + bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX} ${bodyY + bodyH - bodyR}`,
+  `C ${bodyX} ${bodyY + 252} ${bodyX + 18} ${bodyY + 240} ${bodyX + 18} ${bodyY + 200}`,
+  `C ${bodyX + 18} ${bodyY + 176} ${bodyX} ${bodyY + 150} ${bodyX} ${bodyY + bodyR}`,
   'Z',
-].join(' ')
+].join(' ');
 
-const testedCount = computed(() => props.tested.size)
+const testedCount = computed(() => props.tested.size);
 
-const wheelArrows = computed(() => {
-  const cx = splitX
-  const cy = wheelY + wheelH + 30
-  const s = 9
+/** U2: grip ridges across the wheel. */
+const wheelRidges = computed(() => {
+  const out: number[] = [];
+  for (let i = 1; i <= 4; i += 1) out.push(wheelY + (wheelH / 5) * i);
+  return out;
+});
+
+/** U2: the part names, keyed by MouseEvent.button. */
+function label(id: number): string {
+  switch (id) {
+    case 0:
+      return props.labels.left;
+    case 1:
+      return props.labels.middle;
+    case 2:
+      return props.labels.right;
+    case 3:
+      return props.labels.back;
+    default:
+      return props.labels.forward;
+  }
+}
+
+/** U2: the scroll legend. Arrows are labelled and only light up once seen. */
+const scrollDirs = computed(() => {
+  const gap = 46;
+  const start = splitX - gap * 1.5;
   return [
-    { dir: 'up', d: `M ${cx} ${cy - 24} l ${-s} ${s} h ${s * 2} Z` },
-    { dir: 'down', d: `M ${cx} ${cy + 24} l ${-s} ${-s} h ${s * 2} Z` },
-    { dir: 'left', d: `M ${cx - 36} ${cy} l ${s} ${-s} v ${s * 2} Z` },
-    { dir: 'right', d: `M ${cx + 36} ${cy} l ${-s} ${-s} v ${s * 2} Z` },
-  ]
-})
+    { dir: 'up', arrow: '↑', name: props.labels.up, x: start },
+    { dir: 'down', arrow: '↓', name: props.labels.down, x: start + gap },
+    { dir: 'left', arrow: '←', name: props.labels.left, x: start + gap * 2 },
+    { dir: 'right', arrow: '→', name: props.labels.right, x: start + gap * 3 },
+  ];
+});
 
 function buttonClass(id: number): string {
-  const parts = ['mpad__btn']
-  if (props.pressed.has(id)) parts.push('is-pressed')
-  else if (props.tested.has(id)) parts.push('is-tested')
-  if (id >= 3 && props.presentButtons <= 3) parts.push('is-absent')
-  return parts.join(' ')
+  const parts = ['mpad__btn'];
+  if (props.pressed.has(id)) parts.push('is-pressed');
+  else if (props.tested.has(id)) parts.push('is-tested');
+  if (id >= 3 && props.presentButtons <= 3) parts.push('is-absent');
+  return parts.join(' ');
 }
 
 function wheelClass(): string {
-  const parts = ['mpad__wheel']
-  if (props.pressed.has(1)) parts.push('is-pressed')
-  else if (props.wheelTested.size > 0) parts.push('is-tested')
-  return parts.join(' ')
+  const parts = ['mpad__wheel'];
+  if (props.pressed.has(1)) parts.push('is-pressed');
+  else if (props.wheelTested.size > 0) parts.push('is-tested');
+  return parts.join(' ');
 }
 
 function onPointerMove(ev: PointerEvent): void {
-  emit('pointermove', ev)
+  emit('pointermove', ev);
 }
 function onPointerDown(ev: PointerEvent): void {
-  emit('pointerdown', ev)
+  emit('pointerdown', ev);
 }
 function onPointerUp(ev: PointerEvent): void {
-  emit('pointerup', ev)
+  emit('pointerup', ev);
 }
 function onPointerLeave(): void {
-  emit('pointerleave')
+  emit('pointerleave');
 }
 
 // ---------- trail canvas ----------
-let raf = 0
-let ro: ResizeObserver | null = null
-let themeObs: MutationObserver | null = null
+let raf = 0;
+let ro: ResizeObserver | null = null;
+let themeObs: MutationObserver | null = null;
 // Fallback is a neutral grey: the palette is monochrome, so an indigo
 // default would be a visible off-palette artefact if the token read fails.
-let accent = '#a1a1aa'
-let mounted = false
-let running = true
+let accent = '#a1a1aa';
+let mounted = false;
+let running = true;
 
 interface TrailPoint {
-  x: number
-  y: number
-  t: number
+  x: number;
+  y: number;
+  t: number;
 }
-let trail: TrailPoint[] = []
-const TRAIL_MS = 900
-const MAX_POINTS = 400
+let trail: TrailPoint[] = [];
+const TRAIL_MS = 900;
+const MAX_POINTS = 400;
 
 function readAccent(): void {
-  const cs = getComputedStyle(document.documentElement)
-  accent = cs.getPropertyValue('--color-accent').trim() || accent
+  const cs = getComputedStyle(document.documentElement);
+  accent = cs.getPropertyValue('--color-accent').trim() || accent;
 }
 
 function resize(): void {
-  const c = canvas.value
-  const p = pad.value
-  if (!c || !p) return
-  const dpr = window.devicePixelRatio || 1
-  c.width = Math.max(1, Math.round(p.clientWidth * dpr))
-  c.height = Math.max(1, Math.round(p.clientHeight * dpr))
-  c.style.width = `${p.clientWidth}px`
-  c.style.height = `${p.clientHeight}px`
+  const c = canvas.value;
+  const p = pad.value;
+  if (!c || !p) return;
+  const dpr = window.devicePixelRatio || 1;
+  c.width = Math.max(1, Math.round(p.clientWidth * dpr));
+  c.height = Math.max(1, Math.round(p.clientHeight * dpr));
+  c.style.width = `${p.clientWidth}px`;
+  c.style.height = `${p.clientHeight}px`;
 }
 
 /** Arm exactly one frame; a second call while one is armed is a no-op. */
 function arm(): void {
-  if (raf !== 0) return
-  raf = requestAnimationFrame(draw)
+  if (raf !== 0) return;
+  raf = requestAnimationFrame(draw);
 }
 
 function draw(now: number): void {
-  raf = 0
-  if (!mounted || !running) return
-  const c = canvas.value
-  if (!c) return
-  const ctx = c.getContext('2d')
-  if (!ctx) return
-  const dpr = window.devicePixelRatio || 1
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, c.width / dpr, c.height / dpr)
+  raf = 0;
+  if (!mounted || !running) return;
+  const c = canvas.value;
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, c.width / dpr, c.height / dpr);
 
-  trail = trail.filter((p) => now - p.t <= TRAIL_MS).slice(-MAX_POINTS)
+  trail = trail.filter(p => now - p.t <= TRAIL_MS).slice(-MAX_POINTS);
 
   // An empty trail has nothing left to fade: stop here instead of repainting a
   // blank canvas at display rate. addPoints() re-arms on the next sample.
-  if (trail.length === 0) return
+  if (trail.length === 0) return;
 
   if (reduced.value) {
-    const last = trail[trail.length - 1]
+    const last = trail[trail.length - 1];
     if (last) {
-      ctx.fillStyle = accent
-      ctx.beginPath()
-      ctx.arc(last.x, last.y, 4, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
   } else {
     for (let i = 1; i < trail.length; i += 1) {
-      const a = trail[i - 1]!
-      const b = trail[i]!
-      const alpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS)
-      ctx.strokeStyle = hexAlpha(accent, alpha * 0.75)
-      ctx.lineWidth = 2
-      ctx.lineCap = 'round'
-      ctx.beginPath()
-      ctx.moveTo(a.x, a.y)
-      ctx.lineTo(b.x, b.y)
-      ctx.stroke()
+      const a = trail[i - 1]!;
+      const b = trail[i]!;
+      const alpha = Math.max(0, 1 - (now - b.t) / TRAIL_MS);
+      ctx.strokeStyle = hexAlpha(accent, alpha * 0.75);
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
     }
-    const head = trail[trail.length - 1]
+    const head = trail[trail.length - 1];
     if (head) {
-      ctx.fillStyle = accent
-      ctx.beginPath()
-      ctx.arc(head.x, head.y, 3.5, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  arm()
+  arm();
 }
 
 function hexAlpha(hex: string, alpha: number): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return `rgba(161,161,170,${alpha})`
-  const n = parseInt(m[1]!, 16)
-  const r = (n >> 16) & 255
-  const g = (n >> 8) & 255
-  const b = n & 255
-  return `rgba(${r},${g},${b},${alpha})`
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return `rgba(161,161,170,${alpha})`;
+  const n = parseInt(m[1]!, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
 }
 
 /** Called by the parent with coalesced samples in pad-local coordinates. */
 function addPoints(points: { x: number; y: number }[], now: number): void {
-  for (const p of points) trail.push({ x: p.x, y: p.y, t: now })
-  if (trail.length > MAX_POINTS) trail = trail.slice(-MAX_POINTS)
+  for (const p of points) trail.push({ x: p.x, y: p.y, t: now });
+  if (trail.length > MAX_POINTS) trail = trail.slice(-MAX_POINTS);
   // The loop stops itself once the trail fades out; the first sample of a new
   // stroke starts it again.
-  if (mounted && running) arm()
+  if (mounted && running) arm();
 }
 
-defineExpose({ addPoints })
+defineExpose({ addPoints });
 
 function onVisibility(): void {
-  running = !document.hidden
+  running = !document.hidden;
   if (!running) {
-    cancelAnimationFrame(raf)
-    raf = 0
+    cancelAnimationFrame(raf);
+    raf = 0;
   } else if (trail.length > 0) {
-    arm()
+    arm();
   }
 }
 
 onMounted(() => {
-  mounted = true
-  readAccent()
-  resize()
-  arm()
-  ro = new ResizeObserver(resize)
-  if (pad.value) ro.observe(pad.value)
-  themeObs = new MutationObserver(readAccent)
+  mounted = true;
+  readAccent();
+  resize();
+  arm();
+  ro = new ResizeObserver(resize);
+  if (pad.value) ro.observe(pad.value);
+  themeObs = new MutationObserver(readAccent);
   themeObs.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
-  })
-  document.addEventListener('visibilitychange', onVisibility)
-})
+  });
+  document.addEventListener('visibilitychange', onVisibility);
+});
 
 onUnmounted(() => {
-  mounted = false
-  cancelAnimationFrame(raf)
-  raf = 0
-  ro?.disconnect()
-  themeObs?.disconnect()
-  document.removeEventListener('visibilitychange', onVisibility)
-})
+  mounted = false;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  ro?.disconnect();
+  themeObs?.disconnect();
+  document.removeEventListener('visibilitychange', onVisibility);
+});
 </script>
 
 <style scoped>
@@ -457,22 +585,73 @@ onUnmounted(() => {
     fill var(--dur-1) var(--ease-out),
     stroke var(--dur-1) var(--ease-out);
 }
-.mpad__wheel.is-tested {
+.mpad__wheel-group.is-tested .mpad__wheel {
   fill: var(--color-accent-soft);
   stroke: var(--color-accent-line);
   stroke-width: 2;
 }
-.mpad__wheel.is-pressed {
+.mpad__wheel-group.is-pressed .mpad__wheel {
   fill: var(--color-accent);
   stroke: var(--color-accent);
   filter: drop-shadow(0 0 6px var(--color-accent-line));
 }
-.mpad__arrow path {
-  fill: var(--color-text-4);
+.mpad__ridge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.mpad__wheel-group.is-tested .mpad__ridge {
+  stroke: var(--color-accent-line);
+}
+.mpad__wheel-group.is-pressed .mpad__ridge {
+  stroke: var(--color-surface-1);
+}
+/* U2: the part names. Same tone ladder as the buttons: text-3 idle,
+   accent-text once tested. */
+.mpad__label {
+  fill: var(--color-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
   transition: fill var(--dur-1) var(--ease-out);
 }
-.mpad__arrow.is-on path {
-  fill: var(--color-accent);
+.mpad__label.is-tested {
+  fill: var(--color-accent-text);
+}
+.mpad__label--side {
+  text-anchor: end;
+  font-size: 10px;
+}
+.mpad__label--wheel {
+  text-anchor: start;
+  font-size: 10px;
+}
+/* U2: the scroll legend under the mouse. */
+.mpad__scroll-title {
+  fill: var(--color-text-4);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-anchor: middle;
+}
+.mpad__scroll-item text {
+  font-size: 11px;
+  transition: fill var(--dur-1) var(--ease-out);
+}
+.mpad__scroll-arrow {
+  fill: var(--color-text-4);
+  font-size: 12px;
+}
+.mpad__scroll-name {
+  fill: var(--color-text-3);
+}
+.mpad__scroll-item.is-on .mpad__scroll-arrow,
+.mpad__scroll-item.is-on .mpad__scroll-name {
+  fill: var(--color-accent-text);
+  font-weight: 700;
 }
 .mpad__hint {
   position: absolute;
@@ -486,7 +665,8 @@ onUnmounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .mpad__btn,
   .mpad__wheel,
-  .mpad__arrow path {
+  .mpad__label,
+  .mpad__scroll-item text {
     transition: none;
   }
 }

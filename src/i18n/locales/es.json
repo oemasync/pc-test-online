@@ -200,7 +200,8 @@
     "av": "Audio y video",
     "display": "Pantalla",
     "system": "Sistema",
-    "performance": "Rendimiento"
+    "performance": "Rendimiento",
+    "extras": "Extras (opcional)"
   },
   "home": {
     "eyebrow": "Se ejecuta en local · No se sube nada",

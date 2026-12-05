@@ -1,6 +1,7 @@
 import pkg from '../../package.json'
 import { getAllResults } from './results'
 import { getTestModules } from './registry'
+import { flowModules } from './order'
 import { getEnvironment } from './environment'
 import { computeScore } from './score'
 import type { TestResult } from './types'
@@ -23,7 +24,9 @@ export async function buildReportV2(): Promise<ReportV2> {
   } catch {
     environment = null
   }
-  const modules = getTestModules()
+  // U4: the report covers the main flow. An optional extra is never scored and
+  // never appears in the report's results or totals.
+  const modules = flowModules(getTestModules())
   const resultsMap = getAllResults()
   const moduleIds = modules.map((m) => m.id)
   const score = computeScore(resultsMap, moduleIds)

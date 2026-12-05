@@ -52,7 +52,9 @@ describe('ReportPage', () => {
   })
 
   it('shows the failure note even when the result has no metrics', async () => {
-    fail('gamepad', undefined, 'No controller detected — the Xbox pad never showed up.')
+    // U4: gamepad is an optional extra and never reaches the report, so the
+    // no-metrics note is exercised on a flow module.
+    fail('keyboard', undefined, 'No controller detected — the Xbox pad never showed up.')
     const wrapper = await mountLoaded()
 
     const note = wrapper.get('.worker__note .kit-callout')

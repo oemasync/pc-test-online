@@ -220,14 +220,15 @@ const locales = ['en', 'es'] as const satisfies readonly AppLocale[]
 /** V9: the i18n locale is already the supported union; keep it typed. */
 const activeLocale = computed<AppLocale>(() => (locale.value === 'es' ? 'es' : 'en'))
 const route = useRoute()
-const { caps, counts, prog, nextUp, modules } = useModuleStates()
+const { caps, counts, prog, nextUp, flow } = useModuleStates()
 const mainRef = ref<HTMLElement | null>(null)
 
 const isTestRoute = computed(() => route.path.startsWith('/test/'))
 const activeId = computed(() => (isTestRoute.value ? String(route.params.id ?? '') : ''))
 const testsLink = computed(() => {
   if (isTestRoute.value) return route.path
-  const next = nextUp() ?? modules[0]
+  // U4: the header's Tests link follows the main flow, never an extra.
+  const next = nextUp() ?? flow[0]
   return next ? `/test/${next.id}` : '/'
 })
 

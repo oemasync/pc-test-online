@@ -200,7 +200,8 @@
     "av": "Audio & video",
     "display": "Display",
     "system": "System",
-    "performance": "Performance"
+    "performance": "Performance",
+    "extras": "Extras (optional)"
   },
   "home": {
     "eyebrow": "Runs locally · Nothing is uploaded",

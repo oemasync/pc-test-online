@@ -481,6 +481,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
+import { flowModules } from '@/core/order'
 import type { ReportV2 } from '@/core/report'
 import type { HistoryEntry } from '@/core/history'
 import type { Metric, TestResult } from '@/core/types'
@@ -511,7 +512,9 @@ import {
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const modules = getTestModules()
+// U4: the report renders the main flow only — an optional extra never appears
+// here, in the totals or in the score.
+const modules = flowModules(getTestModules())
 
 const report = ref<ReportV2 | null>(null)
 const sharedReport = ref<ReportV2 | null>(null)

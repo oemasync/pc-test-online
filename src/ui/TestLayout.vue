@@ -257,7 +257,6 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Metric, Suggestion } from '@/core/types'
 import { pass, fail, skip, start, getStatus, getResult, isLive, setMetrics, suggest } from '@/core/results'
-import { useGuided } from '@/ui/shell/useGuided'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { showToast } from '@/ui/toast'
 import { announce } from '@/ui/shell/announcer'
@@ -287,8 +286,7 @@ const { t, locale } = useI18n()
 /* The router is optional: TestLayout is mounted without one in unit tests, and
    a missing router must not break the whole component (V3). */
 const router = useRouter()
-const guided = useGuided()
-const { nextUp } = useModuleStates()
+const { nextAfter } = useModuleStates()
 
 const failing = ref(false)
 const note = ref('')
@@ -421,15 +419,15 @@ function clearAdvance(): void {
 }
 
 function scheduleAdvance(): void {
-  if (!guided.guided.value) return
+  // U3: Pass always advances, guided mode or not. Fail (confirmFail) and an
+  // accepted suggestion advance too; Skip deliberately does not — it cancels.
   clearAdvance()
   advanceTimer.value = window.setTimeout(() => {
     advanceTimer.value = null
-    if (!guided.guided.value) return
-    const next = nextUp(props.testId)
+    const next = nextAfter(props.testId)
     // W5 review #5: the timer must not leave an unhandled rejection behind.
     void router?.push(next ? `/test/${next.id}` : '/report').catch((err: unknown) => {
-      console.error('guided advance navigation failed', err)
+      console.error('advance navigation failed', err)
     })
   }, 700)
 }
@@ -441,17 +439,6 @@ watch(
 )
 
 onBeforeUnmount(clearAdvance)
-
-// Arm (or re-arm) when the tester toggles guided mode ON while this page is
-// open. Deliberately NOT immediate: mounting a page must never arm an advance,
-// or the tester is navigated off a page they just opened. A verdict arms it.
-watch(
-  () => guided.guided.value,
-  (on) => {
-    if (on) scheduleAdvance()
-    else clearAdvance()
-  },
-)
 
 // V5: TestLayout is the single owner of the results-store metrics. A module
 // hands its readings up through this prop and never calls setMetrics itself;

@@ -8,12 +8,14 @@
                 <ChevronRight :size="12" aria-hidden="true" />
                 <span>{{ categoryLabel }}</span>
                 <ChevronRight :size="12" aria-hidden="true" />
-                <span class="tp-head__crumb-current">{{
-                    t('test.position', { current: idx + 1, total: modules.length })
+                <!-- U4: an extra has no place in the flow, so it shows no
+                     "Test N of N" and no guided step. -->
+                <span v-if="idx >= 0" class="tp-head__crumb-current">{{
+                    t('test.position', { current: idx + 1, total: flow.length })
                 }}</span>
-                <span v-if="guided.guided.value" class="tp-head__guided">
+                <span v-if="guided.guided.value && idx >= 0" class="tp-head__guided">
                     <span class="tp-head__guided-dot" />
-                    {{ t('guided.step', { current: idx + 1, total: modules.length }) }}
+                    {{ t('guided.step', { current: idx + 1, total: flow.length }) }}
                     <button type="button" class="tp-head__guided-stop" @click="guided.stop()">
                         {{ t('guided.stop') }}
                     </button>
@@ -41,7 +43,12 @@
                         <Timer :size="12" />~{{ module.estimatedSeconds ?? 45 }}s
                     </span>
                 </div>
-                <nav class="tp-head__nav" :aria-label="t('test.navLabel')">
+                <!-- U4: an extra is outside the flow, so it has no prev/next. -->
+                <nav
+                    v-if="idx >= 0"
+                    class="tp-head__nav"
+                    :aria-label="t('test.navLabel')"
+                >
                     <KitButton
                         v-if="prev"
                         variant="secondary"
@@ -170,13 +177,15 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const guided = useGuided();
-const { caps, modules, stateOf, isUsable, statusOf, nextUp } = useModuleStates();
+// U4: prev/next and "Test N of N" walk the main flow only; an extra is not part
+// of it, so opening one shows no position and no prev/next.
+const { caps, flow, stateOf, isUsable, statusOf, nextUp } = useModuleStates();
 
 const module = computed(() => getTestModule(String(route.params.id)));
-const idx = computed(() => modules.findIndex(m => m.id === module.value?.id));
-const prev = computed(() => (idx.value > 0 ? modules[idx.value - 1] : undefined));
+const idx = computed(() => flow.findIndex(m => m.id === module.value?.id));
+const prev = computed(() => (idx.value > 0 ? flow[idx.value - 1] : undefined));
 const next = computed(() =>
-    idx.value >= 0 && idx.value < modules.length - 1 ? modules[idx.value + 1] : undefined
+    idx.value >= 0 && idx.value < flow.length - 1 ? flow[idx.value + 1] : undefined
 );
 const state = computed(() => (module.value ? stateOf(module.value) : 'available'));
 const usable = computed(() => (module.value ? isUsable(module.value) : true));

@@ -35,8 +35,23 @@
             :active-wheel="activeWheel"
             :hint="t('tests.mouse.buttonsHint')"
             :canvas-label="padAriaLabel"
-            :diagram-label="t('tests.mouse.a11y.padLabel', { tested: testedButtons.size, total: presentButtons })"
+            :diagram-label="
+              t('tests.mouse.a11y.padLabel', {
+                tested: requiredTested,
+                total: REQUIRED_BUTTONS.length,
+              })
+            "
             :has-interacted="hasInteracted"
+            :labels="{
+              left: t('tests.mouse.buttonLeft'),
+              middle: t('tests.mouse.buttonMiddle'),
+              right: t('tests.mouse.buttonRight'),
+              back: t('tests.mouse.buttonBack'),
+              forward: t('tests.mouse.buttonForward'),
+              up: t('tests.mouse.wheelUp'),
+              down: t('tests.mouse.wheelDown'),
+            }"
+            :scroll-title="t('tests.mouse.scrollTitle')"
             @pointermove="onPointerMove"
             @pointerdown="onPointerDown"
             @pointerup="onPointerUp"
@@ -82,21 +97,18 @@
             :active-wheel="activeWheel"
             :delta-mode="deltaMode"
           >
-            <!-- Skip sits in the tab it controls, beside the checklist item. -->
+            <!-- U1: back/forward are optional, so the skip control is no longer
+                 needed to pass. It stays as a way to silence the reminder. -->
             <template #skip>
               <KitButton
-                v-if="presentButtons < 5"
+                v-if="presentButtons < 5 && !backForwardSkipped"
                 variant="ghost"
                 size="sm"
                 data-testid="skip-back-forward"
                 :title="t('tests.mouse.skipHint')"
                 @click="skipBackForward"
               >
-                {{
-                  backForwardSkipped
-                    ? t('tests.mouse.backForwardSkipped')
-                    : t('tests.mouse.skipBackForward')
-                }}
+                {{ t('tests.mouse.skipBackForward') }}
               </KitButton>
             </template>
           </MouseButtonsPanel>
@@ -170,24 +182,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import type { Metric } from '@/core/types'
-import { suggest } from '@/core/results'
-import TestLayout from '@/ui/TestLayout.vue'
-import KitTabs from '@/ui/kit/KitTabs.vue'
-import KitButton from '@/ui/kit/KitButton.vue'
-import KitCallout from '@/ui/kit/KitCallout.vue'
-import MousePad from './MousePad.vue'
-import MousePolling from './MousePolling.vue'
-import MouseChatter from './MouseChatter.vue'
-import MouseDrag from './MouseDrag.vue'
-import MouseButtonsPanel from './MouseButtons.vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { Metric } from '@/core/types';
+import { suggest } from '@/core/results';
+import TestLayout from '@/ui/TestLayout.vue';
+import KitTabs from '@/ui/kit/KitTabs.vue';
+import KitButton from '@/ui/kit/KitButton.vue';
+import KitCallout from '@/ui/kit/KitCallout.vue';
+import MousePad from './MousePad.vue';
+import MousePolling from './MousePolling.vue';
+import MouseChatter from './MouseChatter.vue';
+import MouseDrag from './MouseDrag.vue';
+import MouseButtonsPanel from './MouseButtons.vue';
 import {
   beginDrag,
   BUTTON_COUNT,
   CHATTER_THRESHOLD_MS,
   computeMouseMetrics,
+  REQUIRED_BUTTONS,
   createClickTimeline,
   createDragState,
   DOUBLE_CLICK_MAX_MS,
@@ -197,73 +210,87 @@ import {
   wheelDirection,
   type ClickRecord,
   type PollingWindow,
-} from './logic'
+} from './logic';
 
-const id = 'mouse'
-const { t } = useI18n()
+const id = 'mouse';
+const { t } = useI18n();
 
-type TabId = 'buttons' | 'polling' | 'chatter' | 'drag'
-const tab = ref<TabId>('buttons')
+type TabId = 'buttons' | 'polling' | 'chatter' | 'drag';
+const tab = ref<TabId>('buttons');
 
 const tabs = computed(() => [
   { value: 'buttons', label: t('tests.mouse.tabs.buttons') },
   { value: 'polling', label: t('tests.mouse.tabs.polling') },
   { value: 'chatter', label: t('tests.mouse.tabs.chatter') },
   { value: 'drag', label: t('tests.mouse.tabs.drag') },
-])
+]);
 
 // ---- state ----
-const pressedButtons = ref(new Set<number>())
-const testedButtons = ref(new Set<number>())
-const testedWheel = ref(new Set<string>())
-const activeWheel = ref<string | null>(null)
-const deltaMode = ref<number | null>(null)
-const hasInteracted = ref(false)
+const pressedButtons = ref(new Set<number>());
+const testedButtons = ref(new Set<number>());
+const testedWheel = ref(new Set<string>());
+const activeWheel = ref<string | null>(null);
+const deltaMode = ref<number | null>(null);
+const hasInteracted = ref(false);
 // Side buttons (back/forward) only exist on some mice: start at three and
 // promote to five the moment a side button actually fires.
-const presentButtons = ref(3)
-const backForwardSkipped = ref(false)
-const chatterAcked = ref(false)
+const presentButtons = ref(3);
+const backForwardSkipped = ref(false);
+const chatterAcked = ref(false);
 
-const polling = ref<PollingWindow>({ samples: [], intervals: [], medianHz: null, nearestRate: null })
-const series = ref<number[]>([])
-const clickTimeline = ref(createClickTimeline())
-const drag = ref(createDragState())
-const chip = ref({ x: 12, y: 50 })
+const polling = ref<PollingWindow>({
+  samples: [],
+  intervals: [],
+  medianHz: null,
+  nearestRate: null,
+});
+const series = ref<number[]>([]);
+const clickTimeline = ref(createClickTimeline());
+const drag = ref(createDragState());
+const chip = ref({ x: 12, y: 50 });
 
 const padRef = ref<{
-  addPoints: (points: { x: number; y: number }[], now: number) => void
-} | null>(null)
-const wheelSurface = ref<HTMLElement | null>(null)
+  addPoints: (points: { x: number; y: number }[], now: number) => void;
+} | null>(null);
+const wheelSurface = ref<HTMLElement | null>(null);
 
+// U1: how many of the two required buttons (left, right) have been pressed.
+const requiredTested = computed(
+  () => REQUIRED_BUTTONS.filter(b => testedButtons.value.has(b)).length
+);
+
+// U1: the accessible label counts only the two required buttons.
 const padAriaLabel = computed(() =>
-  t('tests.mouse.a11y.padLabel', { tested: testedButtons.value.size, total: presentButtons.value }),
-)
+  t('tests.mouse.a11y.padLabel', {
+    tested: requiredTested.value,
+    total: REQUIRED_BUTTONS.length,
+  })
+);
 
 const deltaModeText = computed(() => {
   // P2: no wheel event yet — a dash, not a mode that was never observed.
-  if (deltaMode.value === null) return '—'
+  if (deltaMode.value === null) return '—';
   switch (deltaMode.value) {
     case 1:
-      return t('tests.mouse.deltaLines')
+      return t('tests.mouse.deltaLines');
     case 2:
-      return t('tests.mouse.deltaPages')
+      return t('tests.mouse.deltaPages');
     default:
-      return t('tests.mouse.deltaPixels')
+      return t('tests.mouse.deltaPixels');
   }
-})
+});
 
-const chatterCount = computed(() => clickTimeline.value.chatter.length)
+const chatterCount = computed(() => clickTimeline.value.chatter.length);
 
 // The Acknowledge-chatter control only exists on the Double-click tab once
 // chatter has been recorded; every other state has nothing to put in the
 // TestLayout controls slot.
-const showChatterAck = computed(() => tab.value === 'chatter' && chatterCount.value > 0)
+const showChatterAck = computed(() => tab.value === 'chatter' && chatterCount.value > 0);
 
 interface Check {
-  key: string
-  label: string
-  done: boolean
+  key: string;
+  label: string;
+  done: boolean;
 }
 
 /** In-stage progress. Five checks, ticked as the evidence arrives. */
@@ -276,9 +303,18 @@ const checks = computed<Check[]>(() => {
     chatterCount: chatterCount.value,
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
-  })
+  });
   return [
-    { key: 'buttons', label: t('tests.mouse.checkButtons'), done: mm.allButtons },
+    {
+      key: 'buttons',
+      // U1: "Buttons tested 2 / 2 required · 1 optional".
+      label: t('tests.mouse.checkButtonsCount', {
+        tested: mm.requiredTested,
+        required: mm.requiredTotal,
+        optional: mm.optionalTested,
+      }),
+      done: mm.allRequired,
+    },
     { key: 'wheel', label: t('tests.mouse.checkWheel'), done: mm.wheelDirections >= 4 },
     { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null },
     {
@@ -287,8 +323,8 @@ const checks = computed<Check[]>(() => {
       done: chatterCount.value === 0 && clickTimeline.value.intervals.length > 0,
     },
     { key: 'drag', label: t('tests.mouse.checkDrag'), done: mm.dragOk },
-  ]
-})
+  ];
+});
 
 const metrics = computed<Metric[]>(() => {
   const mm = computeMouseMetrics({
@@ -299,18 +335,34 @@ const metrics = computed<Metric[]>(() => {
     chatterCount: chatterCount.value,
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
-  })
-  const buttonsTone =
-    mm.buttonsTested >= mm.buttonsTotal ? 'success' : mm.buttonsTested > 0 ? 'warning' : 'neutral'
+  });
+  const buttonsTone = mm.allRequired ? 'success' : mm.requiredTested > 0 ? 'warning' : 'neutral';
   const wheelTone =
-    mm.wheelDirections >= mm.wheelTotal ? 'success' : mm.wheelDirections > 0 ? 'warning' : 'neutral'
+    mm.wheelDirections >= mm.wheelTotal
+      ? 'success'
+      : mm.wheelDirections > 0
+        ? 'warning'
+        : 'neutral';
   return [
     {
       key: 'buttonsTested',
       labelKey: 'tests.mouse.metrics.buttonsTested',
-      value: `${mm.buttonsTested} / ${mm.buttonsTotal}`,
+      // U1: "2 / 2 required" — the optional buttons are a separate row, shown
+      // but never counted as missing.
+      value: `${mm.requiredTested} / ${mm.requiredTotal}`,
+      unit: t('tests.mouse.metrics.required'),
       tone: buttonsTone,
     },
+    ...(mm.optionalTested > 0
+      ? [
+          {
+            key: 'buttonsOptional',
+            labelKey: 'tests.mouse.metrics.buttonsOptional',
+            value: mm.optionalTested,
+            tone: 'neutral' as const,
+          },
+        ]
+      : []),
     {
       key: 'wheelDirections',
       labelKey: 'tests.mouse.metrics.wheelDirections',
@@ -348,16 +400,11 @@ const metrics = computed<Metric[]>(() => {
       key: 'dragOk',
       labelKey: 'tests.mouse.metrics.dragOk',
       // P2: a dash until a drag has been attempted (completed or abandoned).
-      value:
-        mm.buttonsTested === 0
-          ? null
-          : mm.dragOk
-            ? t('tests.mouse.yes')
-            : t('tests.mouse.no'),
+      value: mm.buttonsTested === 0 ? null : mm.dragOk ? t('tests.mouse.yes') : t('tests.mouse.no'),
       tone: mm.dragOk ? 'success' : 'neutral',
     },
-  ]
-})
+  ];
+});
 
 const details = computed(() => {
   const mm = computeMouseMetrics({
@@ -368,11 +415,15 @@ const details = computed(() => {
     chatterCount: chatterCount.value,
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
-  })
+  });
   return {
     buttonsTested: mm.buttonsTested,
     buttonsTotal: mm.buttonsTotal,
     allButtonsTested: mm.allButtons,
+    buttonsRequired: mm.requiredTotal,
+    buttonsRequiredTested: mm.requiredTested,
+    buttonsOptionalTested: mm.optionalTested,
+    allRequiredTested: mm.allRequired,
     wheelDirectionsTested: mm.wheelDirections,
     wheelDeltaMode: deltaMode.value ?? 0,
     pollingRateHz: mm.pollingHz === null ? 0 : Math.round(mm.pollingHz),
@@ -384,8 +435,8 @@ const details = computed(() => {
     dragCompleted: mm.dragOk,
     dragDistancePx: Math.round(drag.value.distance),
     backForwardSkipped: backForwardSkipped.value,
-  }
-})
+  };
+});
 
 const canPass = computed(() => {
   const mm = computeMouseMetrics({
@@ -396,137 +447,139 @@ const canPass = computed(() => {
     chatterCount: chatterCount.value,
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
-  })
-  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
+  });
+  // U1: Pass needs the two buttons every mouse has (left + right). Middle,
+  // back and forward stay testable and shown, but are optional: they never
+  // block Pass and never count as missing. The wheel, polling, chatter and
+  // drag requirements are unchanged.
   return (
-    mm.allButtons &&
-    backForwardOk &&
+    mm.allRequired &&
     mm.wheelDirections >= 4 &&
     mm.pollingHz !== null &&
     mm.chatterCount === 0 &&
     (mm.dragOk || chatterAcked.value)
-  )
-})
+  );
+});
 
 // ---- input handlers ----
-const lastClicks: ClickRecord[] = []
-let lastChatterClickAt: number | null = null
+const lastClicks: ClickRecord[] = [];
+let lastChatterClickAt: number | null = null;
 /** Pending wheel-flash timer, cleared on re-arm and on unmount. */
-let wheelFlashTimer: number | null = null
+let wheelFlashTimer: number | null = null;
 
 function onPointerMove(ev: PointerEvent): void {
-  hasInteracted.value = true
+  hasInteracted.value = true;
   const samples =
     typeof ev.getCoalescedEvents === 'function' && ev.getCoalescedEvents().length
       ? ev.getCoalescedEvents()
-      : [ev]
-  const pad = padRef.value
-  const el = wheelSurface.value
+      : [ev];
+  const pad = padRef.value;
+  const el = wheelSurface.value;
   if (pad) {
-    const rect = (el ?? document.body).getBoundingClientRect()
+    const rect = (el ?? document.body).getBoundingClientRect();
     pad.addPoints(
-      samples.map((s) => ({ x: s.clientX - rect.left, y: s.clientY - rect.top })),
-      ev.timeStamp,
-    )
+      samples.map(s => ({ x: s.clientX - rect.left, y: s.clientY - rect.top })),
+      ev.timeStamp
+    );
   }
-  const win = pushSample(polling.value.samples, ev.timeStamp)
-  polling.value = win
-  series.value = [...series.value, win.medianHz ?? 0].slice(-120)
+  const win = pushSample(polling.value.samples, ev.timeStamp);
+  polling.value = win;
+  series.value = [...series.value, win.medianHz ?? 0].slice(-120);
 }
 
 function onPointerDown(ev: PointerEvent): void {
-  hasInteracted.value = true
-  const b = ev.button
-  if (b >= 3) presentButtons.value = BUTTON_COUNT
-  pressedButtons.value = new Set(pressedButtons.value).add(b)
-  testedButtons.value = new Set(testedButtons.value).add(b)
+  hasInteracted.value = true;
+  const b = ev.button;
+  if (b >= 3) presentButtons.value = BUTTON_COUNT;
+  pressedButtons.value = new Set(pressedButtons.value).add(b);
+  testedButtons.value = new Set(testedButtons.value).add(b);
   if (b === 0 || b === 2) {
-    const now = ev.timeStamp
-    clickTimeline.value = pushClick(clickTimeline.value, b, now) as typeof clickTimeline.value
+    const now = ev.timeStamp;
+    clickTimeline.value = pushClick(clickTimeline.value, b, now) as typeof clickTimeline.value;
     if (lastChatterClickAt !== null && now - lastChatterClickAt < CHATTER_THRESHOLD_MS) {
-      chatterAcked.value = false
+      chatterAcked.value = false;
     }
-    lastChatterClickAt = now
-    lastClicks.push({ button: b, timestamp: now })
+    lastChatterClickAt = now;
+    lastClicks.push({ button: b, timestamp: now });
   }
 }
 
 function onPointerUp(ev: PointerEvent): void {
-  const next = new Set(pressedButtons.value)
-  next.delete(ev.button)
-  pressedButtons.value = next
+  const next = new Set(pressedButtons.value);
+  next.delete(ev.button);
+  pressedButtons.value = next;
 }
 
 function onPointerLeave(): void {
-  pressedButtons.value = new Set()
+  pressedButtons.value = new Set();
 }
 
 function onWheel(ev: WheelEvent): void {
-  hasInteracted.value = true
-  deltaMode.value = ev.deltaMode
-  const dir = wheelDirection(ev.deltaX, ev.deltaY)
-  activeWheel.value = dir
-  if (dir) testedWheel.value = new Set(testedWheel.value).add(dir)
+  hasInteracted.value = true;
+  deltaMode.value = ev.deltaMode;
+  const dir = wheelDirection(ev.deltaX, ev.deltaY);
+  activeWheel.value = dir;
+  if (dir) testedWheel.value = new Set(testedWheel.value).add(dir);
   // One timer at a time: a second scroll must not leave the first one pending.
-  if (wheelFlashTimer !== null) window.clearTimeout(wheelFlashTimer)
+  if (wheelFlashTimer !== null) window.clearTimeout(wheelFlashTimer);
   wheelFlashTimer = window.setTimeout(() => {
-    wheelFlashTimer = null
-    if (activeWheel.value === dir) activeWheel.value = null
-  }, 140)
+    wheelFlashTimer = null;
+    if (activeWheel.value === dir) activeWheel.value = null;
+  }, 140);
 }
 
 function onChatterHit(): void {
-  hasInteracted.value = true
-  const now = performance.now()
-  clickTimeline.value = pushClick(clickTimeline.value, 0, now) as typeof clickTimeline.value
+  hasInteracted.value = true;
+  const now = performance.now();
+  clickTimeline.value = pushClick(clickTimeline.value, 0, now) as typeof clickTimeline.value;
 }
 
 // ---- drag ----
-const DRAG_THRESHOLD = 40
-let dragPointerId: number | null = null
+const DRAG_THRESHOLD = 40;
+let dragPointerId: number | null = null;
 
 function onDragDown(ev: PointerEvent): void {
-  hasInteracted.value = true
-  dragPointerId = ev.pointerId
-  drag.value = beginDrag(drag.value, chip.value.x, chip.value.y)
-  window.addEventListener('pointermove', onDragMove)
-  window.addEventListener('pointerup', onDragUp)
+  hasInteracted.value = true;
+  dragPointerId = ev.pointerId;
+  drag.value = beginDrag(drag.value, chip.value.x, chip.value.y);
+  window.addEventListener('pointermove', onDragMove);
+  window.addEventListener('pointerup', onDragUp);
 }
 
 function onDragMove(ev: PointerEvent): void {
-  if (dragPointerId !== ev.pointerId) return
-  const track = document.querySelector('[data-testid="drag-track"]')
-  if (!(track instanceof HTMLElement)) return
-  const rect = track.getBoundingClientRect()
-  const x = ((ev.clientX - rect.left) / rect.width) * 100
-  const y = ((ev.clientY - rect.top) / rect.height) * 100
-  chip.value = { x: clamp(x, 4, 96), y: clamp(y, 8, 92) }
-  const dx = ((chip.value.x - drag.value.startX) / 100) * rect.width
-  const dy = ((chip.value.y - drag.value.startY) / 100) * rect.height
-  drag.value = { ...drag.value, x: chip.value.x, y: chip.value.y, distance: Math.hypot(dx, dy) }
+  if (dragPointerId !== ev.pointerId) return;
+  const track = document.querySelector('[data-testid="drag-track"]');
+  if (!(track instanceof HTMLElement)) return;
+  const rect = track.getBoundingClientRect();
+  const x = ((ev.clientX - rect.left) / rect.width) * 100;
+  const y = ((ev.clientY - rect.top) / rect.height) * 100;
+  chip.value = { x: clamp(x, 4, 96), y: clamp(y, 8, 92) };
+  const dx = ((chip.value.x - drag.value.startX) / 100) * rect.width;
+  const dy = ((chip.value.y - drag.value.startY) / 100) * rect.height;
+  drag.value = { ...drag.value, x: chip.value.x, y: chip.value.y, distance: Math.hypot(dx, dy) };
 }
 
 function onDragUp(ev: PointerEvent): void {
-  if (dragPointerId !== ev.pointerId) return
-  drag.value = endDrag({ ...drag.value, distance: drag.value.distance }, DRAG_THRESHOLD)
-  dragPointerId = null
-  window.removeEventListener('pointermove', onDragMove)
-  window.removeEventListener('pointerup', onDragUp)
+  if (dragPointerId !== ev.pointerId) return;
+  drag.value = endDrag({ ...drag.value, distance: drag.value.distance }, DRAG_THRESHOLD);
+  dragPointerId = null;
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragUp);
 }
 
 function clamp(v: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, v))
+  return Math.min(hi, Math.max(lo, v));
 }
 
-const chipX = computed(() => chip.value.x)
-const chipY = computed(() => chip.value.y)
+const chipX = computed(() => chip.value.x);
+const chipY = computed(() => chip.value.y);
 
 function skipBackForward(): void {
-  backForwardSkipped.value = true
+  backForwardSkipped.value = true;
 }
 
 function ackChatter(): void {
-  chatterAcked.value = true
+  chatterAcked.value = true;
 }
 
 function refreshSuggestion(): void {
@@ -538,40 +591,40 @@ function refreshSuggestion(): void {
     chatterCount: chatterCount.value,
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
-  })
+  });
   // A real verdict only. Progress is the in-stage checklist, never a
   // suggestion: an Accept button must never be able to fail a running test.
   if (mm.chatterCount > 0) {
-    suggest(id, { verdict: 'fail', reasonKey: 'tests.mouse.suggest.chatter' })
-    return
+    suggest(id, { verdict: 'fail', reasonKey: 'tests.mouse.suggest.chatter' });
+    return;
   }
-  if (checks.value.every((c) => c.done)) {
-    suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.allButtons' })
-    return
+  if (checks.value.every(c => c.done)) {
+    suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.allButtons' });
+    return;
   }
-  suggest(id, null)
+  suggest(id, null);
 }
 
 // The suggestion follows the evidence: any input change re-evaluates it.
 watch(
   [testedButtons, testedWheel, polling, clickTimeline, drag, presentButtons, backForwardSkipped],
   refreshSuggestion,
-  { deep: true },
-)
+  { deep: true }
+);
 
 onMounted(() => {
-  refreshSuggestion()
-})
+  refreshSuggestion();
+});
 
 onUnmounted(() => {
   if (wheelFlashTimer !== null) {
-    window.clearTimeout(wheelFlashTimer)
-    wheelFlashTimer = null
+    window.clearTimeout(wheelFlashTimer);
+    wheelFlashTimer = null;
   }
-  window.removeEventListener('pointermove', onDragMove)
-  window.removeEventListener('pointerup', onDragUp)
-  suggest(id, null)
-})
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragUp);
+  suggest(id, null);
+});
 </script>
 
 <style scoped>

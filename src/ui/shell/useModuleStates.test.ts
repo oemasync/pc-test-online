@@ -85,11 +85,13 @@ describe('useModuleStates', () => {
 
     it('prog reflects concluded modules', async () => {
         pass('keyboard');
-        const { prog } = useModuleStates();
+        const { prog, flow } = useModuleStates();
         await nextTick();
         expect(prog.value.done).toBe(1);
-        expect(prog.value.total).toBe(modules.length);
-        expect(prog.value.ratio).toBeCloseTo(1 / modules.length, 5);
+        // U4: the progress counts the main flow, so the extras are not in the total.
+        expect(prog.value.total).toBe(flow.length);
+        expect(prog.value.total).toBe(modules.length - 1);
+        expect(prog.value.ratio).toBeCloseTo(1 / flow.length, 5);
     });
 
     // R3: capability detection is a dynamic import, so `states` is null on the

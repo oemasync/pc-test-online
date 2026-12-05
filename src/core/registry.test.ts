@@ -8,10 +8,16 @@ describe('registry', () => {
     expect(modules.some((m) => m.id === 'keyboard')).toBe(true)
   })
 
-  it('sorts modules by order', () => {
+  it('sorts modules by order inside each category', () => {
+    // getTestModules() is grouped by category (U4), so `order` only has to be
+    // monotonic inside a group — the groups themselves follow CATEGORY_ORDER.
     const modules = getTestModules()
-    for (let i = 1; i < modules.length; i++) {
-      expect(modules[i - 1]!.order).toBeLessThanOrEqual(modules[i]!.order)
+    const seen = new Map<string, number>()
+    for (const m of modules) {
+      const category = m.category ?? 'system'
+      const previous = seen.get(category)
+      if (previous !== undefined) expect(previous).toBeLessThanOrEqual(m.order)
+      seen.set(category, m.order)
     }
   })
 

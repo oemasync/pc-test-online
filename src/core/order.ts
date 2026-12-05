@@ -14,7 +14,23 @@ export const CATEGORY_ORDER: readonly ModuleCategory[] = [
   'display',
   'system',
   'performance',
+  // U4: extras sit last and are excluded from the flow.
+  'extras',
 ]
+
+/** U4: the optional extras. They are never part of the main flow, the progress
+ *  count, the health score or the report totals — only the rail and the home
+ *  grid show them, under their own "Extras (optional)" heading. */
+export const EXTRA_CATEGORIES: readonly ModuleCategory[] = ['extras']
+
+export function isExtra(module: TestModule): boolean {
+  return EXTRA_CATEGORIES.includes(moduleCategory(module))
+}
+
+/** The main flow: every module except the optional extras, in shell order. */
+export function flowModules(modules: readonly TestModule[]): TestModule[] {
+  return orderedModules(modules).filter((m) => !isExtra(m))
+}
 
 export function moduleCategory(module: TestModule): ModuleCategory {
   return module.category ?? 'system'

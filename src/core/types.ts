@@ -63,7 +63,7 @@ export interface TestResult {
     suggestion?: Suggestion;
 }
 
-export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance';
+export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance' | 'extras';
 
 export interface TestModule {
     id: string;

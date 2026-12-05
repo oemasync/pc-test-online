@@ -11,6 +11,7 @@
   "buttonsTitle": "Buttons & wheel",
   "buttonsHint": "Press every button and scroll in all four directions.",
   "wheel": "Wheel",
+  "scrollTitle": "Scroll",
   "wheelUp": "Up",
   "wheelDown": "Down",
   "wheelLeft": "Left",
@@ -25,6 +26,7 @@
   "buttonBack": "Back",
   "buttonForward": "Forward",
   "buttonsTested": "Buttons tested",
+  "checkButtonsCount": "Buttons tested {tested} / {required} required · {optional} optional",
   "wheelDirections": "Wheel directions",
   "pollingRate": "Polling rate",
   "median": "Median",
@@ -52,6 +54,8 @@
   "contextSuppressed": "Context menu, back/forward and middle-click autoscroll are suppressed inside the pad only.",
   "metrics": {
     "buttonsTested": "Buttons tested",
+    "required": "required",
+    "buttonsOptional": "Optional buttons",
     "wheelDirections": "Wheel directions",
     "pollingHz": "Polling rate",
     "nearestRate": "Nearest rate",
@@ -79,5 +83,5 @@
   "checkPolling": "Polling",
   "checkChatter": "Chatter",
   "checkDrag": "Drag",
-  "skipHint": "Use this if your mouse has no side buttons"
+  "skipHint": "Back and forward are optional — Pass needs only left and right"
 }
