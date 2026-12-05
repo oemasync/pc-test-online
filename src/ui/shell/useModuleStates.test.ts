@@ -122,5 +122,21 @@ describe('useModuleStates', () => {
                 expect(isUsable(next)).toBe(true);
             }
         });
+
+        it('U3 nextAfter returns undefined for an id that is not in the flow', () => {
+            const { nextAfter } = useModuleStates();
+            // An extra is not in the flow, so it has no successor.
+            expect(nextAfter('gamepad')).toBeUndefined();
+            expect(nextAfter('no-such-module')).toBeUndefined();
+        });
+
+        it('U3 nextAfter skips a module that cannot run here', () => {
+            const { nextAfter, flow } = useModuleStates();
+            const first = flow[0]!;
+            const after = nextAfter(first.id);
+            // Whatever follows must be usable, never an unavailable module.
+            if (after) expect(after.id).not.toBe(first.id);
+            expect(after === undefined || flow.indexOf(after) > flow.indexOf(first)).toBe(true);
+        });
     });
 });

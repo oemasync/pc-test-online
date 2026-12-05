@@ -31,6 +31,17 @@ describe('announcer', () => {
     expect(message.value.text).toBe('first')
   })
 
+  it('flush with nothing pending is a no-op and keeps the last message', async () => {
+    const { message } = useAnnouncer()
+    announce('Only')
+    const id = message.value.id
+    // Let the rate-limit timer fire with an empty queue: it must not clear or
+    // re-emit the message that is already showing.
+    await new Promise((r) => setTimeout(r, 1100))
+    expect(message.value.text).toBe('Only')
+    expect(message.value.id).toBe(id)
+  })
+
   it('re-announces identical text with a fresh id', () => {
     const { message } = useAnnouncer()
     announce('Passed')
