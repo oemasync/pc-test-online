@@ -175,9 +175,7 @@
                 :size="13"
                 aria-hidden="true"
               />
-              <span class="tl__suggestion-text">
-                {{ t(suggestion.reasonKey, (suggestion.params ?? {}) as Record<string, unknown>) }}
-              </span>
+              <span class="tl__suggestion-text">{{ suggestionText }}</span>
             </span>
             <KitButton
               variant="secondary"
@@ -298,6 +296,11 @@ const hasAside = computed(() => Boolean(slots.aside) || Boolean(slots.help) || m
 
 const status = computed(() => getStatus(props.testId))
 const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
+// The params cast lives here rather than in the template: a TS `as` expression
+// inside a mustache is not valid HTML to the template compiler.
+const suggestionText = computed(() =>
+  suggestion.value ? t(suggestion.value.reasonKey, (suggestion.value.params ?? {}) as Record<string, unknown>) : '',
+)
 /** U2: "Live" only while the module reports streaming data, "Idle" otherwise. */
 const live = computed(() => isLive(props.testId))
 
