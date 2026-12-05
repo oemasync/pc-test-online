@@ -38,13 +38,18 @@ from one physical click).
 8. Pass/Fail/Skip via TestLayout.
 
 ## Pass/Fail meaning
-- Pass (U1): the two buttons every mouse has — **left and right** — tested, plus all four wheel
-  directions; a polling rate measured, which requires sustained pointer movement across the pad
-  (`pollingHz !== null`); no chatter detected, or the chatter acknowledged; and the drag completed
-  **or** the chatter acknowledged — the acknowledgement stands in for the drag. Middle, back and
-  forward stay testable and are shown in the illustration, the checklist and the Readings, but they
-  are **optional**: pressing them is recorded (`buttonsOptionalTested`) and never blocks Pass, and
-  never counts as missing. The old `allButtons` / back-forward Skip gate is no longer part of Pass.
+- Pass (M1): **buttons + wheel**, and nothing else. All three must hold:
+  1. the two buttons every mouse has — **left and right** — tested (`allRequired`);
+  2. the wheel scrolled **up and down** (`allRequiredWheel`); a horizontal tilt is *not* required;
+  3. **no chatter detected** (`chatterCount === 0`).
+
+  Everything else is optional — still shown, measured and reported, never blocking Pass and never
+  counted as missing: middle/back/forward buttons (`buttonsOptionalTested`), the horizontal wheel
+  tilt (`optionalWheelTested`), the polling-rate sample (`pollingHz`, `nearestRate`,
+  `pollingSamples`) and the drag (`dragOk`). The checklist and the Readings say **optional** for
+  those rows rather than pending, and the pass suggestion follows this rule instead of the full
+  checklist. The old `allButtons`, four-direction wheel, polling and drag gates are no longer part
+  of Pass.
 - Fail: chatter detected or required interaction missing.
 - Skip: unsupported or user choice.
 

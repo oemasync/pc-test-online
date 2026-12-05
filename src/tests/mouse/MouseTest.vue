@@ -75,14 +75,14 @@
             v-for="c in checks"
             :key="c.key"
             class="mouse-test__check"
-            :class="{ 'is-done': c.done }"
+            :class="{ 'is-done': c.done, 'is-optional': c.optional && !c.done }"
             :data-testid="`check-${c.key}`"
-            :aria-label="`${c.label}: ${c.done ? t('tests.mouse.stateDone') : t('tests.mouse.statePending')}`"
+            :aria-label="`${c.label}: ${c.done ? t('tests.mouse.stateDone') : c.optional ? t('tests.mouse.stateOptional') : t('tests.mouse.statePending')}`"
           >
             <span
               class="mouse-test__tick"
               aria-hidden="true"
-            >{{ c.done ? '✓' : '·' }}</span>
+            >{{ c.done ? '✓' : c.optional ? '–' : '·' }}</span>
             <span>{{ c.label }}</span>
           </li>
         </ol>
@@ -284,6 +284,8 @@ interface Check {
   key: string
   label: string
   done: boolean
+  /** M1: an optional check reads "optional" until it is done, never "pending". */
+  optional?: boolean
 }
 
 /** In-stage progress. Five checks, ticked as the evidence arrives. */
@@ -308,14 +310,23 @@ const checks = computed<Check[]>(() => {
       }),
       done: mm.allRequired,
     },
-    { key: 'wheel', label: t('tests.mouse.checkWheel'), done: mm.wheelDirections >= 4 },
-    { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null },
+    {
+      key: 'wheel',
+      // M1: "Wheel 2 / 2 required · 2 optional".
+      label: t('tests.mouse.checkWheelCount', {
+        tested: mm.requiredWheelTested,
+        required: mm.requiredWheelTotal,
+        optional: mm.optionalWheelTested,
+      }),
+      done: mm.allRequiredWheel,
+    },
+    { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null, optional: true },
     {
       key: 'chatter',
       label: t('tests.mouse.checkChatter'),
       done: chatterCount.value === 0 && clickTimeline.value.intervals.length > 0,
     },
-    { key: 'drag', label: t('tests.mouse.checkDrag'), done: mm.dragOk },
+    { key: 'drag', label: t('tests.mouse.checkDrag'), done: mm.dragOk, optional: true },
   ]
 })
 
@@ -330,8 +341,13 @@ const metrics = computed<Metric[]>(() => {
     dragOk: drag.value.completed,
   })
   const buttonsTone = mm.allRequired ? 'success' : mm.requiredTested > 0 ? 'warning' : 'neutral'
-  const wheelTone =
-    mm.wheelDirections >= mm.wheelTotal ? 'success' : mm.wheelDirections > 0 ? 'warning' : 'neutral'
+  // M1: the wheel reads against the two REQUIRED directions; the tilt is a
+  // separate optional row.
+  const wheelTone = mm.allRequiredWheel
+    ? 'success'
+    : mm.requiredWheelTested > 0
+      ? 'warning'
+      : 'neutral'
   return [
     {
       key: 'buttonsTested',
@@ -355,9 +371,21 @@ const metrics = computed<Metric[]>(() => {
     {
       key: 'wheelDirections',
       labelKey: 'tests.mouse.metrics.wheelDirections',
-      value: `${mm.wheelDirections} / ${mm.wheelTotal}`,
+      // M1: "2 / 2 required" — the tilt is counted separately below.
+      value: `${mm.requiredWheelTested} / ${mm.requiredWheelTotal}`,
+      unit: t('tests.mouse.metrics.required'),
       tone: wheelTone,
     },
+    ...(mm.optionalWheelTested > 0
+      ? [
+          {
+            key: 'wheelOptional',
+            labelKey: 'tests.mouse.metrics.wheelOptional',
+            value: mm.optionalWheelTested,
+            tone: 'neutral' as const,
+          },
+        ]
+      : []),
     {
       key: 'pollingHz',
       labelKey: 'tests.mouse.metrics.pollingHz',
@@ -442,17 +470,11 @@ const canPass = computed(() => {
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
   })
-  // U1: Pass needs the two buttons every mouse has (left + right). Middle,
-  // back and forward stay testable and shown, but are optional: they never
-  // block Pass and never count as missing. The wheel, polling, chatter and
-  // drag requirements are unchanged.
-  return (
-    mm.allRequired &&
-    mm.wheelDirections >= 4 &&
-    mm.pollingHz !== null &&
-    mm.chatterCount === 0 &&
-    (mm.dragOk || chatterAcked.value)
-  )
+  // M1: Pass is buttons + wheel, nothing else. Left and right tested, the
+  // wheel scrolled up AND down, and no chatter. Middle/back/forward, the
+  // horizontal tilt, the polling sample and the drag are all optional: they
+  // are still shown, measured and reported, but never block Pass.
+  return mm.allRequired && mm.allRequiredWheel && mm.chatterCount === 0
 })
 
 // ---- input handlers ----
@@ -592,7 +614,9 @@ function refreshSuggestion(): void {
     suggest(id, { verdict: 'fail', reasonKey: 'tests.mouse.suggest.chatter' })
     return
   }
-  if (checks.value.every((c) => c.done)) {
+  // M1: the suggestion is the Pass rule itself, not the whole checklist —
+  // polling and drag are optional and must not hold the suggestion back.
+  if (canPass.value) {
     suggest(id, { verdict: 'pass', reasonKey: 'tests.mouse.suggest.allButtons' })
     return
   }
@@ -649,6 +673,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 4px;
 }
+.mouse-test__check.is-optional {
+  opacity: 0.55;
+}
+
 .mouse-test__check.is-done {
   color: var(--color-text-1);
 }

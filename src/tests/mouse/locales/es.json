@@ -59,12 +59,13 @@
     "minClickIntervalMs": "Intervalo mínimo de clic",
     "dragOk": "Arrastre",
     "required": "obligatorios",
-    "buttonsOptional": "Botones opcionales"
+    "buttonsOptional": "Botones opcionales",
+    "wheelOptional": "Direcciones de rueda opcionales"
   },
   "yes": "Sí",
   "no": "No",
   "suggest": {
-    "allButtons": "Todos los botones y la rueda funcionan",
+    "allButtons": "Izquierdo y derecho probados, rueda arriba y abajo",
     "chatter": "Posible rebote de doble clic",
     "incomplete": "Sigue probando: {done} de {total} comprobaciones"
   },
@@ -83,5 +84,7 @@
   "checkDrag": "Arrastre",
   "skipHint": "Atrás y adelante son opcionales: Pass solo necesita izquierdo y derecho",
   "scrollTitle": "Desplazar",
-  "checkButtonsCount": "Botones probados {tested} / {required} obligatorios · {optional} opcionales"
+  "checkButtonsCount": "Botones probados {tested} / {required} obligatorios · {optional} opcionales",
+  "checkWheelCount": "Rueda {tested} / {required} obligatorias · {optional} opcionales",
+  "stateOptional": "opcional"
 }

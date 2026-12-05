@@ -190,6 +190,11 @@ describe('metrics', () => {
     expect(mm.buttonsTested).toBe(3)
     expect(mm.allButtons).toBe(false)
     expect(mm.wheelDirections).toBe(2)
+    // M1: up + down are the required pair, and both were seen.
+    expect(mm.requiredWheelTested).toBe(2)
+    expect(mm.requiredWheelTotal).toBe(2)
+    expect(mm.allRequiredWheel).toBe(true)
+    expect(mm.optionalWheelTested).toBe(0)
     expect(mm.pollingHz).toBe(1000)
     expect(mm.nearestRate).toBe(1000)
     expect(mm.dragOk).toBe(true)
@@ -207,6 +212,39 @@ describe('metrics', () => {
       dragOk: false,
     })
     expect(mm.allButtons).toBe(true)
+  })
+
+  // M1: the wheel gate is up + down. A tilt-only wheel is optional and does
+  // not satisfy it; up alone does not either.
+  it('M1: required wheel is up + down, tilt is optional', () => {
+    const base = {
+      testedButtons: new Set([0, 2]),
+      presentButtons: 5,
+      polling: { samples: [], intervals: [], medianHz: null, nearestRate: null },
+      chatterCount: 0,
+      minClickIntervalMs: null,
+      dragOk: false,
+    }
+    const tiltOnly = computeMouseMetrics({ ...base, testedWheel: new Set(['left', 'right']) })
+    expect(tiltOnly.requiredWheelTested).toBe(0)
+    expect(tiltOnly.allRequiredWheel).toBe(false)
+    expect(tiltOnly.optionalWheelTested).toBe(2)
+
+    const upOnly = computeMouseMetrics({ ...base, testedWheel: new Set(['up']) })
+    expect(upOnly.requiredWheelTested).toBe(1)
+    expect(upOnly.allRequiredWheel).toBe(false)
+
+    const upAndDown = computeMouseMetrics({ ...base, testedWheel: new Set(['up', 'down']) })
+    expect(upAndDown.allRequiredWheel).toBe(true)
+    expect(upAndDown.optionalWheelTested).toBe(0)
+
+    const allFour = computeMouseMetrics({
+      ...base,
+      testedWheel: new Set(['up', 'down', 'left', 'right']),
+    })
+    expect(allFour.allRequiredWheel).toBe(true)
+    expect(allFour.optionalWheelTested).toBe(2)
+    expect(allFour.wheelDirections).toBe(4)
   })
 
   // U1: left + right are the only REQUIRED buttons. Middle/back/forward are

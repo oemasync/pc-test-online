@@ -124,3 +124,42 @@ test('mouse module', async ({ page }) => {
 
   expect(consoleErrors).toEqual([])
 })
+
+// M1: Pass is buttons + wheel. Left and right plus an up/down scroll is the
+// whole rule — no polling sample, no drag, no tilt, no optional buttons.
+test('mouse Pass unlocks on buttons + wheel up/down alone', async ({ page }) => {
+  await page.goto('/test/mouse')
+  const pad = page.locator('[data-testid="mouse-surface"]')
+  await expect(pad).toBeVisible()
+
+  await pad.click({ button: 'left' })
+  await pad.click({ button: 'right' })
+
+  // hover() scrolls the surface into view; boundingBox() alone can be above
+  // the fold after the pad click has scrolled the page.
+  await page.getByTestId('wheel-surface').hover()
+  await page.mouse.wheel(0, -120)
+  await page.mouse.wheel(0, 120)
+
+  // the checklist says optional for the rows that are not required
+  await expect(page.getByTestId('check-polling')).toHaveAttribute('aria-label', /: optional$/)
+  await expect(page.getByTestId('check-drag')).toHaveAttribute('aria-label', /: optional$/)
+  await expect(page.getByTestId('check-wheel')).toHaveAttribute('aria-label', /: done$/)
+  await expect(page.getByTestId('pass-button')).toBeEnabled()
+})
+
+// M1, the other side: an up-only scroll is not the required pair.
+test('mouse Pass stays locked with only an up scroll', async ({ page }) => {
+  await page.goto('/test/mouse')
+  const pad = page.locator('[data-testid="mouse-surface"]')
+  await expect(pad).toBeVisible()
+
+  await pad.click({ button: 'left' })
+  await pad.click({ button: 'right' })
+
+  await page.getByTestId('wheel-surface').hover()
+  await page.mouse.wheel(0, -120)
+
+  await expect(page.getByTestId('check-wheel')).toHaveAttribute('aria-label', /: pending$/)
+  await expect(page.getByTestId('pass-button')).toBeDisabled()
+})

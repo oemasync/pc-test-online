@@ -59,12 +59,13 @@
     "minClickIntervalMs": "Min click interval",
     "dragOk": "Drag",
     "required": "required",
-    "buttonsOptional": "Optional buttons"
+    "buttonsOptional": "Optional buttons",
+    "wheelOptional": "Optional wheel directions"
   },
   "yes": "Yes",
   "no": "No",
   "suggest": {
-    "allButtons": "All buttons and the wheel work",
+    "allButtons": "Left and right tested, wheel scrolled up and down",
     "chatter": "Possible double-click chatter",
     "incomplete": "Keep testing: {done} of {total} checks"
   },
@@ -83,5 +84,7 @@
   "checkDrag": "Drag",
   "skipHint": "Back and forward are optional — Pass needs only left and right",
   "scrollTitle": "Scroll",
-  "checkButtonsCount": "Buttons tested {tested} / {required} required · {optional} optional"
+  "checkButtonsCount": "Buttons tested {tested} / {required} required · {optional} optional",
+  "checkWheelCount": "Wheel {tested} / {required} required · {optional} optional",
+  "stateOptional": "optional"
 }

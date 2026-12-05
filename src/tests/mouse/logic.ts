@@ -202,6 +202,12 @@ export interface MouseMetrics {
   optionalTested: number
   wheelDirections: number
   wheelTotal: number
+  /** M1: how many of the two REQUIRED wheel directions (up, down) were seen. */
+  requiredWheelTested: number
+  requiredWheelTotal: number
+  allRequiredWheel: boolean
+  /** Wheel directions beyond the required two (left/right tilt). */
+  optionalWheelTested: number
   pollingHz: number | null
   nearestRate: number | null
   chatterCount: number
@@ -212,6 +218,13 @@ export interface MouseMetrics {
 
 /** U1: the buttons every mouse has. Pass needs these two and nothing else. */
 export const REQUIRED_BUTTONS: readonly number[] = [BUTTON_LEFT, BUTTON_RIGHT]
+
+/**
+ * M1: the wheel directions Pass needs — up and down. A horizontal tilt is a
+ * separate, optional pair: plenty of mice have no tilt at all, so it is shown
+ * and measured but never blocks Pass.
+ */
+export const REQUIRED_WHEEL: readonly WheelRecord['direction'][] = ['up', 'down']
 
 export function computeMouseMetrics(input: {
   testedButtons: ReadonlySet<number>
@@ -234,6 +247,13 @@ export function computeMouseMetrics(input: {
     optionalTested: Math.max(0, buttonsTested - requiredTested),
     wheelDirections: input.testedWheel.size,
     wheelTotal: WHEEL_DIRECTIONS,
+    requiredWheelTested: REQUIRED_WHEEL.filter((d) => input.testedWheel.has(d)).length,
+    requiredWheelTotal: REQUIRED_WHEEL.length,
+    allRequiredWheel: REQUIRED_WHEEL.every((d) => input.testedWheel.has(d)),
+    optionalWheelTested: Math.max(
+      0,
+      input.testedWheel.size - REQUIRED_WHEEL.filter((d) => input.testedWheel.has(d)).length,
+    ),
     pollingHz: input.polling.medianHz,
     nearestRate: input.polling.nearestRate,
     chatterCount: input.chatterCount,

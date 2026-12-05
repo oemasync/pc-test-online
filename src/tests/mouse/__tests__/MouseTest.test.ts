@@ -194,10 +194,19 @@ describe('MouseTest component', () => {
     const items = wrapper.findAll('.mouse-test__check')
     expect(items.length).toBe(5)
     for (const item of items) {
-      expect(item.attributes('aria-label')).toMatch(/: (done|pending)$/)
+      expect(item.attributes('aria-label')).toMatch(/: (done|pending|optional)$/)
     }
-    // nothing is done yet: every label says pending and no tick is done
-    expect(items.every((i) => (i.attributes('aria-label') ?? '').endsWith(': pending'))).toBe(true)
+    // nothing is done yet: the required rows say pending, the optional ones
+    // (M1: polling, drag) say optional, and no tick is done
+    expect(
+      items.every((i) => (i.attributes('aria-label') ?? '').match(/: (pending|optional)$/)),
+    ).toBe(true)
+    expect(wrapper.find('[data-testid="check-polling"]')!.attributes('aria-label')).toMatch(
+      /: optional$/,
+    )
+    expect(wrapper.find('[data-testid="check-drag"]')!.attributes('aria-label')).toMatch(
+      /: optional$/,
+    )
     expect(wrapper.findAll('.mouse-test__tick.is-done').length).toBe(0)
     // once all three buttons are tested, that item alone flips to done
     const pad = wrapper.find('[data-testid="mouse-surface"]')
@@ -410,6 +419,105 @@ describe('MouseTest component', () => {
         .map((r) => r.text())
         .join(' ')
     ).not.toContain('Optional buttons')
+    wrapper.unmount()
+  })
+
+  // M1: Pass is buttons + wheel. Left + right and the wheel up + down are
+  // enough — no polling sample, no drag, no tilt, no optional buttons.
+  it('M1: Pass unlocks with left + right and the wheel up + down only', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    for (const button of [0, 2]) {
+      await pad.trigger('pointerdown', { button, pointerId: button + 1 })
+      await pad.trigger('pointerup', { button, pointerId: button + 1 })
+    }
+    const wheel = wrapper.find('[data-testid="wheel-surface"]')
+    await wheel.trigger('wheel', { deltaY: -100, deltaX: 0 })
+    await wheel.trigger('wheel', { deltaY: 100, deltaX: 0 })
+    await flush()
+
+    expect(getResult('mouse')?.suggestion?.verdict).toBe('pass')
+    // the wheel reads against the required pair, with no optional row yet
+    expect(reading(wrapper, 'Wheel directions')).toMatch(/2 \/ 2required/)
+    expect(
+      wrapper
+        .findAll('.tl__reading')
+        .map((r) => r.text())
+        .join(' '),
+    ).not.toContain('Optional wheel directions')
+    // polling and drag are optional, not pending
+    expect(wrapper.find('[data-testid="check-polling"]')!.attributes('aria-label')).toMatch(
+      /: optional$/,
+    )
+    expect(wrapper.find('[data-testid="check-drag"]')!.attributes('aria-label')).toMatch(
+      /: optional$/,
+    )
+    expect(wrapper.find('[data-testid="check-wheel"]')!.attributes('aria-label')).toMatch(/: done$/)
+    wrapper.unmount()
+  })
+
+  // M1, the other side: up alone is not the required pair.
+  it('M1: Pass stays locked with only the wheel up', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    for (const button of [0, 2]) {
+      await pad.trigger('pointerdown', { button, pointerId: button + 1 })
+      await pad.trigger('pointerup', { button, pointerId: button + 1 })
+    }
+    await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', { deltaY: -100, deltaX: 0 })
+    await flush()
+    expect(getResult('mouse')?.suggestion?.verdict).not.toBe('pass')
+    expect(wrapper.find('[data-testid="check-wheel"]')!.attributes('aria-label')).toMatch(
+      /: pending$/,
+    )
+    expect(reading(wrapper, 'Wheel directions')).toMatch(/1 \/ 2required/)
+    wrapper.unmount()
+  })
+
+  // M1: the wheel pair alone is not enough — left and right are still required.
+  it('M1: the wheel up + down without left and right does not unlock Pass', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const wheel = wrapper.find('[data-testid="wheel-surface"]')
+    await wheel.trigger('wheel', { deltaY: -100, deltaX: 0 })
+    await wheel.trigger('wheel', { deltaY: 100, deltaX: 0 })
+    await flush()
+    expect(getResult('mouse')?.suggestion?.verdict).not.toBe('pass')
+    expect(wrapper.find('[data-testid="check-buttons"]')!.attributes('aria-label')).toMatch(
+      /: pending$/,
+    )
+    wrapper.unmount()
+  })
+
+  // M1: chatter is still a blocker, whatever else was done.
+  it('M1: chatter still blocks Pass with the buttons and wheel done', async () => {
+    const clock = pinClock()
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    for (const button of [0, 2]) {
+      await pad.trigger('pointerdown', { button, pointerId: button + 1 })
+      await pad.trigger('pointerup', { button, pointerId: button + 1 })
+      // a deliberate gap: only the last pair below is inside the threshold
+      clock.advance(200)
+    }
+    const wheel = wrapper.find('[data-testid="wheel-surface"]')
+    await wheel.trigger('wheel', { deltaY: -100, deltaX: 0 })
+    await wheel.trigger('wheel', { deltaY: 100, deltaX: 0 })
+    await flush()
+    expect(getResult('mouse')?.suggestion?.verdict).toBe('pass')
+
+    // two left clicks inside the threshold: switch bounce
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    clock.advance(20)
+    await pad.trigger('pointerdown', { button: 0, pointerId: 1 })
+    await pad.trigger('pointerup', { button: 0, pointerId: 1 })
+    await flush()
+    expect(getResult('mouse')?.metrics?.find((m) => m.key === 'chatterEvents')?.value).toBe(1)
+    expect(getResult('mouse')?.suggestion?.verdict).toBe('fail')
     wrapper.unmount()
   })
 
