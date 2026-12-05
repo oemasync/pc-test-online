@@ -322,7 +322,7 @@
     "readings": "Readings",
     "failQuestion": "What went wrong? (optional)",
     "failPlaceholder": "e.g. the left speaker crackles",
-    "markFailed": "Mark as failed",
+    "markFailed": "Fail and continue",
     "yes": "Yes",
     "no": "No"
   }
