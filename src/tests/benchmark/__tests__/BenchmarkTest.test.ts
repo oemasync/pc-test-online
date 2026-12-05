@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
 
 // This file mounts the real component and drives a fake worker through a whole
 // run. On a 1-core CI box a single test can exceed the 5s default, so give the
@@ -68,6 +69,9 @@ async function runToCompletion(
   const w = instances[0]!
   w.onmessage?.({ data: { type: 'result', data } } as MessageEvent)
   w.onmessage?.({ data: { type: 'done' } } as MessageEvent)
+  await wrapper.vm.$nextTick()
+  // The gauge cluster is async (F1), so its chunk resolves in a microtask.
+  await flushPromises()
   await wrapper.vm.$nextTick()
 }
 
@@ -482,6 +486,8 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
     // and the assertions are about the stored order alone.
     const wrapper = mountWithPlugins(BenchmarkTest)
     await wrapper.vm.$nextTick()
+    // The trend sparkline is async (F1).
+    await flushPromises()
 
     const rows = wrapper.findAll('.bench__table tbody tr')
     expect(rows).toHaveLength(4)

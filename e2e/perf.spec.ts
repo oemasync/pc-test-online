@@ -14,9 +14,10 @@ import zlib from 'node:zlib'
  *   - CLS stays under 0.1 on the two routes that ship content above the fold.
  *     The fonts used to swap in after the first paint and reflow the hero
  *     (0.054 on /), and the lazily-imported history module used to insert a
- *     section on /report (0.077). Both are now preloaded/loaded with the
- *     document, so a build change that drops the font preload or re-splits the
- *     history module out of the route chunk shows up here.
+ *     section on /report (0.077, and 0.1379 before the section reserved its
+ *     box). Both are now preloaded/loaded with the document, so a build change
+ *     that drops the font preload or re-splits the history module out of the
+ *     route chunk shows up here.
  *   - The entry chunk stays under the size-check budget. Reading the budget from
  *     scripts/size-check.mjs keeps this from drifting away from the real gate.
  *   - Nothing is requested from a third-party origin: the app is static and
@@ -26,7 +27,7 @@ import zlib from 'node:zlib'
 
 const CLS_BUDGET = 0.1
 
-const ROUTES = ['/', '/test/keyboard']
+const ROUTES = ['/', '/test/keyboard', '/report']
 
 /** Read ENTRY_BUDGET_GZIP out of scripts/size-check.mjs (single source). */
 function entryBudgetGzip(): number {

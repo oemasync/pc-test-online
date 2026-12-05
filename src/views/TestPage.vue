@@ -21,6 +21,9 @@
         <span
           v-if="guided.guided.value"
           class="tp-head__guided"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
         >
           <span class="tp-head__guided-dot" />
           {{ t('guided.step', { current: idx + 1, total: modules.length }) }}
@@ -379,6 +382,12 @@ function skipModule(): void {
   color: var(--color-text-3);
 }
 .tp-head__crumbs a {
+  /* Audit w5-a11y finding 5 (2.5.8): the link measured 55x18, under the 24px
+     minimum in one axis. inline-flex + min-height grows the hit area to 24px
+     without moving the text baseline. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--color-text-3);
 }
 .tp-head__crumbs a:hover {

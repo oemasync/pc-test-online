@@ -242,6 +242,17 @@
       </div>
     </section>
 
+    <!-- F3: the report body is built from an async chunk, so while it is in
+         flight the two boxes are held open by an empty placeholder. Without this
+         the body inserts above the history section and pushes it down. The gate
+         is bodyLoading, not just !currentReport: a shared link that fails to
+         decode, or a buildReportV2() rejection, leaves currentReport null for
+         good and must not leave ~540px of empty boxes behind. -->
+    <section
+      v-if="bodyLoading && !currentReport"
+      class="report-page__body-pending report-page__body-pending--score surface"
+      aria-hidden="true"
+    />
     <section
       v-if="currentReport"
       class="report-page__results"
@@ -390,7 +401,15 @@
       </div>
     </section>
 
-    <section class="report-page__history">
+    <section
+      v-if="bodyLoading && !currentReport"
+      class="report-page__body-pending report-page__body-pending--results"
+      aria-hidden="true"
+    />
+    <section
+      class="report-page__history"
+      :class="{ 'report-page__history--pending': !historyReady }"
+    >
       <div class="section-head">
         <h2 class="section-title">
           {{ t('report.history') }}
@@ -518,6 +537,16 @@ const sharedReport = ref<ReportV2 | null>(null)
 const sharedError = ref(false)
 const shareUrlValue = ref('')
 const historyEntries = ref<HistoryEntry[]>([])
+// F3: the history section is rendered only after the history chunk resolves, so
+// it is marked not-ready until then and holds its final box meanwhile — the
+// section used to insert below the fold and shift the page (CLS 0.1379).
+const historyReady = ref(false)
+// True from the first render until loadFromHash() settles, so the placeholders
+// below only show while the body is genuinely on its way.
+const bodyLoading = ref(true)
+// Started at setup, not in onMounted, so the fetch is in flight from the first
+// render instead of after it.
+const historyModule = import('@/core/history')
 const resetDialogOpen = ref(false)
 const resetDialogRef = ref<HTMLElement | null>(null)
 const resetTrigger = ref<HTMLElement | null>(null)
@@ -653,7 +682,7 @@ function scoreLabel(score: number | null): string {
 }
 
 async function loadHistory() {
-  const { listHistory, compareWithPrevious } = await import('@/core/history')
+  const { listHistory, compareWithPrevious } = await historyModule
   historyEntries.value = listHistory()
   if (currentReport.value && !sharedMode.value) {
     deltas.value = compareWithPrevious(currentReport.value as ReportV2).map((d) => ({
@@ -663,6 +692,7 @@ async function loadHistory() {
       current: d.current as number,
     }))
   }
+  historyReady.value = true
 }
 
 async function downloadReport() {
@@ -765,6 +795,15 @@ async function clearHistory() {
 
 async function loadFromHash() {
   const hash = window.location.hash
+  bodyLoading.value = true
+  try {
+    await loadFromHashInner(hash)
+  } finally {
+    bodyLoading.value = false
+  }
+}
+
+async function loadFromHashInner(hash: string) {
   if (hash.startsWith('#r=')) {
     sharedReport.value = null
     sharedError.value = false
@@ -779,8 +818,15 @@ async function loadFromHash() {
   } else {
     sharedReport.value = null
     sharedError.value = false
-    const { buildReportV2 } = await import('@/core/report')
-    report.value = await buildReportV2()
+    // A build failure must not escape as an unhandled rejection (the mount
+    // awaits this), and it must not leave the placeholders behind either:
+    // bodyLoading is cleared in the finally of loadFromHash.
+    try {
+      const { buildReportV2 } = await import('@/core/report')
+      report.value = await buildReportV2()
+    } catch (err) {
+      console.error('report build failed', err)
+    }
   }
 }
 
@@ -1303,6 +1349,28 @@ a.chip:hover {
 }
 .table__remove:hover {
   color: var(--color-danger);
+}
+/* F3: while the history chunk is still loading the section keeps the height it
+   will have once the empty state renders, so nothing below it moves. Measured
+   rendered height of .report-page__history (empty state) at both 390px and
+   1280px: 82px. */
+.report-page__history--pending {
+  min-block-size: 82px;
+}
+/* F3: the body is built from an async chunk; hold its two boxes open so the
+   history section below does not move when the report lands. Measured rendered
+   heights: .report-page__results 287px at both widths; .report-page__score 295px
+   at 390px and 250px at 1280px (it stacks below the 700px breakpoint). */
+.report-page__body-pending--score {
+  min-block-size: 295px;
+}
+.report-page__body-pending--results {
+  min-block-size: 287px;
+}
+@media (min-width: 700px) {
+  .report-page__body-pending--score {
+    min-block-size: 250px;
+  }
 }
 .history-empty {
   color: var(--color-text-3);
