@@ -84,6 +84,11 @@
               aria-hidden="true"
             >{{ c.done ? '✓' : c.optional ? '–' : '·' }}</span>
             <span>{{ c.label }}</span>
+            <!-- M1: an optional row says so in words, not only in a greyed tone. -->
+            <span
+              v-if="c.optional && !c.done"
+              class="mouse-test__check-state"
+            >{{ t('tests.mouse.stateOptional') }}</span>
           </li>
         </ol>
 
@@ -675,6 +680,13 @@ onUnmounted(() => {
 }
 .mouse-test__check.is-optional {
   opacity: 0.55;
+}
+
+.mouse-test__check-state {
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .mouse-test__check.is-done {

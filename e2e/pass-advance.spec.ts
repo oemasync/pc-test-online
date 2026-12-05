@@ -9,9 +9,19 @@ test('Pass advances to the next test with guided mode off', async ({ page }) => 
   await page.goto('/test/keyboard')
   await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+1\s+of\s+\d+/)
 
-  // The keyboard module arms Pass once a key has been seen.
-  await page.keyboard.press('a')
-  await expect(page.getByTestId('pass-button')).toBeEnabled()
+  // The keyboard module arms Pass once a key has been seen. Wait for the
+  // surface to be mounted first: a key pressed during hydration is lost, and
+  // on a loaded runner that reads as a permanently disabled Pass.
+  await expect(page.getByTestId('keyboard-surface')).toBeVisible()
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('a')
+        return page.getByTestId('pass-button').isEnabled()
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true)
   await page.getByTestId('pass-button').click()
 
   await expect(page).toHaveURL(/\/test\/mouse/)
