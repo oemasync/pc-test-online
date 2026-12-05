@@ -207,18 +207,9 @@ test('guided flow announces its step and stays axe-clean', async ({ page }) => {
 test('404 page has an h1', async ({ page }) => {
   await page.goto('/this-route-does-not-exist')
   await settle(page)
-  const h1 = page.locator('h1')
-  if ((await h1.count()) === 0) {
-    // w5-a11y finding 2: NotFoundPage renders KitEmptyState, whose title is an
-    // h3. The fix is owned by another lane, so this stays a visible TODO rather
-    // than a red build on a base that does not have it yet.
-    test.info().annotations.push({
-      type: 'TODO',
-      description: 'w5-a11y finding 2: the 404 page has no h1 (NotFoundPage.vue, other lane)',
-    })
-    test.skip(true, '404 page has no h1 yet on this base (w5-a11y finding 2, other lane)')
-  }
-  await expect(h1.first()).toBeVisible()
+  // NotFoundPage now renders a real h1 (w5-a11y finding 2 landed), so there is
+  // no skip branch: a missing h1 is a failure.
+  await expect(page.locator('h1').first()).toBeVisible()
 })
 
 test('route change moves focus to the incoming h1', async ({ page }) => {
