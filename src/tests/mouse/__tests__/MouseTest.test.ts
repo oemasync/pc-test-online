@@ -145,7 +145,7 @@ describe('MouseTest component', () => {
     const wheel = wrapper.find('[data-testid="wheel-surface"]')
     await wheel.trigger('wheel', { deltaY: -100, deltaX: 0, deltaMode: 0 })
     await flush()
-    expect(wrapper.find('[data-testid="wheel-up"]').classes().join(' ')).toContain('is-tested')
+    expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).toContain('is-on')
     wrapper.unmount()
   })
 
@@ -462,9 +462,9 @@ describe('MouseTest component', () => {
         deltaX: 0,
         deltaMode: 0,
       })
-      // The flash is armed: the tile is still lit before the 140 ms elapses.
-      expect(wrapper.find('[data-testid="wheel-up"]').classes().join(' ')).toContain(
-        'is-active',
+      // The flash is armed: the legend entry is still lit before the 140 ms elapses.
+      expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).toContain(
+        'is-on',
       )
       wrapper.unmount()
       // Unmount must hand the pending timer back, not leave it to fire later.

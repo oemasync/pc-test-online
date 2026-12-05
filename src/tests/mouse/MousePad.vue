@@ -97,21 +97,21 @@
       <!-- side buttons on the left flank -->
       <rect
         class="mpad__btn mpad__btn--side"
-        :class="buttonClass(3)"
-        :x="bodyX - 8"
+        :class="sideClass(3)"
+        :x="bodyX - 10"
         :y="sideY"
-        :width="12"
-        :height="30"
-        :rx="5"
+        :width="14"
+        :height="32"
+        :rx="6"
       />
       <rect
         class="mpad__btn mpad__btn--side"
-        :class="buttonClass(4)"
-        :x="bodyX - 8"
-        :y="sideY + 36"
-        :width="12"
-        :height="30"
-        :rx="5"
+        :class="sideClass(4)"
+        :x="bodyX - 10"
+        :y="sideY + 38"
+        :width="14"
+        :height="32"
+        :rx="6"
       />
 
       <!-- part labels, in words -->
@@ -153,8 +153,8 @@
         class="mpad__label mpad__label--wheel"
         :class="{ 'is-tested': wheelTested.size > 0 }"
         data-testid="mouse-part-1"
-        :x="splitX + wheelW / 2 + 12"
-        :y="wheelY + wheelH / 2"
+        :x="splitX"
+        :y="wheelY + wheelH + 16"
       >
         {{ label(1) }}
       </text>
@@ -184,7 +184,7 @@
         <text
           class="mpad__scroll-title"
           :x="splitX"
-          :y="scrollY - 14"
+          :y="scrollY"
         >
           {{ scrollTitle }}
         </text>
@@ -196,14 +196,20 @@
           :data-testid="`mouse-scroll-${d.dir}`"
         >
           <text
+            v-if="wheelTested.has(d.dir)"
+            class="mpad__scroll-tick"
+            :x="d.x - 9"
+            :y="scrollY + 22"
+          >✓</text>
+          <text
             class="mpad__scroll-arrow"
             :x="d.x"
-            :y="scrollY + 6"
+            :y="scrollY + 22"
           >{{ d.arrow }}</text>
           <text
             class="mpad__scroll-name"
             :x="d.x + 13"
-            :y="scrollY + 6"
+            :y="scrollY + 22"
           >
             {{ d.name }}
           </text>
@@ -325,14 +331,22 @@ function label(id: number): string {
 
 /** U2: the scroll legend. Arrows are labelled and only light up once seen. */
 const scrollDirs = computed(() => {
-  const gap = 46
-  const start = splitX - gap * 1.5
-  return [
-    { dir: 'up', arrow: '↑', name: props.labels.up, x: start },
-    { dir: 'down', arrow: '↓', name: props.labels.down, x: start + gap },
-    { dir: 'left', arrow: '←', name: props.labels.left, x: start + gap * 2 },
-    { dir: 'right', arrow: '→', name: props.labels.right, x: start + gap * 3 },
+  // U2: each item is as wide as its own arrow + name, so neighbours keep a clear
+  // gap instead of running together ("Down← Left").
+  const gap = 14
+  const items = [
+    { dir: 'up', arrow: '↑', name: props.labels.up, w: 30 },
+    { dir: 'down', arrow: '↓', name: props.labels.down, w: 44 },
+    { dir: 'left', arrow: '←', name: props.labels.left, w: 37 },
+    { dir: 'right', arrow: '→', name: props.labels.right, w: 43 },
   ]
+  const total = items.reduce((sum, it) => sum + it.w, 0) + gap * (items.length - 1)
+  let x = (W - total) / 2
+  return items.map((it) => {
+    const at = x
+    x += it.w + gap
+    return { dir: it.dir, arrow: it.arrow, name: it.name, x: at }
+  })
 })
 
 function buttonClass(id: number): string {
@@ -340,6 +354,15 @@ function buttonClass(id: number): string {
   if (props.pressed.has(id)) parts.push('is-pressed')
   else if (props.tested.has(id)) parts.push('is-tested')
   if (id >= 3 && props.presentButtons <= 3) parts.push('is-absent')
+  return parts.join(' ')
+}
+
+/** U2: the side buttons are always drawn as visible shapes; a mouse that does
+ *  not report them is still shown, just never marked tested. */
+function sideClass(id: number): string {
+  const parts = ['mpad__btn', 'mpad__btn--side']
+  if (props.pressed.has(id)) parts.push('is-pressed')
+  else if (props.tested.has(id)) parts.push('is-tested')
   return parts.join(' ')
 }
 
@@ -574,6 +597,11 @@ onUnmounted(() => {
   stroke: var(--color-border);
   stroke-dasharray: 3 3;
 }
+/* U2: the side buttons read as buttons, not as a dashed placeholder. */
+.mpad__btn--side {
+  fill: var(--color-surface-2);
+  stroke: var(--color-border-strong);
+}
 .mpad__split {
   stroke: var(--color-border-strong);
   stroke-width: 1;
@@ -627,7 +655,7 @@ onUnmounted(() => {
   font-size: 10px;
 }
 .mpad__label--wheel {
-  text-anchor: start;
+  text-anchor: middle;
   font-size: 10px;
 }
 /* U2: the scroll legend under the mouse. */
@@ -648,6 +676,11 @@ onUnmounted(() => {
 }
 .mpad__scroll-name {
   fill: var(--color-text-3);
+}
+.mpad__scroll-tick {
+  fill: var(--color-accent-text);
+  font-size: 11px;
+  font-weight: 700;
 }
 .mpad__scroll-item.is-on .mpad__scroll-arrow,
 .mpad__scroll-item.is-on .mpad__scroll-name {

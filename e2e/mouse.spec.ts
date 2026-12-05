@@ -58,10 +58,12 @@ test('mouse module', async ({ page }) => {
   await page.mouse.wheel(0, 100)
   await page.mouse.wheel(-100, 0)
   await page.mouse.wheel(100, 0)
-  await expect(page.getByTestId('wheel-up')).toHaveClass(/is-tested/)
-  await expect(page.getByTestId('wheel-down')).toHaveClass(/is-tested/)
-  await expect(page.getByTestId('wheel-left')).toHaveClass(/is-tested/)
-  await expect(page.getByTestId('wheel-right')).toHaveClass(/is-tested/)
+  // D3: the directions are reported by the legend under the pad, not by a
+  // second row of indicator tiles.
+  await expect(page.getByTestId('mouse-scroll-up')).toHaveClass(/is-on/)
+  await expect(page.getByTestId('mouse-scroll-down')).toHaveClass(/is-on/)
+  await expect(page.getByTestId('mouse-scroll-left')).toHaveClass(/is-on/)
+  await expect(page.getByTestId('mouse-scroll-right')).toHaveClass(/is-on/)
 
   // polling tab: moving generates samples and a live Hz readout
   await page.getByRole('tab', { name: /Polling/i }).click()

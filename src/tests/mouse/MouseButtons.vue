@@ -16,23 +16,8 @@
         >✓</span>
       </div>
     </div>
-    <div class="mb__wheel">
-      <h3 class="mb__wheel-title">
-        {{ t('tests.mouse.wheel') }}
-      </h3>
-      <div class="mb__wheel-grid">
-        <div
-          v-for="dir in directions"
-          :key="dir"
-          class="mb__wheel-tile"
-          :class="{ 'is-tested': wheelTested.has(dir), 'is-active': activeWheel === dir }"
-          :data-testid="`wheel-${dir}`"
-        >
-          <span class="mb__arrow">{{ arrow(dir) }}</span>
-          <span class="mb__wheel-label">{{ wheelName(dir) }}</span>
-        </div>
-      </div>
-    </div>
+    <!-- D3: the wheel's four directions are reported by the legend under the pad
+         and by Readings, so this card no longer repeats them as indicators. -->
     <!-- Back/forward is the one check a mouse may not have; the skip control
          lives beside it rather than in a bar under the stage. -->
     <div class="mb__backforward">
@@ -52,13 +37,10 @@ const props = defineProps<{
   tested: ReadonlySet<number>
   pressed: ReadonlySet<number>
   present: number
-  wheelTested: ReadonlySet<string>
-  activeWheel: string | null
   deltaMode: number | null
 }>()
 
 const { t } = useI18n()
-const directions = ['up', 'down', 'left', 'right']
 
 function buttonName(i: number): string {
   switch (i) {
@@ -72,32 +54,6 @@ function buttonName(i: number): string {
       return t('tests.mouse.buttonBack')
     default:
       return t('tests.mouse.buttonForward')
-  }
-}
-
-function wheelName(dir: string): string {
-  switch (dir) {
-    case 'up':
-      return t('tests.mouse.wheelUp')
-    case 'down':
-      return t('tests.mouse.wheelDown')
-    case 'left':
-      return t('tests.mouse.wheelLeft')
-    default:
-      return t('tests.mouse.wheelRight')
-  }
-}
-
-function arrow(dir: string): string {
-  switch (dir) {
-    case 'up':
-      return '↑'
-    case 'down':
-      return '↓'
-    case 'left':
-      return '←'
-    default:
-      return '→'
   }
 }
 
@@ -182,59 +138,13 @@ function tileClass(i: number): string {
   font-size: var(--fs-xs);
   color: var(--color-text-2);
 }
-.mb__wheel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-.mb__wheel-title {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-}
-.mb__wheel-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-2);
-}
-.mb__wheel-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1-5);
-  min-height: 40px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-1);
-  color: var(--color-text-2);
-  font-size: var(--fs-xs);
-  transition:
-    background var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out),
-    border-color var(--dur-1) var(--ease-out);
-}
-.mb__wheel-tile.is-tested {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent-line);
-  color: var(--color-accent-text);
-}
-.mb__wheel-tile.is-active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.mb__arrow {
-  font-family: var(--font-mono);
-  font-size: var(--fs-md);
-}
 @media (max-width: 640px) {
-  .mb__buttons,
-  .mb__wheel-grid {
+  .mb__buttons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mb__tile,
-  .mb__wheel-tile {
+  .mb__tile {
     transition: none;
   }
 }

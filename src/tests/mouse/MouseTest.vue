@@ -93,8 +93,6 @@
             :tested="testedButtons"
             :pressed="pressedButtons"
             :present="presentButtons"
-            :wheel-tested="testedWheel"
-            :active-wheel="activeWheel"
             :delta-mode="deltaMode"
           >
             <!-- U1: back/forward are optional, so the skip control is no longer
