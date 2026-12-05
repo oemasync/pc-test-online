@@ -115,9 +115,9 @@ export default defineConfig({
     // passed 260) — vmThreads was slower here, so the default 'forks' is kept
     // and this comment records the measurement.
     // Local and CI use the same budget on purpose. The loaded machine is the
-    // developer's own (pve/ct), not the GitHub runner, so a 5s local budget
-    // against CI's 20s made the same commit red locally and green in CI. One
-    // number means "green" means the same thing in both places.
+    // developer's own, which may be heavily loaded, not the GitHub runner, so a
+    // 5s local budget against CI's 20s made the same commit red locally and
+    // green in CI. One number means "green" means the same thing in both places.
     testTimeout: 20000,
     hookTimeout: 20000,
     environment: 'happy-dom',

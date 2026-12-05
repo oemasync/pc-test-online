@@ -4,8 +4,9 @@ const port = Number(process.env.E2E_PORT ?? 4173)
 
 export default defineConfig({
   // One budget locally and in CI, on purpose. The loaded machine is the
-  // developer's own (pve/ct), not the GitHub runner, so the old 30s/5s local
-  // split against CI's 90s/15s made the same commit red here and green there.
+  // developer's own, which may be heavily loaded, not the GitHub runner, so the
+  // old 30s/5s local split against CI's 90s/15s made the same commit red here
+  // and green there.
   timeout: 90_000,
   expect: { timeout: 15_000 },
   testDir: './e2e',

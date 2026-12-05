@@ -23,8 +23,8 @@ thing as a green CI run:
   you are trying to reproduce.
 - Workers are unchanged: 4 locally, 2 in CI.
 
-The machine that is actually loaded is your own (the pve/ct box), not the
-GitHub runner — that is why the budgets are generous rather than tight.
+The machine that is actually loaded is your own, which may be heavily loaded,
+not the GitHub runner — that is why the budgets are generous rather than tight.
 
 Under load, run one spec at a time and give the runner the whole box:
 
