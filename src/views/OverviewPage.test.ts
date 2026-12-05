@@ -282,6 +282,33 @@ describe('OverviewPage test cards', () => {
     expect(card.classes()).toContain('test-card--failed')
   })
 
+  /* ---------- D1: the extras are a separate section below the grid ---------- */
+  it('D1: the main grid holds the core flow and the extras sit in their own section', async () => {
+    currentModules = [
+      mod(),
+      mod({ id: 'battery', order: 2, titleKey: 'tests.battery.title', descriptionKey: 'tests.battery.description' }),
+      mod({
+        id: 'gamepad',
+        order: 3,
+        category: 'extras',
+        titleKey: 'tests.gamepad.title',
+        descriptionKey: 'tests.gamepad.description',
+      }),
+    ]
+    const wrapper = await mountPage()
+    const sections = wrapper.findAll('section.tests')
+    expect(sections).toHaveLength(2)
+    // The main grid's count is the core flow (2), not the module count (3).
+    expect(sections[0]!.get('.section-title').text()).toContain('2')
+    // The extras section has its own heading and marks the card optional.
+    const extras = sections[1]!
+    expect(extras.get('.section-title').text()).toMatch(/Extras/i)
+    expect(extras.findAll('.test-card')).toHaveLength(1)
+    expect(extras.get('.chip--optional').text()).toMatch(/Optional/i)
+    // ...and the gamepad card is not in the main grid.
+    expect(sections[0]!.findAll('.test-card')).toHaveLength(2)
+  })
+
   /* ---------- U6: an optional extra is never scored ---------- */
   it('U6: gamepad is an extra, so it is not part of the health score total', async () => {
     currentModules = [

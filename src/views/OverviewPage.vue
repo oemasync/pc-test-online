@@ -185,7 +185,7 @@
         <header class="section-head">
           <h2 class="section-title">
             {{ t('home.allTests') }}
-            <span class="count">{{ filteredModules.length }}</span>
+            <span class="count">{{ mainModules.length }}</span>
           </h2>
           <!-- The chip row scrolls horizontally under 640px (with an edge fade as
                the affordance) instead of clipping mid-word. -->
@@ -210,7 +210,7 @@
 
         <div class="tests__grid">
           <router-link
-            v-for="m in filteredModules"
+            v-for="m in mainModules"
             :key="m.id"
             :to="`/test/${m.id}`"
             class="test-card"
@@ -258,6 +258,55 @@
               <template v-else-if="!hasRealStatus(m.id)">
                 <span class="test-card__eta">{{ etaText(m) }}</span>
               </template>
+              <ArrowUpRight
+                class="test-card__go"
+                :size="16"
+              />
+            </div>
+          </router-link>
+        </div>
+      </section>
+
+      <!-- U4: the optional extras are not part of the check. They get their own
+           section below the main grid, so the grid's count stays the core flow. -->
+      <section
+        v-if="extraModules.length"
+        id="extras"
+        class="tests"
+      >
+        <header class="section-head">
+          <h2 class="section-title">
+            {{ t('home.extrasTitle') }}
+            <span class="count">{{ extraModules.length }}</span>
+          </h2>
+          <span class="tests__note">{{ t('home.extrasNote') }}</span>
+        </header>
+
+        <div class="tests__grid">
+          <router-link
+            v-for="m in extraModules"
+            :key="m.id"
+            :to="`/test/${m.id}`"
+            class="test-card"
+            :class="[`test-card--${statusOf(m.id)}`, { 'test-card--blocked': !isUsable(m) }]"
+          >
+            <div class="test-card__top">
+              <span class="test-card__icon">
+                <component
+                  :is="m.icon"
+                  :size="18"
+                />
+              </span>
+              <span class="chip chip--optional">{{ t('home.optional') }}</span>
+            </div>
+            <h3 class="test-card__title overview__title">
+              {{ t(m.titleKey) }}
+            </h3>
+            <p class="test-card__desc">
+              {{ t(m.descriptionKey) }}
+            </p>
+            <div class="test-card__foot">
+              <span class="test-card__eta">{{ etaText(m) }}</span>
               <ArrowUpRight
                 class="test-card__go"
                 :size="16"
@@ -474,9 +523,11 @@ const filterOptions = computed(() => [
   // U4: the extras get their own filter, last.
   { value: 'extras', label: t('categories.extras') },
 ])
-const filteredModules = computed(() =>
-  filter.value === 'all' ? modules : modules.filter((m) => (m.category ?? 'system') === filter.value),
+// U4: the main grid is the core flow; the extras are shown separately below it.
+const mainModules = computed(() =>
+  filter.value === 'all' ? flow : flow.filter((m) => (m.category ?? 'system') === filter.value),
 )
+const extraModules = computed(() => modules.filter((m) => (m.category ?? 'system') === 'extras'))
 
 /** Neutral for every unavailable state (unsupported included): never red/amber. */
 function capTone(m: TestModule): string {
@@ -871,6 +922,11 @@ onUnmounted(() => {
   border-radius: 50%;
   background: currentColor;
 }
+.chip--optional {
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+}
 .chip--ok {
   color: var(--color-success);
   background: var(--color-success-soft);
@@ -923,6 +979,11 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
   gap: var(--sp-3);
+}
+/* U4: the extras section sits under the main grid and says why it is separate. */
+.tests__note {
+  color: var(--color-text-2);
+  font-size: var(--fs-sm);
 }
 /* The filter row owns the narrow-screen case: it scrolls, and an edge fade on
    the right says "there is more". */

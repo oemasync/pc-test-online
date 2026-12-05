@@ -201,7 +201,7 @@
     "display": "Display",
     "system": "System",
     "performance": "Performance",
-    "extras": "Extras (optional)"
+    "extras": "Extras"
   },
   "home": {
     "eyebrow": "Runs locally · Nothing is uploaded",
@@ -265,7 +265,10 @@
       "health": "Health",
       "tested": "Tested"
     },
-    "filterScrollHint": "Scroll for more filters"
+    "filterScrollHint": "Scroll for more filters",
+    "extrasTitle": "Extras (optional)",
+    "extrasNote": "Optional checks that are not part of the health score.",
+    "optional": "Optional"
   },
   "test": {
     "backToAll": "Back to all tests",

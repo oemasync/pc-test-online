@@ -265,7 +265,10 @@
       "health": "Salud",
       "tested": "Probadas"
     },
-    "filterScrollHint": "Desplázate para ver más filtros"
+    "filterScrollHint": "Desplázate para ver más filtros",
+    "extrasTitle": "Extras (opcional)",
+    "extrasNote": "Comprobaciones opcionales que no cuentan en la puntuación.",
+    "optional": "Opcional"
   },
   "test": {
     "backToAll": "Volver a todas las pruebas",
