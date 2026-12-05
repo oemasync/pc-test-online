@@ -63,6 +63,15 @@ describe('ReportPage history section reservation', () => {
     expect(body).not.toBeNull()
     expect(body![1]).toMatch(/min-block-size:\s*\d+px/)
   })
+  it('holds the async report body boxes open while currentReport is null', () => {
+    const source = readSource()
+    // The body is built from an async chunk; without these placeholders it
+    // inserts above the history section and pushes it down (measured 0.1118).
+    expect(source).toMatch(/report-page__score--pending/)
+    expect(source).toMatch(/report-page__results--pending/)
+    expect(source).toMatch(/\.report-page__score--pending \{[^}]*min-block-size:\s*\d+px/)
+    expect(source).toMatch(/\.report-page__results--pending \{[^}]*min-block-size:\s*\d+px/)
+  })
 })
 
 const readSource = () => readFileSync(resolve(process.cwd(), 'src/views/ReportPage.vue'), 'utf8')

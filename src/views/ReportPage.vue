@@ -242,6 +242,14 @@
       </div>
     </section>
 
+    <!-- F3: the report body is built from an async chunk, so while it is null
+         the two boxes are held open by an empty placeholder. Without this the
+         body inserts above the history section and pushes it down. -->
+    <section
+      v-else
+      class="report-page__score surface report-page__score--pending"
+      aria-hidden="true"
+    />
     <section
       v-if="currentReport"
       class="report-page__results"
@@ -390,6 +398,11 @@
       </div>
     </section>
 
+    <section
+      v-else
+      class="report-page__results report-page__results--pending"
+      aria-hidden="true"
+    />
     <section
       class="report-page__history"
       :class="{ 'report-page__history--pending': !historyReady }"
@@ -1319,6 +1332,14 @@ a.chip:hover {
    will have once the empty state renders, so nothing below it moves. */
 .report-page__history--pending {
   min-block-size: 148px;
+}
+/* F3: the body is built from an async chunk; hold its two boxes open so the
+   history section below does not move when the report lands. */
+.report-page__score--pending {
+  min-block-size: 250px;
+}
+.report-page__results--pending {
+  min-block-size: 287px;
 }
 .history-empty {
   color: var(--color-text-3);
