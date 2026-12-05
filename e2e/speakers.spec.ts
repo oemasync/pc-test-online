@@ -13,15 +13,11 @@ test('speakers module', async ({ page }) => {
   // The SPA renders after the initial chunk evaluates; wait for the app root.
   await expect(page.getByRole('heading', { name: 'Speakers Test', exact: true })).toBeVisible()
 
-  // The safety gate must be up before any sound is possible.
+  // S1/S2: the lower-volume callout is advisory. It shows on a fresh load and
+  // the channel buttons are enabled straight away — nothing is gated on it.
   await expect(page.getByTestId('lower-volume')).toBeVisible()
-  await expect(page.getByTestId('play-left')).toBeDisabled()
-  expect(await page.evaluate((k) => sessionStorage.getItem(k), ACK_KEY)).toBeNull()
-
-  await page.getByTestId('ack-volume').click()
-  await expect(page.getByTestId('lower-volume')).toHaveCount(0)
   await expect(page.getByTestId('play-left')).toBeEnabled()
-  expect(await page.evaluate((k) => sessionStorage.getItem(k), ACK_KEY)).toBe('1')
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), ACK_KEY)).toBeNull()
 
   // Channels: each speaker plays a short scale, not a tone (U5) — left do re mi
   // fa, right so la si do — and reports it live. A scale lasts ~1.3 s, so poll
@@ -70,8 +66,8 @@ test('speakers module', async ({ page }) => {
   await page.getByTestId('mark-high').click()
   await expect(page.getByTestId('audible-range')).not.toHaveText('— — —')
 
-  // The output meter renders, labelled, once acknowledged (T1); the sample
-  // rate is a Readings row carrying a real number and its unit (T3).
+  // The output meter renders, labelled, with no acknowledgement (T1); the
+  // sample rate is a Readings row carrying a real number and its unit (T3).
   await expect(page.locator('.stage__meter-label')).toHaveText('Output level')
   const sampleRate = page.locator('.tl__reading', { hasText: 'Sample rate' })
   await expect(sampleRate.locator('.tl__reading-value')).toHaveText(/\d[\d,.]*\s*Hz/)

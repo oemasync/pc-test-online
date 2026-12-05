@@ -95,9 +95,9 @@ vi.mock('@/lib/audio', () => ({
   resumeAudioContext: vi.fn(async () => fakeCtx),
 }))
 
-/** The volume gate must be acknowledged before any playback control unlocks. */
-async function acknowledge(wrapper: ReturnType<typeof mountWithPlugins>): Promise<void> {
-  await wrapper.find('[data-testid="ack-volume"]').trigger('click')
+/** Dismiss the advisory volume notice; it never gates playback. */
+async function dismissNotice(wrapper: ReturnType<typeof mountWithPlugins>): Promise<void> {
+  await wrapper.find('[data-testid="dismiss-volume"]').trigger('click')
   await flushPromises()
 }
 
@@ -108,16 +108,50 @@ describe('SpeakersTest', () => {
     globalThis.sessionStorage.clear()
   })
 
-  it('shows the volume gate before any sound and unlocks on acknowledgement', async () => {
+  // S1/S2: no gate. Every control works on load, the notice is advisory, and
+  // dismissing it hides only the notice.
+  it('enables every control on load and only hides the notice on dismiss', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
 
     expect(wrapper.find('[data-testid="lower-volume"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="play-left"]').attributes('disabled')).toBeDefined()
-
-    await acknowledge(wrapper)
-    expect(wrapper.find('[data-testid="lower-volume"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="play-left"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="play-right"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="play-both"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('.stage--locked').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="stage-locknote"]').exists()).toBe(false)
+    expect(wrapper.find('.stage__meter').exists()).toBe(true)
+    const before = await (await import('@/core/results')).getResult('speakers')
+    expect(before?.status).toBe('pending')
+
+    await wrapper
+      .findAll('[role="tab"]')
+      .find((t) => /sweep/i.test(t.text()))
+      ?.trigger('click')
+    expect(wrapper.find('[data-testid="play-sweep"]').attributes('disabled')).toBeUndefined()
+    await wrapper
+      .findAll('[role="tab"]')
+      .find((t) => /tone/i.test(t.text()))
+      ?.trigger('click')
+    expect(wrapper.find('[data-testid="tone-frequency"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="tone-volume"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="play-tone"]').attributes('disabled')).toBeUndefined()
+    await wrapper
+      .findAll('[role="tab"]')
+      .find((t) => /polarity/i.test(t.text()))
+      ?.trigger('click')
+    expect(wrapper.find('[data-testid="play-inphase"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="play-inverted"]').attributes('disabled')).toBeUndefined()
+
+    await dismissNotice(wrapper)
+    expect(wrapper.find('[data-testid="lower-volume"]').exists()).toBe(false)
+    // Dismissing changes nothing else: the controls stay enabled and the stage
+    // keeps reporting the playing channel.
+    expect(wrapper.find('[data-testid="play-inphase"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="channel-playing"]').exists()).toBe(true)
+    const after = await (await import('@/core/results')).getResult('speakers')
+    expect(after?.status).toBe(before?.status)
+    expect(after?.metrics).toEqual(before?.metrics)
     wrapper.unmount()
   })
 
@@ -126,7 +160,6 @@ describe('SpeakersTest', () => {
   it('hides the sweep axis until a sweep has started', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     expect(wrapper.find('.sweep-axis').exists()).toBe(false)
 
@@ -139,12 +172,11 @@ describe('SpeakersTest', () => {
     wrapper.unmount()
   })
 
-  // S4: the stage no longer repeats Readings with a "Default" chip; once
-  // acknowledged it shows only the playing channel.
+  // S4: the stage no longer repeats Readings with a "Default" chip; it shows
+  // only the playing channel.
   it('shows only the playing channel on the stage, not duplicate device chips', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     const chips = wrapper.findAll('.stage__chip').map((c) => c.text())
     expect(chips).toHaveLength(1)
@@ -153,36 +185,19 @@ describe('SpeakersTest', () => {
     wrapper.unmount()
   })
 
-  // T2: before acknowledgement the stage explains in words what is locked and
-  // why, rather than showing a bare "Locked" chip.
-  it('explains the locked output in words before acknowledgement', async () => {
-    const wrapper = mountWithPlugins(SpeakersTest)
-    await flushPromises()
-
-    const note = wrapper.find('[data-testid="stage-locknote"]')
-    expect(note.exists()).toBe(true)
-    expect(note.text()).toMatch(/system default/i)
-    expect(wrapper.findAll('.stage__chip')).toHaveLength(0)
-
-    await acknowledge(wrapper)
-    expect(wrapper.find('[data-testid="stage-locknote"]').exists()).toBe(false)
-    expect(wrapper.findAll('.stage__chip')).toHaveLength(1)
-    wrapper.unmount()
-  })
-
-  // T1: the output meter is labelled and only shows a value once there is one.
+  // T1: the output meter renders without any acknowledgement, is labelled, and
+  // only shows a value once there is one.
   it('labels the output meter and hides the value until there is a reading', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    expect(wrapper.find('.stage__meter').exists()).toBe(false)
 
-    await acknowledge(wrapper)
+    expect(wrapper.find('.stage__meter').exists()).toBe(true)
     expect(wrapper.find('.stage__meter-label').text()).toBe('Output level')
     expect(wrapper.find('[data-testid="output-level"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('remembers the acknowledgement for the session', async () => {
+  it('remembers the dismissal for the session', async () => {
     sessionStorage.setItem('pc-test-online:speakers:volume-ack', '1')
     const first = mountWithPlugins(SpeakersTest)
     await flushPromises()
@@ -266,7 +281,6 @@ describe('SpeakersTest', () => {
   it('records a channel as heard and reports it as a metric', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     await wrapper.find('[data-testid="heard-left"]').trigger('click')
     await flushPromises()
@@ -282,7 +296,6 @@ describe('SpeakersTest', () => {
   it('enables Pass as soon as both channels are confirmed', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     const pass = wrapper.find('[data-testid="pass-button"]')
     expect(pass.attributes('disabled')).toBeDefined()
@@ -303,7 +316,6 @@ describe('SpeakersTest', () => {
   it('stops and disconnects every oscillator on unmount', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     // Tabs: 0 channels, 1 sweep, 2 tone, 3 polarity, 4 device.
     const tab = (index: number) => wrapper.findAll('[role="tab"]')[index]!.trigger('click')
@@ -343,7 +355,6 @@ describe('SpeakersTest', () => {
     const clearSpy = vi.spyOn(window, 'clearTimeout')
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     await wrapper.findAll('[role="tab"]')[3]!.trigger('click')
     await wrapper.find('[data-testid="play-inphase"]').trigger('click')
@@ -369,7 +380,6 @@ describe('SpeakersTest', () => {
   it('shows a pass suggestion once both channels are confirmed', async () => {
     const wrapper = mountWithPlugins(SpeakersTest)
     await flushPromises()
-    await acknowledge(wrapper)
 
     await wrapper.find('[data-testid="heard-left"]').trigger('click')
     await wrapper.find('[data-testid="heard-right"]').trigger('click')
@@ -446,7 +456,6 @@ async function mountPlaying(): Promise<{
 }> {
   const wrapper = mountWithPlugins(SpeakersTest)
   await flushPromises()
-  await acknowledge(wrapper)
   return { wrapper, vm: wrapper.vm as unknown as Playable }
 }
 
