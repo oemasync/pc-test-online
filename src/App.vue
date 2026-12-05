@@ -39,6 +39,7 @@
             to="/"
             class="tabs__item"
             :class="{ 'tabs__item--active': route.path === '/' }"
+            :aria-label="t('nav.overview')"
           >
             <LayoutGrid :size="14" />
             <span class="tabs__label">{{ t('nav.overview') }}</span>
@@ -47,6 +48,7 @@
             :to="testsLink"
             class="tabs__item"
             :class="{ 'tabs__item--active': isTestRoute }"
+            :aria-label="t('nav.tests')"
           >
             <ListChecks :size="14" />
             <span class="tabs__label">{{ t('nav.tests') }}</span>
@@ -55,6 +57,7 @@
             to="/report"
             class="tabs__item"
             :class="{ 'tabs__item--active': route.path.startsWith('/report') }"
+            :aria-label="t('nav.report')"
           >
             <FileBarChart :size="14" />
             <span class="tabs__label">{{ t('nav.report') }}</span>
