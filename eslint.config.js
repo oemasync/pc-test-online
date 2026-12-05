@@ -24,6 +24,18 @@ export default [
         parser: tseslint.parser,
       },
     },
+    rules: {
+      // Prettier owns formatting; these five vue rules only disagree with it
+      // (838 warnings after the repo-wide format, 0 errors). eslint-config-prettier
+      // is not a dependency, so the conflicting stylistic rules are turned off
+      // here by name. Every other rule in flat/recommended — the real-bug ones —
+      // stays on.
+      'vue/max-attributes-per-line': 'off',
+      'vue/html-closing-bracket-newline': 'off',
+      'vue/html-indent': 'off',
+      'vue/singleline-html-element-content-newline': 'off',
+      'vue/html-self-closing': 'off',
+    },
   },
   {
     files: ['**/*.ts', '**/*.vue'],
