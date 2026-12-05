@@ -121,6 +121,8 @@ describe('SpeakersTest', () => {
     expect(wrapper.find('.stage--locked').exists()).toBe(false)
     expect(wrapper.find('[data-testid="stage-locknote"]').exists()).toBe(false)
     expect(wrapper.find('.stage__meter').exists()).toBe(true)
+    const before = await (await import('@/core/results')).getResult('speakers')
+    expect(before?.status).toBe('pending')
 
     await wrapper
       .findAll('[role="tab"]')
@@ -147,7 +149,9 @@ describe('SpeakersTest', () => {
     // keeps reporting the playing channel.
     expect(wrapper.find('[data-testid="play-inphase"]').attributes('disabled')).toBeUndefined()
     expect(wrapper.find('[data-testid="channel-playing"]').exists()).toBe(true)
-    expect(await (await import('@/core/results')).getResult('speakers')).toBeUndefined()
+    const after = await (await import('@/core/results')).getResult('speakers')
+    expect(after?.status).toBe(before?.status)
+    expect(after?.metrics).toEqual(before?.metrics)
     wrapper.unmount()
   })
 
