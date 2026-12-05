@@ -380,3 +380,138 @@ describe('SpeakersTest', () => {
         wrapper.unmount();
     });
 });
+// ---------------------------------------------------------------------------
+// U5 — the channel buttons play a scale, not a tone, and the label tracks it.
+// @/lib/audio is mocked above, so the notes are read off the fake context's
+// oscillators and panners: frequency and pan per note.
+// ---------------------------------------------------------------------------
+
+type Playable = {
+  playChannel: (c: 'left' | 'right' | 'both') => Promise<void>;
+  stopChannels: () => void;
+  activeSide: string;
+};
+
+type Note = { frequency: number; pan: number; startAt: number | null; stopAt: number | null };
+
+/** Replaces the fake context's oscillator/panner factories with recording ones. */
+function recordNotes(): Note[] {
+  const notes: Note[] = [];
+  fakeCtx.createOscillator = vi.fn(() => {
+    const note: Note = { frequency: 0, pan: 0, startAt: null, stopAt: null };
+    notes.push(note);
+    const frequency = {
+      setValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+    };
+    Object.defineProperty(frequency, 'value', {
+      get: () => note.frequency,
+      set: (v: number) => {
+        note.frequency = v;
+      },
+    });
+    return {
+      type: 'sine',
+      frequency,
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      start: vi.fn((t?: number) => {
+        note.startAt = t ?? null;
+      }),
+      stop: vi.fn((t?: number) => {
+        note.stopAt = t ?? null;
+      }),
+      onended: null,
+    };
+  }) as unknown as FakeCtx['createOscillator'];
+  fakeCtx.createStereoPanner = vi.fn(() => {
+    const panner = { pan: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() };
+    const last = notes[notes.length - 1];
+    if (last) {
+      Object.defineProperty(panner.pan, 'value', {
+        get: () => last.pan,
+        set: (v: number) => {
+          last.pan = v;
+        },
+      });
+    }
+    return panner;
+  }) as unknown as FakeCtx['createStereoPanner'];
+  return notes;
+}
+
+async function mountPlaying(): Promise<{ wrapper: ReturnType<typeof mountWithPlugins>; vm: Playable }> {
+  const wrapper = mountWithPlugins(SpeakersTest);
+  await flushPromises();
+  await acknowledge(wrapper);
+  return { wrapper, vm: wrapper.vm as unknown as Playable };
+}
+
+describe('speakers U5 playback', () => {
+  let notes: Note[];
+
+  beforeEach(() => {
+    fakeCtx = makeCtx();
+    globalThis.localStorage.clear();
+    globalThis.sessionStorage.clear();
+    notes = recordNotes();
+  });
+
+  it('left plays C4 D4 E4 F4 panned left', async () => {
+    const { vm } = await mountPlaying();
+    await vm.playChannel('left');
+    expect(notes).toHaveLength(4);
+    expect(notes.map((n) => Math.round(n.frequency))).toEqual([262, 294, 330, 349]);
+    expect(notes.every((n) => n.pan === -1)).toBe(true);
+    expect(vm.activeSide).toBe('left');
+  });
+
+  it('right plays G4 A4 B4 C5 panned right', async () => {
+    const { vm } = await mountPlaying();
+    await vm.playChannel('right');
+    expect(notes).toHaveLength(4);
+    expect(notes.map((n) => Math.round(n.frequency))).toEqual([392, 440, 494, 523]);
+    expect(notes.every((n) => n.pan === 1)).toBe(true);
+    expect(vm.activeSide).toBe('right');
+  });
+
+  it('both plays the full scale from both speakers at once (centre pan)', async () => {
+    const { vm } = await mountPlaying();
+    await vm.playChannel('both');
+    expect(notes).toHaveLength(8);
+    expect(notes.map((n) => Math.round(n.frequency))).toEqual([
+      262, 294, 330, 349, 392, 440, 494, 523,
+    ]);
+    // The full scale comes out of both channels together, so it is panned centre.
+    expect(notes.every((n) => n.pan === 0)).toBe(true);
+    expect(vm.activeSide).toBe('both');
+  });
+
+  it('each note is ~320 ms long, scheduled back to back with no gap', async () => {
+    const { vm } = await mountPlaying();
+    await vm.playChannel('left');
+    notes.forEach((n, i) => {
+      expect(n.startAt).toBeCloseTo(i * 0.32, 6);
+      expect(n.stopAt! - n.startAt!).toBeCloseTo(0.32, 6);
+      if (i > 0) expect(n.startAt!).toBeCloseTo(notes[i - 1]!.stopAt!, 6);
+    });
+  });
+
+  it('re-pressing a channel stops the previous scale first', async () => {
+    const { vm } = await mountPlaying();
+    await vm.playChannel('left');
+    expect(notes).toHaveLength(4);
+    await vm.playChannel('right');
+    // clearVoices() dropped the left notes before the right ones were built.
+    expect(notes).toHaveLength(8);
+    expect(vm.activeSide).toBe('right');
+  });
+
+  it('leaving the speaker stops the scale and clears the live label', async () => {
+    const { vm } = await mountPlaying();
+    await vm.playChannel('left');
+    expect(vm.activeSide).toBe('left');
+    vm.stopChannels();
+    expect(vm.activeSide).toBe('');
+  });
+});

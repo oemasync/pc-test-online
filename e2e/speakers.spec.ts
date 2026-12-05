@@ -23,17 +23,26 @@ test('speakers module', async ({ page }) => {
     await expect(page.getByTestId('play-left')).toBeEnabled();
     expect(await page.evaluate((k) => sessionStorage.getItem(k), ACK_KEY)).toBe('1');
 
-    // Channels: each speaker plays its own channel and reports it live. The note
-    // is short (~350 ms), so poll for the label instead of reading it once — a
-    // single read can straddle the note and see "Idle" again.
+    // Channels: each speaker plays a short scale, not a tone (U5) — left do re mi
+    // fa, right so la si do — and reports it live. A scale lasts ~1.3 s, so poll
+    // for the label instead of reading it once.
     await page.getByTestId('play-left').click();
     await expect
         .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
         .toBe('Playing left');
+    await expect(page.getByTestId('channel-playing')).toHaveAttribute('aria-live', 'polite');
     await page.getByTestId('play-right').click();
     await expect
         .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
         .toBe('Playing right');
+    // Both plays the full scale on both channels.
+    await page.getByTestId('play-both').click();
+    await expect
+        .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
+        .toBe('Playing both');
+    // Re-pressing stops the previous scale: the label returns to idle once the
+    // new one finishes, and never reports two channels at once.
+    await expect(page.getByTestId('channel-playing')).not.toHaveText(/left.*right|right.*left/);
 
     await page.getByTestId('heard-left').click();
     await page.getByTestId('heard-right').click();

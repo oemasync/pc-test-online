@@ -62,6 +62,7 @@
               "
               :aria-disabled="!acknowledged"
               @click="onSpeaker(side.key)"
+              @pointerleave="stopChannels"
               @keydown.enter.prevent="onSpeaker(side.key)"
               @keydown.space.prevent="onSpeaker(side.key)"
             >
@@ -558,10 +559,14 @@ import {
   formatDb,
   formatHz,
   frequencyAtLogPosition,
-  gainRampEnvelope,
   logPosition,
   markedSweepFrequency,
+  midiNoteToFrequency,
+  noteEnvelope,
+  noteStartTime,
+  NOTE_DURATION_S,
   panForChannel,
+  scaleForChannel,
   pleasantChordFrequencies,
   rightChannelPolarityMultiplier,
   voiceGain,
@@ -632,6 +637,13 @@ function toggleHeard(side: 'left' | 'right'): void {
 function onSpeaker(side: 'left' | 'right'): void {
     if (!acknowledged.value) return
     void playChannel(side)
+}
+
+/** U5: leaving the speaker stops the scale, and the stage label returns to idle.
+ *  Re-pressing a channel stops the previous scale first (clearVoices). */
+function stopChannels(): void {
+    clearVoices()
+    activeSide.value = ''
 }
 
 /* ---------------- audio plumbing ---------------- */
@@ -730,31 +742,41 @@ async function playChannel(ch: Channel): Promise<void> {
     const context = await resumeAudioContext()
     if (!context) return
     clearVoices()
-    const osc = context.createOscillator()
-    const gain = context.createGain()
-    const panner = context.createStereoPanner()
-    panner.pan.value = panForChannel(ch)
+    // U5: a short scale per channel — left do re mi fa, right so la si do, both
+    // the full scale on both channels. Each note gets its own oscillator, gain
+    // envelope and panner, all inside the existing output ceiling.
+    const notes = scaleForChannel(ch)
     const peak = voiceGain(0.2, 1)
-    const env = gainRampEnvelope(context.currentTime, peak, 0.01, 0.3, 0.05)
-    gain.gain.setValueAtTime(0, context.currentTime)
-    for (const pt of env) {
-        if (pt.ramp === 'set') gain.gain.setValueAtTime(pt.value, pt.time)
-        else if (pt.ramp === 'linear') gain.gain.linearRampToValueAtTime(pt.value, pt.time)
-        else gain.gain.setTargetAtTime(pt.value, pt.time, pt.timeConstant ?? 0.01)
-    }
-    osc.frequency.value = 440
-    osc.connect(panner)
-    panner.connect(gain)
-    liveNodes.push(panner, gain)
-    liveOscs.push(osc)
-    await connectVoice(gain)
-    osc.start()
-    const stopAt = env[env.length - 1]?.time ?? context.currentTime + 0.5
-    osc.stop(stopAt)
+    const start = context.currentTime
+    notes.forEach((midi, i) => {
+        const osc = context.createOscillator()
+        const gain = context.createGain()
+        const panner = context.createStereoPanner()
+        panner.pan.value = panForChannel(ch)
+        const t0 = noteStartTime(start, i)
+        const env = noteEnvelope(t0, peak)
+        gain.gain.setValueAtTime(0, t0)
+        for (const pt of env) {
+            if (pt.ramp === 'set') gain.gain.setValueAtTime(pt.value, pt.time)
+            else if (pt.ramp === 'linear') gain.gain.linearRampToValueAtTime(pt.value, pt.time)
+            else gain.gain.setTargetAtTime(pt.value, pt.time, pt.timeConstant ?? 0.01)
+        }
+        osc.frequency.value = midiNoteToFrequency(midi)
+        osc.connect(panner)
+        panner.connect(gain)
+        liveNodes.push(panner, gain)
+        liveOscs.push(osc)
+        void connectVoice(gain)
+        osc.start(t0)
+        const stopAt = env[env.length - 1]?.time ?? t0 + NOTE_DURATION_S
+        osc.stop(stopAt)
+        if (i === notes.length - 1) {
+            osc.onended = () => {
+                if (activeSide.value === ch) activeSide.value = ''
+            }
+        }
+    })
     activeSide.value = ch
-    osc.onended = () => {
-        if (activeSide.value === ch) activeSide.value = ''
-    }
 }
 
 /* ---------------- sweep ---------------- */

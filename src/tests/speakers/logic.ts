@@ -111,6 +111,48 @@ export function midiNoteToFrequency(midi: number): number {
     return A4_HZ * Math.pow(2, (midi - A4_MIDI) / 12);
 }
 
+// ---------- Channel scales (U5) ----------
+
+/** U5: each channel plays a short scale rather than one tone, so a dead channel
+ *  is obvious by ear. Left is do re mi fa (C4 D4 E4 F4); right is so la si do
+ *  (G4 A4 B4 C5); both plays the full scale on both channels. */
+export const SCALE_LEFT_MIDI: readonly number[] = [60, 62, 64, 65];
+export const SCALE_RIGHT_MIDI: readonly number[] = [67, 69, 71, 72];
+
+/** Seconds per note: long enough to hear the pitch, short enough that the whole
+ *  scale finishes in about 1.3 s (2.6 s for the full scale on both). */
+export const NOTE_DURATION_S = 0.32;
+/** Short attack/release so a note never clicks at either end. */
+export const NOTE_ATTACK_S = 0.01;
+export const NOTE_RELEASE_S = 0.05;
+
+/** The MIDI notes a channel plays, in order. */
+export function scaleForChannel(channel: Channel): number[] {
+    if (channel === 'left') return [...SCALE_LEFT_MIDI];
+    if (channel === 'right') return [...SCALE_RIGHT_MIDI];
+    return [...SCALE_LEFT_MIDI, ...SCALE_RIGHT_MIDI];
+}
+
+/** The same scale as frequencies, in Hz, in play order. */
+export function scaleFrequenciesForChannel(channel: Channel): number[] {
+    return scaleForChannel(channel).map(midiNoteToFrequency);
+}
+
+/** Envelope for one note: attack, hold, release, all inside the output ceiling. */
+export function noteEnvelope(
+    startTime: number,
+    peak: number,
+    duration: number = NOTE_DURATION_S
+): GainPoint[] {
+    const hold = Math.max(0, duration - NOTE_ATTACK_S - NOTE_RELEASE_S);
+    return gainRampEnvelope(startTime, peak, NOTE_ATTACK_S, hold, NOTE_RELEASE_S);
+}
+
+/** Absolute start time of note `index` in a scale that begins at `startTime`. */
+export function noteStartTime(startTime: number, index: number): number {
+    return startTime + index * NOTE_DURATION_S;
+}
+
 // ---------- Channel / panner ----------
 
 export function panForChannel(channel: Channel): number {
