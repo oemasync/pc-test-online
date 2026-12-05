@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'rebuild/**', 'deps/**']
   pull_request:
   workflow_dispatch:
 
@@ -106,3 +106,50 @@ jobs:
           name: playwright-report
           path: playwright-report/
           if-no-files-found: ignore
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t pc-test-online:ci .
+
+      - name: Start container
+        run: docker run -d --name app -p 8080:8080 pc-test-online:ci
+
+      - name: Wait for healthy
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' app)
+            echo "attempt $i: $status"
+            case "$status" in
+              healthy) exit 0 ;;
+              unhealthy) break ;;
+            esac
+            sleep 1
+          done
+          echo "container did not become healthy"
+          docker logs app
+          exit 1
+
+      - name: Health endpoint
+        run: curl -fsS http://localhost:8080/healthz
+
+      - name: Serves the app shell
+        run: curl -fsS http://localhost:8080/ | grep -q '<div id="app"'
+
+      - name: Security headers
+        run: |
+          set -euo pipefail
+          headers=$(curl -fsS -D - -o /dev/null http://localhost:8080/)
+          printf '%s\n' "$headers"
+          printf '%s\n' "$headers" | grep -qi '^content-security-policy:'
+          printf '%s\n' "$headers" | grep -qi '^x-content-type-options:'
+
+      - name: Container logs
+        if: failure()
+        run: docker logs app
