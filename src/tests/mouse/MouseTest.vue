@@ -446,7 +446,6 @@ const canPass = computed(() => {
 
 // ---- input handlers ----
 const lastClicks: ClickRecord[] = []
-let lastChatterClickAt: number | null = null
 /** Pending wheel-flash timer, cleared on re-arm and on unmount. */
 let wheelFlashTimer: number | null = null
 
@@ -479,7 +478,6 @@ function onPointerDown(ev: PointerEvent): void {
   if (b === 0 || b === 2) {
     const now = ev.timeStamp
     clickTimeline.value = pushClick(clickTimeline.value, b, now) as typeof clickTimeline.value
-    lastChatterClickAt = now
     lastClicks.push({ button: b, timestamp: now })
   }
 }
