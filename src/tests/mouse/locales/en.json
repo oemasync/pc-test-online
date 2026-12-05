@@ -57,7 +57,9 @@
     "nearestRate": "Nearest rate",
     "chatterEvents": "Chatter events",
     "minClickIntervalMs": "Min click interval",
-    "dragOk": "Drag"
+    "dragOk": "Drag",
+    "required": "required",
+    "buttonsOptional": "Optional buttons"
   },
   "yes": "Yes",
   "no": "No",
@@ -79,5 +81,7 @@
   "checkPolling": "Polling",
   "checkChatter": "Chatter",
   "checkDrag": "Drag",
-  "skipHint": "Use this if your mouse has no side buttons"
+  "skipHint": "Back and forward are optional — Pass needs only left and right",
+  "scrollTitle": "Scroll",
+  "checkButtonsCount": "Buttons tested {tested} / {required} required · {optional} optional"
 }

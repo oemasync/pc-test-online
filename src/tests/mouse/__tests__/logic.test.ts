@@ -208,6 +208,59 @@ describe('metrics', () => {
     })
     expect(mm.allButtons).toBe(true)
   })
+
+  // U1: left + right are the only REQUIRED buttons. Middle/back/forward are
+  // optional: recorded, never missing, never a gate.
+  it('U1: required buttons are left and right only', () => {
+    const mm = computeMouseMetrics({
+      testedButtons: new Set([0, 2]),
+      presentButtons: 5,
+      testedWheel: new Set(),
+      polling: { samples: [], intervals: [], medianHz: null, nearestRate: null },
+      chatterCount: 0,
+      minClickIntervalMs: null,
+      dragOk: false,
+    })
+    expect(mm.requiredTotal).toBe(2)
+    expect(mm.requiredTested).toBe(2)
+    expect(mm.allRequired).toBe(true)
+    // two of five present buttons pressed -> no optional press, none missing
+    expect(mm.optionalTested).toBe(0)
+    expect(mm.buttonsTested).toBe(2)
+  })
+
+  it('U1: a middle/back/forward press is optional and never blocks', () => {
+    const mm = computeMouseMetrics({
+      testedButtons: new Set([0, 2, 1]),
+      presentButtons: 5,
+      testedWheel: new Set(),
+      polling: { samples: [], intervals: [], medianHz: null, nearestRate: null },
+      chatterCount: 0,
+      minClickIntervalMs: null,
+      dragOk: false,
+    })
+    expect(mm.allRequired).toBe(true)
+    expect(mm.optionalTested).toBe(1)
+    // allButtons stays false (3 of 5) but is informational only
+    expect(mm.allButtons).toBe(false)
+  })
+
+  it('U1: missing left or right still blocks Pass', () => {
+    const only = (tested: number[]) =>
+      computeMouseMetrics({
+        testedButtons: new Set(tested),
+        presentButtons: 5,
+        testedWheel: new Set(),
+        polling: { samples: [], intervals: [], medianHz: null, nearestRate: null },
+        chatterCount: 0,
+        minClickIntervalMs: null,
+        dragOk: false,
+      })
+    expect(only([0]).allRequired).toBe(false)
+    expect(only([2]).allRequired).toBe(false)
+    expect(only([1, 3, 4]).allRequired).toBe(false)
+    expect(only([0, 2]).allRequired).toBe(true)
+  })
 })
 
 describe('formatNumber', () => {

@@ -35,7 +35,22 @@
             :active-wheel="activeWheel"
             :hint="t('tests.mouse.buttonsHint')"
             :canvas-label="padAriaLabel"
-            :diagram-label="t('tests.mouse.a11y.padLabel', { tested: testedButtons.size, total: presentButtons })"
+            :diagram-label="
+              t('tests.mouse.a11y.padLabel', {
+                tested: requiredTested,
+                total: REQUIRED_BUTTONS.length,
+              })
+            "
+            :labels="{
+              left: t('tests.mouse.buttonLeft'),
+              middle: t('tests.mouse.buttonMiddle'),
+              right: t('tests.mouse.buttonRight'),
+              back: t('tests.mouse.buttonBack'),
+              forward: t('tests.mouse.buttonForward'),
+              up: t('tests.mouse.wheelUp'),
+              down: t('tests.mouse.wheelDown'),
+            }"
+            :scroll-title="t('tests.mouse.scrollTitle')"
             :has-interacted="hasInteracted"
             @pointermove="onPointerMove"
             @pointerdown="onPointerDown"
@@ -82,21 +97,18 @@
             :active-wheel="activeWheel"
             :delta-mode="deltaMode"
           >
-            <!-- Skip sits in the tab it controls, beside the checklist item. -->
+            <!-- U1: back/forward are optional, so the skip control is no longer
+                 needed to pass. It stays as a way to silence the reminder. -->
             <template #skip>
               <KitButton
-                v-if="presentButtons < 5"
+                v-if="presentButtons < 5 && !backForwardSkipped"
                 variant="ghost"
                 size="sm"
                 data-testid="skip-back-forward"
                 :title="t('tests.mouse.skipHint')"
                 @click="skipBackForward"
               >
-                {{
-                  backForwardSkipped
-                    ? t('tests.mouse.backForwardSkipped')
-                    : t('tests.mouse.skipBackForward')
-                }}
+                {{ t('tests.mouse.skipBackForward') }}
               </KitButton>
             </template>
           </MouseButtonsPanel>
@@ -194,6 +206,7 @@ import {
   endDrag,
   pushClick,
   pushSample,
+  REQUIRED_BUTTONS,
   wheelDirection,
   type ClickRecord,
   type PollingWindow,
@@ -236,8 +249,17 @@ const padRef = ref<{
 } | null>(null)
 const wheelSurface = ref<HTMLElement | null>(null)
 
+// U1: how many of the two required buttons (left, right) have been pressed.
+const requiredTested = computed(
+  () => REQUIRED_BUTTONS.filter((b) => testedButtons.value.has(b)).length
+)
+
+// U1: the accessible label counts only the two required buttons.
 const padAriaLabel = computed(() =>
-  t('tests.mouse.a11y.padLabel', { tested: testedButtons.value.size, total: presentButtons.value }),
+  t('tests.mouse.a11y.padLabel', {
+    tested: requiredTested.value,
+    total: REQUIRED_BUTTONS.length,
+  }),
 )
 
 const deltaModeText = computed(() => {
@@ -278,7 +300,16 @@ const checks = computed<Check[]>(() => {
     dragOk: drag.value.completed,
   })
   return [
-    { key: 'buttons', label: t('tests.mouse.checkButtons'), done: mm.allButtons },
+    {
+      key: 'buttons',
+      // U1: "Buttons tested 2 / 2 required · 1 optional".
+      label: t('tests.mouse.checkButtonsCount', {
+        tested: mm.requiredTested,
+        required: mm.requiredTotal,
+        optional: mm.optionalTested,
+      }),
+      done: mm.allRequired,
+    },
     { key: 'wheel', label: t('tests.mouse.checkWheel'), done: mm.wheelDirections >= 4 },
     { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null },
     {
@@ -300,17 +331,29 @@ const metrics = computed<Metric[]>(() => {
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
   })
-  const buttonsTone =
-    mm.buttonsTested >= mm.buttonsTotal ? 'success' : mm.buttonsTested > 0 ? 'warning' : 'neutral'
+  const buttonsTone = mm.allRequired ? 'success' : mm.requiredTested > 0 ? 'warning' : 'neutral'
   const wheelTone =
     mm.wheelDirections >= mm.wheelTotal ? 'success' : mm.wheelDirections > 0 ? 'warning' : 'neutral'
   return [
     {
       key: 'buttonsTested',
       labelKey: 'tests.mouse.metrics.buttonsTested',
-      value: `${mm.buttonsTested} / ${mm.buttonsTotal}`,
+      // U1: "2 / 2 required" — the optional buttons are a separate row, shown
+      // but never counted as missing.
+      value: `${mm.requiredTested} / ${mm.requiredTotal}`,
+      unit: t('tests.mouse.metrics.required'),
       tone: buttonsTone,
     },
+    ...(mm.optionalTested > 0
+      ? [
+          {
+            key: 'buttonsOptional',
+            labelKey: 'tests.mouse.metrics.buttonsOptional',
+            value: mm.optionalTested,
+            tone: 'neutral' as const,
+          },
+        ]
+      : []),
     {
       key: 'wheelDirections',
       labelKey: 'tests.mouse.metrics.wheelDirections',
@@ -373,6 +416,10 @@ const details = computed(() => {
     buttonsTested: mm.buttonsTested,
     buttonsTotal: mm.buttonsTotal,
     allButtonsTested: mm.allButtons,
+    buttonsRequired: mm.requiredTotal,
+    buttonsRequiredTested: mm.requiredTested,
+    buttonsOptionalTested: mm.optionalTested,
+    allRequiredTested: mm.allRequired,
     wheelDirectionsTested: mm.wheelDirections,
     wheelDeltaMode: deltaMode.value ?? 0,
     pollingRateHz: mm.pollingHz === null ? 0 : Math.round(mm.pollingHz),
@@ -397,10 +444,12 @@ const canPass = computed(() => {
     minClickIntervalMs: clickTimeline.value.min,
     dragOk: drag.value.completed,
   })
-  const backForwardOk = presentButtons.value >= 5 || backForwardSkipped.value
+  // U1: Pass needs the two buttons every mouse has (left + right). Middle,
+  // back and forward stay testable and shown, but are optional: they never
+  // block Pass and never count as missing. The wheel, polling, chatter and
+  // drag requirements are unchanged.
   return (
-    mm.allButtons &&
-    backForwardOk &&
+    mm.allRequired &&
     mm.wheelDirections >= 4 &&
     mm.pollingHz !== null &&
     mm.chatterCount === 0 &&

@@ -58,6 +58,17 @@ const PAD_PROPS = {
   canvasLabel: '',
   diagramLabel: '',
   hasInteracted: false,
+  // U2: the part names and the scroll legend title.
+  labels: {
+    left: 'Left',
+    middle: 'Middle',
+    right: 'Right',
+    back: 'Back',
+    forward: 'Forward',
+    up: 'Up',
+    down: 'Down',
+  },
+  scrollTitle: 'Scroll',
 }
 
 /**
@@ -146,7 +157,8 @@ describe('MouseTest component', () => {
     await pad.trigger('pointerup', { button: 0, pointerId: 1 })
     await flush()
     // a mouse reports three buttons until a side button actually fires
-    expect(reading(wrapper, 'Buttons tested')).toMatch(/1 \/ 3/)
+    // U1: the Readings count the two REQUIRED buttons, so left alone is 1 / 2
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/1 \/ 2/)
     wrapper.unmount()
   })
 
@@ -170,7 +182,8 @@ describe('MouseTest component', () => {
     expect(legend.text()).not.toContain('Buttons tested')
     expect(legend.find('[data-testid="buttons-tested"]').exists()).toBe(false)
     // the Readings still carry the value
-    expect(reading(wrapper, 'Buttons tested')).toMatch(/0 \/ 3/)
+    // the Readings still carry the value (U1: 2 required)
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/0 \/ 2/)
     wrapper.unmount()
   })
 
@@ -277,7 +290,8 @@ describe('MouseTest component', () => {
     // The left button is the first .mpad__btn in the diagram.
     expect(wrapper.findAll('.mpad__btn')[0]!.classes().join(' ')).toContain('is-tested')
     // And the metric the Readings show is fed by the same set.
-    expect(reading(wrapper, 'Buttons tested')).toMatch(/1 \/ 3/)
+    // And the metric the Readings show is fed by the same set (U1: 2 required).
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/1 \/ 2/)
     wrapper.unmount()
   })
 
@@ -347,8 +361,8 @@ describe('MouseTest component', () => {
     await pad.trigger('pointerdown', { button: 2, pointerId: 2 })
     await pad.trigger('pointerup', { button: 2, pointerId: 2 })
     await flush()
-    // Both buttons are tested, and no chatter interval was recorded for either.
-    expect(reading(wrapper, 'Buttons tested')).toMatch(/2 \/ 3/)
+    // Both required buttons are tested (U1: 2 / 2), and no chatter interval
+    expect(reading(wrapper, 'Buttons tested')).toMatch(/2 \/ 2/)
     expect(getResult('mouse')?.metrics?.find((m) => m.key === 'chatterEvents')?.value).toBe(0)
     wrapper.unmount()
   })
@@ -366,6 +380,60 @@ describe('MouseTest component', () => {
     await flush()
     expect(getResult('mouse')?.metrics?.find((m) => m.key === 'chatterEvents')?.value).toBe(1)
     expect(getResult('mouse')?.suggestion?.verdict).toBe('fail')
+    wrapper.unmount()
+  })
+
+  // U1: two buttons are enough. Left + right, the wheel in all four
+  // directions, a polling sample and the drag complete -> Pass enabled, with
+  // middle/back/forward never pressed.
+  it('U1: Pass is enabled with only left and right pressed', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    const pad = wrapper.find('[data-testid="mouse-surface"]')
+    for (const button of [0, 2]) {
+      await pad.trigger('pointerdown', { button, pointerId: button + 1 })
+      await pad.trigger('pointerup', { button, pointerId: button + 1 })
+    }
+    for (const deltaY of [-100, 100]) {
+      await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', { deltaY, deltaX: 0 })
+    }
+    for (const deltaX of [-100, 100]) {
+      await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', { deltaY: 0, deltaX })
+    }
+    await flush()
+    const buttons = wrapper.find('[data-testid="check-buttons"]')
+    expect(buttons.attributes('aria-label')).toMatch(/: done$/)
+    // the optional row is not rendered when nothing optional was pressed
+    expect(
+      wrapper
+        .findAll('.tl__reading')
+        .map((r) => r.text())
+        .join(' ')
+    ).not.toContain('Optional buttons')
+    wrapper.unmount()
+  })
+
+  // U2: the diagram names every part in words and carries a scroll legend.
+  it('U2: labels the mouse parts and shows the scroll legend', async () => {
+    const wrapper = mountWithPlugins(MouseTest)
+    await flush()
+    expect(wrapper.find('[data-testid="mouse-part-0"]').text()).toBe('Left')
+    expect(wrapper.find('[data-testid="mouse-part-1"]').text()).toBe('Middle')
+    expect(wrapper.find('[data-testid="mouse-part-2"]').text()).toBe('Right')
+    for (const dir of ['up', 'down', 'left', 'right']) {
+      expect(wrapper.find(`[data-testid="mouse-scroll-${dir}"]`).exists()).toBe(true)
+    }
+    // the legend ticks only once that direction has been seen
+    expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).not.toContain(
+      'is-on'
+    )
+    await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', {
+      deltaY: -100,
+      deltaX: 0,
+      deltaMode: 0,
+    })
+    await flush()
+    expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).toContain('is-on')
     wrapper.unmount()
   })
 

@@ -24,14 +24,22 @@ test('mouse module', async ({ page }) => {
   await expect(page.getByTestId('mouse-button-1')).toHaveClass(/is-tested/)
   await expect(page.getByTestId('mouse-button-2')).toHaveClass(/is-tested/)
 
-  // The Readings row is fed by the module's metrics prop, so it must count the
-  // three buttons the clicks above marked tested. Reading the tile's own class
+  // U1: the Readings row counts the two REQUIRED buttons (left, right), so
+  // three clicks read 2 / 2 with one optional. Reading the tile's own class
   // again would only re-assert line 23.
   const buttonsTested = page.locator('.tl__reading').filter({
     has: page.locator('.tl__reading-label', { hasText: 'Buttons tested' }),
   })
   await expect(buttonsTested).toHaveCount(1)
-  await expect(buttonsTested.locator('.tl__reading-value')).toHaveText('3 / 3')
+  // the value and its unit render side by side, so match on the value itself
+  await expect(buttonsTested.locator('.tl__reading-value')).toHaveText('2 / 2required')
+
+  // U2: the illustration labels every part in words, and the four scroll
+  // directions are a labelled legend rather than unexplained arrows.
+  await expect(page.getByTestId('mouse-part-0')).toHaveText('Left')
+  await expect(page.getByTestId('mouse-part-2')).toHaveText('Right')
+  await expect(page.getByTestId('mouse-part-1')).toHaveText('Middle')
+  await expect(page.getByTestId('mouse-scroll-up')).toBeVisible()
 
   // contextmenu suppressed inside the pad only
   const ctx = await pad.evaluate((el) => {

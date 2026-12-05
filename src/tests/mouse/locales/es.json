@@ -57,7 +57,9 @@
     "nearestRate": "Tasa cercana",
     "chatterEvents": "Eventos de rebote",
     "minClickIntervalMs": "Intervalo mínimo de clic",
-    "dragOk": "Arrastre"
+    "dragOk": "Arrastre",
+    "required": "obligatorios",
+    "buttonsOptional": "Botones opcionales"
   },
   "yes": "Sí",
   "no": "No",
@@ -79,5 +81,7 @@
   "checkPolling": "Sondeo",
   "checkChatter": "Chatter",
   "checkDrag": "Arrastre",
-  "skipHint": "Usa esto si tu ratón no tiene botones laterales"
+  "skipHint": "Atrás y adelante son opcionales: Pass solo necesita izquierdo y derecho",
+  "scrollTitle": "Desplazar",
+  "checkButtonsCount": "Botones probados {tested} / {required} obligatorios · {optional} opcionales"
 }

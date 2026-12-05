@@ -194,6 +194,12 @@ export interface MouseMetrics {
   buttonsTested: number
   buttonsTotal: number
   allButtons: boolean
+  /** U1: left + right are the only REQUIRED buttons. */
+  requiredTested: number
+  requiredTotal: number
+  allRequired: boolean
+  /** Buttons pressed beyond the required two (middle/back/forward). */
+  optionalTested: number
   wheelDirections: number
   wheelTotal: number
   pollingHz: number | null
@@ -203,6 +209,9 @@ export interface MouseMetrics {
   dragOk: boolean
   samples: number
 }
+
+/** U1: the buttons every mouse has. Pass needs these two and nothing else. */
+export const REQUIRED_BUTTONS: readonly number[] = [BUTTON_LEFT, BUTTON_RIGHT]
 
 export function computeMouseMetrics(input: {
   testedButtons: ReadonlySet<number>
@@ -214,10 +223,15 @@ export function computeMouseMetrics(input: {
   dragOk: boolean
 }): MouseMetrics {
   const buttonsTested = input.testedButtons.size
+  const requiredTested = REQUIRED_BUTTONS.filter((b) => input.testedButtons.has(b)).length
   return {
     buttonsTested,
     buttonsTotal: input.presentButtons,
     allButtons: buttonsTested >= input.presentButtons,
+    requiredTested,
+    requiredTotal: REQUIRED_BUTTONS.length,
+    allRequired: requiredTested >= REQUIRED_BUTTONS.length,
+    optionalTested: Math.max(0, buttonsTested - requiredTested),
     wheelDirections: input.testedWheel.size,
     wheelTotal: WHEEL_DIRECTIONS,
     pollingHz: input.polling.medianHz,

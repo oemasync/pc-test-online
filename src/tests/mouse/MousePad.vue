@@ -19,10 +19,11 @@
       :aria-label="canvasLabel"
     />
 
-    <!-- Top view of a mouse. Body = rounded path; LEFT and RIGHT are the two
-         top halves of that path split by a centre line; the wheel is a rounded
-         rect in the split; side buttons are two small rounded rects on the
-         left edge. -->
+    <!-- U2: a real mouse, drawn top-down. An ergonomic outline (narrow waist,
+         tapered front), two main buttons split by a centre line, a ridged wheel
+         in the split, two side buttons on the left flank, and every part
+         labelled in words. Tested state uses the same fill/tone system as the
+         keyboard: surface -> accent-soft + accent line -> solid accent. -->
     <svg
       class="mpad__diagram"
       :viewBox="`0 0 ${W} ${H}`"
@@ -40,7 +41,7 @@
         :d="bodyPath"
       />
 
-      <!-- left / right buttons, clipped to the body outline -->
+      <!-- left / right main buttons, clipped to the body outline -->
       <g clip-path="url(#mpad-body-clip)">
         <rect
           class="mpad__btn"
@@ -60,69 +61,153 @@
         />
       </g>
 
-      <!-- tested tick: the monochrome accent-soft wash is subtle, so the
-           check glyph is the unambiguous tested signal -->
-      <text
-        v-if="tested.has(0)"
-        class="mpad__tick"
-        :x="bodyX + (splitX - bodyX) / 2"
-        :y="bodyY + (splitY - bodyY) / 2"
-      >✓</text>
-      <text
-        v-if="tested.has(2)"
-        class="mpad__tick"
-        :x="splitX + (bodyX + bodyW - splitX) / 2"
-        :y="bodyY + (splitY - bodyY) / 2"
-      >✓</text>
-
-      <!-- centre split line -->
+      <!-- centre split line between the two main buttons -->
       <line
         class="mpad__split"
         :x1="splitX"
-        :y1="bodyY + 8"
+        :y1="bodyY + 10"
         :x2="splitX"
         :y2="splitY"
       />
 
-      <!-- wheel sits in the split -->
-      <rect
-        class="mpad__wheel"
+      <!-- wheel sits in the split, with grip ridges -->
+      <g
+        class="mpad__wheel-group"
         :class="wheelClass()"
-        :x="wheelX"
-        :y="wheelY"
-        :width="wheelW"
-        :height="wheelH"
-        :rx="wheelW / 2"
-      />
+      >
+        <rect
+          class="mpad__wheel"
+          :x="wheelX"
+          :y="wheelY"
+          :width="wheelW"
+          :height="wheelH"
+          :rx="wheelW / 2"
+        />
+        <line
+          v-for="r in wheelRidges"
+          :key="`ridge-${r}`"
+          class="mpad__ridge"
+          :x1="wheelX + 4"
+          :x2="wheelX + wheelW - 4"
+          :y1="r"
+          :y2="r"
+        />
+      </g>
 
-      <!-- side buttons on the left edge -->
+      <!-- side buttons on the left flank -->
       <rect
         class="mpad__btn mpad__btn--side"
         :class="buttonClass(3)"
-        :x="bodyX - 7"
+        :x="bodyX - 8"
         :y="sideY"
-        :width="11"
-        :height="28"
-        :rx="4"
+        :width="12"
+        :height="30"
+        :rx="5"
       />
       <rect
         class="mpad__btn mpad__btn--side"
         :class="buttonClass(4)"
-        :x="bodyX - 7"
-        :y="sideY + 34"
-        :width="11"
-        :height="28"
-        :rx="4"
+        :x="bodyX - 8"
+        :y="sideY + 36"
+        :width="12"
+        :height="30"
+        :rx="5"
       />
 
-      <!-- wheel tick arrows -->
-      <g
-        v-for="a in wheelArrows"
-        :key="`arrow-${a.dir}`"
-        class="mpad__arrow"
-        :class="{ 'is-on': activeWheel === a.dir }"
+      <!-- part labels, in words -->
+      <text
+        class="mpad__label"
+        :class="{ 'is-tested': tested.has(0) }"
+        data-testid="mouse-part-0"
+        :x="bodyX + (splitX - bodyX) / 2"
+        :y="bodyY + 46"
       >
-        <path :d="a.d" />
+        {{ label(0) }}
+      </text>
+      <text
+        class="mpad__label"
+        :class="{ 'is-tested': tested.has(2) }"
+        data-testid="mouse-part-2"
+        :x="splitX + (bodyX + bodyW - splitX) / 2"
+        :y="bodyY + 46"
+      >
+        {{ label(2) }}
+      </text>
+      <text
+        class="mpad__label mpad__label--side"
+        :class="{ 'is-tested': tested.has(3) }"
+        :x="bodyX - 22"
+        :y="sideY + 20"
+      >
+        {{ label(3) }}
+      </text>
+      <text
+        class="mpad__label mpad__label--side"
+        :class="{ 'is-tested': tested.has(4) }"
+        :x="bodyX - 22"
+        :y="sideY + 56"
+      >
+        {{ label(4) }}
+      </text>
+      <text
+        class="mpad__label mpad__label--wheel"
+        :class="{ 'is-tested': wheelTested.size > 0 }"
+        data-testid="mouse-part-1"
+        :x="splitX + wheelW / 2 + 12"
+        :y="wheelY + wheelH / 2"
+      >
+        {{ label(1) }}
+      </text>
+
+      <!-- tested ticks: the accent-soft wash is subtle, so the glyph is the
+           unambiguous tested signal -->
+      <text
+        v-if="tested.has(0)"
+        class="mpad__tick"
+        :x="bodyX + (splitX - bodyX) / 2"
+        :y="bodyY + 74"
+      >
+        ✓
+      </text>
+      <text
+        v-if="tested.has(2)"
+        class="mpad__tick"
+        :x="splitX + (bodyX + bodyW - splitX) / 2"
+        :y="bodyY + 74"
+      >
+        ✓
+      </text>
+
+      <!-- U2: the four scroll directions, as a labelled legend under the mouse.
+           Each entry ticks when that direction has been seen. -->
+      <g class="mpad__scroll">
+        <text
+          class="mpad__scroll-title"
+          :x="splitX"
+          :y="scrollY - 14"
+        >
+          {{ scrollTitle }}
+        </text>
+        <g
+          v-for="d in scrollDirs"
+          :key="`scroll-${d.dir}`"
+          class="mpad__scroll-item"
+          :class="{ 'is-on': wheelTested.has(d.dir) }"
+          :data-testid="`mouse-scroll-${d.dir}`"
+        >
+          <text
+            class="mpad__scroll-arrow"
+            :x="d.x"
+            :y="scrollY + 6"
+          >{{ d.arrow }}</text>
+          <text
+            class="mpad__scroll-name"
+            :x="d.x + 13"
+            :y="scrollY + 6"
+          >
+            {{ d.name }}
+          </text>
+        </g>
       </g>
     </svg>
 
@@ -138,7 +223,8 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 
 const W = 220
-const H = 340
+/** U2: tall enough for the mouse plus the scroll legend under it. */
+const H = 400
 
 const props = defineProps<{
   pressed: ReadonlySet<number>
@@ -152,6 +238,18 @@ const props = defineProps<{
   canvasLabel: string
   diagramLabel: string
   hasInteracted: boolean
+  /** U2: the part names, in words, from the module's locale file. */
+  labels: {
+    left: string
+    middle: string
+    right: string
+    back: string
+    forward: string
+    up: string
+    down: string
+  }
+  /** U2: the scroll legend's title, from the module's locale file. */
+  scrollTitle: string
 }>()
 
 const emit = defineEmits<{
@@ -166,6 +264,8 @@ const pad = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 // ---- geometry, in SVG user units ----
+// U2: an ergonomic outline — 152 wide at the palm, pinched to a 116 waist just
+// behind the buttons, then tapering to a 96 rounded front.
 const bodyX = 34
 const bodyY = 16
 const bodyW = 152
@@ -178,31 +278,60 @@ const wheelH = 48
 const wheelX = splitX - wheelW / 2
 const wheelY = 60
 const sideY = 152
+/** U2: the scroll legend sits just under the mouse, inside the viewBox. */
+const scrollY = bodyY + bodyH + 8
 
-/** Body outline: a slab with rounded top and bottom. */
+/** Body outline: rounded front, pinched waist, full palm, rounded base. */
 const bodyPath = [
   `M ${bodyX} ${bodyY + bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyR} ${bodyY}`,
   `H ${bodyX + bodyW - bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyW} ${bodyY + bodyR}`,
-  `V ${bodyY + bodyH - bodyR}`,
+  // right flank down to the waist, then in to the palm
+  `C ${bodyX + bodyW} ${bodyY + 150} ${bodyX + bodyW - 18} ${bodyY + 176} ${bodyX + bodyW - 18} ${bodyY + 200}`,
+  `C ${bodyX + bodyW - 18} ${bodyY + 240} ${bodyX + bodyW} ${bodyY + 252} ${bodyX + bodyW} ${bodyY + bodyH - bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX + bodyW - bodyR} ${bodyY + bodyH}`,
   `H ${bodyX + bodyR}`,
   `A ${bodyR} ${bodyR} 0 0 1 ${bodyX} ${bodyY + bodyH - bodyR}`,
+  `C ${bodyX} ${bodyY + 252} ${bodyX + 18} ${bodyY + 240} ${bodyX + 18} ${bodyY + 200}`,
+  `C ${bodyX + 18} ${bodyY + 176} ${bodyX} ${bodyY + 150} ${bodyX} ${bodyY + bodyR}`,
   'Z',
 ].join(' ')
 
 const testedCount = computed(() => props.tested.size)
 
-const wheelArrows = computed(() => {
-  const cx = splitX
-  const cy = wheelY + wheelH + 30
-  const s = 9
+/** U2: grip ridges across the wheel. */
+const wheelRidges = computed(() => {
+  const out: number[] = []
+  for (let i = 1; i <= 4; i += 1) out.push(wheelY + (wheelH / 5) * i)
+  return out
+})
+
+/** U2: the part names, keyed by MouseEvent.button. */
+function label(id: number): string {
+  switch (id) {
+    case 0:
+      return props.labels.left
+    case 1:
+      return props.labels.middle
+    case 2:
+      return props.labels.right
+    case 3:
+      return props.labels.back
+    default:
+      return props.labels.forward
+  }
+}
+
+/** U2: the scroll legend. Arrows are labelled and only light up once seen. */
+const scrollDirs = computed(() => {
+  const gap = 46
+  const start = splitX - gap * 1.5
   return [
-    { dir: 'up', d: `M ${cx} ${cy - 24} l ${-s} ${s} h ${s * 2} Z` },
-    { dir: 'down', d: `M ${cx} ${cy + 24} l ${-s} ${-s} h ${s * 2} Z` },
-    { dir: 'left', d: `M ${cx - 36} ${cy} l ${s} ${-s} v ${s * 2} Z` },
-    { dir: 'right', d: `M ${cx + 36} ${cy} l ${-s} ${-s} v ${s * 2} Z` },
+    { dir: 'up', arrow: '↑', name: props.labels.up, x: start },
+    { dir: 'down', arrow: '↓', name: props.labels.down, x: start + gap },
+    { dir: 'left', arrow: '←', name: props.labels.left, x: start + gap * 2 },
+    { dir: 'right', arrow: '→', name: props.labels.right, x: start + gap * 3 },
   ]
 })
 
@@ -457,22 +586,73 @@ onUnmounted(() => {
     fill var(--dur-1) var(--ease-out),
     stroke var(--dur-1) var(--ease-out);
 }
-.mpad__wheel.is-tested {
+.mpad__wheel-group.is-tested .mpad__wheel {
   fill: var(--color-accent-soft);
   stroke: var(--color-accent-line);
   stroke-width: 2;
 }
-.mpad__wheel.is-pressed {
+.mpad__wheel-group.is-pressed .mpad__wheel {
   fill: var(--color-accent);
   stroke: var(--color-accent);
   filter: drop-shadow(0 0 6px var(--color-accent-line));
 }
-.mpad__arrow path {
-  fill: var(--color-text-4);
+.mpad__ridge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.mpad__wheel-group.is-tested .mpad__ridge {
+  stroke: var(--color-accent-line);
+}
+.mpad__wheel-group.is-pressed .mpad__ridge {
+  stroke: var(--color-surface-1);
+}
+/* U2: the part names. Same tone ladder as the buttons: text-3 idle,
+   accent-text once tested. */
+.mpad__label {
+  fill: var(--color-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
   transition: fill var(--dur-1) var(--ease-out);
 }
-.mpad__arrow.is-on path {
-  fill: var(--color-accent);
+.mpad__label.is-tested {
+  fill: var(--color-accent-text);
+}
+.mpad__label--side {
+  text-anchor: end;
+  font-size: 10px;
+}
+.mpad__label--wheel {
+  text-anchor: start;
+  font-size: 10px;
+}
+/* U2: the scroll legend under the mouse. */
+.mpad__scroll-title {
+  fill: var(--color-text-4);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: var(--ls-wide);
+  text-anchor: middle;
+}
+.mpad__scroll-item text {
+  font-size: 11px;
+  transition: fill var(--dur-1) var(--ease-out);
+}
+.mpad__scroll-arrow {
+  fill: var(--color-text-4);
+  font-size: 12px;
+}
+.mpad__scroll-name {
+  fill: var(--color-text-3);
+}
+.mpad__scroll-item.is-on .mpad__scroll-arrow,
+.mpad__scroll-item.is-on .mpad__scroll-name {
+  fill: var(--color-accent-text);
+  font-weight: 700;
 }
 .mpad__hint {
   position: absolute;
@@ -486,7 +666,8 @@ onUnmounted(() => {
 @media (prefers-reduced-motion: reduce) {
   .mpad__btn,
   .mpad__wheel,
-  .mpad__arrow path {
+  .mpad__label,
+  .mpad__scroll-item text {
     transition: none;
   }
 }

@@ -17,7 +17,9 @@ from one physical click).
 - Navigation suppression for back/forward buttons (buttons 3/4) via `preventDefault` on `mousedown`/`auxclick`
 
 ## Browser support caveats
-- Back/forward buttons (3/4) are not present on all mice; module reports not-tested and allows Skip.
+- Back/forward buttons (3/4) are not present on all mice; the module still shows them, marks them
+  optional and never counts them as missing (U1). A Skip control is offered only to silence the
+  reminder.
 - `getCoalescedEvents()` is Chromium-oriented; other browsers fall back to one sample per event, lowering the estimate.
 - Without `getCoalescedEvents()`, `pointermove` fires about once per animation frame, so a non-coalesced estimate would read ~60-144 Hz. The estimator must be fed coalesced-event timestamps.
 - Browsers coarsen `event.timeStamp` (often ~100 us in Chrome, ~5 us when cross-origin isolated), so 4000 and 8000 Hz cannot be told apart reliably; the reported nearest rate is capped at 4000 Hz.
@@ -36,18 +38,24 @@ from one physical click).
 8. Pass/Fail/Skip via TestLayout.
 
 ## Pass/Fail meaning
-- Pass: all five buttons tested (or skipped individually) plus all four wheel
-  directions; a polling rate measured, which requires sustained pointer movement
-  across the pad (`pollingHz !== null`); no chatter detected, or the chatter
-  acknowledged; and the drag completed **or** the chatter acknowledged — the
-  acknowledgement stands in for the drag.
+- Pass (U1): the two buttons every mouse has — **left and right** — tested, plus all four wheel
+  directions; a polling rate measured, which requires sustained pointer movement across the pad
+  (`pollingHz !== null`); no chatter detected, or the chatter acknowledged; and the drag completed
+  **or** the chatter acknowledged — the acknowledgement stands in for the drag. Middle, back and
+  forward stay testable and are shown in the illustration, the checklist and the Readings, but they
+  are **optional**: pressing them is recorded (`buttonsOptionalTested`) and never blocks Pass, and
+  never counts as missing. The old `allButtons` / back-forward Skip gate is no longer part of Pass.
 - Fail: chatter detected or required interaction missing.
 - Skip: unsupported or user choice.
 
 ## details keys recorded
-- `buttonsTested` (number)
-- `buttonsTotal` (number)
-- `allButtonsTested` (boolean)
+- `buttonsTested` (number) — every button pressed, optional ones included
+- `buttonsTotal` (number) — buttons the browser reports as present
+- `allButtonsTested` (boolean) — every present button pressed (informational only, not the gate)
+- `buttonsRequired` (number) — always 2 (U1)
+- `buttonsRequiredTested` (number) — how many of the required two were pressed
+- `buttonsOptionalTested` (number) — middle/back/forward presses
+- `allRequiredTested` (boolean) — the U1 gate
 - `wheelDirectionsTested` (number)
 - `wheelDeltaMode` (number)
 - `pollingRateHz` (number)
