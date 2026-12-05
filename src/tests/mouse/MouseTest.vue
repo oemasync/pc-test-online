@@ -99,22 +99,7 @@
             :pressed="pressedButtons"
             :present="presentButtons"
             :delta-mode="deltaMode"
-          >
-            <!-- U1: back/forward are optional, so the skip control is no longer
-                 needed to pass. It stays as a way to silence the reminder. -->
-            <template #skip>
-              <KitButton
-                v-if="presentButtons < 5 && !backForwardSkipped"
-                variant="ghost"
-                size="sm"
-                data-testid="skip-back-forward"
-                :title="t('tests.mouse.skipHint')"
-                @click="skipBackForward"
-              >
-                {{ t('tests.mouse.skipBackForward') }}
-              </KitButton>
-            </template>
-          </MouseButtonsPanel>
+          />
           <MousePolling
             v-else-if="tab === 'polling'"
             :median-hz="polling.medianHz"
@@ -177,7 +162,6 @@ import type { Metric } from '@/core/types'
 import { suggest } from '@/core/results'
 import TestLayout from '@/ui/TestLayout.vue'
 import KitTabs from '@/ui/kit/KitTabs.vue'
-import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
 import MousePad from './MousePad.vue'
 import MousePolling from './MousePolling.vue'
@@ -224,7 +208,6 @@ const hasInteracted = ref(false)
 // Side buttons (back/forward) only exist on some mice: start at three and
 // promote to five the moment a side button actually fires.
 const presentButtons = ref(3)
-const backForwardSkipped = ref(false)
 
 const polling = ref<PollingWindow>({ samples: [], intervals: [], medianHz: null, nearestRate: null })
 const series = ref<number[]>([])
@@ -441,7 +424,6 @@ const details = computed(() => {
     minClickIntervalMs: mm.minClickIntervalMs === null ? 0 : Math.round(mm.minClickIntervalMs),
     dragCompleted: mm.dragOk,
     dragDistancePx: Math.round(drag.value.distance),
-    backForwardSkipped: backForwardSkipped.value,
   }
 })
 
@@ -572,10 +554,6 @@ function clamp(v: number, lo: number, hi: number): number {
 const chipX = computed(() => chip.value.x)
 const chipY = computed(() => chip.value.y)
 
-function skipBackForward(): void {
-  backForwardSkipped.value = true
-}
-
 function refreshSuggestion(): void {
   const mm = computeMouseMetrics({
     testedButtons: testedButtons.value,
@@ -603,7 +581,7 @@ function refreshSuggestion(): void {
 
 // The suggestion follows the evidence: any input change re-evaluates it.
 watch(
-  [testedButtons, testedWheel, polling, clickTimeline, drag, presentButtons, backForwardSkipped],
+  [testedButtons, testedWheel, polling, clickTimeline, drag, presentButtons],
   refreshSuggestion,
   { deep: true },
 )

@@ -71,4 +71,3 @@ from one physical click).
 - `minClickIntervalMs` (number)
 - `dragCompleted` (boolean)
 - `dragDistancePx` (number)
-- `backForwardSkipped` (boolean)

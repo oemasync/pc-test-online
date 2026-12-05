@@ -546,17 +546,13 @@ describe('MouseTest component', () => {
     wrapper.unmount()
   })
 
-  it('puts the skip control in the Buttons tab beside Back/forward', async () => {
+  // M1: back/forward is optional, so the skip control and its row are gone.
+  it('M1: has no skip-back/forward control or Back/forward row', async () => {
     const wrapper = mountWithPlugins(MouseTest)
     await flush()
-    const skip = wrapper.find('[data-testid="skip-back-forward"]')
-    expect(skip.exists()).toBe(true)
-    // It is a KitButton, not bare text: it renders a real button element.
-    expect(skip.element.tagName).toBe('BUTTON')
-    // And it sits in the Back/forward row, not in a bar under the stage.
-    const row = wrapper.find('.mb__backforward')
-    expect(row.exists()).toBe(true)
-    expect(row.find('[data-testid="skip-back-forward"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="skip-back-forward"]').exists()).toBe(false)
+    expect(wrapper.find('.mb__backforward').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="check-backForward"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
