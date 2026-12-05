@@ -168,7 +168,7 @@ describe('MouseTest component', () => {
   it('M1: renders the buttons hint exactly once', async () => {
     const wrapper = mountWithPlugins(MouseTest)
     await flush()
-    const hint = 'Press every button and scroll in all four directions.'
+    const hint = 'Left, right and scrolling up and down are required; everything else is optional.'
     expect(wrapper.text().split(hint).length - 1).toBe(1)
     expect(wrapper.find('.mb__hint').exists()).toBe(false)
     wrapper.unmount()

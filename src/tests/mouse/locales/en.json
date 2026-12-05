@@ -1,7 +1,7 @@
 {
   "title": "Mouse Test",
   "description": "Test every button, the wheel, polling rate, drag and switch chatter.",
-  "instructions": "Click each button, scroll in every direction, move in circles, drag the chip, and click the target without bouncing.",
+  "instructions": "Click left and right and scroll up and down to pass. Middle and side buttons, tilt, polling rate and drag are optional extras.",
   "tabs": {
     "buttons": "Buttons & wheel",
     "polling": "Polling rate",
@@ -9,7 +9,7 @@
     "drag": "Drag"
   },
   "buttonsTitle": "Buttons & wheel",
-  "buttonsHint": "Press every button and scroll in all four directions.",
+  "buttonsHint": "Left, right and scrolling up and down are required; everything else is optional.",
   "wheel": "Wheel",
   "wheelUp": "Up",
   "wheelDown": "Down",
