@@ -13,7 +13,9 @@ const module: TestModule = {
     'DeviceMotionEvent' in window ||
     'Accelerometer' in window,
   capability: 'motionSensors',
-  category: 'system',
+  // U4: an optional extra: not in the main flow, Start full check, progress or
+  // health score. It is still shown, measured and reported.
+  category: 'extras',
   estimatedSeconds: 30,
 }
 

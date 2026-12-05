@@ -90,7 +90,9 @@ describe('useModuleStates', () => {
     expect(prog.value.done).toBe(1)
     // U4: the progress counts the main flow, so the extras are not in the total.
     expect(prog.value.total).toBe(flow.length)
-    expect(prog.value.total).toBe(modules.length - 1)
+    // U4: gamepad, system and sensors are extras, so the flow is three shorter
+    expect(prog.value.total).toBe(modules.length - 3)
+    expect(prog.value.total).toBe(9)
     expect(prog.value.ratio).toBeCloseTo(1 / flow.length, 5)
   })
 

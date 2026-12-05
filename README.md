@@ -1,9 +1,10 @@
 # pc-test-online
 
-A browser-based hardware test suite. It runs 12 interactive checks — keyboard, mouse, touch,
-gamepad, webcam, microphone, speakers, display, battery, system info, motion sensors and a CPU/GPU
-benchmark — then turns the results into a health score and a shareable report. It is one static Vue
-app: no backend, no account, no install, and nothing you test ever leaves the device.
+A browser-based hardware test suite. The main check runs 9 interactive tests — keyboard, mouse,
+touch, microphone, speakers, webcam, display, battery and a CPU/GPU benchmark — plus 3 optional
+extras (gamepad, system info, motion sensors) that never block the flow. It then turns the results
+into a health score and a shareable report. It is one static Vue app: no backend, no account, no
+install, and nothing you test ever leaves the device.
 
 [![CI](https://github.com/oemasync/pc-test-online/actions/workflows/ci.yml/badge.svg)](https://github.com/oemasync/pc-test-online/actions/workflows/ci.yml)
 
@@ -14,22 +15,24 @@ app: no backend, no account, no install, and nothing you test ever leaves the de
 | Keyboard          | Input         | Every key registers, max simultaneous presses (rollover), recent key events                                                                    |
 | Mouse             | Input         | Five buttons, double-click interval, wheel directions and `deltaMode`, polling rate, drag, switch chatter                                      |
 | Touch             | Input         | Simultaneous touch/pen points, screen coverage grid with dead-zone detection, pressure/tilt/size                                               |
-| Gamepad           | Input         | Connection, standard mapping, buttons, axes, stick drift, circularity, trigger range, vibration                                                |
+| Gamepad           | Extras        | Connection, standard mapping, buttons, axes, stick drift, circularity, trigger range, vibration                                                |
 | Webcam            | Audio & video | Camera access, live preview, negotiated resolution/frame rate, supported ranges, PNG snapshot, device switching, covered/frozen-frame warnings |
 | Microphone        | Audio & video | Live level, clipping/silence, noise floor, waveform and spectrum, recording/playback, device switching, audio-processing constraints           |
 | Speakers          | Audio & video | Left/right/both channel tones, frequency sweep, polarity, output-device routing                                                                |
 | Display           | Display       | Dead/stuck pixels, gradient banding, backlight bleed and uniformity, sharpness, refresh rate, frame pacing, HDR and colour gamut               |
 | Battery           | System        | Charge level, charging state, time to full/empty, sampled drain/charge rate                                                                    |
-| System info       | System        | CPU threads, device memory, platform/architecture, GPU renderer, screen geometry, storage, network, languages, time zone                       |
-| Motion sensors    | System        | Device orientation and motion, Generic Sensors, screen orientation, vibration                                                                  |
+| System info       | Extras        | CPU threads, device memory, platform/architecture, GPU renderer, screen geometry, storage, network, languages, time zone                       |
+| Motion sensors    | Extras        | Device orientation and motion, Generic Sensors, screen orientation, vibration                                                                  |
 | CPU/GPU benchmark | Performance   | Single- and multi-thread CPU, memory bandwidth, GPU fill rate — all in workers, with checksum verification                                     |
 
 Around the modules:
 
 - **Guided full check** — one button walks every module in order and advances after each Pass/Skip.
 - **One module order** — the rail groups modules by category (input → audio/video → display → system
-  → performance) and the home grid, the header's prev/next buttons and the "Test N of N" counter all
-  read that same sequence (`src/core/order.ts`), so they cannot disagree.
+  → performance → extras) and the home grid, the header's prev/next buttons and the "Test N of N"
+  counter all read that same sequence (`src/core/order.ts`), so they cannot disagree. The extras are
+  optional: they are shown, measured and reported, but they are not part of the flow, the progress
+  count or the health score.
 - **Health score** — 0–100 plus an A–F grade, computed from passed vs. failed (skipped and untested
   are excluded from the denominator).
 - **Report** — per-module metrics, a downloadable self-contained HTML report, JSON export, print,

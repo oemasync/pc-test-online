@@ -65,18 +65,29 @@ describe('module order (U4)', () => {
   // is not part of the flow, so prev/next, "Test N of N", the progress, the score
   // and the report totals all skip it.
   describe('extras (U4)', () => {
-    it('puts gamepad in the extras category, last in the rail', () => {
+    it('puts gamepad, system and sensors in the extras category, last in the rail', () => {
       const modules = getTestModules()
       const grouped = groupModules(modules)
       expect(grouped[grouped.length - 1]!.category).toBe('extras')
-      expect(grouped[grouped.length - 1]!.modules.map((m) => m.id)).toEqual(['gamepad'])
-      expect(isExtra(modules.find((m) => m.id === 'gamepad')!)).toBe(true)
+      // `order` decides inside the group: gamepad 20, system 30, sensors 40.
+      expect(grouped[grouped.length - 1]!.modules.map((m) => m.id)).toEqual([
+        'gamepad',
+        'system',
+        'sensors',
+      ])
+      for (const id of ['gamepad', 'system', 'sensors']) {
+        expect(isExtra(modules.find((m) => m.id === id)!)).toBe(true)
+      }
       expect(isExtra(modules.find((m) => m.id === 'keyboard')!)).toBe(false)
     })
 
     it('flowModules drops the extras and keeps the rest in rail order', () => {
       const flow = flowModules(getTestModules())
       expect(flow.map((m) => m.id)).not.toContain('gamepad')
+      expect(flow.map((m) => m.id)).not.toContain('system')
+      expect(flow.map((m) => m.id)).not.toContain('sensors')
+      // 12 modules, 3 of them extras: the flow is 9
+      expect(flow).toHaveLength(9)
       // the flow is the rail order with the extras removed
       const rail = groupModules(getTestModules()).flatMap((g) => g.modules)
       expect(flow.map((m) => m.id)).toEqual(rail.filter((m) => !isExtra(m)).map((m) => m.id))

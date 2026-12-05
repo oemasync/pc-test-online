@@ -30,7 +30,8 @@ test('Pass advances to the next test with guided mode off', async ({ page }) => 
 
 test('the last test in the flow has no next step', async ({ page }) => {
   await page.goto('/test/benchmark')
-  await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+11\s+of\s+11/)
+  // Count-agnostic: benchmark is the last flow test, whatever the flow length is.
+  await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+(\d+)\s+of\s+\1/)
   // The nav still renders (there is a Previous), but no Next arrow.
   await expect(page.locator('.tp-head__nav')).toHaveCount(1)
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0)
