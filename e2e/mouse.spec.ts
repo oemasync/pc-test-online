@@ -74,7 +74,10 @@ test('mouse module', async ({ page }) => {
   expect(box).not.toBeNull()
   for (let i = 0; i < 40; i += 1) {
     const a = (i / 40) * Math.PI * 2
-    await page.mouse.move(box!.x + box!.width / 2 + Math.cos(a) * 120, box!.y + box!.height / 2 + Math.sin(a) * 90)
+    await page.mouse.move(
+      box!.x + box!.width / 2 + Math.cos(a) * 120,
+      box!.y + box!.height / 2 + Math.sin(a) * 90,
+    )
   }
   await expect.poll(async () => Number(await samples.innerText())).toBeGreaterThan(samplesBefore)
   // the nearest standard rate label resolves to a real rate, never a dash

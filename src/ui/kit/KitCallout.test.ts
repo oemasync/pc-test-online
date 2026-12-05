@@ -17,4 +17,3 @@ describe('KitCallout', () => {
     expect(w.attributes('role')).toBe('alert')
   })
 })
-

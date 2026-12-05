@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  DEFAULT_CERT_PATH,
-  DEFAULT_KEY_PATH,
-  httpsOptions,
-  type FileReader,
-} from './httpsOptions'
+import { DEFAULT_CERT_PATH, DEFAULT_KEY_PATH, httpsOptions, type FileReader } from './httpsOptions'
 
 /** A reader backed by an in-memory map; missing keys throw like readFileSync. */
 function reader(files: Record<string, string>): FileReader {
@@ -52,10 +47,10 @@ describe('httpsOptions', () => {
 
   it('throws when only one of HTTPS_CERT / HTTPS_KEY is set', () => {
     expect(() => httpsOptions({ HTTPS_CERT: '/etc/ssl/mine.crt' }, reader(PAIR))).toThrow(
-      /must be set together/
+      /must be set together/,
     )
     expect(() => httpsOptions({ HTTPS_KEY: '/etc/ssl/mine.key' }, reader(PAIR))).toThrow(
-      /must be set together/
+      /must be set together/,
     )
   })
 

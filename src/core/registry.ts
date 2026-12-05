@@ -34,7 +34,10 @@ export function validateModuleEntries(entries: ModuleEntryRecord[]): TestModule[
   return list.sort((a, b) => a.order - b.order)
 }
 
-const entries: ModuleEntryRecord[] = Object.entries(modules).map(([path, mod]) => ({ path, module: mod }))
+const entries: ModuleEntryRecord[] = Object.entries(modules).map(([path, mod]) => ({
+  path,
+  module: mod,
+}))
 const validated: readonly TestModule[] = Object.freeze(validateModuleEntries(entries))
 
 /**

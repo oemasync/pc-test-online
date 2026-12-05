@@ -94,7 +94,9 @@ test('a new worker activation deletes the old build caches', async ({ page }) =>
   // installed one into dist/ (served by the preview server, gitignored, and
   // rebuilt before every run) and register it. Registering byte-identical
   // content at a new URL installs no new worker, so the bytes must differ.
-  const served = await page.evaluate(async () => (await fetch('/sw.js', { cache: 'reload' })).text())
+  const served = await page.evaluate(async () =>
+    (await fetch('/sw.js', { cache: 'reload' })).text(),
+  )
   const bumped = served.replace(
     new RegExp(`pc-test-online-(precache|runtime)-${firstBuild}`, 'g'),
     (_m, kind: string) => `pc-test-online-${kind}-deadbeef`,
@@ -120,7 +122,5 @@ test('a new worker activation deletes the old build caches', async ({ page }) =>
   expect(after).not.toContain('pc-test-online-precache-0000stale')
   expect(after).not.toContain(`pc-test-online-precache-${firstBuild}`)
   // The only precache left is the new build's.
-  expect(after.filter((k) => k.includes('precache-'))).toEqual([
-    'pc-test-online-precache-deadbeef',
-  ])
+  expect(after.filter((k) => k.includes('precache-'))).toEqual(['pc-test-online-precache-deadbeef'])
 })

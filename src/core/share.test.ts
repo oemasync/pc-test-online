@@ -15,7 +15,9 @@ describe('share', () => {
 
   it('round trips statuses and metrics', async () => {
     start('keyboard')
-    setMetrics('keyboard', [{ key: 'peak', labelKey: 'tests.keyboard.metrics.peak', value: 5, unit: 'Hz' }])
+    setMetrics('keyboard', [
+      { key: 'peak', labelKey: 'tests.keyboard.metrics.peak', value: 5, unit: 'Hz' },
+    ])
     pass('keyboard')
     const report = await buildReportV2()
     const payload = await encodeShare(report)
@@ -60,7 +62,20 @@ describe('share', () => {
   })
 
   it('typical report under 2000 chars', async () => {
-    const ids = ['keyboard', 'mouse', 'touch', 'gamepad', 'webcam', 'microphone', 'speakers', 'display', 'battery', 'system', 'sensors', 'benchmark']
+    const ids = [
+      'keyboard',
+      'mouse',
+      'touch',
+      'gamepad',
+      'webcam',
+      'microphone',
+      'speakers',
+      'display',
+      'battery',
+      'system',
+      'sensors',
+      'benchmark',
+    ]
     for (const id of ids) {
       start(id)
       setMetrics(id, [{ key: 'm', labelKey: `tests.${id}.metrics.m`, value: 42 }])
@@ -91,17 +106,43 @@ describe('share', () => {
   })
 
   it('decodeShare validates env and score fields', async () => {
-    const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }
+    const mk = (obj: unknown) =>
+      'u.' + btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+      results: [],
+    }
     // cores number or null
-    const env = { browser: { name: '', version: '' }, os: { name: '', version: '' }, platform: '', mobile: false, secureContext: false, cores: 4, memoryGb: 2, screen: { width: 1, height: 1, dpr: 1, colorDepth: 8 }, touchPoints: 1, timeZone: 'UTC' }
+    const env = {
+      browser: { name: '', version: '' },
+      os: { name: '', version: '' },
+      platform: '',
+      mobile: false,
+      secureContext: false,
+      cores: 4,
+      memoryGb: 2,
+      screen: { width: 1, height: 1, dpr: 1, colorDepth: 8 },
+      touchPoints: 1,
+      timeZone: 'UTC',
+    }
     expect(await decodeShare(mk({ ...base, environment: env }))).not.toBeNull()
     // invalid cores
     expect(await decodeShare(mk({ ...base, environment: { ...env, cores: 'x' } }))).toBeNull()
     // invalid memory
     expect(await decodeShare(mk({ ...base, environment: { ...env, memoryGb: 'x' } }))).toBeNull()
     // invalid screen
-    expect(await decodeShare(mk({ ...base, environment: { ...env, screen: { width: 'x', height: 1, dpr: 1, colorDepth: 1 } } }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          ...base,
+          environment: { ...env, screen: { width: 'x', height: 1, dpr: 1, colorDepth: 1 } },
+        }),
+      ),
+    ).toBeNull()
     // invalid touchPoints
     expect(await decodeShare(mk({ ...base, environment: { ...env, touchPoints: 'x' } }))).toBeNull()
     // invalid timeZone
@@ -109,7 +150,9 @@ describe('share', () => {
     // invalid mobile
     expect(await decodeShare(mk({ ...base, environment: { ...env, mobile: 'x' } }))).toBeNull()
     // invalid secureContext
-    expect(await decodeShare(mk({ ...base, environment: { ...env, secureContext: 'x' } }))).toBeNull()
+    expect(
+      await decodeShare(mk({ ...base, environment: { ...env, secureContext: 'x' } })),
+    ).toBeNull()
     // invalid platform
     expect(await decodeShare(mk({ ...base, environment: { ...env, platform: 5 } }))).toBeNull()
     // invalid browser
@@ -117,30 +160,94 @@ describe('share', () => {
     // invalid os
     expect(await decodeShare(mk({ ...base, environment: { ...env, os: 'x' } }))).toBeNull()
     // score number
-    expect(await decodeShare(mk({ ...base, score: { score: 50, grade: 'D', passed: 1, failed: 1, skipped: 0, untested: 0, total: 2 } }))).not.toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          ...base,
+          score: { score: 50, grade: 'D', passed: 1, failed: 1, skipped: 0, untested: 0, total: 2 },
+        }),
+      ),
+    ).not.toBeNull()
     // invalid score type
-    expect(await decodeShare(mk({ ...base, score: { score: 'x', grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          ...base,
+          score: {
+            score: 'x',
+            grade: null,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+        }),
+      ),
+    ).toBeNull()
     // invalid passed
-    expect(await decodeShare(mk({ ...base, score: { score: null, grade: null, passed: 'x', failed: 0, skipped: 0, untested: 0, total: 0 } }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          ...base,
+          score: {
+            score: null,
+            grade: null,
+            passed: 'x',
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+        }),
+      ),
+    ).toBeNull()
   })
 
   it('decodeShare metric tuple variants', async () => {
-    const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }
+    const mk = (obj: unknown) =>
+      'u.' + btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+      results: [],
+    }
     // metric with unit and tone null
     const r = { id: 'a', s: 'P', a: 1, m: [['k', 1, null, null]] }
     expect(await decodeShare(mk({ ...base, results: [r] }))).not.toBeNull()
     // V6: only registered module ids reach validation, so these use a real id.
     // metric tuple too short
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k']] }] }))).toBeNull()
+    expect(
+      await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k']] }] })),
+    ).toBeNull()
     // metric tuple too long
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, 'u', 'tone', 'extra']] }] }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          ...base,
+          results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, 'u', 'tone', 'extra']] }],
+        }),
+      ),
+    ).toBeNull()
     // unit not string
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, 5, null]] }] }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, 5, null]] }] }),
+      ),
+    ).toBeNull()
     // tone not string
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, null, 5]] }] }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', 1, null, 5]] }] }),
+      ),
+    ).toBeNull()
     // activeMs not number
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 'x' }] }))).toBeNull()
+    expect(
+      await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 'x' }] })),
+    ).toBeNull()
     // appVersion not string
     expect(await decodeShare(mk({ ...base, appVersion: 5 }))).toBeNull()
     // createdAt not string
@@ -155,20 +262,36 @@ describe('share', () => {
     expect(await decodeShare(mk({ ...base, results: [{ id: 5, s: 'P', a: 1 }] }))).toBeNull()
     // r.m not array (V6: an unregistered id is dropped before validation, so the
     // result list comes back empty instead of the payload being rejected)
-    expect((await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: 'x' }] })))!.results).toEqual([])
+    expect(
+      (await decodeShare(mk({ ...base, results: [{ id: 'a', s: 'P', a: 1, m: 'x' }] })))!.results,
+    ).toEqual([])
   })
 
   it('share more invalid branches', async () => {
-    const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }
+    const mk = (obj: unknown) =>
+      'u.' + btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+      results: [],
+    }
     // score null
     expect(await decodeShare(mk({ ...base, score: null }))).toBeNull()
     // env array
     expect(await decodeShare(mk({ ...base, environment: [] }))).toBeNull()
     // metric not array
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: { x: 1 } }] }))).toBeNull()
+    expect(
+      await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: { x: 1 } }] })),
+    ).toBeNull()
     // metric val invalid
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', { x: 1 }]] }] }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, m: [['k', { x: 1 }]] }] }),
+      ),
+    ).toBeNull()
     // parsed not object
     expect(await decodeShare(mk([1, 2]))).toBeNull()
     // result s missing
@@ -197,12 +320,16 @@ describe('share', () => {
     if (payload.startsWith('u.')) {
       const b64 = payload.slice(2).replace(/-/g, '+').replace(/_/g, '/')
       return new TextDecoder().decode(
-        Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0)),
+        Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) =>
+          ch.charCodeAt(0),
+        ),
       )
     }
     const { gunzipSync } = await import('node:zlib')
     const b64 = payload.replace(/-/g, '+').replace(/_/g, '/')
-    return gunzipSync(Buffer.from(b64 + '='.repeat((4 - (b64.length % 4)) % 4), 'base64')).toString('utf8')
+    return gunzipSync(Buffer.from(b64 + '='.repeat((4 - (b64.length % 4)) % 4), 'base64')).toString(
+      'utf8',
+    )
   }
 
   it('V1: round trips details of every leaf type', async () => {
@@ -244,7 +371,13 @@ describe('share', () => {
   it('V1: drops non-leaf values on encode', async () => {
     // non-leaf values cannot be typed into TestResult.details, so the payload is
     // built by hand: encode must drop them rather than ship or throw
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const json = JSON.stringify({
       ...base,
       results: [{ id: 'keyboard', s: 'P', a: 1, d: { ok: 1, nested: { a: 1 }, list: [1, 2] } }],
@@ -277,13 +410,25 @@ describe('share', () => {
   })
 
   it('V1: rejects a payload whose details carry a non-whitelisted key', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const r = { id: 'keyboard', s: 'P', a: 1, d: { 'bad key!': 1 } }
     expect(await decodeShare(mk({ ...base, results: [r] }))).toBeNull()
   })
 
   it('V1: rejects a payload whose details carry a non-leaf value', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const nested = { id: 'keyboard', s: 'P', a: 1, d: { ok: { deep: 1 } } }
     expect(await decodeShare(mk({ ...base, results: [nested] }))).toBeNull()
     const listed = { id: 'keyboard', s: 'P', a: 1, d: { ok: [1, 2] } }
@@ -291,22 +436,46 @@ describe('share', () => {
   })
 
   it('V1: rejects a payload whose details string is over the length cap', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const r = { id: 'keyboard', s: 'P', a: 1, d: { ok: 'x'.repeat(200) } }
     expect(await decodeShare(mk({ ...base, results: [r] }))).toBeNull()
   })
 
   it('V1: rejects a payload whose details exceed the total size cap', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const d: Record<string, string> = {}
     for (let i = 0; i < 20; i++) d[`key${i}`] = 'y'.repeat(60)
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d }] }))).toBeNull()
+    expect(
+      await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d }] })),
+    ).toBeNull()
   })
 
   it('V1: rejects a details payload that is not an object', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d: 5 }] }))).toBeNull()
-    expect(await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d: [1] }] }))).toBeNull()
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
+    expect(
+      await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d: 5 }] })),
+    ).toBeNull()
+    expect(
+      await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'P', a: 1, d: [1] }] })),
+    ).toBeNull()
   })
 
   /* ---------- V6: unknown ids and statuses are filtered ---------- */
@@ -325,14 +494,26 @@ describe('share', () => {
   })
 
   it('V6: a payload of only unknown ids decodes to an empty result list', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const decoded = await decodeShare(mk({ ...base, results: [{ id: 'ghost', s: 'P', a: 1 }] }))
     expect(decoded).not.toBeNull()
     expect(decoded!.results).toEqual([])
   })
 
   it('V6: rejects a payload with an unknown status letter', async () => {
-    const base = { schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 } }
+    const base = {
+      schema: 2,
+      appVersion: '',
+      createdAt: '',
+      environment: null,
+      score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 },
+    }
     const decoded = await decodeShare(mk({ ...base, results: [{ id: 'keyboard', s: 'Z', a: 1 }] }))
     expect(decoded).toBeNull()
   })
@@ -355,15 +536,141 @@ describe('share', () => {
   })
 
   it('decodeShare invalid fields', async () => {
-    const mk = (obj: unknown) => 'u.' + btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+    const mk = (obj: unknown) =>
+      'u.' + btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
     expect(await decodeShare('u.!!!')).toBeNull()
-    const bad = 'u.' + btoa('{}').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+    const bad = 'u.' + btoa('{}').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
     expect(await decodeShare(bad)).toBeNull()
-    expect(await decodeShare(mk({ schema: 1, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }))).toBeNull()
-    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: 'Z', passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }))).toBeNull()
-    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: { browser: { name: 1, version: '' }, os: { name: '', version: '' }, platform: '', mobile: false, secureContext: false, cores: null, memoryGb: null, screen: { width: 0, height: 0, dpr: 1, colorDepth: 0 }, touchPoints: 0, timeZone: '' }, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [] }))).toBeNull()
-    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [{ id: 'keyboard', s: 'P', a: 1, m: [[1, 2]] }] }))).toBeNull()
-    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: [{ id: 'a', s: 'X', a: 1 }] }))).toBeNull()
-    expect(await decodeShare(mk({ schema: 2, appVersion: '', createdAt: '', environment: null, score: { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: 0, total: 0 }, results: ['x'] }))).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          schema: 1,
+          appVersion: '',
+          createdAt: '',
+          environment: null,
+          score: {
+            score: null,
+            grade: null,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+          results: [],
+        }),
+      ),
+    ).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          schema: 2,
+          appVersion: '',
+          createdAt: '',
+          environment: null,
+          score: {
+            score: null,
+            grade: 'Z',
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+          results: [],
+        }),
+      ),
+    ).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          schema: 2,
+          appVersion: '',
+          createdAt: '',
+          environment: {
+            browser: { name: 1, version: '' },
+            os: { name: '', version: '' },
+            platform: '',
+            mobile: false,
+            secureContext: false,
+            cores: null,
+            memoryGb: null,
+            screen: { width: 0, height: 0, dpr: 1, colorDepth: 0 },
+            touchPoints: 0,
+            timeZone: '',
+          },
+          score: {
+            score: null,
+            grade: null,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+          results: [],
+        }),
+      ),
+    ).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          schema: 2,
+          appVersion: '',
+          createdAt: '',
+          environment: null,
+          score: {
+            score: null,
+            grade: null,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+          results: [{ id: 'keyboard', s: 'P', a: 1, m: [[1, 2]] }],
+        }),
+      ),
+    ).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          schema: 2,
+          appVersion: '',
+          createdAt: '',
+          environment: null,
+          score: {
+            score: null,
+            grade: null,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+          results: [{ id: 'a', s: 'X', a: 1 }],
+        }),
+      ),
+    ).toBeNull()
+    expect(
+      await decodeShare(
+        mk({
+          schema: 2,
+          appVersion: '',
+          createdAt: '',
+          environment: null,
+          score: {
+            score: null,
+            grade: null,
+            passed: 0,
+            failed: 0,
+            skipped: 0,
+            untested: 0,
+            total: 0,
+          },
+          results: ['x'],
+        }),
+      ),
+    ).toBeNull()
   })
 })

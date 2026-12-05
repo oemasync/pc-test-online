@@ -49,4 +49,3 @@ describe('KitSegmented', () => {
     expect(w.findAll('button')).toHaveLength(3)
   })
 })
-

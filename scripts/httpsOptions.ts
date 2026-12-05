@@ -44,7 +44,7 @@ function readOrThrow(readFile: FileReader, path: string, variable: string): stri
 
 export function httpsOptions(
   env: Record<string, string | undefined>,
-  readFile: FileReader
+  readFile: FileReader,
 ): HttpsOptions | undefined {
   const certPath = env.HTTPS_CERT?.trim() ?? ''
   const keyPath = env.HTTPS_KEY?.trim() ?? ''

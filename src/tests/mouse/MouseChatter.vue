@@ -7,10 +7,7 @@
       @pointerdown.prevent.stop="onHit"
     >
       <span class="mdc__target-label">{{ t('tests.mouse.clickHere') }}</span>
-      <span
-        class="mdc__count mono"
-        data-testid="chatter-count"
-      >{{ count() }}</span>
+      <span class="mdc__count mono" data-testid="chatter-count">{{ count() }}</span>
     </div>
 
     <div class="mdc__timeline">
@@ -23,11 +20,7 @@
           :style="{ left: pct(ms) + '%' }"
           :title="`${Math.round(ms)} ms`"
         />
-        <span
-          class="mdc__threshold"
-          :style="{ left: pct(threshold) + '%' }"
-          aria-hidden="true"
-        />
+        <span class="mdc__threshold" :style="{ left: pct(threshold) + '%' }" aria-hidden="true" />
       </div>
       <div class="mdc__scale">
         <span>0</span>
@@ -36,30 +29,15 @@
       </div>
     </div>
 
-    <p
-      v-if="chatter.length"
-      class="mdc__warn"
-      data-testid="chatter-detected"
-    >
+    <p v-if="chatter.length" class="mdc__warn" data-testid="chatter-detected">
       {{ t('tests.mouse.chatterDetected') }}
     </p>
-    <ul
-      v-if="chatter.length"
-      class="mdc__list"
-      data-testid="chatter-list"
-    >
-      <li
-        v-for="(c, i) in chatter.slice(-6)"
-        :key="i"
-        class="mono"
-      >
+    <ul v-if="chatter.length" class="mdc__list" data-testid="chatter-list">
+      <li v-for="(c, i) in chatter.slice(-6)" :key="i" class="mono">
         {{ Math.round(c.intervalMs) }} ms
       </li>
     </ul>
-    <p
-      v-else
-      class="mdc__ok"
-    >
+    <p v-else class="mdc__ok">
       {{ t('tests.mouse.noChatter') }}
     </p>
   </div>

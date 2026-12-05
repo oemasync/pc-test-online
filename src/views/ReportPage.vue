@@ -2,16 +2,10 @@
   <div class="report-page">
     <header class="report-page__header">
       <div class="report-page__head-text">
-        <h1
-          tabindex="-1"
-          class="report-page__title"
-        >
+        <h1 tabindex="-1" class="report-page__title">
           {{ t('report.title') }}
         </h1>
-        <p
-          v-if="currentReport"
-          class="report-page__date"
-        >
+        <p v-if="currentReport" class="report-page__date">
           {{ formatDate(currentReport.createdAt) }}
         </p>
       </div>
@@ -40,10 +34,7 @@
         </KitButton>
         <!-- Secondary actions live behind one More menu: the header keeps two
              primary actions and never wraps into ragged rows at 390px. -->
-        <div
-          ref="moreRef"
-          class="report-page__more"
-        >
+        <div ref="moreRef" class="report-page__more">
           <KitButton
             variant="secondary"
             data-testid="report-more"
@@ -71,10 +62,7 @@
               :disabled="!hasResults"
               @click="runFromMenu(exportJson)"
             >
-              <Braces
-                :size="15"
-                aria-hidden="true"
-              />{{ t('report.exportJson') }}
+              <Braces :size="15" aria-hidden="true" />{{ t('report.exportJson') }}
             </button>
             <button
               type="button"
@@ -83,10 +71,7 @@
               :disabled="!hasResults"
               @click="runFromMenu(printReport)"
             >
-              <Printer
-                :size="15"
-                aria-hidden="true"
-              />{{ t('report.print') }}
+              <Printer :size="15" aria-hidden="true" />{{ t('report.print') }}
             </button>
             <button
               type="button"
@@ -95,10 +80,7 @@
               :disabled="!hasResults"
               @click="runFromMenu(saveHistory)"
             >
-              <History
-                :size="15"
-                aria-hidden="true"
-              />{{ t('report.saveHistory') }}
+              <History :size="15" aria-hidden="true" />{{ t('report.saveHistory') }}
             </button>
             <button
               type="button"
@@ -106,66 +88,38 @@
               role="menuitem"
               @click="runFromMenu(openResetDialog)"
             >
-              <RotateCcw
-                :size="15"
-                aria-hidden="true"
-              />{{ t('home.startOver') }}
+              <RotateCcw :size="15" aria-hidden="true" />{{ t('home.startOver') }}
             </button>
           </div>
         </div>
       </div>
-      <div
-        v-if="shareUrlValue"
-        class="report-page__share-url"
-      >
-        <input
-          type="text"
-          readonly
-          :value="shareUrlValue"
-        >
-        <KitButton
-          size="sm"
-          @click="copyShareUrl"
-        >
+      <div v-if="shareUrlValue" class="report-page__share-url">
+        <input type="text" readonly :value="shareUrlValue" />
+        <KitButton size="sm" @click="copyShareUrl">
           {{ t('buttons.copy') }}
         </KitButton>
       </div>
     </header>
 
-    <KitCallout
-      v-if="sharedMode"
-      tone="info"
-    >
+    <KitCallout v-if="sharedMode" tone="info">
       {{ t('report.sharedBanner') }}
       <template #actions>
-        <KitButton
-          variant="primary"
-          to="/"
-        >
+        <KitButton variant="primary" to="/">
           {{ t('report.runOwn') }}
         </KitButton>
       </template>
     </KitCallout>
-    <KitCallout
-      v-if="sharedError"
-      tone="danger"
-    >
+    <KitCallout v-if="sharedError" tone="danger">
       {{ t('report.sharedInvalid') }}
     </KitCallout>
 
-    <section
-      v-if="currentReport"
-      class="report-page__score surface"
-    >
+    <section v-if="currentReport" class="report-page__score surface">
       <!-- R2: no score at all until a test concludes, so the ring reads "—" and
            stays empty rather than showing a 0 the user could read as a real
            score. KitGauge has no empty state and its styles are scoped to that
            component, so the unscored ring is drawn here with its own classes
            (reusing kit's class names would style nothing). -->
-      <div
-        v-if="currentReport.score.score === null"
-        class="score-hero__gauge"
-      >
+      <div v-if="currentReport.score.score === null" class="score-hero__gauge">
         <!-- role=img, not meter: a meter must carry aria-valuenow, and there is
              no value to report until a test concludes. -->
         <svg
@@ -203,10 +157,7 @@
         <!-- "—" until a test has actually concluded, the same as home. -->
         <!-- The em dash lives in the ring; repeating it here showed the empty
              score twice. The sentence alone carries the state. -->
-        <p
-          v-if="currentReport.score.score === null"
-          class="score-hero__nodata"
-        >
+        <p v-if="currentReport.score.score === null" class="score-hero__nodata">
           {{ t('score.noData') }}
         </p>
         <template v-else>
@@ -218,23 +169,20 @@
             {{ currentReport.score.grade }}
           </div>
           <p class="score-hero__summary">
-            {{ t('score.summary', {
-              passed: currentReport.score.passed,
-              failed: currentReport.score.failed,
-              skipped: currentReport.score.skipped,
-              untested: currentReport.score.untested,
-            }) }}
+            {{
+              t('score.summary', {
+                passed: currentReport.score.passed,
+                failed: currentReport.score.failed,
+                skipped: currentReport.score.skipped,
+                untested: currentReport.score.untested,
+              })
+            }}
           </p>
           <div class="counter-strip">
-            <div
-              v-for="cell in counterCells"
-              :key="cell.label"
-              class="counter-strip__cell"
-            >
-              <span
-                class="counter-strip__num"
-                :style="{ color: cell.color }"
-              >{{ cell.value }}</span>
+            <div v-for="cell in counterCells" :key="cell.label" class="counter-strip__cell">
+              <span class="counter-strip__num" :style="{ color: cell.color }">{{
+                cell.value
+              }}</span>
               <span class="counter-strip__label">{{ cell.label }}</span>
             </div>
           </div>
@@ -253,10 +201,7 @@
       class="report-page__body-pending report-page__body-pending--score surface"
       aria-hidden="true"
     />
-    <section
-      v-if="currentReport"
-      class="report-page__results"
-    >
+    <section v-if="currentReport" class="report-page__results">
       <!-- One empty state, and only when nothing has been concluded: it replaces
            both the old bare sentence and the duplicate "Not run yet" card. -->
       <KitEmptyState
@@ -267,27 +212,16 @@
         :body="t('report.emptyBody')"
       >
         <template #actions>
-          <KitButton
-            variant="primary"
-            to="/"
-          >
+          <KitButton variant="primary" to="/">
             {{ t('home.startFull') }}
           </KitButton>
         </template>
       </KitEmptyState>
       <div class="results-grid">
-        <article
-          v-for="r in concludedResults"
-          :key="r.id"
-          class="surface worker"
-        >
+        <article v-for="r in concludedResults" :key="r.id" class="surface worker">
           <header class="worker__head">
             <span class="worker__icon">
-              <component
-                :is="moduleIcon(r.id)"
-                :size="13"
-                aria-hidden="true"
-              />
+              <component :is="moduleIcon(r.id)" :size="13" aria-hidden="true" />
             </span>
             <h3 class="worker__title">
               {{ t(r.titleKey) }}
@@ -295,45 +229,25 @@
             <KitStatusBadge :status="r.status" />
             <span class="worker__time">{{ formatMs(r.activeMs ?? r.durationMs ?? 0) }}</span>
           </header>
-          <div
-            v-if="r.metrics && r.metrics.length"
-            class="worker__body"
-          >
+          <div v-if="r.metrics && r.metrics.length" class="worker__body">
             <dl class="readings">
-              <div
-                v-for="m in r.metrics"
-                :key="m.key"
-                class="readings__row"
-              >
+              <div v-for="m in r.metrics" :key="m.key" class="readings__row">
                 <dt class="readings__label">
                   {{ t(m.labelKey) }}
                 </dt>
-                <dd
-                  class="readings__value"
-                  :style="{ color: toneColor(m.tone) }"
-                >
-                  {{ metricText(m) }}<span
-                    v-if="m.unit"
-                    class="readings__unit"
-                  >{{ m.unit }}</span>
+                <dd class="readings__value" :style="{ color: toneColor(m.tone) }">
+                  {{ metricText(m) }}<span v-if="m.unit" class="readings__unit">{{ m.unit }}</span>
                 </dd>
               </div>
             </dl>
           </div>
           <!-- Details: the same key/value list the HTML export carries. -->
-          <div
-            v-if="detailRows(r).length"
-            class="worker__body worker__body--details"
-          >
+          <div v-if="detailRows(r).length" class="worker__body worker__body--details">
             <h4 class="worker__details-title">
               {{ t('report.detailsTitle') }}
             </h4>
             <dl class="readings readings--details">
-              <div
-                v-for="d in detailRows(r)"
-                :key="d.key"
-                class="readings__row"
-              >
+              <div v-for="d in detailRows(r)" :key="d.key" class="readings__row">
                 <dt class="readings__label">
                   {{ d.label }}
                 </dt>
@@ -344,19 +258,13 @@
             </dl>
           </div>
           <!-- The failure note stands alone: a failed test may have no metrics at all. -->
-          <div
-            v-if="r.note"
-            class="worker__note"
-          >
+          <div v-if="r.note" class="worker__note">
             <KitCallout tone="danger">
               {{ r.note }}
             </KitCallout>
           </div>
           <footer class="worker__foot">
-            <router-link
-              :to="`/test/${r.id}`"
-              class="worker__open"
-            >
+            <router-link :to="`/test/${r.id}`" class="worker__open">
               {{ t('report.openTest') }} →
             </router-link>
           </footer>
@@ -364,10 +272,7 @@
       </div>
     </section>
 
-    <section
-      v-if="currentReport && deltas.length"
-      class="report-page__compare"
-    >
+    <section v-if="currentReport && deltas.length" class="report-page__compare">
       <div class="section-head">
         <h2 class="section-title">
           {{ t('report.compare') }}
@@ -375,27 +280,17 @@
         </h2>
       </div>
       <div class="surface table">
-        <div
-          v-for="d in deltas"
-          :key="d.id + d.key"
-          class="table__row"
-        >
+        <div v-for="d in deltas" :key="d.id + d.key" class="table__row">
           <span class="table__label">{{ moduleTitle(d.id) }} · {{ metricLabel(d.id, d.key) }}</span>
           <span class="table__value">{{ d.previous }} → {{ d.current }}</span>
           <span
             class="table__delta"
-            :style="{ color: d.current > d.previous ? 'var(--color-success)' : 'var(--color-danger)' }"
+            :style="{
+              color: d.current > d.previous ? 'var(--color-success)' : 'var(--color-danger)',
+            }"
           >
-            <TrendingDown
-              v-if="d.current < d.previous"
-              :size="14"
-              aria-hidden="true"
-            />
-            <TrendingUp
-              v-else
-              :size="14"
-              aria-hidden="true"
-            />
+            <TrendingDown v-if="d.current < d.previous" :size="14" aria-hidden="true" />
+            <TrendingUp v-else :size="14" aria-hidden="true" />
           </span>
         </div>
       </div>
@@ -427,18 +322,15 @@
         </KitButton>
       </div>
       <div class="surface table">
-        <div
-          v-for="e in historyEntries"
-          :key="e.id"
-          class="table__row table__row--history"
-        >
+        <div v-for="e in historyEntries" :key="e.id" class="table__row table__row--history">
           <span class="table__label">{{ formatDate(e.savedAt) }}</span>
           <span class="table__value">{{ scoreLabel(e.score.score) }}</span>
-          <span class="table__meta">{{ e.environment?.browser.name }} · {{ e.environment?.os.name }}</span>
-          <span
-            class="table__delta table__grade"
-            :style="{ color: gradeColor(e.score.grade) }"
-          >{{ e.score.grade ?? '—' }}</span>
+          <span class="table__meta"
+            >{{ e.environment?.browser.name }} · {{ e.environment?.os.name }}</span
+          >
+          <span class="table__delta table__grade" :style="{ color: gradeColor(e.score.grade) }">{{
+            e.score.grade ?? '—'
+          }}</span>
           <button
             type="button"
             class="table__remove"
@@ -448,20 +340,13 @@
             <X :size="14" />
           </button>
         </div>
-        <p
-          v-if="historyEntries.length === 0"
-          class="history-empty"
-        >
+        <p v-if="historyEntries.length === 0" class="history-empty">
           {{ t('report.noHistory') }}
         </p>
       </div>
     </section>
 
-    <div
-      v-if="resetDialogOpen"
-      class="reset-dialog-overlay"
-      @click="closeResetDialog"
-    />
+    <div v-if="resetDialogOpen" class="reset-dialog-overlay" @click="closeResetDialog" />
     <div
       v-if="resetDialogOpen"
       ref="resetDialogRef"
@@ -478,16 +363,10 @@
         {{ t('home.startOverConfirmBody') }}
       </p>
       <div class="reset-dialog__actions">
-        <KitButton
-          variant="danger"
-          @click="confirmReset"
-        >
+        <KitButton variant="danger" @click="confirmReset">
           {{ t('home.startOver') }}
         </KitButton>
-        <KitButton
-          variant="ghost"
-          @click="closeResetDialog"
-        >
+        <KitButton variant="ghost" @click="closeResetDialog">
           {{ t('buttons.cancel') }}
         </KitButton>
       </div>
@@ -568,7 +447,9 @@ watch(resetDialogOpen, (open) => {
 })
 const deltas = ref<Array<{ id: string; key: string; previous: number; current: number }>>([])
 
-const sharedMode = computed(() => (route.hash || (typeof window !== 'undefined' ? window.location.hash : '')).startsWith('#r='))
+const sharedMode = computed(() =>
+  (route.hash || (typeof window !== 'undefined' ? window.location.hash : '')).startsWith('#r='),
+)
 
 const currentReport = computed(() => sharedReport.value ?? report.value)
 
@@ -588,7 +469,11 @@ function detailRows(r: TestResult): Array<{ key: string; label: string; value: s
     if (out.length >= MAX_DETAIL_ROWS) break
     if (value === null || value === undefined) continue
     if (typeof value === 'string' && value.trim() === '') continue
-    out.push({ key, label: detailLabel(key, (k) => t(k)), value: detailValueText(value, locale.value, (k) => t(k)) })
+    out.push({
+      key,
+      label: detailLabel(key, (k) => t(k)),
+      value: detailValueText(value, locale.value, (k) => t(k)),
+    })
   }
   return out
 }
@@ -673,7 +558,10 @@ function formatMs(ms: number): string {
 
 function formatDate(iso: string): string {
   try {
-    return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(locale.value, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(iso))
   } catch {
     return iso
   }
@@ -756,14 +644,18 @@ function openResetDialog() {
   resetTrigger.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
   resetDialogOpen.value = true
 }
-function closeResetDialog() { resetDialogOpen.value = false }
+function closeResetDialog() {
+  resetDialogOpen.value = false
+}
 function onResetDialogKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     closeResetDialog()
     return
   }
   if (e.key !== 'Tab' || !resetDialogRef.value) return
-  const list = Array.from(resetDialogRef.value.querySelectorAll<HTMLElement>('button:not([disabled])'))
+  const list = Array.from(
+    resetDialogRef.value.querySelectorAll<HTMLElement>('button:not([disabled])'),
+  )
   const first = list[0]
   const last = list[list.length - 1]
   if (!first || !last) return

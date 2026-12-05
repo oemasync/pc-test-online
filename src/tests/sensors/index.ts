@@ -12,9 +12,9 @@ const module: TestModule = {
     'DeviceOrientationEvent' in window ||
     'DeviceMotionEvent' in window ||
     'Accelerometer' in window,
-    capability: 'motionSensors',
-    category: 'system',
-    estimatedSeconds: 30,
+  capability: 'motionSensors',
+  category: 'system',
+  estimatedSeconds: 30,
 }
 
 export default module

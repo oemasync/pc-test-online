@@ -22,7 +22,9 @@ describe('toMetaCsp', () => {
   })
 
   it('keeps the sources the app needs: blob: workers, the SW and mediastream', () => {
-    const out = toMetaCsp("default-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:")
+    const out = toMetaCsp(
+      "default-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:",
+    )
     expect(out).toContain("worker-src 'self' blob:")
     expect(out).toContain("media-src 'self' blob: mediastream:")
   })
@@ -38,7 +40,8 @@ describe('readMetaCsp', () => {
     // The shipped header has no report-uri/report-to/sandbox, so the meta policy
     // must be the header minus exactly one directive.
     const raw = fs.readFileSync(CONF, 'utf8')
-    const header = raw.match(/add_header\s+Content-Security-Policy\s+"((?:[^"\\]|\\.)*)"/)?.[1] ?? ''
+    const header =
+      raw.match(/add_header\s+Content-Security-Policy\s+"((?:[^"\\]|\\.)*)"/)?.[1] ?? ''
     expect(csp).toBe(toMetaCsp(header.replace(/\\"/g, '"')))
     expect(header.split(';').length - csp.split(';').length).toBe(1)
   })

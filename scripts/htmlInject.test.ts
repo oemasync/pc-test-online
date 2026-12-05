@@ -21,7 +21,9 @@ describe('injectIntoHtml', () => {
     const file = scratch('a.html', '<head><!--P--></head>')
     const n = injectIntoHtml(file, '<!--P-->', ['  <link rel="x" />', '  <link rel="y" />'])
     expect(n).toBe(2)
-    expect(fs.readFileSync(file, 'utf8')).toBe('<head>  <link rel="x" />\n  <link rel="y" /></head>')
+    expect(fs.readFileSync(file, 'utf8')).toBe(
+      '<head>  <link rel="x" />\n  <link rel="y" /></head>',
+    )
   })
 
   it('leaves the file alone when the placeholder is absent', () => {

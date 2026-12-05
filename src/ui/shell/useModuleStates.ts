@@ -81,5 +81,17 @@ export function useModuleStates() {
     return flow.slice(i + 1).find((m) => isUsable(m))
   }
 
-  return { caps, modules, flow, stateOf, isUsable, statusOf, groups, counts, prog, nextUp, nextAfter }
+  return {
+    caps,
+    modules,
+    flow,
+    stateOf,
+    isUsable,
+    statusOf,
+    groups,
+    counts,
+    prog,
+    nextUp,
+    nextAfter,
+  }
 }

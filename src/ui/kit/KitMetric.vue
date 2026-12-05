@@ -1,26 +1,16 @@
 <template>
   <div
     class="kit-metric"
-    :class="[
-      `kit-metric--${size}`,
-      `kit-metric--${align}`,
-      `kit-metric--tone-${tone}`,
-    ]"
+    :class="[`kit-metric--${size}`, `kit-metric--${align}`, `kit-metric--tone-${tone}`]"
     role="group"
     :aria-label="label"
   >
     <span class="kit-metric__label">{{ label }}</span>
     <span class="kit-metric__value">
       <span class="kit-metric__number">{{ displayValue }}</span>
-      <span
-        v-if="unit"
-        class="kit-metric__unit"
-      >{{ unit }}</span>
+      <span v-if="unit" class="kit-metric__unit">{{ unit }}</span>
     </span>
-    <span
-      v-if="hint"
-      class="kit-metric__hint"
-    >{{ hint }}</span>
+    <span v-if="hint" class="kit-metric__hint">{{ hint }}</span>
   </div>
 </template>
 
@@ -56,7 +46,10 @@ const displayValue = computed(() => (props.value === null ? '—' : props.value)
   gap: var(--sp-1);
   min-width: 0;
 }
-.kit-metric--center { align-items: center; text-align: center; }
+.kit-metric--center {
+  align-items: center;
+  text-align: center;
+}
 .kit-metric__label {
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
@@ -85,14 +78,33 @@ const displayValue = computed(() => (props.value === null ? '—' : props.value)
   font-size: var(--fs-xs);
   color: var(--color-text-3);
 }
-.kit-metric__hint { font-size: var(--fs-xs); color: var(--color-text-3); }
-.kit-metric--sm .kit-metric__number { font-size: var(--fs-md); }
-.kit-metric--md .kit-metric__number { font-size: var(--fs-xl); }
-.kit-metric--lg .kit-metric__number { font-size: var(--fs-stat); }
-.kit-metric--xl .kit-metric__number { font-size: var(--fs-4xl); letter-spacing: -0.04em; }
-.kit-metric--tone-accent .kit-metric__number { color: var(--color-accent-text); }
-.kit-metric--tone-success .kit-metric__number { color: var(--color-success); }
-.kit-metric--tone-warning .kit-metric__number { color: var(--color-warning); }
-.kit-metric--tone-danger .kit-metric__number { color: var(--color-danger); }
+.kit-metric__hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
+.kit-metric--sm .kit-metric__number {
+  font-size: var(--fs-md);
+}
+.kit-metric--md .kit-metric__number {
+  font-size: var(--fs-xl);
+}
+.kit-metric--lg .kit-metric__number {
+  font-size: var(--fs-stat);
+}
+.kit-metric--xl .kit-metric__number {
+  font-size: var(--fs-4xl);
+  letter-spacing: -0.04em;
+}
+.kit-metric--tone-accent .kit-metric__number {
+  color: var(--color-accent-text);
+}
+.kit-metric--tone-success .kit-metric__number {
+  color: var(--color-success);
+}
+.kit-metric--tone-warning .kit-metric__number {
+  color: var(--color-warning);
+}
+.kit-metric--tone-danger .kit-metric__number {
+  color: var(--color-danger);
+}
 </style>
-

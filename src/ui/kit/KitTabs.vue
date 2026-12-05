@@ -22,12 +22,7 @@
         @click="select(tab.value)"
         @keydown="onKeydown($event, i)"
       >
-        <component
-          :is="tab.icon"
-          v-if="tab.icon"
-          :size="14"
-          aria-hidden="true"
-        />
+        <component :is="tab.icon" v-if="tab.icon" :size="14" aria-hidden="true" />
         {{ tab.label }}
       </button>
     </div>
@@ -37,10 +32,7 @@
       role="tabpanel"
       :aria-labelledby="`kit-tab-${modelValue}`"
     >
-      <slot
-        name="panel"
-        :active="modelValue"
-      />
+      <slot name="panel" :active="modelValue" />
     </div>
   </div>
 </template>
@@ -132,7 +124,9 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
-.kit-tabs__list::-webkit-scrollbar { display: none; }
+.kit-tabs__list::-webkit-scrollbar {
+  display: none;
+}
 .kit-tabs__tab {
   display: inline-flex;
   align-items: center;
@@ -152,7 +146,10 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   white-space: nowrap;
   cursor: pointer;
 }
-.kit-tabs__tab:hover:not(:disabled) { color: var(--color-text); background: var(--color-surface-3); }
+.kit-tabs__tab:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-surface-3);
+}
 .kit-tabs__tab--active,
 .kit-tabs__tab--active:hover:not(:disabled) {
   background: var(--color-surface-1);
@@ -165,7 +162,9 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
    filter chips do the same). The fade is an overlay, not a mask, so it blends
    the clipped label into the surface in both themes. When the row fits,
    `is-scrollable` is false and no fade is painted. */
-.kit-tabs__list { position: relative; }
+.kit-tabs__list {
+  position: relative;
+}
 .kit-tabs__list.is-scrollable::after {
   content: '';
   position: sticky;
@@ -176,6 +175,7 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   background: linear-gradient(90deg, transparent 0, var(--color-surface-2) 85%);
   pointer-events: none;
 }
-.kit-tabs__panel { padding-top: var(--sp-4); }
+.kit-tabs__panel {
+  padding-top: var(--sp-4);
+}
 </style>
-

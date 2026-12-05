@@ -17,7 +17,9 @@ function formatMs(ms: number): string {
 
 function formatDate(iso: string, locale: string): string {
   try {
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(iso),
+    )
   } catch {
     return iso
   }
@@ -85,7 +87,9 @@ export function renderHtmlReport(
           return `<tr><td>${label}</td><td style="color:${color}">${val}${unit}</td></tr>`
         })
         .join('')
-      const metricsTable = metricsRows ? `<table class="metrics"><tbody>${metricsRows}</tbody></table>` : ''
+      const metricsTable = metricsRows
+        ? `<table class="metrics"><tbody>${metricsRows}</tbody></table>`
+        : ''
       const detailsRows = Object.entries(r.details ?? {})
         .slice(0, MAX_DETAIL_ROWS)
         .map(([key, value]) => {

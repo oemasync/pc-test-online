@@ -22,8 +22,8 @@ const deviceTest = useEnhancedDeviceTest(
     permissionType: 'camera',
     testName: 'webcam',
   },
-  emit
-);
+  emit,
+)
 ```
 
 ### UI Patterns

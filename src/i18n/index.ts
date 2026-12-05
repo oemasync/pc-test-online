@@ -6,12 +6,18 @@ import { moduleIdFromPath } from '@/core/paths'
 const enModules = import.meta.glob('../tests/*/locales/en.json', { eager: true })
 const esModules = import.meta.glob('../tests/*/locales/es.json', { eager: true })
 
-function mergeModules(shell: Record<string, unknown>, mods: Record<string, unknown>): Record<string, string | Record<string, unknown>> {
+function mergeModules(
+  shell: Record<string, unknown>,
+  mods: Record<string, unknown>,
+): Record<string, string | Record<string, unknown>> {
   const result = { ...shell } as Record<string, string | Record<string, unknown>>
-  const tests: Record<string, string | Record<string, unknown>> = { ...((result.tests as Record<string, string | Record<string, unknown>>) ?? {}) }
+  const tests: Record<string, string | Record<string, unknown>> = {
+    ...((result.tests as Record<string, string | Record<string, unknown>>) ?? {}),
+  }
   for (const [path, mod] of Object.entries(mods)) {
     const id = moduleIdFromPath(path)
-    const payload = ((mod as { default?: unknown }).default ?? mod) as string | Record<string, unknown>
+    const payload = ((mod as { default?: unknown }).default ?? mod) as
+      string | Record<string, unknown>
     tests[id] = payload
   }
   result.tests = tests
@@ -28,7 +34,8 @@ function detectInitialLocale(): 'en' | 'es' {
   } catch {
     // localStorage may be unavailable (private mode); fall through to navigator detection.
   }
-  const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]
+  const langs =
+    navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]
   for (const lang of langs) {
     const code = (lang || '').toLowerCase().split('-')[0]
     if (code === 'es') return 'es'
@@ -39,7 +46,11 @@ function detectInitialLocale(): 'en' | 'es' {
 
 const initialLocale = detectInitialLocale()
 
-export const i18n = createI18n<Record<string, string | Record<string, unknown>>, 'en' | 'es', false>({
+export const i18n = createI18n<
+  Record<string, string | Record<string, unknown>>,
+  'en' | 'es',
+  false
+>({
   legacy: false,
   locale: initialLocale,
   fallbackLocale: 'en',

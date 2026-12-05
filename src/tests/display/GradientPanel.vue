@@ -4,11 +4,7 @@
       {{ t('tests.display.gradient.hint') }}
     </p>
     <div class="ramps">
-      <div
-        v-for="ramp in ramps"
-        :key="ramp.name"
-        class="ramps__item"
-      >
+      <div v-for="ramp in ramps" :key="ramp.name" class="ramps__item">
         <div
           class="ramps__bar"
           :style="{ background: ramp.value }"
@@ -32,11 +28,7 @@
       @start="emit('start')"
       @defect="onDefect"
     />
-    <p
-      v-if="banding"
-      class="panel__readout"
-      data-testid="banding-visible"
-    >
+    <p v-if="banding" class="panel__readout" data-testid="banding-visible">
       {{ t('tests.display.gradient.marked') }}
     </p>
   </div>
@@ -50,8 +42,8 @@ import FullscreenRunner from './FullscreenRunner.vue'
 import { GRADIENT_SCREENS, steppedRampGradient } from './logic'
 
 const emit = defineEmits<{
-    (e: 'start'): void
-    (e: 'update:banding', value: boolean): void
+  (e: 'start'): void
+  (e: 'update:banding', value: boolean): void
 }>()
 
 const { t } = useI18n()
@@ -61,23 +53,23 @@ const banding = ref(false)
 const STEPS = 32
 
 const ramps = computed(() =>
-    GRADIENT_SCREENS.map((g) => ({
-        name: g.name,
-        value: g.stepped ? steppedRampGradient(STEPS) : g.value,
-        label: t(`tests.display.gradient.${g.name}`),
-    })),
+  GRADIENT_SCREENS.map((g) => ({
+    name: g.name,
+    value: g.stepped ? steppedRampGradient(STEPS) : g.value,
+    label: t(`tests.display.gradient.${g.name}`),
+  })),
 )
 
 const screens = computed(() =>
-    GRADIENT_SCREENS.map((g) => ({
-        name: t(`tests.display.gradient.${g.name}`),
-        value: g.stepped ? steppedRampGradient(STEPS) : g.value,
-    })),
+  GRADIENT_SCREENS.map((g) => ({
+    name: t(`tests.display.gradient.${g.name}`),
+    value: g.stepped ? steppedRampGradient(STEPS) : g.value,
+  })),
 )
 
 function onDefect(): void {
-    banding.value = true
-    emit('update:banding', true)
+  banding.value = true
+  emit('update:banding', true)
 }
 
 defineExpose({ banding })
@@ -85,49 +77,49 @@ defineExpose({ banding })
 
 <style scoped>
 .panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
 
 .panel__hint {
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
 }
 
 .panel__row {
-    display: flex;
-    gap: var(--sp-3);
-    flex-wrap: wrap;
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
 }
 
 .panel__readout {
-    font-size: var(--fs-xs);
-    font-family: var(--font-mono);
-    color: var(--color-warning);
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+  color: var(--color-warning);
 }
 
 .ramps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--sp-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--sp-2);
 }
 
 .ramps__item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
 }
 
 .ramps__bar {
-    height: 2.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .ramps__label {
-    font-size: var(--fs-2xs);
-    color: var(--color-text-3);
-    font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
 }
 </style>

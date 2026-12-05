@@ -1,10 +1,6 @@
 <template>
   <div class="kit-select">
-    <label
-      v-if="label"
-      class="kit-select__label"
-      :for="selectId"
-    >{{ label }}</label>
+    <label v-if="label" class="kit-select__label" :for="selectId">{{ label }}</label>
     <div class="kit-select__wrap">
       <select
         :id="selectId"
@@ -13,24 +9,13 @@
         :disabled="disabled"
         @change="onChange"
       >
-        <option
-          v-for="opt in options"
-          :key="opt.value"
-          :value="opt.value"
-        >
+        <option v-for="opt in options" :key="opt.value" :value="opt.value">
           {{ opt.label }}
         </option>
       </select>
-      <ChevronDown
-        class="kit-select__chevron"
-        :size="16"
-        aria-hidden="true"
-      />
+      <ChevronDown class="kit-select__chevron" :size="16" aria-hidden="true" />
     </div>
-    <span
-      v-if="hint"
-      class="kit-select__hint"
-    >{{ hint }}</span>
+    <span v-if="hint" class="kit-select__hint">{{ hint }}</span>
   </div>
 </template>
 
@@ -72,9 +57,22 @@ function onChange(e: Event): void {
 </script>
 
 <style scoped>
-.kit-select { display: flex; flex-direction: column; gap: var(--sp-1-5); min-width: 0; }
-.kit-select__label { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--color-text-3); }
-.kit-select__wrap { position: relative; display: flex; align-items: center; }
+.kit-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1-5);
+  min-width: 0;
+}
+.kit-select__label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-3);
+}
+.kit-select__wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
 .kit-select__field {
   appearance: none;
   width: 100%;
@@ -90,8 +88,17 @@ function onChange(e: Event): void {
   cursor: pointer;
   box-shadow: var(--shadow-1);
 }
-.kit-select__field:hover:not(:disabled) { background: var(--color-surface-3); }
-.kit-select__chevron { position: absolute; right: var(--sp-2-5); pointer-events: none; color: var(--color-text-3); }
-.kit-select__hint { font-size: var(--fs-xs); color: var(--color-text-3); }
+.kit-select__field:hover:not(:disabled) {
+  background: var(--color-surface-3);
+}
+.kit-select__chevron {
+  position: absolute;
+  right: var(--sp-2-5);
+  pointer-events: none;
+  color: var(--color-text-3);
+}
+.kit-select__hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
 </style>
-

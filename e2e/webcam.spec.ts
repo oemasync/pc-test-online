@@ -10,26 +10,26 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
 
   // The SPA renders after the initial chunk evaluates; on a loaded host that can
   // outlast Playwright's 5 s expect timeout, so wait for the app root first.
-  await expect(page.getByRole('heading', { name: 'Webcam Test', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Webcam Test', exact: true })).toBeVisible()
 
   // W1/W2/W4: before access the readings are neutral dashes, the camera select
   // names a disabled placeholder, and the snapshot control is disabled with the
   // reason in its accessible name.
-  await expect(page.getByTestId('allow-camera-button')).toBeVisible();
-  await expect(page.locator('.tl__reading', { hasText: 'Measured FPS' })).toContainText('—');
+  await expect(page.getByTestId('allow-camera-button')).toBeVisible()
+  await expect(page.locator('.tl__reading', { hasText: 'Measured FPS' })).toContainText('—')
   // W2: the select is never blank. With no enumerated device it shows the
   // disabled "Default camera" placeholder; with one (headless Chromium's fake
   // device) it shows that device plus the "labels appear after access" hint.
-  const selectText = (await page.getByTestId('camera-select').textContent()) ?? '';
-  expect(selectText.trim().length).toBeGreaterThan(0);
-  expect(selectText).toMatch(/Default camera|Labels appear after access is granted/);
-  const snapshot = page.getByTestId('snapshot-button');
-  await expect(snapshot).toBeDisabled();
-  await expect(snapshot).toHaveAttribute('aria-label', /available once the camera is running/i);
+  const selectText = (await page.getByTestId('camera-select').textContent()) ?? ''
+  expect(selectText.trim().length).toBeGreaterThan(0)
+  expect(selectText).toMatch(/Default camera|Labels appear after access is granted/)
+  const snapshot = page.getByTestId('snapshot-button')
+  await expect(snapshot).toBeDisabled()
+  await expect(snapshot).toHaveAttribute('aria-label', /available once the camera is running/i)
 
   // W3: "not available" is only claimed after access, never before it.
-  await expect(page.getByText('Available after you enable the camera')).toBeVisible();
-  await expect(page.getByText('Capabilities are not available in this browser.')).toHaveCount(0);
+  await expect(page.getByText('Available after you enable the camera')).toBeVisible()
+  await expect(page.getByText('Capabilities are not available in this browser.')).toHaveCount(0)
 
   // Access is requested from the click, never on mount.
   await page.getByTestId('allow-camera-button').click()
@@ -37,7 +37,9 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
   const video = page.locator('video')
   await expect(video).toBeVisible()
   await expect
-    .poll(async () => video.evaluate((element) => element.videoWidth > 0 && element.srcObject !== null))
+    .poll(async () =>
+      video.evaluate((element) => element.videoWidth > 0 && element.srcObject !== null),
+    )
     .toBeTruthy()
 
   // The live badge shows the granted geometry.
@@ -47,12 +49,20 @@ test('webcam live preview reports real frames and metrics', async ({ page }) => 
   // Measured FPS is a real number in the readings panel.
   const fps = page.getByText('Measured FPS', { exact: true }).first()
   await expect(fps).toBeVisible()
-  const fpsValue = page.locator('.tl__reading', { hasText: 'Measured FPS' }).locator('.tl__reading-value')
-  await expect.poll(async () => Number.parseFloat((await fpsValue.textContent()) ?? '0')).toBeGreaterThan(0)
+  const fpsValue = page
+    .locator('.tl__reading', { hasText: 'Measured FPS' })
+    .locator('.tl__reading-value')
+  await expect
+    .poll(async () => Number.parseFloat((await fpsValue.textContent()) ?? '0'))
+    .toBeGreaterThan(0)
 
   // The brightness meter is driven by the fake camera's frames.
-  const brightness = page.locator('.tl__reading', { hasText: 'Brightness' }).locator('.tl__reading-value')
-  await expect.poll(async () => Number.parseFloat((await brightness.textContent()) ?? '0')).toBeGreaterThan(0)
+  const brightness = page
+    .locator('.tl__reading', { hasText: 'Brightness' })
+    .locator('.tl__reading-value')
+  await expect
+    .poll(async () => Number.parseFloat((await brightness.textContent()) ?? '0'))
+    .toBeGreaterThan(0)
 
   // Overlay toggles are real buttons with pressed state.
   const mirror = page.getByTestId('mirror-toggle')
@@ -105,7 +115,8 @@ test('webcam explains a denied permission and offers a retry', async ({ page }) 
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
       value: {
-        getUserMedia: () => Promise.reject(Object.assign(new Error('denied'), { name: 'NotAllowedError' })),
+        getUserMedia: () =>
+          Promise.reject(Object.assign(new Error('denied'), { name: 'NotAllowedError' })),
         enumerateDevices: () => Promise.resolve([]),
         addEventListener: () => {},
         removeEventListener: () => {},

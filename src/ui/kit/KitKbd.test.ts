@@ -8,4 +8,3 @@ describe('KitKbd', () => {
     expect(w.text()).toContain('Space')
   })
 })
-

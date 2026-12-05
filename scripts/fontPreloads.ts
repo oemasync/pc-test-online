@@ -25,7 +25,7 @@ export function selectFirstViewportFonts(emitted: readonly string[]): string[] {
     .filter(
       (file) =>
         file.endsWith('.woff2') &&
-        FIRST_VIEWPORT_FONT_PREFIXES.some((prefix) => file.startsWith(prefix))
+        FIRST_VIEWPORT_FONT_PREFIXES.some((prefix) => file.startsWith(prefix)),
     )
     .sort()
 }

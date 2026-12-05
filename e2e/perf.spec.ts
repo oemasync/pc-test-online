@@ -63,9 +63,7 @@ test.describe('perf budgets', () => {
       // Let late content (fonts, lazy chunks) land so the shift is counted.
       await page.waitForTimeout(1500)
 
-      const cls = await page.evaluate(
-        () => (window as unknown as { __perfCls: number }).__perfCls,
-      )
+      const cls = await page.evaluate(() => (window as unknown as { __perfCls: number }).__perfCls)
       expect(cls, `CLS on ${route}`).toBeLessThan(CLS_BUDGET)
       expect(crossOrigin, `cross-origin requests on ${route}`).toEqual([])
     })

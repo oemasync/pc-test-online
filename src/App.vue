@@ -1,12 +1,6 @@
 <template>
-  <div
-    class="app"
-    :class="{ 'app--workspace': isTestRoute }"
-  >
-    <a
-      class="skip-link"
-      href="#main-content"
-    >{{ t('a11y.skipToContent') }}</a>
+  <div class="app" :class="{ 'app--workspace': isTestRoute }">
+    <a class="skip-link" href="#main-content">{{ t('a11y.skipToContent') }}</a>
 
     <header class="topbar">
       <div class="topbar__left">
@@ -21,20 +15,11 @@
         >
           <Menu :size="18" />
         </button>
-        <router-link
-          to="/"
-          class="brand"
-        >
+        <router-link to="/" class="brand">
           <BrandMark />
         </router-link>
-        <span
-          class="topbar__divider"
-          aria-hidden="true"
-        />
-        <nav
-          class="tabs"
-          :aria-label="t('shell.primaryNav')"
-        >
+        <span class="topbar__divider" aria-hidden="true" />
+        <nav class="tabs" :aria-label="t('shell.primaryNav')">
           <router-link
             to="/"
             class="tabs__item"
@@ -66,21 +51,16 @@
       </div>
 
       <div class="topbar__right">
-        <div
-          class="counters"
-          role="group"
-          :aria-label="t('shell.progressGroup')"
-        >
+        <div class="counters" role="group" :aria-label="t('shell.progressGroup')">
           <span class="counters__cell">
             <span class="counters__label">{{ t('shell.passed') }}</span>
             <span class="counters__num counters__num--ok">{{ counts.passed }}</span>
           </span>
           <span class="counters__cell">
             <span class="counters__label">{{ t('shell.failed') }}</span>
-            <span
-              class="counters__num"
-              :class="{ 'counters__num--err': counts.failed > 0 }"
-            >{{ counts.failed }}</span>
+            <span class="counters__num" :class="{ 'counters__num--err': counts.failed > 0 }">{{
+              counts.failed
+            }}</span>
           </span>
           <span class="counters__cell">
             <span class="counters__label">{{ t('shell.left') }}</span>
@@ -90,16 +70,9 @@
 
         <label class="lang">
           <span class="visually-hidden">{{ t('header.language') }}</span>
-          <Globe
-            :size="14"
-            aria-hidden="true"
-          />
+          <Globe :size="14" aria-hidden="true" />
           <select v-model="locale">
-            <option
-              v-for="l in locales"
-              :key="l"
-              :value="l"
-            >{{ l.toUpperCase() }}</option>
+            <option v-for="l in locales" :key="l" :value="l">{{ l.toUpperCase() }}</option>
           </select>
         </label>
         <button
@@ -109,10 +82,7 @@
           :title="t(`shell.theme.${theme}`)"
           @click="cycleTheme"
         >
-          <component
-            :is="themeIcon"
-            :size="16"
-          />
+          <component :is="themeIcon" :size="16" />
         </button>
         <a
           class="icon-btn"
@@ -132,28 +102,13 @@
     </header>
 
     <div class="app__body">
-      <aside
-        v-if="isTestRoute && !isMobile"
-        class="rail"
-        :aria-label="t('nav.tests')"
-      >
-        <TestRail
-          :active-id="activeId"
-          @navigate="noop"
-        />
+      <aside v-if="isTestRoute && !isMobile" class="rail" :aria-label="t('nav.tests')">
+        <TestRail :active-id="activeId" @navigate="noop" />
       </aside>
 
-      <main
-        id="main-content"
-        ref="mainRef"
-        tabindex="-1"
-        class="app__main"
-      >
+      <main id="main-content" ref="mainRef" tabindex="-1" class="app__main">
         <RouterView v-slot="{ Component }">
-          <Transition
-            name="route"
-            mode="out-in"
-          >
+          <Transition name="route" mode="out-in">
             <component :is="Component" />
           </Transition>
         </RouterView>
@@ -164,11 +119,7 @@
     <AnnouncerHost />
 
     <Transition name="fade">
-      <div
-        v-if="drawerOpen"
-        class="drawer-overlay"
-        @click="closeDrawer"
-      />
+      <div v-if="drawerOpen" class="drawer-overlay" @click="closeDrawer" />
     </Transition>
     <Transition name="drawer">
       <div
@@ -192,10 +143,7 @@
             <X :size="18" />
           </button>
         </div>
-        <TestRail
-          :active-id="activeId"
-          @navigate="closeDrawer"
-        />
+        <TestRail :active-id="activeId" @navigate="closeDrawer" />
       </div>
     </Transition>
   </div>
@@ -215,7 +163,16 @@ import ToastHost from '@/ui/shell/ToastHost.vue'
 import AnnouncerHost from '@/ui/shell/AnnouncerHost.vue'
 import { getTestModule } from '@/core/registry'
 import {
-  FileBarChart, Github, Globe, LayoutGrid, ListChecks, Menu, Monitor as MonitorIcon, Moon, Sun, X,
+  FileBarChart,
+  Github,
+  Globe,
+  LayoutGrid,
+  ListChecks,
+  Menu,
+  Monitor as MonitorIcon,
+  Moon,
+  Sun,
+  X,
 } from 'lucide-vue-next'
 
 const { t, locale } = useI18n()
@@ -254,7 +211,9 @@ function cycleTheme(): void {
   const order: ThemeMode[] = ['system', 'dark', 'light']
   theme.value = order[(order.indexOf(theme.value) + 1) % order.length] ?? 'system'
 }
-const themeIcon = computed(() => (theme.value === 'system' ? MonitorIcon : theme.value === 'dark' ? Moon : Sun))
+const themeIcon = computed(() =>
+  theme.value === 'system' ? MonitorIcon : theme.value === 'dark' ? Moon : Sun,
+)
 watch(theme, () => {
   applyTheme()
   try {
@@ -475,7 +434,9 @@ onUnmounted(() => {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   text-decoration: none;
-  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background var(--dur-1) var(--ease-out);
 }
 .tabs__item:hover {
   color: var(--color-text);
@@ -539,7 +500,9 @@ onUnmounted(() => {
   color: var(--color-text-3);
   cursor: pointer;
   text-decoration: none;
-  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background var(--dur-1) var(--ease-out);
 }
 .icon-btn:hover {
   color: var(--color-text);
@@ -643,7 +606,9 @@ onUnmounted(() => {
 /* ---------- transitions ---------- */
 .route-enter-active,
 .route-leave-active {
-  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
 }
 .route-enter-from {
   opacity: 0;

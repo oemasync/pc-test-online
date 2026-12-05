@@ -1,9 +1,6 @@
 <template>
   <main class="kit-page">
-    <h1
-      tabindex="-1"
-      class="kit-page__title"
-    >
+    <h1 tabindex="-1" class="kit-page__title">
       {{ t('kit.title') }}
     </h1>
     <p class="kit-page__subtitle">
@@ -11,14 +8,8 @@
     </p>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'buttons'"
-    />
-    <KitSection
-      v-if="shown['buttons']"
-      :title="t('kit.sections.buttons')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'buttons'" />
+    <KitSection v-if="shown['buttons']" :title="t('kit.sections.buttons')">
       <div class="kit-page__stack">
         <div class="kit-page__row">
           <KitButton variant="primary">
@@ -35,25 +26,13 @@
           </KitButton>
         </div>
         <div class="kit-page__row">
-          <KitButton
-            size="sm"
-            variant="primary"
-            :loading="true"
-          >
+          <KitButton size="sm" variant="primary" :loading="true">
             {{ t('kit.loading') }}
           </KitButton>
-          <KitButton
-            size="lg"
-            variant="secondary"
-            :block="false"
-          >
+          <KitButton size="lg" variant="secondary" :block="false">
             {{ t('kit.large') }}
           </KitButton>
-          <KitButton
-            variant="primary"
-            icon-only
-            :aria-label="t('kit.add')"
-          >
+          <KitButton variant="primary" icon-only :aria-label="t('kit.add')">
             <Plus />
           </KitButton>
         </div>
@@ -61,14 +40,8 @@
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'cards'"
-    />
-    <KitSection
-      v-if="shown['cards']"
-      :title="t('kit.sections.cards')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'cards'" />
+    <KitSection v-if="shown['cards']" :title="t('kit.sections.cards')">
       <div class="kit-page__grid">
         <KitCard tone="default">
           <template #header>
@@ -91,24 +64,15 @@
           </template>
           {{ t('kit.insetCardBody') }}
         </KitCard>
-        <KitCard
-          tone="default"
-          interactive
-        >
+        <KitCard tone="default" interactive>
           {{ t('kit.interactiveCard') }}
         </KitCard>
       </div>
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'badges'"
-    />
-    <KitSection
-      v-if="shown['badges']"
-      :title="t('kit.sections.badges')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'badges'" />
+    <KitSection v-if="shown['badges']" :title="t('kit.sections.badges')">
       <div class="kit-page__stack">
         <div class="kit-page__row">
           <KitBadge tone="neutral">
@@ -131,11 +95,7 @@
           </KitBadge>
         </div>
         <div class="kit-page__row">
-          <KitBadge
-            tone="accent"
-            dot
-            uppercase
-          >
+          <KitBadge tone="accent" dot uppercase>
             {{ t('kit.live') }}
           </KitBadge>
           <KitStatusBadge status="pending" />
@@ -148,14 +108,8 @@
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'metrics'"
-    />
-    <KitSection
-      v-if="shown['metrics']"
-      :title="t('kit.sections.metrics')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'metrics'" />
+    <KitSection v-if="shown['metrics']" :title="t('kit.sections.metrics')">
       <KitStatGrid>
         <KitMetric
           :label="t('kit.cpuLoad')"
@@ -164,31 +118,14 @@
           :hint="t('kit.cpuHint')"
           tone="accent"
         />
-        <KitMetric
-          :label="t('kit.memory')"
-          :value="null"
-          unit="GB"
-          :hint="t('kit.unavailable')"
-        />
-        <KitMetric
-          :label="t('kit.temp')"
-          value="62.4"
-          unit="°C"
-          tone="warning"
-          size="lg"
-        />
+        <KitMetric :label="t('kit.memory')" :value="null" unit="GB" :hint="t('kit.unavailable')" />
+        <KitMetric :label="t('kit.temp')" value="62.4" unit="°C" tone="warning" size="lg" />
       </KitStatGrid>
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'meters'"
-    />
-    <KitSection
-      v-if="shown['meters']"
-      :title="t('kit.sections.meters')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'meters'" />
+    <KitSection v-if="shown['meters']" :title="t('kit.sections.meters')">
       <div class="kit-page__stack">
         <KitMeter
           :value="level"
@@ -198,12 +135,7 @@
           show-value
           :zones="meterZones"
         />
-        <KitMeter
-          :value="60"
-          :segments="12"
-          :label="t('kit.vu')"
-          :zones="meterZones"
-        />
+        <KitMeter :value="60" :segments="12" :label="t('kit.vu')" :zones="meterZones" />
         <div class="kit-page__row">
           <KitGauge
             :value="gaugeValue"
@@ -212,30 +144,17 @@
             :decimals="1"
             :zones="gaugeZones"
           />
-          <KitRing
-            :progress="ringProgress"
-            :label="t('kit.progress')"
-          >
+          <KitRing :progress="ringProgress" :label="t('kit.progress')">
             <span class="kit-page__ring-text">{{ Math.round(ringProgress * 100) }}%</span>
           </KitRing>
-          <KitSparkline
-            :values="sparkValues"
-            :fill="true"
-            :label="t('kit.signal')"
-          />
+          <KitSparkline :values="sparkValues" :fill="true" :label="t('kit.signal')" />
         </div>
       </div>
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'inputs'"
-    />
-    <KitSection
-      v-if="shown['inputs']"
-      :title="t('kit.sections.inputs')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'inputs'" />
+    <KitSection v-if="shown['inputs']" :title="t('kit.sections.inputs')">
       <div class="kit-page__stack">
         <KitSelect
           v-model="selectValue"
@@ -248,61 +167,30 @@
           :label="t('kit.monitoring')"
           :description="t('kit.monitoringHint')"
         />
-        <KitSegmented
-          v-model="segValue"
-          :options="segOptions"
-          :label="t('kit.range')"
-        />
-        <KitTabs
-          v-model="tabValue"
-          :tabs="tabOptions"
-          :label="t('kit.views')"
-        >
+        <KitSegmented v-model="segValue" :options="segOptions" :label="t('kit.range')" />
+        <KitTabs v-model="tabValue" :tabs="tabOptions" :label="t('kit.views')">
           <template #panel />
         </KitTabs>
       </div>
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'feedback'"
-    />
-    <KitSection
-      v-if="shown['feedback']"
-      :title="t('kit.sections.feedback')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'feedback'" />
+    <KitSection v-if="shown['feedback']" :title="t('kit.sections.feedback')">
       <div class="kit-page__stack">
-        <KitCallout
-          tone="info"
-          :title="t('kit.info')"
-        >
+        <KitCallout tone="info" :title="t('kit.info')">
           {{ t('kit.infoBody') }}
         </KitCallout>
-        <KitCallout
-          tone="success"
-          :title="t('kit.success')"
-        >
+        <KitCallout tone="success" :title="t('kit.success')">
           {{ t('kit.successBody') }}
         </KitCallout>
-        <KitCallout
-          tone="warning"
-          :title="t('kit.warning')"
-          assertive
-        >
+        <KitCallout tone="warning" :title="t('kit.warning')" assertive>
           {{ t('kit.warningBody') }}
         </KitCallout>
-        <KitCallout
-          tone="danger"
-          :title="t('kit.danger')"
-        >
+        <KitCallout tone="danger" :title="t('kit.danger')">
           {{ t('kit.dangerBody') }}
         </KitCallout>
-        <KitEmptyState
-          :icon="Gamepad2"
-          :title="t('kit.emptyTitle')"
-          :body="t('kit.emptyBody')"
-        >
+        <KitEmptyState :icon="Gamepad2" :title="t('kit.emptyTitle')" :body="t('kit.emptyBody')">
           <template #actions>
             <KitButton variant="primary">
               {{ t('buttons.retry') }}
@@ -316,14 +204,8 @@
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'typography'"
-    />
-    <KitSection
-      v-if="shown['typography']"
-      :title="t('kit.sections.typography')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'typography'" />
+    <KitSection v-if="shown['typography']" :title="t('kit.sections.typography')">
       <div class="kit-page__type">
         <p class="kit-page__display">
           {{ t('kit.displayType') }}
@@ -344,60 +226,28 @@
         <p class="kit-page__small">
           {{ t('kit.smallText') }}
         </p>
-        <p class="kit-page__mono">
-          -12.4 dBFS
-        </p>
+        <p class="kit-page__mono">-12.4 dBFS</p>
       </div>
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'layout'"
-    />
-    <KitSection
-      v-if="shown['layout']"
-      :title="t('kit.swatches')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'layout'" />
+    <KitSection v-if="shown['layout']" :title="t('kit.swatches')">
       <div class="kit-page__swatches">
-        <div
-          v-for="token in swatches"
-          :key="token"
-          class="kit-page__swatch"
-        >
-          <span
-            class="kit-page__swatch-color"
-            :style="{ background: `var(${token})` }"
-          />
+        <div v-for="token in swatches" :key="token" class="kit-page__swatch">
+          <span class="kit-page__swatch-color" :style="{ background: `var(${token})` }" />
           <span class="kit-page__swatch-name">{{ token }}</span>
         </div>
       </div>
     </KitSection>
 
     <!-- F2: sentinel; the section below mounts once it nears the viewport. -->
-    <div
-      class="kit-page__sentinel"
-      :data-kit-for="'sign'"
-    />
-    <KitSection
-      v-if="shown['sign']"
-      :title="t('kit.liveSignal')"
-    >
+    <div class="kit-page__sentinel" :data-kit-for="'sign'" />
+    <KitSection v-if="shown['sign']" :title="t('kit.liveSignal')">
       <div class="kit-page__row kit-page__row--fill">
-        <KitMeter
-          :value="level"
-          :label="t('kit.liveLevel')"
-          show-value
-        />
-        <KitGauge
-          :value="gaugeValue"
-          :label="t('kit.liveGauge')"
-          :decimals="1"
-        />
-        <KitSparkline
-          :values="sparkValues"
-          :fill="true"
-        />
+        <KitMeter :value="level" :label="t('kit.liveLevel')" show-value />
+        <KitGauge :value="gaugeValue" :label="t('kit.liveGauge')" :decimals="1" />
+        <KitSparkline :values="sparkValues" :fill="true" />
       </div>
     </KitSection>
   </main>
@@ -548,7 +398,10 @@ function startSignal(): void {
     peak.value = Math.max(peak.value * 0.98, level.value)
     gaugeValue.value = 3 + Math.sin(t * 0.7) * 2 + Math.random() * 0.5
     ringProgress.value = 0.3 + (Math.sin(t * 0.5) + 1) * 0.25
-    sparkValues.value = [...sparkValues.value.slice(1), 20 + Math.sin(t * 3) * 25 + Math.random() * 20]
+    sparkValues.value = [
+      ...sparkValues.value.slice(1),
+      20 + Math.sin(t * 3) * 25 + Math.random() * 20,
+    ]
     cpu.value = Math.round(30 + Math.sin(t) * 20)
     raf = requestAnimationFrame(tick)
   }
@@ -580,7 +433,9 @@ onUnmounted(() => {
 }
 /* KIT: the mobile gutter is --sp-4 (16px) everywhere else in the app. */
 @media (max-width: 639px) {
-  .kit-page { padding: var(--sp-6) var(--sp-4); }
+  .kit-page {
+    padding: var(--sp-6) var(--sp-4);
+  }
 }
 .kit-page__title {
   font-family: var(--font-display);
@@ -603,7 +458,10 @@ onUnmounted(() => {
 }
 /* KIT: the live-signal meter is a block that sized to its value label; it
    fills the row it sits in instead of rendering ~32px wide. */
-.kit-page__row--fill > .kit-meter { flex: 1 1 160px; min-width: 0; }
+.kit-page__row--fill > .kit-meter {
+  flex: 1 1 160px;
+  min-width: 0;
+}
 /* P1: two 160px gauges side by side overflowed a 390px viewport to 407px. The
    gauge is a fixed-size inline-block, so cap the whole component and let the
    svg scale down inside it. */
@@ -723,4 +581,3 @@ onUnmounted(() => {
   color: var(--color-text);
 }
 </style>
-

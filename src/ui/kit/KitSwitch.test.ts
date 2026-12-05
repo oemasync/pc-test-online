@@ -13,4 +13,3 @@ describe('KitSwitch', () => {
     expect(w.emitted('update:modelValue')?.[0]).toEqual([true])
   })
 })
-

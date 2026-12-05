@@ -28,4 +28,3 @@ describe('KitPage i18n', () => {
     }
   })
 })
-

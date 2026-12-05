@@ -23,28 +23,19 @@
         <dl class="mtr__stats">
           <div class="mtr__stat">
             <dt>{{ t('tests.mouse.nearestRate') }}</dt>
-            <dd
-              class="mtr__num"
-              data-testid="nearest-rate"
-            >
+            <dd class="mtr__num" data-testid="nearest-rate">
               {{ nearestRate === null ? '—' : nearestRate }}
             </dd>
           </div>
           <div class="mtr__stat">
             <dt>{{ t('tests.mouse.samples') }}</dt>
-            <dd
-              class="mtr__num"
-              data-testid="polling-samples"
-            >
+            <dd class="mtr__num" data-testid="polling-samples">
               {{ samples }}
             </dd>
           </div>
           <div class="mtr__stat">
             <dt>{{ t('tests.mouse.median') }}</dt>
-            <dd
-              class="mtr__num"
-              data-testid="polling-rate"
-            >
+            <dd class="mtr__num" data-testid="polling-rate">
               {{ medianText }}
             </dd>
           </div>
@@ -81,9 +72,7 @@ const gaugeTone = computed(() => {
   if (props.nearestRate !== null && props.nearestRate >= 1000) return 'success'
   return 'accent'
 })
-const nearestLabel = computed(() =>
-  props.nearestRate === null ? '—' : `${props.nearestRate} Hz`,
-)
+const nearestLabel = computed(() => (props.nearestRate === null ? '—' : `${props.nearestRate} Hz`))
 const medianText = computed(() =>
   props.medianHz === null
     ? '—'

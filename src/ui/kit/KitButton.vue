@@ -6,7 +6,11 @@
     :class="[
       `kit-button--${variant}`,
       `kit-button--${size}`,
-      { 'kit-button--block': block, 'kit-button--icon-only': iconOnly, 'kit-button--loading': loading },
+      {
+        'kit-button--block': block,
+        'kit-button--icon-only': iconOnly,
+        'kit-button--loading': loading,
+      },
     ]"
     :type="to ? undefined : type"
     :disabled="disabled || loading"
@@ -14,26 +18,16 @@
     :aria-label="ariaLabel"
     @click="onClick"
   >
-    <span
-      v-if="loading"
-      class="kit-button__spinner"
-      aria-hidden="true"
-    >
+    <span v-if="loading" class="kit-button__spinner" aria-hidden="true">
       <Loader2 :size="iconSize" />
     </span>
-    <span
-      v-else-if="$slots.leading"
-      class="kit-button__leading"
-    >
+    <span v-else-if="$slots.leading" class="kit-button__leading">
       <slot name="leading" />
     </span>
     <span class="kit-button__label">
       <slot />
     </span>
-    <span
-      v-if="$slots.trailing"
-      class="kit-button__trailing"
-    >
+    <span v-if="$slots.trailing" class="kit-button__trailing">
       <slot name="trailing" />
     </span>
   </component>
@@ -109,18 +103,48 @@ defineExpose({ onClick })
   white-space: nowrap;
   user-select: none;
   min-height: 0;
-  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  transition:
+    background var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
 }
-.kit-button:hover { text-decoration: none; }
-.kit-button--sm { height: var(--control-h-sm); padding: 0 var(--sp-2-5); font-size: var(--fs-xs); gap: var(--sp-1-5); }
-.kit-button--md { height: var(--control-h-md); padding: 0 var(--sp-3); font-size: var(--fs-sm); }
-.kit-button--lg { height: var(--control-h-lg); padding: 0 var(--sp-5); font-size: var(--fs-md); font-weight: var(--fw-semibold); }
-.kit-button--block { width: 100%; }
-.kit-button--icon-only { padding: 0; }
-.kit-button--sm.kit-button--icon-only { width: var(--control-h-sm); }
-.kit-button--md.kit-button--icon-only { width: var(--control-h-md); }
-.kit-button--lg.kit-button--icon-only { width: var(--control-h-lg); }
+.kit-button:hover {
+  text-decoration: none;
+}
+.kit-button--sm {
+  height: var(--control-h-sm);
+  padding: 0 var(--sp-2-5);
+  font-size: var(--fs-xs);
+  gap: var(--sp-1-5);
+}
+.kit-button--md {
+  height: var(--control-h-md);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+.kit-button--lg {
+  height: var(--control-h-lg);
+  padding: 0 var(--sp-5);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+.kit-button--block {
+  width: 100%;
+}
+.kit-button--icon-only {
+  padding: 0;
+}
+.kit-button--sm.kit-button--icon-only {
+  width: var(--control-h-sm);
+}
+.kit-button--md.kit-button--icon-only {
+  width: var(--control-h-md);
+}
+.kit-button--lg.kit-button--icon-only {
+  width: var(--control-h-lg);
+}
 /* W5 visual #8: a 14px icon in a 28px box left icon-only sm buttons 16px wide
    (border-box), under the 24px WCAG 2.5.8 target floor. */
 .kit-button--icon-only {
@@ -132,7 +156,9 @@ defineExpose({ onClick })
   background: var(--color-accent);
   color: var(--color-on-accent);
   border-color: var(--color-accent);
-  box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow:
+    var(--shadow-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .kit-button--primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
@@ -178,20 +204,40 @@ defineExpose({ onClick })
   cursor: not-allowed;
   transform: none;
 }
-.kit-button:active:not(:disabled) { transform: translateY(1px); }
-.kit-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.kit-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.kit-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
 .kit-button svg {
   display: block;
 }
 .kit-button__leading,
 .kit-button__trailing,
-.kit-button__spinner { display: inline-flex; flex-shrink: 0; }
-.kit-button__spinner { animation: kit-spin 0.8s linear infinite; }
-.kit-button__label:empty { display: none; }
-@keyframes kit-spin { to { transform: rotate(360deg); } }
+.kit-button__spinner {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.kit-button__spinner {
+  animation: kit-spin 0.8s linear infinite;
+}
+.kit-button__label:empty {
+  display: none;
+}
+@keyframes kit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .kit-button__spinner { animation: none; }
-  .kit-button:active:not(:disabled) { transform: none; }
+  .kit-button__spinner {
+    animation: none;
+  }
+  .kit-button:active:not(:disabled) {
+    transform: none;
+  }
 }
 </style>
-

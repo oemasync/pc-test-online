@@ -3,8 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 const CHUNK_RELOAD_KEY = 'pc-test-online:chunk-reload'
 
 export function isChunkLoadError(err: unknown): boolean {
-  const message =
-    err instanceof Error ? err.message : typeof err === 'string' ? err : ''
+  const message = err instanceof Error ? err.message : typeof err === 'string' ? err : ''
   return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError/i.test(
     message,
   )
@@ -39,7 +38,11 @@ export const router = createRouter({
     { path: '/report', name: 'report', component: () => import('./views/ReportPage.vue') },
     { path: '/summary', name: 'summary', redirect: '/report' },
     { path: '/kit', name: 'kit', component: () => import('./views/KitPage.vue') },
-    { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundPage.vue') },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('./views/NotFoundPage.vue'),
+    },
   ],
 })
 

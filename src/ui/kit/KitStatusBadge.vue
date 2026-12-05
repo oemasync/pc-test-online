@@ -1,10 +1,6 @@
 <template>
   <KitBadge :tone="tone">
-    <component
-      :is="icon"
-      :size="14"
-      aria-hidden="true"
-    />
+    <component :is="icon" :size="14" aria-hidden="true" />
     {{ t(`status.${status}`) }}
   </KitBadge>
 </template>
@@ -31,4 +27,3 @@ const map = {
 const tone = computed(() => map[props.status].tone)
 const icon = computed(() => map[props.status].icon)
 </script>
-

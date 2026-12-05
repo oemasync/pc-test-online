@@ -8,11 +8,7 @@
     :aria-valuenow="Math.round(progress * 100)"
     :aria-label="label"
   >
-    <svg
-      :width="size"
-      :height="size"
-      :viewBox="`0 0 ${size} ${size}`"
-    >
+    <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`">
       <circle
         class="kit-ring__track"
         :cx="center"
@@ -102,4 +98,3 @@ const fillColor = computed(() => toneColor[props.tone])
   }
 }
 </style>
-

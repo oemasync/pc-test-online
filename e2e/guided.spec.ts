@@ -7,7 +7,10 @@ import { test, expect, type Page } from '@playwright/test'
 async function passCurrentModule(page: Page): Promise<void> {
   const here = new URL(page.url()).pathname
   if (here === '/test/keyboard') {
-    await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+    await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+      'data-ready',
+      'true',
+    )
     await page.locator('[data-testid="keyboard-surface"]').press('KeyA')
     await expect(page.getByTestId('key-KeyA')).toBeVisible()
   }

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { saveToHistory, listHistory, removeFromHistory, clearHistory, compareWithPrevious } from '@/core/history'
+import {
+  saveToHistory,
+  listHistory,
+  removeFromHistory,
+  clearHistory,
+  compareWithPrevious,
+} from '@/core/history'
 import { buildReportV2 } from '@/core/report'
 import { start, pass, reset, setMetrics } from '@/core/results'
 
@@ -104,7 +110,9 @@ describe('history', () => {
   })
 
   it('listHistory getItem throws', () => {
-    const spy = vi.spyOn(localStorage, 'getItem').mockImplementation(() => { throw new Error('boom') })
+    const spy = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new Error('boom')
+    })
     try {
       expect(listHistory()).toEqual([])
     } finally {
@@ -113,7 +121,9 @@ describe('history', () => {
   })
 
   it('safeStorage setItem throws', () => {
-    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('boom') })
+    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('boom')
+    })
     try {
       // trigger safeStorage via saveToHistory? just listHistory uses safeStorage
       expect(listHistory()).toEqual([])
@@ -123,7 +133,11 @@ describe('history', () => {
   })
 
   it('newId fallback when crypto throws', async () => {
-    vi.stubGlobal('crypto', { randomUUID: () => { throw new Error('boom') } })
+    vi.stubGlobal('crypto', {
+      randomUUID: () => {
+        throw new Error('boom')
+      },
+    })
     // force new id by saving
     reset()
     start('keyboard')
@@ -207,5 +221,5 @@ describe('history', () => {
     vi.stubGlobal('localStorage', undefined)
     expect(listHistory()).toEqual([])
     vi.unstubAllGlobals()
-})
+  })
 })

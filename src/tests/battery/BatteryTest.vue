@@ -11,10 +11,7 @@
     </template>
 
     <template #visual>
-      <div
-        v-if="!isSupported"
-        class="stage"
-      >
+      <div v-if="!isSupported" class="stage">
         <KitEmptyState
           :icon="BatteryMedium"
           :title="t('tests.battery.unsupportedTitle')"
@@ -23,17 +20,10 @@
         />
       </div>
 
-      <div
-        v-else-if="loadError !== null"
-        class="stage"
-      >
+      <div v-else-if="loadError !== null" class="stage">
         <!-- B1: a real API failure is distinct from "no battery", and it is not
              an alarm: neutral card, no danger tone, no red badge. -->
-        <KitCard
-          padding="lg"
-          class="stage__note"
-          data-testid="battery-load-error"
-        >
+        <KitCard padding="lg" class="stage__note" data-testid="battery-load-error">
           <div class="note">
             <h3 class="note__title">
               {{ t('tests.battery.loadErrorTitle') }}
@@ -45,11 +35,7 @@
               {{ loadError }}
             </p>
             <div class="note__actions">
-              <KitButton
-                variant="primary"
-                data-testid="load-error-skip"
-                @click="onSkip"
-              >
+              <KitButton variant="primary" data-testid="load-error-skip" @click="onSkip">
                 {{ t('test.skipThis') }}
               </KitButton>
             </div>
@@ -57,11 +43,7 @@
         </KitCard>
       </div>
 
-      <div
-        v-else-if="!hasReading"
-        class="stage"
-        data-testid="battery-no-battery"
-      >
+      <div v-else-if="!hasReading" class="stage" data-testid="battery-no-battery">
         <!-- B1: a desktop with no battery is the common case, not a fault, so
              this is a neutral empty state with the dock's Skip action. The
              test id sits on the wrapper: KitEmptyState has several root nodes
@@ -72,11 +54,7 @@
           :body="t('tests.battery.noBatteryBody')"
         >
           <template #actions>
-            <KitButton
-              variant="primary"
-              data-testid="no-battery-skip"
-              @click="onSkip"
-            >
+            <KitButton variant="primary" data-testid="no-battery-skip" @click="onSkip">
               <template #leading>
                 <SkipForward :size="15" />
               </template>
@@ -86,33 +64,11 @@
         </KitEmptyState>
       </div>
 
-      <div
-        v-else
-        class="stage stage--battery"
-      >
+      <div v-else class="stage stage--battery">
         <div class="battery">
-          <svg
-            class="battery__svg"
-            viewBox="0 0 120 220"
-            role="img"
-            :aria-label="batteryAria"
-          >
-            <rect
-              class="battery__body"
-              x="8"
-              y="8"
-              width="104"
-              height="196"
-              rx="18"
-            />
-            <rect
-              class="battery__cap"
-              x="44"
-              y="2"
-              width="32"
-              height="8"
-              rx="3"
-            />
+          <svg class="battery__svg" viewBox="0 0 120 220" role="img" :aria-label="batteryAria">
+            <rect class="battery__body" x="8" y="8" width="104" height="196" rx="18" />
+            <rect class="battery__cap" x="44" y="2" width="32" height="8" rx="3" />
             <rect
               class="battery__fill"
               :class="`battery__fill--${tone}`"
@@ -133,11 +89,9 @@
               class="battery__percent"
               :class="`battery__percent--${tone}`"
               data-testid="battery-level"
-            >{{ levelPercent }}<span class="battery__pct">%</span></span>
-            <KitBadge
-              :tone="charging ? 'success' : 'neutral'"
-              dot
+              >{{ levelPercent }}<span class="battery__pct">%</span></span
             >
+            <KitBadge :tone="charging ? 'success' : 'neutral'" dot>
               {{ charging ? t('tests.battery.charging') : t('tests.battery.notCharging') }}
             </KitBadge>
           </div>
@@ -179,10 +133,7 @@
             />
           </svg>
           <span class="battery__caption">{{ levelCaption }}</span>
-          <span
-            v-if="rate === null"
-            class="battery__hint"
-          >{{ t('tests.battery.measuring') }}</span>
+          <span v-if="rate === null" class="battery__hint">{{ t('tests.battery.measuring') }}</span>
         </div>
       </div>
     </template>
@@ -190,19 +141,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import TestLayout from '@/ui/TestLayout.vue';
-import KitBadge from '@/ui/kit/KitBadge.vue';
-import KitButton from '@/ui/kit/KitButton.vue';
-import KitCard from '@/ui/kit/KitCard.vue';
-import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
-import KitSparkline from '@/ui/kit/KitSparkline.vue';
-import { BatteryMedium, SkipForward } from 'lucide-vue-next';
-import { skip, suggest } from '@/core/results';
-import { useGuided } from '@/ui/shell/useGuided';
-import { useModuleStates } from '@/ui/shell/useModuleStates';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import TestLayout from '@/ui/TestLayout.vue'
+import KitBadge from '@/ui/kit/KitBadge.vue'
+import KitButton from '@/ui/kit/KitButton.vue'
+import KitCard from '@/ui/kit/KitCard.vue'
+import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
+import KitSparkline from '@/ui/kit/KitSparkline.vue'
+import { BatteryMedium, SkipForward } from 'lucide-vue-next'
+import { skip, suggest } from '@/core/results'
+import { useGuided } from '@/ui/shell/useGuided'
+import { useModuleStates } from '@/ui/shell/useModuleStates'
+import { useRouter } from 'vue-router'
 import {
   computeRatePerSecond,
   estimateEtaSeconds,
@@ -215,105 +166,103 @@ import {
   fillHeight,
   type BatteryReading,
   type BatterySample,
-} from './logic';
-import type { Metric } from '@/core/types';
+} from './logic'
+import type { Metric } from '@/core/types'
 
 // The DOM lib in this TS version has no getBattery, so the receiver is typed
 // here. The call stays a property access on navigator, which is what keeps it
 // bound (a detached reference throws "Illegal invocation").
-type BatteryNavigator = Navigator & { getBattery: () => Promise<BatteryManagerLike> };
+type BatteryNavigator = Navigator & { getBattery: () => Promise<BatteryManagerLike> }
 
 interface BatteryManagerLike {
-  charging: boolean;
-  chargingTime: number;
-  dischargingTime: number;
-  level: number;
-  addEventListener: (type: string, cb: () => void) => void;
-  removeEventListener: (type: string, cb: () => void) => void;
+  charging: boolean
+  chargingTime: number
+  dischargingTime: number
+  level: number
+  addEventListener: (type: string, cb: () => void) => void
+  removeEventListener: (type: string, cb: () => void) => void
 }
 
-const { t, locale } = useI18n();
+const { t, locale } = useI18n()
 
-const isSupported = 'getBattery' in navigator;
+const isSupported = 'getBattery' in navigator
 
-const battery = ref<BatteryManagerLike | null>(null);
-const level = ref(0);
-const charging = ref(false);
-const chargingTime = ref<number | null>(null);
-const dischargingTime = ref<number | null>(null);
-const samples = ref<BatterySample[]>([]);
-const hasReading = ref(false);
+const battery = ref<BatteryManagerLike | null>(null)
+const level = ref(0)
+const charging = ref(false)
+const chargingTime = ref<number | null>(null)
+const dischargingTime = ref<number | null>(null)
+const samples = ref<BatterySample[]>([])
+const hasReading = ref(false)
 // null = no failure; a string = the message of the error the API threw, kept
 // apart from "no battery" so the two states never share copy or tone.
-const loadError = ref<string | null>(null);
-const guided = useGuided();
-const router = useRouter();
-const { nextUp } = useModuleStates();
-let disposed = false;
+const loadError = ref<string | null>(null)
+const guided = useGuided()
+const router = useRouter()
+const { nextUp } = useModuleStates()
+let disposed = false
 // Both refs, not plain `let`s. `stableSince` is when the battery first read
 // steady; `stableEnough` is the window having elapsed. A plain `let` (and a
 // computed reading `Date.now()`, which is not reactive) meant nothing
 // invalidated when the window closed, so the pass suggestion never fired.
-const stableSince = ref<number | null>(null);
-const stableEnough = ref(false);
+const stableSince = ref<number | null>(null)
+const stableEnough = ref(false)
 
-const WINDOW_MS = 120_000;
-const STABLE_MS = 10_000;
-const BATTERY_H = 196;
-const FILL_INSET = 8;
+const WINDOW_MS = 120_000
+const STABLE_MS = 10_000
+const BATTERY_H = 196
+const FILL_INSET = 8
 
-const levelPercent = computed(() => levelToPercent(level.value));
-const tone = computed(() => levelTone(levelPercent.value));
+const levelPercent = computed(() => levelToPercent(level.value))
+const tone = computed(() => levelTone(levelPercent.value))
 
 const reading = computed<BatteryReading>(() => ({
   level: level.value,
   charging: charging.value,
   chargingTime: chargingTime.value,
   dischargingTime: dischargingTime.value,
-}));
+}))
 
 const rate = computed(() => {
-  const now = samples.value.length
-    ? samples.value[samples.value.length - 1]!.timestamp
-    : Date.now();
-  const windowed = pruneSamples(samples.value, now, WINDOW_MS);
-  return computeRatePerSecond(windowed);
-});
+  const now = samples.value.length ? samples.value[samples.value.length - 1]!.timestamp : Date.now()
+  const windowed = pruneSamples(samples.value, now, WINDOW_MS)
+  return computeRatePerSecond(windowed)
+})
 
-const eta = computed(() => estimateEtaSeconds(reading.value, rate.value));
+const eta = computed(() => estimateEtaSeconds(reading.value, rate.value))
 
-const fillH = computed(() => fillHeight(level.value, BATTERY_H - FILL_INSET * 2));
-const fillY = computed(() => BATTERY_H - FILL_INSET - fillH.value);
+const fillH = computed(() => fillHeight(level.value, BATTERY_H - FILL_INSET * 2))
+const fillY = computed(() => BATTERY_H - FILL_INSET - fillH.value)
 
-const sparkValues = computed(() => samples.value.map((s) => s.level));
+const sparkValues = computed(() => samples.value.map((s) => s.level))
 
 // The dashed baseline sits at the current level, on the same 0..1 domain the
 // sparkline uses, so the chart area is never blank before two samples exist.
-const baselineY = computed(() => 96 - levelPercent.value * 0.96);
+const baselineY = computed(() => 96 - levelPercent.value * 0.96)
 
 const chargingTimeText = computed(
   () => formatDuration(chargingTime.value, locale.value) ?? t('tests.battery.unknown'),
-);
+)
 const dischargingTimeText = computed(
   () => formatDuration(dischargingTime.value, locale.value) ?? t('tests.battery.unknown'),
-);
+)
 const rateText = computed(() => {
-  const pctHour = ratePercentPerHour(rate.value);
-  if (pctHour === null) return t('tests.battery.measuring');
-  const sign = pctHour > 0 ? '+' : '';
-  const n = new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(pctHour);
-  return `${sign}${n} %/h`;
-});
+  const pctHour = ratePercentPerHour(rate.value)
+  if (pctHour === null) return t('tests.battery.measuring')
+  const sign = pctHour > 0 ? '+' : ''
+  const n = new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(pctHour)
+  return `${sign}${n} %/h`
+})
 const levelCaption = computed(() =>
   t('tests.battery.levelCaption', { minutes: Math.max(1, Math.round(WINDOW_MS / 60_000)) }),
-);
+)
 
 const batteryAria = computed(
   () =>
     `${t('tests.battery.levelLabel')} ${levelPercent.value}%, ${
       charging.value ? t('tests.battery.charging') : t('tests.battery.notCharging')
     }`,
-);
+)
 
 const metrics = computed<Metric[]>(() => [
   {
@@ -332,13 +281,13 @@ const metrics = computed<Metric[]>(() => [
   {
     key: 'timeToFull',
     labelKey: 'tests.battery.metrics.timeToFull',
-    value: hasReading.value ? (chargingTimeText.value || null) : null,
+    value: hasReading.value ? chargingTimeText.value || null : null,
     tone: 'neutral',
   },
   {
     key: 'timeToEmpty',
     labelKey: 'tests.battery.metrics.timeToEmpty',
-    value: hasReading.value ? (dischargingTimeText.value || null) : null,
+    value: hasReading.value ? dischargingTimeText.value || null : null,
     tone: 'neutral',
   },
   {
@@ -347,7 +296,7 @@ const metrics = computed<Metric[]>(() => [
     value: rate.value === null ? null : rateText.value,
     tone: rate.value === null ? 'neutral' : charging.value ? 'success' : 'info',
   },
-]);
+])
 
 const details = computed<Record<string, string | number | boolean>>(() => ({
   supported: isSupported,
@@ -361,24 +310,24 @@ const details = computed<Record<string, string | number | boolean>>(() => ({
   ratePerSecond: rate.value ?? 0,
   etaSeconds: eta.value ?? -1,
   sampleCount: samples.value.length,
-}));
+}))
 
 function syncFromBattery(b: BatteryManagerLike): void {
-  level.value = b.level;
-  charging.value = b.charging;
-  chargingTime.value = toNullableSeconds(b.chargingTime);
-  dischargingTime.value = toNullableSeconds(b.dischargingTime);
-  samples.value = [...samples.value, { level: b.level, timestamp: Date.now() }].slice(-600);
-  hasReading.value = true;
+  level.value = b.level
+  charging.value = b.charging
+  chargingTime.value = toNullableSeconds(b.chargingTime)
+  dischargingTime.value = toNullableSeconds(b.dischargingTime)
+  samples.value = [...samples.value, { level: b.level, timestamp: Date.now() }].slice(-600)
+  hasReading.value = true
   // A measurable rate means the level is moving again: the window restarts.
   if (rate.value !== null) {
-    stableSince.value = null;
-    stableEnough.value = false;
+    stableSince.value = null
+    stableEnough.value = false
   }
 }
 
-let onChange: (() => void) | null = null;
-let stableTimer: number | null = null;
+let onChange: (() => void) | null = null
+let stableTimer: number | null = null
 
 /**
  * Start the stability window. The stamp is taken when the battery first reads
@@ -389,88 +338,87 @@ let stableTimer: number | null = null;
  */
 function armStableCheck(): void {
   if (stableSince.value === null && hasReading.value && rate.value === null) {
-    stableSince.value = Date.now();
+    stableSince.value = Date.now()
   }
-  if (stableTimer !== null) return;
+  if (stableTimer !== null) return
   stableTimer = window.setTimeout(() => {
-    stableTimer = null;
+    stableTimer = null
     // The timer is the only thing that can observe the clock passing, so it
     // flips the flag; a computed over `Date.now()` would never re-evaluate.
-    stableEnough.value =
-      stableSince.value !== null && Date.now() - stableSince.value >= STABLE_MS;
-    armStableCheck();
-  }, STABLE_MS);
+    stableEnough.value = stableSince.value !== null && Date.now() - stableSince.value >= STABLE_MS
+    armStableCheck()
+  }, STABLE_MS)
 }
 
 onMounted(async () => {
-  if (!isSupported) return;
-  disposed = false;
+  if (!isSupported) return
+  disposed = false
   try {
     // BUG: getBattery must stay bound to navigator. Detaching it (const g =
     // navigator.getBattery; g()) throws "Illegal invocation" in Chromium, so
     // the page reported a reading failure on a browser whose battery API works.
-    const b = await (navigator as BatteryNavigator).getBattery();
-    if (disposed) return;
-    battery.value = b;
-    syncFromBattery(b);
-    onChange = () => syncFromBattery(b);
-    b.addEventListener('levelchange', onChange);
-    b.addEventListener('chargingchange', onChange);
-    b.addEventListener('chargingtimechange', onChange);
-    b.addEventListener('dischargingtimechange', onChange);
-    armStableCheck();
+    const b = await (navigator as BatteryNavigator).getBattery()
+    if (disposed) return
+    battery.value = b
+    syncFromBattery(b)
+    onChange = () => syncFromBattery(b)
+    b.addEventListener('levelchange', onChange)
+    b.addEventListener('chargingchange', onChange)
+    b.addEventListener('chargingtimechange', onChange)
+    b.addEventListener('dischargingtimechange', onChange)
+    armStableCheck()
   } catch (err) {
-    if (disposed) return;
+    if (disposed) return
     // B1: a rejection is the normal desktop case — the browser has no battery
     // to report — so it lands in the neutral "no battery detected" empty state
     // (hasReading stays false). Only a TypeError means the API itself is
     // misbehaving, and that gets its own neutral card.
     if (err instanceof TypeError) {
-      loadError.value = err.message;
+      loadError.value = err.message
     }
   }
-});
+})
 
 onUnmounted(() => {
-  disposed = true;
+  disposed = true
   if (stableTimer !== null) {
-    clearTimeout(stableTimer);
-    stableTimer = null;
+    clearTimeout(stableTimer)
+    stableTimer = null
   }
   if (battery.value && onChange) {
-    battery.value.removeEventListener('levelchange', onChange);
-    battery.value.removeEventListener('chargingchange', onChange);
-    battery.value.removeEventListener('chargingtimechange', onChange);
-    battery.value.removeEventListener('dischargingtimechange', onChange);
+    battery.value.removeEventListener('levelchange', onChange)
+    battery.value.removeEventListener('chargingchange', onChange)
+    battery.value.removeEventListener('chargingtimechange', onChange)
+    battery.value.removeEventListener('dischargingtimechange', onChange)
   }
-  battery.value = null;
-  suggest('battery', null);
-});
+  battery.value = null
+  suggest('battery', null)
+})
 
 // The empty state's Skip is the same action the dock's Skip performs: record the
 // skip, then follow the guided route when one is running.
 function onSkip(): void {
-  skip('battery', details.value);
-  if (!guided.guided.value) return;
+  skip('battery', details.value)
+  if (!guided.guided.value) return
   window.setTimeout(() => {
-    const next = nextUp('battery');
-    void router.push(next ? `/test/${next.id}` : '/report');
-  }, 700);
+    const next = nextUp('battery')
+    void router.push(next ? `/test/${next.id}` : '/report')
+  }, 700)
 }
 
 watch(
   [hasReading, stableEnough, rate],
   () => {
     if (stableEnough.value) {
-      suggest('battery', { verdict: 'pass', reasonKey: 'tests.battery.suggestOk' });
+      suggest('battery', { verdict: 'pass', reasonKey: 'tests.battery.suggestOk' })
     } else {
       // No suggestion while the readings are still settling: a suggestion is
       // an offer to conclude, and there is no verdict to conclude yet.
-      suggest('battery', null);
+      suggest('battery', null)
     }
   },
   { immediate: true },
-);
+)
 </script>
 
 <style scoped>
@@ -537,7 +485,9 @@ watch(
   fill: var(--color-border-strong);
 }
 .battery__fill {
-  transition: y var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out);
+  transition:
+    y var(--dur-2) var(--ease-out),
+    height var(--dur-2) var(--ease-out);
 }
 .battery__fill--success {
   fill: var(--color-success);

@@ -5,7 +5,15 @@ import { flowModules, groupModules, isExtra, orderedModules } from '@/core/order
 import { getTestModules } from '@/core/registry'
 
 function mod(id: string, order: number, category?: TestModule['category']): TestModule {
-  return { id, order, icon: h('span'), titleKey: `t.${id}`, descriptionKey: `d.${id}`, component: async () => ({}), category }
+  return {
+    id,
+    order,
+    icon: h('span'),
+    titleKey: `t.${id}`,
+    descriptionKey: `d.${id}`,
+    component: async () => ({}),
+    category,
+  }
 }
 
 describe('module order (U4)', () => {
@@ -71,9 +79,7 @@ describe('module order (U4)', () => {
       expect(flow.map((m) => m.id)).not.toContain('gamepad')
       // the flow is the rail order with the extras removed
       const rail = groupModules(getTestModules()).flatMap((g) => g.modules)
-      expect(flow.map((m) => m.id)).toEqual(
-        rail.filter((m) => !isExtra(m)).map((m) => m.id),
-      )
+      expect(flow.map((m) => m.id)).toEqual(rail.filter((m) => !isExtra(m)).map((m) => m.id))
       // keyboard is still first, benchmark still last
       expect(flow[0]!.id).toBe('keyboard')
       expect(flow[flow.length - 1]!.id).toBe('benchmark')

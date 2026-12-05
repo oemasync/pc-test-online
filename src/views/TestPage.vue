@@ -1,28 +1,18 @@
 <template>
-  <div
-    v-if="module"
-    class="test-page"
-  >
+  <div v-if="module" class="test-page">
     <header class="tp-head">
       <div class="tp-head__crumbs">
         <router-link to="/">
           {{ t('nav.overview') }}
         </router-link>
-        <ChevronRight
-          :size="12"
-          aria-hidden="true"
-        />
+        <ChevronRight :size="12" aria-hidden="true" />
         <span>{{ categoryLabel }}</span>
-        <ChevronRight
-          :size="12"
-          aria-hidden="true"
-        />
+        <ChevronRight :size="12" aria-hidden="true" />
         <!-- U4: an extra has no place in the flow, so it shows no
              "Test N of N" and no guided step. -->
-        <span
-          v-if="idx >= 0"
-          class="tp-head__crumb-current"
-        >{{ t('test.position', { current: idx + 1, total: flow.length }) }}</span>
+        <span v-if="idx >= 0" class="tp-head__crumb-current">{{
+          t('test.position', { current: idx + 1, total: flow.length })
+        }}</span>
         <span
           v-if="guided.guided.value && idx >= 0"
           class="tp-head__guided"
@@ -32,11 +22,7 @@
         >
           <span class="tp-head__guided-dot" />
           {{ t('guided.step', { current: idx + 1, total: flow.length }) }}
-          <button
-            type="button"
-            class="tp-head__guided-stop"
-            @click="guided.stop()"
-          >
+          <button type="button" class="tp-head__guided-stop" @click="guided.stop()">
             {{ t('guided.stop') }}
           </button>
         </span>
@@ -44,10 +30,7 @@
 
       <div class="tp-head__row">
         <span class="tp-head__icon">
-          <component
-            :is="module.icon"
-            :size="24"
-          />
+          <component :is="module.icon" :size="24" />
         </span>
         <div class="tp-head__title">
           <h1 tabindex="-1">
@@ -58,28 +41,16 @@
         <div class="tp-head__meta">
           <!-- U1: a module that cannot run says "Unavailable" here too, the
                same neutral pill the rail and the stage row use. -->
-          <KitBadge
-            v-if="!usable"
-            tone="neutral"
-            data-testid="test-status"
-          >
+          <KitBadge v-if="!usable" tone="neutral" data-testid="test-status">
             {{ t('capability.unavailable') }}
           </KitBadge>
-          <KitStatusBadge
-            v-else
-            :status="status"
-            data-testid="test-status"
-          />
+          <KitStatusBadge v-else :status="status" data-testid="test-status" />
           <span class="tp-head__eta">
             <Timer :size="12" />~{{ module.estimatedSeconds ?? 45 }}s
           </span>
         </div>
         <!-- U4: an extra is outside the flow, so it has no prev/next. -->
-        <nav
-          v-if="idx >= 0"
-          class="tp-head__nav"
-          :aria-label="t('test.navLabel')"
-        >
+        <nav v-if="idx >= 0" class="tp-head__nav" :aria-label="t('test.navLabel')">
           <KitButton
             v-if="prev"
             variant="secondary"
@@ -108,11 +79,7 @@
       </div>
     </header>
 
-    <div
-      v-if="!usable"
-      class="tp-blocked"
-      data-testid="module-unavailable"
-    >
+    <div v-if="!usable" class="tp-blocked" data-testid="module-unavailable">
       <!-- U1b: the header pill already says "Unavailable" once; the heading
            names the problem and the module's own reason is the body text. -->
       <KitEmptyState
@@ -121,76 +88,47 @@
         :body="t(`capability.help.${state}`)"
       >
         <template #actions>
-          <KitButton
-            variant="primary"
-            data-testid="skip-button"
-            @click="skipModule"
-          >
+          <KitButton variant="primary" data-testid="skip-button" @click="skipModule">
             <template #leading>
               <SkipForward :size="15" />
             </template>
             {{ t('test.skipThis') }}
           </KitButton>
-          <KitButton
-            variant="secondary"
-            to="/"
-          >
+          <KitButton variant="secondary" to="/">
             {{ t('test.backToAll') }}
           </KitButton>
         </template>
       </KitEmptyState>
-      <div
-        v-if="state === 'insecure-context'"
-        class="tp-blocked__hint surface"
-      >
+      <div v-if="state === 'insecure-context'" class="tp-blocked__hint surface">
         <Lock :size="14" />
         <span>{{ t('test.httpsHint') }}</span>
         <code>https://{{ locationHost }}{{ locationPath }}</code>
       </div>
     </div>
 
-    <component
-      :is="component"
-      v-else-if="component"
-      :key="module.id"
-    />
+    <component :is="component" v-else-if="component" :key="module.id" />
 
-    <div
-      v-else-if="loadError"
-      class="tp-load-error"
-      data-testid="module-load-error"
-    >
+    <div v-else-if="loadError" class="tp-load-error" data-testid="module-load-error">
       <KitEmptyState
         :icon="SearchX"
         :title="t('test.loadError.title')"
         :body="t('test.loadError.body')"
       >
         <template #actions>
-          <KitButton
-            variant="primary"
-            data-testid="module-retry"
-            @click="retryLoad"
-          >
+          <KitButton variant="primary" data-testid="module-retry" @click="retryLoad">
             <template #leading>
               <RotateCcw :size="15" />
             </template>
             {{ t('test.loadError.retry') }}
           </KitButton>
-          <KitButton
-            variant="secondary"
-            to="/"
-          >
+          <KitButton variant="secondary" to="/">
             {{ t('test.backToAll') }}
           </KitButton>
         </template>
       </KitEmptyState>
     </div>
 
-    <div
-      v-else
-      class="tp-loading"
-      aria-busy="true"
-    >
+    <div v-else class="tp-loading" aria-busy="true">
       <div class="tp-loading__block surface" />
       <div class="tp-loading__row">
         <div class="tp-loading__chip surface" />
@@ -200,20 +138,10 @@
     </div>
   </div>
 
-  <div
-    v-else
-    class="test-page"
-  >
-    <KitEmptyState
-      :icon="SearchX"
-      :title="t('notFound.title')"
-      :body="t('notFound.message')"
-    >
+  <div v-else class="test-page">
+    <KitEmptyState :icon="SearchX" :title="t('notFound.title')" :body="t('notFound.message')">
       <template #actions>
-        <KitButton
-          variant="primary"
-          to="/"
-        >
+        <KitButton variant="primary" to="/">
           {{ t('test.backToAll') }}
         </KitButton>
       </template>
@@ -237,7 +165,15 @@ import KitButton from '@/ui/kit/KitButton.vue'
 import KitBadge from '@/ui/kit/KitBadge.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
-import { ChevronLeft, ChevronRight, Lock, RotateCcw, SearchX, SkipForward, Timer } from 'lucide-vue-next'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  RotateCcw,
+  SearchX,
+  SkipForward,
+  Timer,
+} from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -250,7 +186,9 @@ const { caps, flow, stateOf, isUsable, statusOf, nextUp } = useModuleStates()
 const module = computed(() => getTestModule(String(route.params.id)))
 const idx = computed(() => flow.findIndex((m) => m.id === module.value?.id))
 const prev = computed(() => (idx.value > 0 ? flow[idx.value - 1] : undefined))
-const next = computed(() => (idx.value >= 0 && idx.value < flow.length - 1 ? flow[idx.value + 1] : undefined))
+const next = computed(() =>
+  idx.value >= 0 && idx.value < flow.length - 1 ? flow[idx.value + 1] : undefined,
+)
 const state = computed(() => (module.value ? stateOf(module.value) : 'available'))
 const usable = computed(() => (module.value ? isUsable(module.value) : true))
 const status = computed(() => (module.value ? statusOf(module.value.id) : 'pending'))
@@ -556,7 +494,12 @@ function skipModule(): void {
 }
 .tp-loading__block,
 .tp-loading__chip {
-  background: linear-gradient(90deg, var(--color-surface-1) 0%, var(--color-surface-3) 50%, var(--color-surface-1) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-1) 0%,
+    var(--color-surface-3) 50%,
+    var(--color-surface-1) 100%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }

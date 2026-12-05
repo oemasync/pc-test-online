@@ -2,20 +2,14 @@
   <div class="overview">
     <!-- ================= HERO ================= -->
     <section class="hero">
-      <div
-        class="hero__bg"
-        aria-hidden="true"
-      />
+      <div class="hero__bg" aria-hidden="true" />
       <div class="hero__inner">
         <div class="hero__copy">
           <span class="hero__chip">
             <span class="hero__chip-dot" />
             {{ t('home.eyebrow') }}
           </span>
-          <h1
-            class="hero__title"
-            tabindex="-1"
-          >
+          <h1 class="hero__title" tabindex="-1">
             {{ t('home.titleA') }}
             <span class="text-gradient">{{ t('home.titleB') }}</span>
           </h1>
@@ -23,29 +17,16 @@
             {{ t('home.lead') }}
           </p>
           <div class="hero__ctas">
-            <KitButton
-              variant="primary"
-              size="lg"
-              @click="startOrContinue"
-            >
+            <KitButton variant="primary" size="lg" @click="startOrContinue">
               <template #leading>
                 <Play :size="16" />
               </template>
               {{ primaryLabel }}
             </KitButton>
-            <KitButton
-              variant="secondary"
-              size="lg"
-              @click="scrollToGrid"
-            >
+            <KitButton variant="secondary" size="lg" @click="scrollToGrid">
               {{ t('home.chooseTest') }}
             </KitButton>
-            <KitButton
-              v-if="counts.done > 0"
-              variant="ghost"
-              size="lg"
-              @click="openReset"
-            >
+            <KitButton v-if="counts.done > 0" variant="ghost" size="lg" @click="openReset">
               <template #leading>
                 <RotateCcw :size="15" />
               </template>
@@ -53,14 +34,12 @@
             </KitButton>
           </div>
           <ul class="hero__facts">
+            <li><ShieldCheck :size="14" />{{ t('home.trust.device') }}</li>
+            <li><WifiOff :size="14" />{{ t('home.trust.offline') }}</li>
             <li>
-              <ShieldCheck :size="14" />{{ t('home.trust.device') }}
-            </li>
-            <li>
-              <WifiOff :size="14" />{{ t('home.trust.offline') }}
-            </li>
-            <li>
-              <Timer :size="14" />{{ t('home.facts.time', { count: flow.length, minutes: totalMinutes }) }}
+              <Timer :size="14" />{{
+                t('home.facts.time', { count: flow.length, minutes: totalMinutes })
+              }}
             </li>
           </ul>
         </div>
@@ -72,10 +51,7 @@
 
     <div class="overview__body">
       <!-- ================= STATS ================= -->
-      <section
-        class="stats"
-        :aria-label="t('home.stats.label')"
-      >
+      <section class="stats" :aria-label="t('home.stats.label')">
         <article class="stat surface">
           <header class="stat__head">
             <span>{{ t('home.stats.tested') }}</span>
@@ -85,12 +61,15 @@
             {{ counts.done }}<span class="stat__of">/{{ counts.total }}</span>
           </div>
           <p class="stat__sub">
-            {{ t('home.stats.testedSub', { passed: counts.passed, failed: counts.failed, skipped: counts.skipped }) }}
+            {{
+              t('home.stats.testedSub', {
+                passed: counts.passed,
+                failed: counts.failed,
+                skipped: counts.skipped,
+              })
+            }}
           </p>
-          <div
-            class="stat__bars"
-            aria-hidden="true"
-          >
+          <div class="stat__bars" aria-hidden="true">
             <span
               v-for="m in modules"
               :key="m.id"
@@ -105,23 +84,15 @@
             <span>{{ t('score.title') }}</span>
             <Activity :size="14" />
           </header>
-          <div
-            class="stat__num"
-            :class="scoreTone"
-          >
-            {{ score.score ?? '—' }}<span
-              v-if="score.grade"
-              class="stat__grade"
-            >{{ score.grade }}</span>
+          <div class="stat__num" :class="scoreTone">
+            {{ score.score ?? '—'
+            }}<span v-if="score.grade" class="stat__grade">{{ score.grade }}</span>
           </div>
           <p class="stat__sub">
             {{ score.score === null ? t('score.noData') : t('home.stats.scoreSub') }}
           </p>
           <div class="stat__meter">
-            <span
-              class="stat__meter-fill"
-              :style="{ width: `${score.score ?? 0}%` }"
-            />
+            <span class="stat__meter-fill" :style="{ width: `${score.score ?? 0}%` }" />
           </div>
         </article>
 
@@ -141,12 +112,11 @@
           <div
             class="stat__meter"
             :role="timeShare === null ? undefined : 'img'"
-            :aria-label="timeShare === null ? undefined : t('home.stats.timeShare', { share: timeShare ?? 0 })"
+            :aria-label="
+              timeShare === null ? undefined : t('home.stats.timeShare', { share: timeShare ?? 0 })
+            "
           >
-            <span
-              class="stat__meter-fill"
-              :style="{ width: `${timeShare ?? 0}%` }"
-            />
+            <span class="stat__meter-fill" :style="{ width: `${timeShare ?? 0}%` }" />
           </div>
         </article>
 
@@ -163,25 +133,20 @@
           </p>
           <div class="stat__chips">
             <span class="chip">{{ env?.cores ?? '—' }} {{ t('home.device.threadsShort') }}</span>
-            <span class="chip">{{ env ? formatDeviceMemory(env.memoryGb, t('home.device.memoryCapped'), '—') : '—' }}</span>
+            <span class="chip">{{
+              env ? formatDeviceMemory(env.memoryGb, t('home.device.memoryCapped'), '—') : '—'
+            }}</span>
             <span class="chip">{{ env ? `${env.screen.width}×${env.screen.height}` : '—' }}</span>
           </div>
         </article>
       </section>
 
-      <KitCallout
-        v-if="env && !env.secureContext"
-        tone="warning"
-        :title="t('home.httpsTitle')"
-      >
+      <KitCallout v-if="env && !env.secureContext" tone="warning" :title="t('home.httpsTitle')">
         {{ t('capability.help.insecure-context') }}
       </KitCallout>
 
       <!-- ================= TESTS ================= -->
-      <section
-        id="all-tests"
-        class="tests"
-      >
+      <section id="all-tests" class="tests">
         <header class="section-head">
           <h2 class="section-title">
             {{ t('home.allTests') }}
@@ -200,11 +165,9 @@
               :label="t('home.filter')"
               size="sm"
             />
-            <span
-              v-if="filterScrollable"
-              class="tests__filter-hint"
-              aria-hidden="true"
-            >{{ t('home.filterScrollHint') }}</span>
+            <span v-if="filterScrollable" class="tests__filter-hint" aria-hidden="true">{{
+              t('home.filterScrollHint')
+            }}</span>
           </div>
         </header>
 
@@ -218,17 +181,11 @@
           >
             <div class="test-card__top">
               <span class="test-card__icon">
-                <component
-                  :is="m.icon"
-                  :size="18"
-                />
+                <component :is="m.icon" :size="18" />
               </span>
               <!-- H1: exactly one status per card. A test that really ran shows
                    its badge here; everything else is decided in the footer. -->
-              <KitStatusBadge
-                v-if="hasRealStatus(m.id)"
-                :status="statusOf(m.id)"
-              />
+              <KitStatusBadge v-if="hasRealStatus(m.id)" :status="statusOf(m.id)" />
             </div>
             <h3 class="test-card__title overview__title">
               {{ t(m.titleKey) }}
@@ -244,11 +201,7 @@
                  footer shows only readiness (or the real state once run). -->
             <div class="test-card__foot">
               <template v-if="!isUsable(m)">
-                <span
-                  class="chip"
-                  :class="capTone(m)"
-                  :title="t(`capability.help.${stateOf(m)}`)"
-                >
+                <span class="chip" :class="capTone(m)" :title="t(`capability.help.${stateOf(m)}`)">
                   <span class="chip__dot" />
                   {{ t('capability.state.unavailable') }}
                   <span class="visually-hidden">{{ t(`capability.help.${stateOf(m)}`) }}</span>
@@ -258,10 +211,7 @@
               <template v-else-if="!hasRealStatus(m.id)">
                 <span class="test-card__eta">{{ etaText(m) }}</span>
               </template>
-              <ArrowUpRight
-                class="test-card__go"
-                :size="16"
-              />
+              <ArrowUpRight class="test-card__go" :size="16" />
             </div>
           </router-link>
         </div>
@@ -269,11 +219,7 @@
 
       <!-- U4: the optional extras are not part of the check. They get their own
            section below the main grid, so the grid's count stays the core flow. -->
-      <section
-        v-if="extraModules.length"
-        id="extras"
-        class="tests"
-      >
+      <section v-if="extraModules.length" id="extras" class="tests">
         <header class="section-head">
           <h2 class="section-title">
             {{ t('home.extrasTitle') }}
@@ -292,10 +238,7 @@
           >
             <div class="test-card__top">
               <span class="test-card__icon">
-                <component
-                  :is="m.icon"
-                  :size="18"
-                />
+                <component :is="m.icon" :size="18" />
               </span>
               <span class="chip chip--optional">{{ t('home.optional') }}</span>
             </div>
@@ -307,20 +250,14 @@
             </p>
             <div class="test-card__foot">
               <span class="test-card__eta">{{ etaText(m) }}</span>
-              <ArrowUpRight
-                class="test-card__go"
-                :size="16"
-              />
+              <ArrowUpRight class="test-card__go" :size="16" />
             </div>
           </router-link>
         </div>
       </section>
 
       <!-- ================= DEVICE ================= -->
-      <section
-        v-if="env"
-        class="device surface"
-      >
+      <section v-if="env" class="device surface">
         <header class="section-head section-head--inset">
           <h2 class="section-title">
             {{ t('home.deviceSection') }}
@@ -328,11 +265,7 @@
           <span class="device__note">{{ t('home.device.note') }}</span>
         </header>
         <dl class="device__grid">
-          <div
-            v-for="row in deviceRows"
-            :key="row.label"
-            class="device__row"
-          >
+          <div v-for="row in deviceRows" :key="row.label" class="device__row">
             <dt>{{ row.label }}</dt>
             <dd>{{ row.value }}</dd>
           </div>
@@ -347,23 +280,18 @@
             href="https://github.com/oemasync/pc-test-online"
             target="_blank"
             rel="noopener noreferrer"
-          >{{ t('header.source') }}</a>
-          <a
-            href="https://buymeacoffee.com/omiinaya"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ t('header.coffee') }}</a>
+            >{{ t('header.source') }}</a
+          >
+          <a href="https://buymeacoffee.com/omiinaya" target="_blank" rel="noopener noreferrer">{{
+            t('header.coffee')
+          }}</a>
           <span class="mono">v{{ version }}</span>
         </nav>
       </footer>
     </div>
 
     <!-- ================= START OVER DIALOG ================= -->
-    <div
-      v-if="resetDialogOpen"
-      class="dialog-overlay"
-      @click.self="closeReset"
-    >
+    <div v-if="resetDialogOpen" class="dialog-overlay" @click.self="closeReset">
       <div
         ref="dialogRef"
         class="dialog surface"
@@ -377,16 +305,10 @@
         </h2>
         <p>{{ t('home.resetBody') }}</p>
         <div class="dialog__actions">
-          <KitButton
-            variant="ghost"
-            @click="closeReset"
-          >
+          <KitButton variant="ghost" @click="closeReset">
             {{ t('buttons.cancel') }}
           </KitButton>
-          <KitButton
-            variant="danger"
-            @click="confirmReset"
-          >
+          <KitButton variant="danger" @click="confirmReset">
             {{ t('home.startOver') }}
           </KitButton>
         </div>
@@ -414,7 +336,16 @@ import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitSegmented from '@/ui/kit/KitSegmented.vue'
 import KitStatusBadge from '@/ui/kit/KitStatusBadge.vue'
 import {
-  Activity, ArrowUpRight, CircleCheck, Clock, Laptop, Play, RotateCcw, ShieldCheck, Timer, WifiOff,
+  Activity,
+  ArrowUpRight,
+  CircleCheck,
+  Clock,
+  Laptop,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Timer,
+  WifiOff,
 } from 'lucide-vue-next'
 import pkg from '../../package.json'
 
@@ -459,11 +390,19 @@ function measureFilter(narrow: boolean): void {
 }
 
 // U6: the estimate covers the main flow; an extra is optional and not counted.
-const totalMinutes = Math.max(1, Math.round(flow.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60))
+const totalMinutes = Math.max(
+  1,
+  Math.round(flow.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60),
+)
 
 // U6: the health score covers the main flow only — gamepad is an optional extra
 // and is never scored, so it can neither raise nor lower the number.
-const score = computed(() => computeScore(results.value, flow.map((m) => m.id)))
+const score = computed(() =>
+  computeScore(
+    results.value,
+    flow.map((m) => m.id),
+  ),
+)
 const scoreTone = computed(() => {
   const s = score.value.score
   if (s === null) return ''
@@ -553,10 +492,23 @@ const deviceRows = computed(() => {
     { label: t('home.device.os'), value: `${e.os.name} ${e.os.version}`.trim() },
     { label: t('home.device.architecture'), value: cpuArchitecture(e) },
     { label: t('home.device.cores'), value: e.cores != null ? String(e.cores) : '—' },
-    { label: t('home.device.memory'), value: formatDeviceMemory(e.memoryGb, t('home.device.memoryCapped'), t('home.device.notReported')) },
-    { label: t('home.device.screen'), value: `${e.screen.width}×${e.screen.height} @${e.screen.dpr}x · ${e.screen.colorDepth}-bit` },
+    {
+      label: t('home.device.memory'),
+      value: formatDeviceMemory(
+        e.memoryGb,
+        t('home.device.memoryCapped'),
+        t('home.device.notReported'),
+      ),
+    },
+    {
+      label: t('home.device.screen'),
+      value: `${e.screen.width}×${e.screen.height} @${e.screen.dpr}x · ${e.screen.colorDepth}-bit`,
+    },
     { label: t('home.device.touch'), value: String(e.touchPoints) },
-    { label: t('home.device.secure'), value: e.secureContext ? t('home.device.yes') : t('home.device.no') },
+    {
+      label: t('home.device.secure'),
+      value: e.secureContext ? t('home.device.yes') : t('home.device.no'),
+    },
     { label: t('home.device.timezone'), value: e.timeZone },
   ]
 })
@@ -568,9 +520,10 @@ const deviceRows = computed(() => {
  * string are consulted first and the platform string is the last resort.
  */
 function cpuArchitecture(e: EnvironmentInfo): string {
-  const uaData = (typeof navigator !== 'undefined'
-    ? (navigator as { userAgentData?: { architecture?: string } }).userAgentData
-    : undefined)
+  const uaData =
+    typeof navigator !== 'undefined'
+      ? (navigator as { userAgentData?: { architecture?: string } }).userAgentData
+      : undefined
   const arch = uaData?.architecture?.trim()
   if (arch) return /arm/i.test(arch) ? 'arm' : 'x86'
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
@@ -1025,7 +978,9 @@ onUnmounted(() => {
   color: var(--color-text);
   text-decoration: none;
   overflow: hidden;
-  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out),
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
     box-shadow var(--dur-2) var(--ease-out);
 }
 .test-card::after {
@@ -1106,7 +1061,9 @@ onUnmounted(() => {
 .test-card__go {
   margin-left: auto;
   color: var(--color-text-3);
-  transition: transform var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
 }
 .test-card:hover .test-card__go {
   color: var(--color-accent-text);

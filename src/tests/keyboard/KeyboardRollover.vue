@@ -12,10 +12,9 @@
       >
         <div class="kb-roll__combo-head">
           <span class="kb-roll__combo-label">{{ t(combo.labelKey) }}</span>
-          <span
-            class="kb-roll__combo-count"
-            :class="{ 'is-ok': isComplete(combo) }"
-          >{{ progressLabel(combo) }}</span>
+          <span class="kb-roll__combo-count" :class="{ 'is-ok': isComplete(combo) }">{{
+            progressLabel(combo)
+          }}</span>
         </div>
         <div class="kb-roll__keys">
           <KitKbd
@@ -29,15 +28,9 @@
         </div>
       </li>
     </ul>
-    <div
-      class="kb-roll__result"
-      data-testid="rollover-result"
-    >
+    <div class="kb-roll__result" data-testid="rollover-result">
       <span class="kb-roll__result-label">{{ t('tests.keyboard.rolloverResult') }}</span>
-      <span
-        class="kb-roll__result-value"
-        :class="resultTone()"
-      >{{ resultLabel() }}</span>
+      <span class="kb-roll__result-value" :class="resultTone()">{{ resultLabel() }}</span>
     </div>
   </div>
 </template>

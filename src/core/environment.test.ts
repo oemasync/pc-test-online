@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { detectCapability, detectCapabilities, getEnvironment, isUsable, capabilityMessageKey } from '@/core/environment'
+import {
+  detectCapability,
+  detectCapabilities,
+  getEnvironment,
+  isUsable,
+  capabilityMessageKey,
+} from '@/core/environment'
 
 describe('environment', () => {
   beforeEach(() => {
@@ -11,14 +17,19 @@ describe('environment', () => {
 
   it('parses chrome on windows', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       platform: 'Win32',
       languages: ['en-US', 'en'],
       language: 'en-US',
       hardwareConcurrency: 8,
       maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1920, height: 1080, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1920, height: 1080, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1920, height: 1080, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.browser.name).toBe('Chrome')
@@ -28,14 +39,19 @@ describe('environment', () => {
 
   it('parses firefox mac', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:121.0) Gecko/20100101 Firefox/121.0',
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:121.0) Gecko/20100101 Firefox/121.0',
       platform: 'MacIntel',
       languages: ['en'],
       language: 'en',
       hardwareConcurrency: 4,
       maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1440, height: 900, colorDepth: 24 }, devicePixelRatio: 2 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1440, height: 900, colorDepth: 24 },
+      devicePixelRatio: 2,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1440, height: 900, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.browser.name).toBe('Firefox')
@@ -44,14 +60,19 @@ describe('environment', () => {
 
   it('parses edge', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0',
       platform: 'Win32',
       languages: ['en'],
       language: 'en',
       hardwareConcurrency: 4,
       maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 10, height: 10, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 10, height: 10, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 10, height: 10, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.browser.name).toBe('Edge')
@@ -59,14 +80,19 @@ describe('environment', () => {
 
   it('parses safari ios', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
       platform: 'iPhone',
       languages: ['en'],
       language: 'en',
       hardwareConcurrency: 6,
       maxTouchPoints: 5,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 390, height: 844, colorDepth: 32 }, devicePixelRatio: 3 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 390, height: 844, colorDepth: 32 },
+      devicePixelRatio: 3,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 390, height: 844, colorDepth: 32 })
     const env = await getEnvironment()
     expect(env.browser.name).toBe('Safari')
@@ -93,32 +119,58 @@ describe('environment', () => {
   })
 })
 
-
 describe('environment extra', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('parses safari fallback', async () => {
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Safari/605.1.15', platform: 'MacIntel', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Safari/605.1.15',
+      platform: 'MacIntel',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.browser.name).toBe('Safari')
   })
 
   it('uaData macos/android/ios/chromeos', async () => {
-    for (const [platform, osName] of [['macOS','macOS'],['Android','Android'],['iOS','iOS'],['Chrome OS','ChromeOS']] as const) {
+    for (const [platform, osName] of [
+      ['macOS', 'macOS'],
+      ['Android', 'Android'],
+      ['iOS', 'iOS'],
+      ['Chrome OS', 'ChromeOS'],
+    ] as const) {
       vi.stubGlobal('navigator', {
         userAgent: 'Mozilla/5.0 Chrome/120',
         userAgentData: {
           brands: [{ brand: 'Google Chrome', version: '120' }],
           mobile: false,
           platform,
-          getHighEntropyValues: async () => ({ platformVersion: '1.0', fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+          getHighEntropyValues: async () => ({
+            platformVersion: '1.0',
+            fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+          }),
         },
         platform,
-        languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+        languages: ['en'],
+        language: 'en',
+        hardwareConcurrency: 4,
+        maxTouchPoints: 0,
       } as unknown as Navigator)
-      vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+      vi.stubGlobal('window', {
+        isSecureContext: true,
+        screen: { width: 1, height: 1, colorDepth: 24 },
+        devicePixelRatio: 1,
+      } as unknown as Window)
       vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
       const env = await getEnvironment()
       expect(env.os.name).toBe(osName)
@@ -146,7 +198,12 @@ describe('environment extra', () => {
     vi.stubGlobal('document', { fullscreenEnabled: true } as unknown as Document)
     expect(await detectCapability('fullscreen')).toBe('available')
     // webgl catch
-    vi.stubGlobal('document', { createElement: () => { throw new Error('x') }, fullscreenEnabled: true } as unknown as Document)
+    vi.stubGlobal('document', {
+      createElement: () => {
+        throw new Error('x')
+      },
+      fullscreenEnabled: true,
+    } as unknown as Document)
     expect(await detectCapability('webgl')).toBe('unsupported')
     // gamepad available
     vi.stubGlobal('navigator', { getGamepads: () => [{ id: 'pad' }] } as unknown as Navigator)
@@ -154,7 +211,10 @@ describe('environment extra', () => {
     // camera granted with device
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     vi.stubGlobal('navigator', {
-      mediaDevices: { getUserMedia: () => {}, enumerateDevices: async () => [{ kind: 'videoinput' }] },
+      mediaDevices: {
+        getUserMedia: () => {},
+        enumerateDevices: async () => [{ kind: 'videoinput' }],
+      },
       permissions: { query: async () => ({ state: 'granted' }) },
     } as unknown as Navigator)
     expect(await detectCapability('camera')).toBe('available')
@@ -165,7 +225,6 @@ describe('environment extra', () => {
     vi.stubGlobal('Worker', undefined)
     expect(await detectCapability('workers')).toBe('unsupported')
   })
-
 })
 
 describe('env more 2', () => {
@@ -178,12 +237,22 @@ describe('env more 2', () => {
         brands: [{ brand: 'Google Chrome', version: '120' }],
         mobile: true,
         platform: 'Windows',
-        getHighEntropyValues: async () => ({ platformVersion: '10.0.0', fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+        getHighEntropyValues: async () => ({
+          platformVersion: '10.0.0',
+          fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+        }),
       },
       platform: 'Win32',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.mobile).toBe(true)
@@ -198,7 +267,10 @@ describe('env more 2', () => {
   it('detect camera granted', async () => {
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     vi.stubGlobal('navigator', {
-      mediaDevices: { getUserMedia: () => {}, enumerateDevices: async () => [{ kind: 'videoinput' }] },
+      mediaDevices: {
+        getUserMedia: () => {},
+        enumerateDevices: async () => [{ kind: 'videoinput' }],
+      },
       permissions: { query: async () => ({ state: 'granted' }) },
     } as unknown as Navigator)
     expect(await detectCapability('camera')).toBe('available')
@@ -210,7 +282,10 @@ describe('env more 2', () => {
   })
 
   it('detect generic insecure', async () => {
-    vi.stubGlobal('window', { isSecureContext: false, Accelerometer: function(){} } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: false,
+      Accelerometer: function () {},
+    } as unknown as Window)
     expect(await detectCapability('genericSensors')).toBe('insecure-context')
   })
 
@@ -226,7 +301,9 @@ describe('env more 2', () => {
   })
 
   it('detect webgl available', async () => {
-    vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({}) }) } as unknown as Document)
+    vi.stubGlobal('document', {
+      createElement: () => ({ getContext: () => ({}) }),
+    } as unknown as Document)
     expect(await detectCapability('webgl')).toBe('available')
   })
 
@@ -247,7 +324,7 @@ describe('env more 2', () => {
   })
 
   it('detect audioOutput available', async () => {
-    vi.stubGlobal('AudioContext', function(){})
+    vi.stubGlobal('AudioContext', function () {})
     expect(await detectCapability('audioOutput')).toBe('available')
   })
 
@@ -262,7 +339,7 @@ describe('env more 2', () => {
   })
 
   it('detect workers available', async () => {
-    vi.stubGlobal('Worker', function(){})
+    vi.stubGlobal('Worker', function () {})
     expect(await detectCapability('workers')).toBe('available')
   })
 })
@@ -271,16 +348,40 @@ describe('env branches 3', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('ipad', async () => {
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', platform: 'iPad', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 5 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      platform: 'iPad',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 5,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).toBe('iOS')
   })
 
   it('cros', async () => {
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (X11; CrOS x86_64 15604.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36', platform: 'X11', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (X11; CrOS x86_64 15604.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      platform: 'X11',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).toBe('ChromeOS')
@@ -296,9 +397,16 @@ describe('env branches 3', () => {
         getHighEntropyValues: async () => ({ platformVersion: '1.0', fullVersionList: [] }),
       },
       platform: 'Win32',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.browser.name).toBe('Chrome')
@@ -306,17 +414,27 @@ describe('env branches 3', () => {
 
   it('uaData no platformVersion', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
       userAgentData: {
         brands: [{ brand: 'Google Chrome', version: '120' }],
         mobile: false,
         platform: 'Windows',
-        getHighEntropyValues: async () => ({ fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+        getHighEntropyValues: async () => ({
+          fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+        }),
       },
       platform: 'Win32',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).toBe('Windows')
@@ -347,7 +465,10 @@ describe('env branches 3', () => {
   })
 
   it('generic sensors insecure', async () => {
-    vi.stubGlobal('window', { isSecureContext: false, Accelerometer: function(){} } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: false,
+      Accelerometer: function () {},
+    } as unknown as Window)
     expect(await detectCapability('genericSensors')).toBe('insecure-context')
   })
 
@@ -358,7 +479,7 @@ describe('env branches 3', () => {
     expect(await detectCapability('motionSensors')).toBe('needs-permission')
 
     // motion sensors available
-    w.DeviceMotionEvent = function() {}
+    w.DeviceMotionEvent = function () {}
     expect(await detectCapability('motionSensors')).toBe('available')
 
     // generic sensors unsupported
@@ -383,7 +504,9 @@ describe('env branches 3', () => {
     expect(await detectCapability('wakeLock')).toBe('insecure-context')
 
     // webgl unsupported (no canvas getContext)
-    vi.stubGlobal('document', { createElement: () => ({ getContext: () => null }) } as unknown as Document)
+    vi.stubGlobal('document', {
+      createElement: () => ({ getContext: () => null }),
+    } as unknown as Document)
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     expect(await detectCapability('webgl')).toBe('unsupported')
 
@@ -394,26 +517,51 @@ describe('env branches 3', () => {
 
   it('env branches 5', async () => {
     // Android
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36', platform: 'Linux armv8l', languages: ['en'], language: 'en', hardwareConcurrency: 8, maxTouchPoints: 5 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36',
+      platform: 'Linux armv8l',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 8,
+      maxTouchPoints: 5,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).toBe('Android')
 
     // generic sensors available (secure)
-    vi.stubGlobal('window', { isSecureContext: true, Accelerometer: function(){} } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      Accelerometer: function () {},
+    } as unknown as Window)
     expect(await detectCapability('genericSensors')).toBe('available')
 
     // camera permissions query throws
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     vi.stubGlobal('navigator', {
-      mediaDevices: { getUserMedia: () => {}, enumerateDevices: async () => [{ kind: 'videoinput' }] },
-      permissions: { query: async () => { throw new Error('no') } },
+      mediaDevices: {
+        getUserMedia: () => {},
+        enumerateDevices: async () => [{ kind: 'videoinput' }],
+      },
+      permissions: {
+        query: async () => {
+          throw new Error('no')
+        },
+      },
     } as unknown as Navigator)
     expect(await detectCapability('camera')).toBe('needs-permission')
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     vi.stubGlobal('navigator', {
-      mediaDevices: { getUserMedia: () => {}, enumerateDevices: async () => [{ kind: 'videoinput' }] },
+      mediaDevices: {
+        getUserMedia: () => {},
+        enumerateDevices: async () => [{ kind: 'videoinput' }],
+      },
       permissions: { query: async () => ({ state: 'prompt' }) },
     } as unknown as Navigator)
     expect(await detectCapability('camera')).toBe('needs-permission')
@@ -421,8 +569,19 @@ describe('env branches 3', () => {
 
   it('env branches 6', async () => {
     // iPad without OS match
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPad) AppleWebKit/605.1.15', platform: 'iPad', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 5 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (iPad) AppleWebKit/605.1.15',
+      platform: 'iPad',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 5,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).toBe('Unknown')
@@ -443,7 +602,11 @@ describe('env branches 3', () => {
 
   it('detectCapabilities catch', async () => {
     const w = {} as Record<string, unknown>
-    Object.defineProperty(w, 'isSecureContext', { get() { throw new Error('boom') } })
+    Object.defineProperty(w, 'isSecureContext', {
+      get() {
+        throw new Error('boom')
+      },
+    })
     vi.stubGlobal('window', w)
     const res = await detectCapabilities(['camera'])
     expect(res.camera).toBe('unsupported')
@@ -452,17 +615,28 @@ describe('env branches 3', () => {
 
   it('env branches cros else', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
       userAgentData: {
         brands: [{ brand: 'Google Chrome', version: '120' }],
         mobile: false,
         platform: 'Windows',
-        getHighEntropyValues: async () => ({ platformVersion: '10.0.0', fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+        getHighEntropyValues: async () => ({
+          platformVersion: '10.0.0',
+          fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+        }),
       },
       platform: 'Win32',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).toBe('Windows')
@@ -470,17 +644,28 @@ describe('env branches 3', () => {
 
   it('env branches cros else 2', async () => {
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
       userAgentData: {
         brands: [{ brand: 'Google Chrome', version: '120' }],
         mobile: false,
         platform: 'Linux',
-        getHighEntropyValues: async () => ({ platformVersion: '1.0.0', fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+        getHighEntropyValues: async () => ({
+          platformVersion: '1.0.0',
+          fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+        }),
       },
       platform: 'Linux x86_64',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.name).not.toBe('ChromeOS')
@@ -488,8 +673,19 @@ describe('env branches 3', () => {
 
   it('env branches final', async () => {
     // Windows non-10.0
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 6.1; Win64; x64)', platform: 'Win32', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Windows NT 6.1; Win64; x64)',
+      platform: 'Win32',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env = await getEnvironment()
     expect(env.os.version).toBe('6.1')
@@ -497,7 +693,10 @@ describe('env branches 3', () => {
     // microphone granted with device
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     vi.stubGlobal('navigator', {
-      mediaDevices: { getUserMedia: () => {}, enumerateDevices: async () => [{ kind: 'audioinput' }] },
+      mediaDevices: {
+        getUserMedia: () => {},
+        enumerateDevices: async () => [{ kind: 'audioinput' }],
+      },
       permissions: { query: async () => ({ state: 'granted' }) },
     } as unknown as Navigator)
     expect(await detectCapability('microphone')).toBe('available')
@@ -529,38 +728,103 @@ describe('env branches 3', () => {
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:120.0) Gecko/20100101 Firefox/120.0',
     ]
     for (const ua of cases) {
-      vi.stubGlobal('navigator', { userAgent: ua, platform: 'X11', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0 } as unknown as Navigator)
-      vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+      vi.stubGlobal('navigator', {
+        userAgent: ua,
+        platform: 'X11',
+        languages: ['en'],
+        language: 'en',
+        hardwareConcurrency: 4,
+        maxTouchPoints: 0,
+      } as unknown as Navigator)
+      vi.stubGlobal('window', {
+        isSecureContext: true,
+        screen: { width: 1, height: 1, colorDepth: 24 },
+        devicePixelRatio: 1,
+      } as unknown as Window)
       vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
       const env = await getEnvironment()
       expect(env.browser.name).toBeTruthy()
     }
     // Safari fallback without version
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Safari/605.1.15', platform: 'MacIntel', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Safari/605.1.15',
+      platform: 'MacIntel',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     let env = await getEnvironment()
     expect(env.browser.name).toBe('Safari')
     // Unknown
-    vi.stubGlobal('navigator', { userAgent: 'FooBar/1.0', platform: 'X11', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent: 'FooBar/1.0',
+      platform: 'X11',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     env = await getEnvironment()
     expect(env.browser.name).toBe('Unknown')
     expect(env.os.name).toBe('Unknown')
     // iPad without OS
-    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15', platform: 'iPad', languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 5 } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15',
+      platform: 'iPad',
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 5,
+    } as unknown as Navigator)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
   })
 
   it('uaData OS variants', async () => {
     const platforms = [
-      { platform: 'Windows', ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36', os: 'Windows' },
-      { platform: 'macOS', ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36', os: 'macOS' },
-      { platform: 'Android', ua: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36', os: 'Android' },
-      { platform: 'iOS', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', os: 'iOS' },
-      { platform: 'Chrome OS', ua: 'Mozilla/5.0 (X11; CrOS x86_64 15604.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36', os: 'ChromeOS' },
+      {
+        platform: 'Windows',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+        os: 'Windows',
+      },
+      {
+        platform: 'macOS',
+        ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+        os: 'macOS',
+      },
+      {
+        platform: 'Android',
+        ua: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36',
+        os: 'Android',
+      },
+      {
+        platform: 'iOS',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+        os: 'iOS',
+      },
+      {
+        platform: 'Chrome OS',
+        ua: 'Mozilla/5.0 (X11; CrOS x86_64 15604.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+        os: 'ChromeOS',
+      },
     ]
     for (const p of platforms) {
       vi.stubGlobal('navigator', {
@@ -569,12 +833,22 @@ describe('env branches 3', () => {
           brands: [{ brand: 'Google Chrome', version: '120' }],
           mobile: false,
           platform: p.platform,
-          getHighEntropyValues: async () => ({ platformVersion: '10.0.0', fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+          getHighEntropyValues: async () => ({
+            platformVersion: '10.0.0',
+            fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+          }),
         },
         platform: p.platform,
-        languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+        languages: ['en'],
+        language: 'en',
+        hardwareConcurrency: 4,
+        maxTouchPoints: 0,
       } as unknown as Navigator)
-      vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+      vi.stubGlobal('window', {
+        isSecureContext: true,
+        screen: { width: 1, height: 1, colorDepth: 24 },
+        devicePixelRatio: 1,
+      } as unknown as Window)
       vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
       const env = await getEnvironment()
       expect(env.os.name).toBe(p.os)
@@ -582,50 +856,83 @@ describe('env branches 3', () => {
     // Edge/Opera/Samsung brands
     for (const brand of ['Microsoft Edge', 'Opera', 'Samsung Internet']) {
       vi.stubGlobal('navigator', {
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
         userAgentData: {
           brands: [{ brand, version: '120' }],
           mobile: false,
           platform: 'Windows',
-          getHighEntropyValues: async () => ({ platformVersion: '10.0.0', fullVersionList: [{ brand, version: '120' }] }),
+          getHighEntropyValues: async () => ({
+            platformVersion: '10.0.0',
+            fullVersionList: [{ brand, version: '120' }],
+          }),
         },
         platform: 'Win32',
-        languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+        languages: ['en'],
+        language: 'en',
+        hardwareConcurrency: 4,
+        maxTouchPoints: 0,
       } as unknown as Navigator)
-      vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+      vi.stubGlobal('window', {
+        isSecureContext: true,
+        screen: { width: 1, height: 1, colorDepth: 24 },
+        devicePixelRatio: 1,
+      } as unknown as Window)
       vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
       const env = await getEnvironment()
       expect(env.browser.name).toBeTruthy()
     }
     // uaData chosen fallback (brands empty -> last)
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
       userAgentData: {
         brands: [],
         mobile: false,
         platform: 'Windows',
-        getHighEntropyValues: async () => ({ platformVersion: '10.0.0', fullVersionList: [{ brand: 'Foo', version: '1' }] }),
+        getHighEntropyValues: async () => ({
+          platformVersion: '10.0.0',
+          fullVersionList: [{ brand: 'Foo', version: '1' }],
+        }),
       },
       platform: 'Win32',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env2 = await getEnvironment()
     expect(env2.browser.name).toBe('Foo')
     // uaData mobile true
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
       userAgentData: {
         brands: [{ brand: 'Google Chrome', version: '120' }],
         mobile: true,
         platform: 'Windows',
-        getHighEntropyValues: async () => ({ platformVersion: '10.0.0', fullVersionList: [{ brand: 'Google Chrome', version: '120' }] }),
+        getHighEntropyValues: async () => ({
+          platformVersion: '10.0.0',
+          fullVersionList: [{ brand: 'Google Chrome', version: '120' }],
+        }),
       },
       platform: 'Win32',
-      languages: ['en'], language: 'en', hardwareConcurrency: 4, maxTouchPoints: 0,
+      languages: ['en'],
+      language: 'en',
+      hardwareConcurrency: 4,
+      maxTouchPoints: 0,
     } as unknown as Navigator)
-    vi.stubGlobal('window', { isSecureContext: true, screen: { width: 1, height: 1, colorDepth: 24 }, devicePixelRatio: 1 } as unknown as Window)
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      screen: { width: 1, height: 1, colorDepth: 24 },
+      devicePixelRatio: 1,
+    } as unknown as Window)
     vi.stubGlobal('screen', { width: 1, height: 1, colorDepth: 24 })
     const env3 = await getEnvironment()
     expect(env3.mobile).toBe(true)
@@ -648,5 +955,5 @@ describe('env branches 3', () => {
     vi.stubGlobal('navigator', { maxTouchPoints: 2 } as unknown as Navigator)
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     expect(await detectCapability('touch')).toBe('available')
-})
+  })
 })

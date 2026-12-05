@@ -1,15 +1,7 @@
 <template>
   <span class="brand-mark">
-    <span
-      class="brand-mark__glyph"
-      aria-hidden="true"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        width="16"
-        height="16"
-        fill="none"
-      >
+    <span class="brand-mark__glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
         <path
           d="M2.5 12.5h4l2.2-5.5 3.6 11 2.8-8 1.6 2.5h4.8"
           stroke="currentColor"

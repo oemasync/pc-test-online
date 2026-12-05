@@ -9,11 +9,7 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
 import BenchmarkTest from '../BenchmarkTest.vue'
 import type { BenchmarkResultData } from '../worker'
-import {
-  pushHistory,
-  HISTORY_KEY,
-  type BenchHistoryEntry,
-} from '../logic'
+import { pushHistory, HISTORY_KEY, type BenchHistoryEntry } from '../logic'
 
 class FakeWorker {
   onmessage: ((ev: MessageEvent) => void) | null = null
@@ -127,7 +123,7 @@ describe('BenchmarkTest', () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
     const r = getResult('benchmark')
-    const keys = (r?.metrics ?? []).map(m => m.key)
+    const keys = (r?.metrics ?? []).map((m) => m.key)
     expect(keys).toEqual([
       'overallScore',
       'tier',
@@ -138,7 +134,7 @@ describe('BenchmarkTest', () => {
       'variation',
       'mode',
     ])
-    const overall = r!.metrics!.find(m => m.key === 'overallScore')!
+    const overall = r!.metrics!.find((m) => m.key === 'overallScore')!
     expect(typeof overall.value === 'number' ? overall.value : 0).toBeGreaterThan(0)
     expect(r!.suggestion?.verdict).toBe('pass')
   })
@@ -150,7 +146,7 @@ describe('BenchmarkTest', () => {
     for (const m of metrics) {
       if (m.value === null) expect(m.unit).toBeUndefined()
     }
-    const gpu = metrics.find(m => m.key === 'gpuFill')!
+    const gpu = metrics.find((m) => m.key === 'gpuFill')!
     expect(gpu.value).toBeNull()
     expect(gpu.unit).toBeUndefined()
   })
@@ -178,7 +174,7 @@ describe('BenchmarkTest', () => {
     // An unstable run is not evidence either way, so the dock offers no Accept
     // button; the variance is still reported as a metric.
     expect(getResult('benchmark')?.suggestion).toBeUndefined()
-    const stability = getResult('benchmark')!.metrics!.find(m => m.key === 'variation')
+    const stability = getResult('benchmark')!.metrics!.find((m) => m.key === 'variation')
     expect(stability?.value).toContain('%')
   })
 
@@ -196,9 +192,9 @@ describe('BenchmarkTest', () => {
     const text = wrapper.text()
     expect(text).toMatch(/Not available/i)
     const r = getResult('benchmark')
-    const gpu = r!.metrics!.find(m => m.key === 'gpuFill')!
+    const gpu = r!.metrics!.find((m) => m.key === 'gpuFill')!
     expect(gpu.value).toBeNull()
-    const overall = r!.metrics!.find(m => m.key === 'overallScore')!
+    const overall = r!.metrics!.find((m) => m.key === 'overallScore')!
     expect(typeof overall.value === 'number' ? overall.value : 0).toBeGreaterThan(0)
     expect(text).toMatch(/CPU and memory only/i)
   })
@@ -299,8 +295,10 @@ describe('BenchmarkTest round 2 (single value per phase, tones)', () => {
     expect(text).not.toContain('17.8k')
 
     // Each phase's foot, list row and metric agree character for character.
-    const foot = wrapper.findAll('.bench__gauge-value').map(n => n.text().trim())
-    const list = wrapper.findAll('.bench__phase--done .bench__phase-score').map(n => n.text().trim())
+    const foot = wrapper.findAll('.bench__gauge-value').map((n) => n.text().trim())
+    const list = wrapper
+      .findAll('.bench__phase--done .bench__phase-score')
+      .map((n) => n.text().trim())
     expect(foot).toEqual(list)
   })
 
@@ -320,12 +318,14 @@ describe('BenchmarkTest round 2 (single value per phase, tones)', () => {
     await wrapper.vm.$nextTick()
     const w = instances[0]!
     w.onmessage?.({ data: { type: 'phase', phase: 'cpuSingle', index: 0 } } as MessageEvent)
-    w.onmessage?.({ data: { type: 'phase-done', phase: 'cpuSingle', value: 412_000 } } as MessageEvent)
+    w.onmessage?.({
+      data: { type: 'phase-done', phase: 'cpuSingle', value: 412_000 },
+    } as MessageEvent)
     // The worker then starts the next phase, which is what flips cpuSingle to done.
     w.onmessage?.({ data: { type: 'phase', phase: 'cpuMulti', index: 1 } } as MessageEvent)
     await wrapper.vm.$nextTick()
 
-    const rings = wrapper.findAll('.bench__gauge-ring-text').map(n => n.text().trim())
+    const rings = wrapper.findAll('.bench__gauge-ring-text').map((n) => n.text().trim())
     expect(rings[0]).not.toBe('—')
     // Still waiting: a dash, not a 0.
     expect(rings[1]).toBe('—')
@@ -338,7 +338,7 @@ describe('BenchmarkTest round 2 (single value per phase, tones)', () => {
   it('colours a good score success/accent, never danger', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
-    const tones = wrapper.findAll('.bench__gauge-kit').map(n => n.classes())
+    const tones = wrapper.findAll('.bench__gauge-kit').map((n) => n.classes())
     for (const cls of tones) {
       expect(cls).not.toContain('bench__gauge-kit--danger')
     }
@@ -373,7 +373,7 @@ describe('BenchmarkTest round 2 (copy, spacing, trend)', () => {
   it('separates number from unit and gives the markers distinct shapes', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
-    const card = wrapper.findAll('.bench__sub-value').map(n => n.text().trim())
+    const card = wrapper.findAll('.bench__sub-value').map((n) => n.text().trim())
     for (const t of card) expect(t).toMatch(/^\d[\d,.]* (MOps\/s|GB\/s|Gpx\/s)$/)
 
     const laptop = wrapper.findAll('.bench__ref-marker--laptop')
@@ -413,7 +413,7 @@ describe('BenchmarkTest overall card (B4)', () => {
     expect(card.element.contains(note!.element)).toBe(true)
     const kids = [...card.element.children]
     const noteIdx = kids.indexOf(note!.element)
-    const ringIdx = kids.findIndex(k => k.querySelector('.bench__gauge-ring, svg'))
+    const ringIdx = kids.findIndex((k) => k.querySelector('.bench__gauge-ring, svg'))
     expect(noteIdx).toBeGreaterThan(ringIdx)
   })
 })
@@ -424,13 +424,18 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
   it('draws the trend once and labels the change column', async () => {
     const now = Date.now()
     const mk = (at: number, overall: number) => ({
-      at, mode: 'quick' as const, overall,
-      cpuSingle: overall - 4, cpuMulti: overall + 3, memory: overall - 2,
-      gpu: overall + 1, stability: 2.4,
+      at,
+      mode: 'quick' as const,
+      overall,
+      cpuSingle: overall - 4,
+      cpuMulti: overall + 3,
+      memory: overall - 2,
+      gpu: overall + 1,
+      stability: 2.4,
     })
     localStorage.setItem(
       'pc-test-online:bench-history',
-      JSON.stringify([mk(now - 7_200_000, 27), mk(now - 3_600_000, 34)])
+      JSON.stringify([mk(now - 7_200_000, 27), mk(now - 3_600_000, 34)]),
     )
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
@@ -445,11 +450,11 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
     expect(wrapper.find('.bench__trend-title').text()).toMatch(/last \d+ runs/i)
 
     // A Change header, and one delta cell per row.
-    const headers = wrapper.findAll('.bench__table thead th').map(h => h.text().trim())
+    const headers = wrapper.findAll('.bench__table thead th').map((h) => h.text().trim())
     expect(headers).toContain('Change')
     expect(headers).not.toContain('Trend')
     expect(wrapper.findAll('.bench__table tbody .bench__change')).toHaveLength(
-      wrapper.findAll('.bench__table tbody tr').length
+      wrapper.findAll('.bench__table tbody tr').length,
     )
 
     // The oldest row has no previous run: dash, not a number.
@@ -458,7 +463,7 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
 
     // Compare is a real button in its own labelled column, naming its run,
     // and the oldest row shows a dash instead.
-    const headers2 = wrapper.findAll('.bench__table thead th').map(h => h.text().trim())
+    const headers2 = wrapper.findAll('.bench__table thead th').map((h) => h.text().trim())
     expect(headers2).toContain('Compare')
     const rows2 = wrapper.findAll('.bench__table tbody tr')
     const btn = rows2[1]!.find('button')
@@ -473,14 +478,19 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
   it('orders rows newest first and deltas against the previous run', async () => {
     const at = (min: number) => 1_700_000_000_000 - min * 60_000
     const mk = (min: number, overall: number) => ({
-      at: at(min), mode: 'quick' as const, overall,
-      cpuSingle: overall - 4, cpuMulti: overall + 3, memory: overall - 2,
-      gpu: overall + 1, stability: 2.4,
+      at: at(min),
+      mode: 'quick' as const,
+      overall,
+      cpuSingle: overall - 4,
+      cpuMulti: overall + 3,
+      memory: overall - 2,
+      gpu: overall + 1,
+      stability: 2.4,
     })
     // Deliberately shuffled: 40, 10, 30, 20 minutes ago.
     localStorage.setItem(
       'pc-test-online:bench-history',
-      JSON.stringify([mk(40, 40), mk(10, 10), mk(30, 30), mk(20, 20)])
+      JSON.stringify([mk(40, 40), mk(10, 10), mk(30, 30), mk(20, 20)]),
     )
     // Mount only: the table renders from stored history, so no run is needed
     // and the assertions are about the stored order alone.
@@ -491,12 +501,12 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
 
     const rows = wrapper.findAll('.bench__table tbody tr')
     expect(rows).toHaveLength(4)
-    const scores = rows.map(r => r.find('.bench__score').text().trim())
+    const scores = rows.map((r) => r.find('.bench__score').text().trim())
     // Newest (10 min ago, score 10) first, oldest (40 min ago) last.
     expect(scores[0]).toBe('10')
     expect(scores[3]).toBe('40')
 
-    const changes = rows.map(r => r.find('.bench__change').text().trim())
+    const changes = rows.map((r) => r.find('.bench__change').text().trim())
     // 10 vs 20, 20 vs 30, 30 vs 40 -> −10.0 each; oldest has no predecessor.
     expect(changes[0]).toBe('−10.0')
     expect(changes[1]).toBe('−10.0')
@@ -511,9 +521,9 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
   it('renames the variation reading and warns above 25%', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(wrapper)
-    const labels = wrapper.findAll('.tl__reading').map(r => r.text())
-    expect(labels.some(t => /run-to-run variation/i.test(t))).toBe(true)
-    expect(labels.some(t => /stability/i.test(t))).toBe(false)
+    const labels = wrapper.findAll('.tl__reading').map((r) => r.text())
+    expect(labels.some((t) => /run-to-run variation/i.test(t))).toBe(true)
+    expect(labels.some((t) => /stability/i.test(t))).toBe(false)
     // The stubbed run is stable, so no callout.
     expect(wrapper.findAll('.kit-callout').length).toBe(0)
   })
@@ -523,17 +533,17 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(
       wrapper,
-      resultFixture({ phaseSpread: { cpuSingle: 40, cpuMulti: 4, memory: 3, gpu: 2 } })
+      resultFixture({ phaseSpread: { cpuSingle: 40, cpuMulti: 4, memory: 3, gpu: 2 } }),
     )
     const callouts = wrapper.findAll('.kit-callout')
-    expect(callouts.some(c => /varied a lot/i.test(c.text()))).toBe(true)
+    expect(callouts.some((c) => /varied a lot/i.test(c.text()))).toBe(true)
   })
 
   it('keeps the callout away at or below 25%', async () => {
     const wrapper = mountWithPlugins(BenchmarkTest)
     await runToCompletion(
       wrapper,
-      resultFixture({ phaseSpread: { cpuSingle: 25, cpuMulti: 4, memory: 3, gpu: 2 } })
+      resultFixture({ phaseSpread: { cpuSingle: 25, cpuMulti: 4, memory: 3, gpu: 2 } }),
     )
     expect(wrapper.findAll('.bench__callout').length).toBe(0)
   })
@@ -544,7 +554,7 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
     await runToCompletion(wrapper)
 
     const reading = (re: RegExp) =>
-      wrapper.findAll('.tl__reading').find(r => re.test(r.find('.tl__reading-label').text()))!
+      wrapper.findAll('.tl__reading').find((r) => re.test(r.find('.tl__reading-label').text()))!
 
     // Mode: no tone at all -> the default text colour.
     const modeVal = reading(/mode/i).find('.tl__reading-value')
@@ -552,9 +562,10 @@ describe('BenchmarkTest round 3 (trend, change, variation, tones)', () => {
 
     // Tier: the same tone the badge uses.
     const badge = wrapper.find('.bench__overall .kit-badge')
-    const badgeTone = badge.classes().map(c => c.replace('kit-badge--', '')).find(c =>
-      ['success', 'warning', 'danger'].includes(c)
-    )
+    const badgeTone = badge
+      .classes()
+      .map((c) => c.replace('kit-badge--', ''))
+      .find((c) => ['success', 'warning', 'danger'].includes(c))
     const tierVal = reading(/tier/i).find('.tl__reading-value')
     if (badgeTone) {
       expect(tierVal.attributes('style') ?? '').toContain(`var(--color-${badgeTone})`)
@@ -571,7 +582,7 @@ describe('BenchmarkTest worker failures (item 3)', () => {
     // @ts-expect-error test override
     globalThis.Worker = class {
       constructor() {
-        throw new Error('Worker blocked by CSP');
+        throw new Error('Worker blocked by CSP')
       }
     }
     const wrapper = mountWithPlugins(BenchmarkTest)

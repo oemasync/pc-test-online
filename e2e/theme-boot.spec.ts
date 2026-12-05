@@ -66,7 +66,9 @@ async function runningColourTransitions(page: Page): Promise<string[]> {
     document
       .getAnimations()
       .filter((a) => a instanceof CSSTransition && /color|background/.test(a.transitionProperty))
-      .map((a) => `${(a.effect as KeyframeEffect).target?.className ?? '?'}:${a.transitionProperty}`),
+      .map(
+        (a) => `${(a.effect as KeyframeEffect).target?.className ?? '?'}:${a.transitionProperty}`,
+      ),
   )
 }
 
@@ -87,7 +89,10 @@ for (const scheme of ['light', 'dark'] as const) {
 
         // The app has mounted and the router has applied the active classes.
         await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 })
-        await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+        await page.evaluate(
+          () =>
+            new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+        )
 
         expect(await runningColourTransitions(page), `colour transitions on ${route}`).toEqual([])
       })
@@ -113,7 +118,9 @@ test.describe('theme boot with a stored mode', () => {
     expect(first.body).toBe(BODY.dark)
 
     await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 })
-    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+    await page.evaluate(
+      () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+    )
     expect(await runningColourTransitions(page)).toEqual([])
   })
 })

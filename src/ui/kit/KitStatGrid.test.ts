@@ -8,4 +8,3 @@ describe('KitStatGrid', () => {
     expect(w.text()).toContain('X')
   })
 })
-

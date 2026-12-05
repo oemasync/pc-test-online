@@ -13,7 +13,13 @@ function isMetric(value: unknown): value is Metric {
   if (typeof v.labelKey !== 'string') return false
   if (v.value === undefined) return false
   const val = v.value
-  if (val !== null && typeof val !== 'string' && typeof val !== 'number' && typeof val !== 'boolean') return false
+  if (
+    val !== null &&
+    typeof val !== 'string' &&
+    typeof val !== 'number' &&
+    typeof val !== 'boolean'
+  )
+    return false
   if (v.unit !== undefined && typeof v.unit !== 'string') return false
   if (v.tone !== undefined && !validTones.includes(v.tone as Tone)) return false
   if (v.hintKey !== undefined && typeof v.hintKey !== 'string') return false

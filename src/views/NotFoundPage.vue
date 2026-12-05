@@ -1,9 +1,7 @@
 <template>
   <div class="notfound">
     <div class="notfound__card surface">
-      <p class="notfound__eyebrow">
-        404
-      </p>
+      <p class="notfound__eyebrow">404</p>
       <KitEmptyState
         :icon="SearchX"
         :title="t('notFound.title')"
@@ -11,20 +9,12 @@
         :level="1"
       >
         <template #actions>
-          <KitButton
-            variant="primary"
-            size="md"
-            to="/"
-          >
+          <KitButton variant="primary" size="md" to="/">
             {{ t('home.goHome') }}
           </KitButton>
           <!-- R13: the secondary action pointed at "/" too, so both buttons did
                the same thing. It goes to the report now. -->
-          <KitButton
-            variant="secondary"
-            size="md"
-            to="/report"
-          >
+          <KitButton variant="secondary" size="md" to="/report">
             {{ t('notFound.backToReport') }}
           </KitButton>
         </template>

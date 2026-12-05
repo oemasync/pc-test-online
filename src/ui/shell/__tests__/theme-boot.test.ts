@@ -23,7 +23,11 @@ function bootKey(): string {
 }
 
 /** Run the boot script with a fake window and the real document. */
-function runBoot(stored: string | null, prefersDark: boolean, storageThrows = false): string | null {
+function runBoot(
+  stored: string | null,
+  prefersDark: boolean,
+  storageThrows = false,
+): string | null {
   const fakeWindow = {
     localStorage: {
       getItem: () => {

@@ -13,18 +13,18 @@ Node 24 is recommended (see `.nvmrc`); `engines.node >= 22`.
 
 ## Running tests locally
 
-Local runs and CI use the **same budgets**, so a green local run means the same
-thing as a green CI run:
+Local runs and CI use the **same budgets**, so a green local run means the same thing as a green CI
+run:
 
 - Vitest `testTimeout` and `hookTimeout` are 20s in both places.
-- Playwright's `timeout` is 90s, `expect.timeout` 15s, and the `webServer`
-  timeout 600s, in both places.
-- **Retries are CI-only** (2 in CI, 0 locally). A local retry hides the flake
-  you are trying to reproduce.
+- Playwright's `timeout` is 90s, `expect.timeout` 15s, and the `webServer` timeout 600s, in both
+  places.
+- **Retries are CI-only** (2 in CI, 0 locally). A local retry hides the flake you are trying to
+  reproduce.
 - Workers are unchanged: 4 locally, 2 in CI.
 
-The machine that is actually loaded is your own, which may be heavily loaded,
-not the GitHub runner — that is why the budgets are generous rather than tight.
+The machine that is actually loaded is your own, which may be heavily loaded, not the GitHub runner
+— that is why the budgets are generous rather than tight.
 
 Under load, run one spec at a time and give the runner the whole box:
 
@@ -36,9 +36,8 @@ CI= npx playwright test e2e/webcam.spec.ts --workers=1 --retries=0
 CI=1 npx vitest run src/views/KitPage.test.ts
 ```
 
-`npm run coverage` writes its report even when a test fails
-(`coverage.reportOnFailure`), so the floors in `vite.config.ts` are checked in
-exactly the runs where you need them.
+`npm run coverage` writes its report even when a test fails (`coverage.reportOnFailure`), so the
+floors in `vite.config.ts` are checked in exactly the runs where you need them.
 
 ## Conventions
 

@@ -37,10 +37,7 @@ export function useVolumeGate() {
 }
 
 /** Small helper for canvases: keep the backing store crisp on any DPR. */
-export function useCanvasSize(
-  canvas: { value: HTMLCanvasElement | null },
-  cssHeight: number,
-) {
+export function useCanvasSize(canvas: { value: HTMLCanvasElement | null }, cssHeight: number) {
   const dpr = ref(1)
   const width = ref(0)
 

@@ -1,75 +1,22 @@
 <template>
-  <div
-    class="system-map"
-    :class="{ 'system-map--still': reduced }"
-  >
-    <svg
-      class="system-map__svg"
-      viewBox="0 0 400 400"
-      aria-hidden="true"
-    >
+  <div class="system-map" :class="{ 'system-map--still': reduced }">
+    <svg class="system-map__svg" viewBox="0 0 400 400" aria-hidden="true">
       <defs>
-        <radialGradient
-          id="sm-core-glow"
-          cx="50%"
-          cy="50%"
-          r="50%"
-        >
-          <stop
-            offset="0%"
-            class="system-map__glow-stop system-map__glow-stop--inner"
-          />
-          <stop
-            offset="100%"
-            class="system-map__glow-stop system-map__glow-stop--outer"
-          />
+        <radialGradient id="sm-core-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" class="system-map__glow-stop system-map__glow-stop--inner" />
+          <stop offset="100%" class="system-map__glow-stop system-map__glow-stop--outer" />
         </radialGradient>
-        <linearGradient
-          id="sm-arc"
-          x1="0"
-          y1="0"
-          x2="1"
-          y2="1"
-        >
-          <stop
-            offset="0%"
-            class="system-map__arc-stop system-map__arc-stop--1"
-          />
-          <stop
-            offset="55%"
-            class="system-map__arc-stop system-map__arc-stop--3"
-          />
-          <stop
-            offset="100%"
-            class="system-map__arc-stop system-map__arc-stop--4"
-          />
+        <linearGradient id="sm-arc" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="system-map__arc-stop system-map__arc-stop--1" />
+          <stop offset="55%" class="system-map__arc-stop system-map__arc-stop--3" />
+          <stop offset="100%" class="system-map__arc-stop system-map__arc-stop--4" />
         </linearGradient>
       </defs>
-      <circle
-        cx="200"
-        cy="200"
-        r="120"
-        fill="url(#sm-core-glow)"
-      />
-      <circle
-        class="system-map__orbit"
-        cx="200"
-        cy="200"
-        r="112"
-      />
-      <circle
-        class="system-map__orbit system-map__orbit--outer"
-        cx="200"
-        cy="200"
-        r="172"
-      />
+      <circle cx="200" cy="200" r="120" fill="url(#sm-core-glow)" />
+      <circle class="system-map__orbit" cx="200" cy="200" r="112" />
+      <circle class="system-map__orbit system-map__orbit--outer" cx="200" cy="200" r="172" />
       <g class="system-map__spin">
-        <circle
-          class="system-map__orbit-dash"
-          cx="200"
-          cy="200"
-          r="142"
-        />
+        <circle class="system-map__orbit-dash" cx="200" cy="200" r="142" />
       </g>
       <line
         v-for="n in nodes"
@@ -81,12 +28,7 @@
         :x2="n.x"
         :y2="n.y"
       />
-      <circle
-        class="system-map__core-track"
-        cx="200"
-        cy="200"
-        r="62"
-      />
+      <circle class="system-map__core-track" cx="200" cy="200" r="62" />
       <circle
         class="system-map__core-arc"
         cx="200"
@@ -118,10 +60,7 @@
       }"
       :aria-label="`${n.title}: ${t(`status.${n.status}`)}`"
     >
-      <component
-        :is="n.icon"
-        :size="18"
-      />
+      <component :is="n.icon" :size="18" />
       <span class="system-map__tip">{{ n.title }}</span>
     </router-link>
   </div>
@@ -161,7 +100,10 @@ const nodes = computed(() => {
         pulse: (start + i) / Math.max(1, modules.length),
       }
     })
-  return [...place(inner, 112, -Math.PI / 2, 0), ...place(outer, 172, -Math.PI / 2 + Math.PI / outer.length, inner.length)]
+  return [
+    ...place(inner, 112, -Math.PI / 2, 0),
+    ...place(outer, 172, -Math.PI / 2 + Math.PI / outer.length, inner.length),
+  ]
 })
 
 /**
@@ -186,8 +128,12 @@ const arcLen = computed(() => {
   const ratio = props.score !== null ? props.score / 100 : prog.value.ratio
   return Math.max(0, Math.min(1, ratio)) * CIRC
 })
-const coreValue = computed(() => (props.score !== null ? String(props.score) : `${prog.value.done}/${prog.value.total}`))
-const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : t('home.map.tested')))
+const coreValue = computed(() =>
+  props.score !== null ? String(props.score) : `${prog.value.done}/${prog.value.total}`,
+)
+const coreLabel = computed(() =>
+  props.score !== null ? t('home.map.health') : t('home.map.tested'),
+)
 </script>
 
 <style scoped>
@@ -239,11 +185,23 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
 .system-map__link--running {
   stroke: var(--color-info-line);
 }
-.system-map__glow-stop--inner { stop-color: var(--color-accent); stop-opacity: 0.45; }
-.system-map__glow-stop--outer { stop-color: var(--color-accent); stop-opacity: 0; }
-.system-map__arc-stop--1 { stop-color: var(--color-data-1); }
-.system-map__arc-stop--3 { stop-color: var(--color-data-3); }
-.system-map__arc-stop--4 { stop-color: var(--color-data-4); }
+.system-map__glow-stop--inner {
+  stop-color: var(--color-accent);
+  stop-opacity: 0.45;
+}
+.system-map__glow-stop--outer {
+  stop-color: var(--color-accent);
+  stop-opacity: 0;
+}
+.system-map__arc-stop--1 {
+  stop-color: var(--color-data-1);
+}
+.system-map__arc-stop--3 {
+  stop-color: var(--color-data-3);
+}
+.system-map__arc-stop--4 {
+  stop-color: var(--color-data-4);
+}
 .system-map__core-track {
   fill: var(--color-surface-1);
   stroke: var(--color-surface-4);
@@ -295,8 +253,11 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
   color: var(--color-text-2);
   box-shadow: var(--shadow-2);
   text-decoration: none;
-  transition: transform var(--dur-2) var(--ease-spring), border-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  transition:
+    transform var(--dur-2) var(--ease-spring),
+    border-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
   animation:
     sm-pop var(--dur-4) var(--ease-spring) var(--pop-delay, 0ms) both,
     sm-breathe 7.2s var(--ease-in-out) var(--pulse-delay, 0s) infinite;
@@ -312,17 +273,23 @@ const coreLabel = computed(() => (props.score !== null ? t('home.map.health') : 
 .system-map__node--running {
   border-color: var(--color-info);
   color: var(--color-info);
-  box-shadow: 0 0 0 4px var(--color-info-soft), var(--shadow-2);
+  box-shadow:
+    0 0 0 4px var(--color-info-soft),
+    var(--shadow-2);
 }
 .system-map__node--passed {
   border-color: var(--color-success);
   color: var(--color-success);
-  box-shadow: 0 0 0 4px var(--color-success-soft), var(--shadow-2);
+  box-shadow:
+    0 0 0 4px var(--color-success-soft),
+    var(--shadow-2);
 }
 .system-map__node--failed {
   border-color: var(--color-danger);
   color: var(--color-danger);
-  box-shadow: 0 0 0 4px var(--color-danger-soft), var(--shadow-2);
+  box-shadow:
+    0 0 0 4px var(--color-danger-soft),
+    var(--shadow-2);
 }
 .system-map__node--skipped {
   border-color: var(--color-warning-line);

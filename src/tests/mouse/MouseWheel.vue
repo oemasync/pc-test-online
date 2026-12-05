@@ -13,10 +13,7 @@
     </div>
     <p>
       {{ t('tests.mouse.deltaMode') }}:
-      <span
-        data-testid="wheel-delta-mode"
-        aria-live="polite"
-      >{{ deltaModeLabel(deltaMode) }}</span>
+      <span data-testid="wheel-delta-mode" aria-live="polite">{{ deltaModeLabel(deltaMode) }}</span>
     </p>
   </div>
 </template>

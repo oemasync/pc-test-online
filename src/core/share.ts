@@ -74,7 +74,8 @@ function validateEnvironment(value: unknown): EnvironmentInfo | null {
   if (value === null) return null
   if (typeof value !== 'object' || Array.isArray(value)) throw new Error('env')
   const v = value as Record<string, unknown>
-  if (typeof v.browser !== 'object' || v.browser === null || Array.isArray(v.browser)) throw new Error('env')
+  if (typeof v.browser !== 'object' || v.browser === null || Array.isArray(v.browser))
+    throw new Error('env')
   const b = v.browser as Record<string, unknown>
   if (typeof b.name !== 'string' || typeof b.version !== 'string') throw new Error('env')
   if (typeof v.os !== 'object' || v.os === null || Array.isArray(v.os)) throw new Error('env')
@@ -85,9 +86,16 @@ function validateEnvironment(value: unknown): EnvironmentInfo | null {
   if (typeof v.secureContext !== 'boolean') throw new Error('env')
   if (v.cores !== null && typeof v.cores !== 'number') throw new Error('env')
   if (v.memoryGb !== null && typeof v.memoryGb !== 'number') throw new Error('env')
-  if (typeof v.screen !== 'object' || v.screen === null || Array.isArray(v.screen)) throw new Error('env')
+  if (typeof v.screen !== 'object' || v.screen === null || Array.isArray(v.screen))
+    throw new Error('env')
   const s = v.screen as Record<string, unknown>
-  if (typeof s.width !== 'number' || typeof s.height !== 'number' || typeof s.dpr !== 'number' || typeof s.colorDepth !== 'number') throw new Error('env')
+  if (
+    typeof s.width !== 'number' ||
+    typeof s.height !== 'number' ||
+    typeof s.dpr !== 'number' ||
+    typeof s.colorDepth !== 'number'
+  )
+    throw new Error('env')
   if (typeof v.touchPoints !== 'number') throw new Error('env')
   if (typeof v.timeZone !== 'string') throw new Error('env')
   return {
@@ -127,12 +135,21 @@ function validateScore(value: unknown): HealthScore {
   }
 }
 
-function validateMetricTuple(value: unknown, id: string): { key: string; labelKey: string; value: MetricValue; unit?: string; tone?: string } {
+function validateMetricTuple(
+  value: unknown,
+  id: string,
+): { key: string; labelKey: string; value: MetricValue; unit?: string; tone?: string } {
   if (!Array.isArray(value)) throw new Error('metric')
   if (value.length < 2 || value.length > 4) throw new Error('metric')
   const [key, val, unit, tone] = value
   if (typeof key !== 'string') throw new Error('metric')
-  if (val !== null && typeof val !== 'string' && typeof val !== 'number' && typeof val !== 'boolean') throw new Error('metric')
+  if (
+    val !== null &&
+    typeof val !== 'string' &&
+    typeof val !== 'number' &&
+    typeof val !== 'boolean'
+  )
+    throw new Error('metric')
   const out: { key: string; labelKey: string; value: MetricValue; unit?: string; tone?: string } = {
     key,
     labelKey: `tests.${id}.metrics.${key}`,
@@ -206,7 +223,8 @@ function validateDetails(value: unknown): Record<string, string | number | boole
     if (typeof leaf === 'number' && !Number.isFinite(leaf)) throw new Error('details')
     if (typeof leaf === 'string') {
       if (leaf.length > MAX_DETAIL_STRING) throw new Error('details')
-      if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES) throw new Error('details')
+      if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES)
+        throw new Error('details')
     }
     total += key.length + String(leaf).length
     if (total > MAX_DETAIL_TOTAL_CHARS) throw new Error('details')
@@ -255,7 +273,8 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
     const knownIds = new Set(getTestModules().map((m) => m.id))
     const results: Array<TestResult & { titleKey: string }> = []
     for (const item of p.results) {
-      if (typeof item !== 'object' || item === null || Array.isArray(item)) throw new Error('result')
+      if (typeof item !== 'object' || item === null || Array.isArray(item))
+        throw new Error('result')
       const r = item as Record<string, unknown>
       if (typeof r.id !== 'string') throw new Error('result')
       if (typeof r.s !== 'string' || !(r.s in LETTER_TO_STATUS)) throw new Error('result')

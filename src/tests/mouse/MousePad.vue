@@ -12,34 +12,21 @@
     @auxclick.prevent.stop
     @dragstart.prevent
   >
-    <canvas
-      ref="canvas"
-      class="mpad__canvas"
-      role="img"
-      :aria-label="canvasLabel"
-    />
+    <canvas ref="canvas" class="mpad__canvas" role="img" :aria-label="canvasLabel" />
 
     <!-- U2: a real mouse, drawn top-down. An ergonomic outline (narrow waist,
          tapered front), two main buttons split by a centre line, a ridged wheel
          in the split, two side buttons on the left flank, and every part
          labelled in words. Tested state uses the same fill/tone system as the
          keyboard: surface -> accent-soft + accent line -> solid accent. -->
-    <svg
-      class="mpad__diagram"
-      :viewBox="`0 0 ${W} ${H}`"
-      role="img"
-      :aria-label="diagramLabel"
-    >
+    <svg class="mpad__diagram" :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="diagramLabel">
       <defs>
         <clipPath id="mpad-body-clip">
           <path :d="bodyPath" />
         </clipPath>
       </defs>
 
-      <path
-        class="mpad__body"
-        :d="bodyPath"
-      />
+      <path class="mpad__body" :d="bodyPath" />
 
       <!-- left / right main buttons, clipped to the body outline -->
       <g clip-path="url(#mpad-body-clip)">
@@ -62,19 +49,10 @@
       </g>
 
       <!-- centre split line between the two main buttons -->
-      <line
-        class="mpad__split"
-        :x1="splitX"
-        :y1="bodyY + 10"
-        :x2="splitX"
-        :y2="splitY"
-      />
+      <line class="mpad__split" :x1="splitX" :y1="bodyY + 10" :x2="splitX" :y2="splitY" />
 
       <!-- wheel sits in the split, with grip ridges -->
-      <g
-        class="mpad__wheel-group"
-        :class="wheelClass()"
-      >
+      <g class="mpad__wheel-group" :class="wheelClass()">
         <rect
           class="mpad__wheel"
           :x="wheelX"
@@ -181,11 +159,7 @@
       <!-- U2: the four scroll directions, as a labelled legend under the mouse.
            Each entry ticks when that direction has been seen. -->
       <g class="mpad__scroll">
-        <text
-          class="mpad__scroll-title"
-          :x="splitX"
-          :y="scrollY"
-        >
+        <text class="mpad__scroll-title" :x="splitX" :y="scrollY">
           {{ scrollTitle }}
         </text>
         <g
@@ -200,27 +174,18 @@
             class="mpad__scroll-tick"
             :x="d.x - 9"
             :y="scrollY + 22"
-          >✓</text>
-          <text
-            class="mpad__scroll-arrow"
-            :x="d.x"
-            :y="scrollY + 22"
-          >{{ d.arrow }}</text>
-          <text
-            class="mpad__scroll-name"
-            :x="d.x + 13"
-            :y="scrollY + 22"
           >
+            ✓
+          </text>
+          <text class="mpad__scroll-arrow" :x="d.x" :y="scrollY + 22">{{ d.arrow }}</text>
+          <text class="mpad__scroll-name" :x="d.x + 13" :y="scrollY + 22">
             {{ d.name }}
           </text>
         </g>
       </g>
     </svg>
 
-    <span
-      v-if="testedCount === 0 && !hasInteracted"
-      class="mpad__hint"
-    >{{ hint }}</span>
+    <span v-if="testedCount === 0 && !hasInteracted" class="mpad__hint">{{ hint }}</span>
   </div>
 </template>
 

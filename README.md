@@ -27,9 +27,9 @@ app: no backend, no account, no install, and nothing you test ever leaves the de
 Around the modules:
 
 - **Guided full check** — one button walks every module in order and advances after each Pass/Skip.
-- **One module order** — the rail groups modules by category (input → audio/video →
-  display → system → performance) and the home grid, the header's prev/next buttons and the
-  "Test N of N" counter all read that same sequence (`src/core/order.ts`), so they cannot disagree.
+- **One module order** — the rail groups modules by category (input → audio/video → display → system
+  → performance) and the home grid, the header's prev/next buttons and the "Test N of N" counter all
+  read that same sequence (`src/core/order.ts`), so they cannot disagree.
 - **Health score** — 0–100 plus an A–F grade, computed from passed vs. failed (skipped and untested
   are excluded from the denominator).
 - **Report** — per-module metrics, a downloadable self-contained HTML report, JSON export, print,
@@ -199,11 +199,11 @@ environment variables. Full notes, including HSTS at the TLS-terminating proxy, 
 
 ## Deploying to GitHub Pages
 
-The site is also published at **<https://oemasync.github.io/pc-test-online/>** — a *project* site,
+The site is also published at **<https://oemasync.github.io/pc-test-online/>** — a _project_ site,
 so it is served from the sub-path `/pc-test-online/`, not from the domain root.
 
-It deploys only when the **Deploy to GitHub Pages** workflow is run: open the *Actions* tab, pick
-*Deploy to GitHub Pages*, and press *Run workflow* (or
+It deploys only when the **Deploy to GitHub Pages** workflow is run: open the _Actions_ tab, pick
+_Deploy to GitHub Pages_, and press _Run workflow_ (or
 `gh workflow run pages.yml --repo oemasync/pc-test-online`). Pushes to `main` do **not** deploy yet;
 the `push` trigger is commented out in the workflow until auto-deploy is approved.
 
@@ -214,8 +214,8 @@ BASE_PATH=/pc-test-online/ npm run build
 ```
 
 `BASE_PATH` is the only difference from the normal build. With it set, Vite emits every asset URL
-under `/pc-test-online/`, the router and the service-worker scope use that base, the share links keep
-the sub-path, and the build additionally writes:
+under `/pc-test-online/`, the router and the service-worker scope use that base, the share links
+keep the sub-path, and the build additionally writes:
 
 - `dist/404.html` — a copy of `index.html`. GitHub Pages serves `404.html` for any unknown path, so
   a deep link like `/pc-test-online/test/webcam` renders the app instead of the Pages 404 page.

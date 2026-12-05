@@ -25,7 +25,9 @@ describe('precache manifest selection', () => {
   })
 
   it('builds manifest URLs under the base', () => {
-    expect(precacheUrl('assets/index.js', '/pc-test-online/')).toBe('/pc-test-online/assets/index.js')
+    expect(precacheUrl('assets/index.js', '/pc-test-online/')).toBe(
+      '/pc-test-online/assets/index.js',
+    )
     expect(precacheUrl('index.html', '/')).toBe('/index.html')
   })
 })

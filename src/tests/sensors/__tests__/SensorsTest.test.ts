@@ -9,7 +9,7 @@ describe('SensorsTest', () => {
   // own clock), so the loop is stubbed with a manual frame the test drives.
   // That keeps each test deterministic and stops one leaked loop per mount
   // from starving the host. Each wrapper is unmounted in afterEach.
-  const mounted: Array<{ unmount: () => void }> = [];
+  const mounted: Array<{ unmount: () => void }> = []
 
   /**
    * Mount with the rAF loop under the test's control. The returned `frame`
@@ -17,46 +17,46 @@ describe('SensorsTest', () => {
    * the loop instead of racing the host's frame scheduling.
    */
   function mount(): {
-    wrapper: ReturnType<typeof mountWithPlugins>;
-    frame: (now?: number) => Promise<void>;
-    pending: () => number;
+    wrapper: ReturnType<typeof mountWithPlugins>
+    frame: (now?: number) => Promise<void>
+    pending: () => number
   } {
-    const raf = installManualRaf();
-    const wrapper = mountWithPlugins(SensorsTest);
-    mounted.push(wrapper);
+    const raf = installManualRaf()
+    const wrapper = mountWithPlugins(SensorsTest)
+    mounted.push(wrapper)
     return {
       wrapper,
       frame: (now = 16) => frame(raf, now),
       pending: raf.pending,
-    };
+    }
   }
 
   /** A manual requestAnimationFrame: the test decides when a frame runs. */
   function installManualRaf(): { frame: (now: number) => void; pending: () => number } {
-    let next = 1;
-    let cb: FrameRequestCallback | null = null;
+    let next = 1
+    let cb: FrameRequestCallback | null = null
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
-      cb = fn;
-      return next++;
-    });
+      cb = fn
+      return next++
+    })
     vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
-      cb = null;
-    });
+      cb = null
+    })
     return {
       frame: (now: number) => {
-        const fn = cb;
-        cb = null;
-        fn?.(now);
+        const fn = cb
+        cb = null
+        fn?.(now)
       },
       pending: () => (cb === null ? 0 : 1),
-    };
+    }
   }
 
   /** Run one animation frame and let Vue flush the DOM. */
   async function frame(raf: { frame: (now: number) => void }, now = 16): Promise<void> {
-    raf.frame(now);
-    await Promise.resolve();
-    await Promise.resolve();
+    raf.frame(now)
+    await Promise.resolve()
+    await Promise.resolve()
   }
 
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('SensorsTest', () => {
   })
 
   afterEach(() => {
-    while (mounted.length > 0) mounted.pop()!.unmount();
+    while (mounted.length > 0) mounted.pop()!.unmount()
     vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
@@ -136,10 +136,10 @@ describe('SensorsTest', () => {
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
     const badge = wrapper.get('[data-testid="sensor-status-deviceMotion"]')
-    expect(badge.text()).toContain('Not requested');
-    expect(badge.find('.kit-badge--danger').exists()).toBe(false);
-    expect(badge.find('.kit-badge--warning').exists()).toBe(false);
-    expect(badge.find('.kit-badge--neutral').exists()).toBe(true);
+    expect(badge.text()).toContain('Not requested')
+    expect(badge.find('.kit-badge--danger').exists()).toBe(false)
+    expect(badge.find('.kit-badge--warning').exists()).toBe(false)
+    expect(badge.find('.kit-badge--neutral').exists()).toBe(true)
   })
 
   // N1: the generic accelerometer/gyroscope constructors throw unprompted in
@@ -166,12 +166,12 @@ describe('SensorsTest', () => {
     const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
-    const orientationBadge = wrapper.get('[data-testid="sensor-status-deviceOrientation"]').text();
-    const motionBadge = wrapper.get('[data-testid="sensor-status-deviceMotion"]').text();
+    const orientationBadge = wrapper.get('[data-testid="sensor-status-deviceOrientation"]').text()
+    const motionBadge = wrapper.get('[data-testid="sensor-status-deviceMotion"]').text()
     const row = (label: string) =>
-      wrapper.findAll('.tl__reading').find((r) => r.text().includes(label));
-    expect(row('Orientation')!.text()).toContain(orientationBadge.trim());
-    expect(row('Motion')!.text()).toContain(motionBadge.trim());
+      wrapper.findAll('.tl__reading').find((r) => r.text().includes(label))
+    expect(row('Orientation')!.text()).toContain(orientationBadge.trim())
+    expect(row('Motion')!.text()).toContain(motionBadge.trim())
   })
 
   // N3: the card is titled, and each value is shown exactly once.
@@ -180,20 +180,20 @@ describe('SensorsTest', () => {
     const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
-    const cards = wrapper.findAll('.specs');
-    expect(cards).toHaveLength(1);
-    const card = cards[0]!;
-    expect(card.find('.specs__head').text()).toContain('Screen orientation');
+    const cards = wrapper.findAll('.specs')
+    expect(cards).toHaveLength(1)
+    const card = cards[0]!
+    expect(card.find('.specs__head').text()).toContain('Screen orientation')
     expect(card.findAll('dt').map((n) => n.text())).toEqual([
       'Type',
       'Angle',
       'Pitch',
       'Roll',
       'Alpha',
-    ]);
+    ])
     // Neutral text: no info-blue value in the card.
     for (const dd of card.findAll('dd')) {
-      expect(dd.attributes('style') ?? '').not.toContain('info');
+      expect(dd.attributes('style') ?? '').not.toContain('info')
     }
   })
 
@@ -204,10 +204,10 @@ describe('SensorsTest', () => {
     const { wrapper } = mount()
     vi.advanceTimersByTime(1200)
     await wrapper.vm.$nextTick()
-    expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(true);
-    expect(wrapper.find('.device__phone').exists()).toBe(false);
-    expect(wrapper.find('.charts').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="permission-button"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(true)
+    expect(wrapper.find('.device__phone').exists()).toBe(false)
+    expect(wrapper.find('.charts').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="permission-button"]').exists()).toBe(false)
   })
 
   // N5: one legend per chart, and "—" before any sample arrives.
@@ -223,14 +223,14 @@ describe('SensorsTest', () => {
     }
     vi.advanceTimersByTime(200)
     await wrapper.vm.$nextTick()
-    const charts = wrapper.findAll('.chart');
-    expect(charts).toHaveLength(2);
+    const charts = wrapper.findAll('.chart')
+    expect(charts).toHaveLength(2)
     for (const chart of charts) {
       // Exactly one legend row, in the header.
-      expect(chart.findAll('.chart__legend')).toHaveLength(1);
-      expect(chart.find('.chart__head .chart__legend').exists()).toBe(true);
+      expect(chart.findAll('.chart__legend')).toHaveLength(1)
+      expect(chart.find('.chart__head .chart__legend').exists()).toBe(true)
       // The value row repeats no axis letters.
-      expect(chart.find('.chart__values').text()).not.toMatch(/[XYZ]/);
+      expect(chart.find('.chart__values').text()).not.toMatch(/[XYZ]/)
     }
   })
 
@@ -247,9 +247,9 @@ describe('SensorsTest', () => {
     vi.advanceTimersByTime(200)
     await wrapper.vm.$nextTick()
     // The gyro series has no samples, so its three values are em dashes.
-    const gyro = wrapper.findAll('.chart')[1]!;
-    const numbers = gyro.findAll('.chart__value-number').map((n) => n.text());
-    expect(numbers).toEqual(['—', '—', '—']);
+    const gyro = wrapper.findAll('.chart')[1]!
+    const numbers = gyro.findAll('.chart__value-number').map((n) => n.text())
+    expect(numbers).toEqual(['—', '—', '—'])
   })
 
   // N6: the figure under the level dial is labelled.
@@ -264,7 +264,7 @@ describe('SensorsTest', () => {
     }
     vi.advanceTimersByTime(200)
     await wrapper.vm.$nextTick()
-    expect(wrapper.get('.level__value').text()).toContain('Tilt');
+    expect(wrapper.get('.level__value').text()).toContain('Tilt')
   })
 
   it('omits the unit from metrics whose value is null', async () => {

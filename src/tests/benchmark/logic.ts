@@ -1,48 +1,48 @@
 // Framework-free pure logic: statistics, scoring, and run-scheduler state machine.
 // No Vue imports, no src/core imports.
 
-export type SchedulerStatus = 'idle' | 'running' | 'completed' | 'aborted' | 'failed';
+export type SchedulerStatus = 'idle' | 'running' | 'completed' | 'aborted' | 'failed'
 
 export interface SchedulerState {
-  totalRuns: number;
-  status: SchedulerStatus;
-  completed: readonly number[];
-  currentRun: number; // 0-based index of the in-flight run, -1 when none
-  progress: number; // 0..1 overall
-  error: string | null;
-  abortReason: string | null;
+  totalRuns: number
+  status: SchedulerStatus
+  completed: readonly number[]
+  currentRun: number // 0-based index of the in-flight run, -1 when none
+  progress: number // 0..1 overall
+  error: string | null
+  abortReason: string | null
 }
 
 function clamp(value: number, min: number, max: number): number {
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
+  if (value < min) return min
+  if (value > max) return max
+  return value
 }
 
 export function median(values: readonly number[]): number {
   if (values.length === 0) {
-    return 0;
+    return 0
   }
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
   if (sorted.length % 2 === 1) {
-    return sorted[mid]!;
+    return sorted[mid]!
   }
-  return (sorted[mid - 1]! + sorted[mid]!) / 2;
+  return (sorted[mid - 1]! + sorted[mid]!) / 2
 }
 
 // How many workloads one `timeCpu(repeats)` iteration runs: intHash, primeSieve
 // and the float matrix. Both the single- and the multi-thread phase must score
 // `repeats * CPU_WORKLOADS_PER_REPEAT` (times the worker count), or the
 // multi-thread figure is understated by this factor.
-export const CPU_WORKLOADS_PER_REPEAT = 3;
+export const CPU_WORKLOADS_PER_REPEAT = 3
 
 export function singleThreadScore(workUnits: number, durationMs: number): number {
-  return workUnits / (durationMs / 1000);
+  return workUnits / (durationMs / 1000)
 }
 
 export function multiThreadThroughput(totalWorkUnits: number, wallClockMs: number): number {
-  return totalWorkUnits / (wallClockMs / 1000);
+  return totalWorkUnits / (wallClockMs / 1000)
 }
 
 export function scalingEfficiency(
@@ -50,26 +50,26 @@ export function scalingEfficiency(
   singleThroughput: number,
   workers: number,
 ): number {
-  return multiThroughput / (singleThroughput * workers);
+  return multiThroughput / (singleThroughput * workers)
 }
 
 // Minimum measured duration before calibration switches from doubling to scaling.
-export const CALIBRATION_MIN_MS = 10;
+export const CALIBRATION_MIN_MS = 10
 
 // Calibration: double until measured elapsed >= CALIBRATION_MIN_MS, then scale to target.
 // Given the current repeat count, the elapsed ms for that run, and the target ms.
 export function calibrateRepeats(repeats: number, elapsedMs: number, targetMs: number): number {
-  const base = repeats > 0 ? repeats : 1;
+  const base = repeats > 0 ? repeats : 1
   if (!Number.isFinite(elapsedMs) || elapsedMs < CALIBRATION_MIN_MS) {
-    return base * 2;
+    return base * 2
   }
-  const scaled = Math.ceil((targetMs / elapsedMs) * base);
-  return Math.max(base, scaled);
+  const scaled = Math.ceil((targetMs / elapsedMs) * base)
+  return Math.max(base, scaled)
 }
 
 export function createScheduler(totalRuns: number): SchedulerState {
   if (!Number.isInteger(totalRuns) || totalRuns < 1) {
-    throw new RangeError('totalRuns must be a positive integer');
+    throw new RangeError('totalRuns must be a positive integer')
   }
   return {
     totalRuns,
@@ -79,15 +79,15 @@ export function createScheduler(totalRuns: number): SchedulerState {
     progress: 0,
     error: null,
     abortReason: null,
-  };
+  }
 }
 
 export function startRun(state: SchedulerState): SchedulerState {
   if (state.status !== 'idle') {
-    throw new Error(`cannot start run from status ${state.status}`);
+    throw new Error(`cannot start run from status ${state.status}`)
   }
   if (state.completed.length >= state.totalRuns) {
-    throw new Error('all runs already completed');
+    throw new Error('all runs already completed')
   }
   return {
     ...state,
@@ -95,23 +95,23 @@ export function startRun(state: SchedulerState): SchedulerState {
     currentRun: state.completed.length,
     progress: state.completed.length / state.totalRuns,
     error: null,
-  };
+  }
 }
 
 export function setRunProgress(state: SchedulerState, fraction: number): SchedulerState {
   if (state.status !== 'running') {
-    return state;
+    return state
   }
-  const f = clamp(fraction, 0, 1);
-  const progress = clamp((state.completed.length + f) / state.totalRuns, 0, 1);
-  return { ...state, progress };
+  const f = clamp(fraction, 0, 1)
+  const progress = clamp((state.completed.length + f) / state.totalRuns, 0, 1)
+  return { ...state, progress }
 }
 
 export function completeRun(state: SchedulerState, value: number): SchedulerState {
   if (state.status !== 'running') {
-    throw new Error(`cannot complete run from status ${state.status}`);
+    throw new Error(`cannot complete run from status ${state.status}`)
   }
-  const completed = [...state.completed, value];
+  const completed = [...state.completed, value]
   if (completed.length >= state.totalRuns) {
     return {
       ...state,
@@ -120,7 +120,7 @@ export function completeRun(state: SchedulerState, value: number): SchedulerStat
       currentRun: -1,
       progress: 1,
       error: null,
-    };
+    }
   }
   return {
     ...state,
@@ -128,24 +128,24 @@ export function completeRun(state: SchedulerState, value: number): SchedulerStat
     completed,
     currentRun: -1,
     progress: completed.length / state.totalRuns,
-  };
+  }
 }
 
 export function failRun(state: SchedulerState, error: string): SchedulerState {
   if (isTerminal(state)) {
-    return state;
+    return state
   }
   return {
     ...state,
     status: 'failed',
     currentRun: -1,
     error,
-  };
+  }
 }
 
 export function abortRun(state: SchedulerState, reason?: string): SchedulerState {
   if (isTerminal(state)) {
-    return state;
+    return state
   }
   return {
     ...state,
@@ -153,7 +153,7 @@ export function abortRun(state: SchedulerState, reason?: string): SchedulerState
     currentRun: -1,
     abortReason: reason ?? null,
     progress: state.completed.length / state.totalRuns,
-  };
+  }
 }
 
 export function isTerminal(state: SchedulerState): boolean {
@@ -161,13 +161,13 @@ export function isTerminal(state: SchedulerState): boolean {
     case 'completed':
     case 'aborted':
     case 'failed':
-      return true;
+      return true
     case 'idle':
     case 'running':
-      return false;
+      return false
     default: {
-      const _exhaustive: never = state.status;
-      return _exhaustive;
+      const _exhaustive: never = state.status
+      return _exhaustive
     }
   }
 }
@@ -177,34 +177,34 @@ export function isTerminal(state: SchedulerState): boolean {
  * Everything here is pure and unit-tested (see __tests__/logic.test.ts).
  * ------------------------------------------------------------------ */
 
-export type BenchMode = 'quick' | 'standard' | 'extended';
+export type BenchMode = 'quick' | 'standard' | 'extended'
 
 /** Wall-clock budget the UI promises for each mode, in seconds. */
 export const MODE_SECONDS: Record<BenchMode, number> = {
   quick: 15,
   standard: 45,
   extended: 90,
-};
+}
 
 /** Scheduler iterations per mode. More iterations = tighter stability figure. */
 export const MODE_RUNS: Record<BenchMode, number> = {
   quick: 2,
   standard: 3,
   extended: 5,
-};
+}
 
 /** Timed length of one workload repetition, in ms. */
 export const MODE_TARGET_MS: Record<BenchMode, number> = {
   quick: 60,
   standard: 200,
   extended: 400,
-};
+}
 
 export interface BenchSubScores {
-  cpuSingle: number;
-  cpuMulti: number;
-  memory: number;
-  gpu: number | null;
+  cpuSingle: number
+  cpuMulti: number
+  memory: number
+  gpu: number | null
 }
 
 /**
@@ -231,7 +231,7 @@ export const REFERENCE_POINTS = {
   floor: { cpuSingle: 1, cpuMulti: 1, memory: 0.01, gpu: 0.01 },
   laptop: { cpuSingle: 900, cpuMulti: 6_000, memory: 12, gpu: 400 },
   desktop: { cpuSingle: 2_200, cpuMulti: 24_000, memory: 40, gpu: 2_400 },
-} as const;
+} as const
 
 /**
  * Normalise a raw measurement to 0..100 on a log scale between the floor and
@@ -239,18 +239,14 @@ export const REFERENCE_POINTS = {
  * Values outside the range clamp, so a very fast machine reads 100 rather
  * than >100, and a non-positive or non-finite value reads 0.
  */
-export function normaliseScore(
-  value: number,
-  floorRef: number,
-  desktopRef: number,
-): number {
-  if (!Number.isFinite(value) || value <= 0) return 0;
-  if (!(desktopRef > 0) || !(floorRef > 0)) return 0;
-  const lo = Math.log(floorRef);
-  const hi = Math.log(desktopRef);
-  if (hi === lo) return 0;
-  const pos = (Math.log(value) - lo) / (hi - lo);
-  return clamp(pos * 100, 0, 100);
+export function normaliseScore(value: number, floorRef: number, desktopRef: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 0
+  if (!(desktopRef > 0) || !(floorRef > 0)) return 0
+  const lo = Math.log(floorRef)
+  const hi = Math.log(desktopRef)
+  if (hi === lo) return 0
+  const pos = (Math.log(value) - lo) / (hi - lo)
+  return clamp(pos * 100, 0, 100)
 }
 
 /**
@@ -259,13 +255,10 @@ export function normaliseScore(
  * so the markers and the fill share one scale. The desktop guide is the top of
  * the scale, so its marker is pulled in slightly to stay inside the track.
  */
-export function referencePercent(
-  key: keyof BenchSubScores,
-  which: 'laptop' | 'desktop',
-): number {
-  const p = REFERENCE_POINTS[which][key];
-  if (which === 'desktop') return 97;
-  return normaliseScore(p, REFERENCE_POINTS.floor[key], REFERENCE_POINTS.desktop[key]);
+export function referencePercent(key: keyof BenchSubScores, which: 'laptop' | 'desktop'): number {
+  const p = REFERENCE_POINTS[which][key]
+  if (which === 'desktop') return 97
+  return normaliseScore(p, REFERENCE_POINTS.floor[key], REFERENCE_POINTS.desktop[key])
 }
 
 /**
@@ -285,12 +278,12 @@ export const SCORE_WEIGHTS: Readonly<Record<keyof BenchSubScores, number>> = {
   cpuMulti: 0.3,
   memory: 0.2,
   gpu: 0.15,
-};
+}
 
 export function overallScore(scores: BenchSubScores): number | null {
-  const m = weightedMean(scores);
+  const m = weightedMean(scores)
   // clamp: exp() of a log-mean can land a hair above 100 on floating point
-  return m === null ? null : clamp(m, 0, 100);
+  return m === null ? null : clamp(m, 0, 100)
 }
 
 /**
@@ -298,20 +291,20 @@ export function overallScore(scores: BenchSubScores): number | null {
  * effects at the top of the scale, where `overallScore` saturates at 100.
  */
 export function weightedMean(scores: BenchSubScores): number | null {
-  let weighted = 0;
-  let totalWeight = 0;
+  let weighted = 0
+  let totalWeight = 0
   for (const key of Object.keys(SCORE_WEIGHTS) as (keyof BenchSubScores)[]) {
-    const s = scores[key];
-    if (s === null || !Number.isFinite(s) || s <= 0) continue;
-    const w = SCORE_WEIGHTS[key]!;
-    weighted += w * Math.log(s);
-    totalWeight += w;
+    const s = scores[key]
+    if (s === null || !Number.isFinite(s) || s <= 0) continue
+    const w = SCORE_WEIGHTS[key]!
+    weighted += w * Math.log(s)
+    totalWeight += w
   }
-  if (totalWeight === 0) return null;
-  return Math.exp(weighted / totalWeight);
+  if (totalWeight === 0) return null
+  return Math.exp(weighted / totalWeight)
 }
 
-export type BenchTier = 'entry' | 'mainstream' | 'performance' | 'enthusiast';
+export type BenchTier = 'entry' | 'mainstream' | 'performance' | 'enthusiast'
 
 /**
  * Tiers on the 0..100 overall scale. Rough guides, not a certification:
@@ -322,19 +315,19 @@ export const TIER_THRESHOLDS: ReadonlyArray<{ tier: BenchTier; min: number }> = 
   { tier: 'performance', min: 55 },
   { tier: 'mainstream', min: 30 },
   { tier: 'entry', min: 0 },
-];
+]
 
 /**
  * Colour tone for a 0..100 score, using the SAME thresholds as the tier label
  * so a ring and its tier badge never disagree. A good score is never red.
  */
-export type ScoreTone = 'success' | 'accent' | 'warning' | 'danger';
+export type ScoreTone = 'success' | 'accent' | 'warning' | 'danger'
 
 export function toneForScore(score: number): ScoreTone {
-  if (score >= 75) return 'success';
-  if (score >= 55) return 'accent';
-  if (score >= 30) return 'warning';
-  return 'danger';
+  if (score >= 75) return 'success'
+  if (score >= 55) return 'accent'
+  if (score >= 30) return 'warning'
+  return 'danger'
 }
 
 /**
@@ -348,80 +341,78 @@ export function scoreZones(): { from: number; tone: ScoreTone }[] {
     { from: 30, tone: 'warning' },
     { from: 55, tone: 'accent' },
     { from: 75, tone: 'success' },
-  ];
+  ]
 }
 
 export function tierFor(score: number): BenchTier {
   for (const t of TIER_THRESHOLDS) {
-    if (score >= t.min) return t.tier;
+    if (score >= t.min) return t.tier
   }
-  return 'entry';
+  return 'entry'
 }
 
 /**
  * Stability of a run: the worst ±% spread across the phases that reported one.
  * null when nothing was measurable (e.g. every phase ran a single iteration).
  */
-export function stabilityPercent(
-  spread: Partial<Record<string, number | null>>,
-): number | null {
-  let worst: number | null = null;
+export function stabilityPercent(spread: Partial<Record<string, number | null>>): number | null {
+  let worst: number | null = null
   for (const v of Object.values(spread)) {
-    if (v === null || v === undefined || !Number.isFinite(v)) continue;
-    if (worst === null || v > worst) worst = v;
+    if (v === null || v === undefined || !Number.isFinite(v)) continue
+    if (worst === null || v > worst) worst = v
   }
-  return worst;
+  return worst
 }
 
 /** A run is "stable" when its worst phase spread is within this percentage. */
-export const STABILITY_LIMIT_PERCENT = 10;
+export const STABILITY_LIMIT_PERCENT = 10
 
 export function isStable(spread: number | null): boolean {
-  return spread !== null && Number.isFinite(spread) && spread <= STABILITY_LIMIT_PERCENT;
+  return spread !== null && Number.isFinite(spread) && spread <= STABILITY_LIMIT_PERCENT
 }
 
 /** Above this run-to-run variation the passes disagree enough that the score
  *  needs a warning, not just an amber figure. */
-export const VARIATION_WARN_PERCENT = 25;
+export const VARIATION_WARN_PERCENT = 25
 
 export function variesAcrossPasses(spread: number | null): boolean {
-  return spread !== null && Number.isFinite(spread) && spread > VARIATION_WARN_PERCENT;
+  return spread !== null && Number.isFinite(spread) && spread > VARIATION_WARN_PERCENT
 }
 
 /* ----------------------------- history ----------------------------- */
 
-export const HISTORY_KEY = 'pc-test-online:bench-history';
-export const HISTORY_LIMIT = 5;
+export const HISTORY_KEY = 'pc-test-online:bench-history'
+export const HISTORY_LIMIT = 5
 
 export interface BenchHistoryEntry {
-  at: number;
-  mode: BenchMode;
-  overall: number;
-  cpuSingle: number;
-  cpuMulti: number;
-  memory: number;
-  gpu: number | null;
-  stability: number | null;
+  at: number
+  mode: BenchMode
+  overall: number
+  cpuSingle: number
+  cpuMulti: number
+  memory: number
+  gpu: number | null
+  stability: number | null
 }
 
 /** Parse untrusted localStorage JSON into a bounded, sanitised history list. */
 export function parseHistory(raw: string | null): BenchHistoryEntry[] {
-  if (!raw) return [];
-  let parsed: unknown;
+  if (!raw) return []
+  let parsed: unknown
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(raw)
   } catch {
-    return [];
+    return []
   }
-  if (!Array.isArray(parsed)) return [];
-  const out: BenchHistoryEntry[] = [];
+  if (!Array.isArray(parsed)) return []
+  const out: BenchHistoryEntry[] = []
   for (const item of parsed) {
-    if (typeof item !== 'object' || item === null) continue;
-    const e = item as Record<string, unknown>;
-    const mode = e.mode;
-    if (mode !== 'quick' && mode !== 'standard' && mode !== 'extended') continue;
-    if (typeof e.at !== 'number' || !Number.isFinite(e.at)) continue;
-    if (typeof e.overall !== 'number' || !Number.isFinite(e.overall)) continue;
+    if (typeof item !== 'object' || item === null) continue
+    const e = item as Record<string, unknown>
+    const mode = e.mode
+    if (mode !== 'quick' && mode !== 'standard' && mode !== 'extended') continue
+    if (typeof e.at !== 'number' || !Number.isFinite(e.at)) continue
+    if (typeof e.overall !== 'number' || !Number.isFinite(e.overall)) continue
     out.push({
       at: e.at,
       mode,
@@ -432,18 +423,18 @@ export function parseHistory(raw: string | null): BenchHistoryEntry[] {
       gpu: typeof e.gpu === 'number' && Number.isFinite(e.gpu) ? e.gpu : null,
       stability:
         typeof e.stability === 'number' && Number.isFinite(e.stability) ? e.stability : null,
-    });
+    })
   }
   // Insertion order is not chronological: a run can be prepended while an
   // older-seeded entry sits behind it, and a stored list may be in any order.
   // Every consumer (table, deltas, trend chart) needs newest first, so sort
   // here rather than in each of them.
-  out.sort((a, b) => b.at - a.at);
-  return out.slice(0, HISTORY_LIMIT);
+  out.sort((a, b) => b.at - a.at)
+  return out.slice(0, HISTORY_LIMIT)
 }
 
 function num(v: unknown): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0
 }
 
 /** Prepend an entry, drop the oldest beyond the limit, and cap the total. */
@@ -453,31 +444,30 @@ export function pushHistory(
 ): BenchHistoryEntry[] {
   // Sorts newest first regardless of insertion order, then caps. A run whose
   // clock lands behind an existing entry must not push the newest run out.
-  return [entry, ...history].sort((a, b) => b.at - a.at).slice(0, HISTORY_LIMIT);
+  return [entry, ...history].sort((a, b) => b.at - a.at).slice(0, HISTORY_LIMIT)
 }
 
 /** Per-sub-score delta (current − previous) for the "compare" view. */
 export interface BenchDelta {
-  overall: number;
-  cpuSingle: number;
-  cpuMulti: number;
-  memory: number;
-  gpu: number | null;
+  overall: number
+  cpuSingle: number
+  cpuMulti: number
+  memory: number
+  gpu: number | null
 }
 
 export function compareWithPrevious(
   current: BenchHistoryEntry,
   previous: BenchHistoryEntry | undefined,
 ): BenchDelta | null {
-  if (!previous) return null;
+  if (!previous) return null
   return {
     overall: current.overall - previous.overall,
     cpuSingle: current.cpuSingle - previous.cpuSingle,
     cpuMulti: current.cpuMulti - previous.cpuMulti,
     memory: current.memory - previous.memory,
-    gpu:
-      current.gpu === null || previous.gpu === null ? null : current.gpu - previous.gpu,
-  };
+    gpu: current.gpu === null || previous.gpu === null ? null : current.gpu - previous.gpu,
+  }
 }
 
 /* --------------------------- formatting ---------------------------- */
@@ -489,37 +479,37 @@ export function compareWithPrevious(
  * of the benchmark route chunk, and building an Intl.NumberFormat there puts the
  * cost on the first render instead of on the interaction that needs it.
  */
-let intFmt: Intl.NumberFormat | undefined;
-let oneFmt: Intl.NumberFormat | undefined;
+let intFmt: Intl.NumberFormat | undefined
+let oneFmt: Intl.NumberFormat | undefined
 
 export function formatInt(value: number): string {
-  if (!Number.isFinite(value)) return '—';
-  intFmt ??= new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-  return intFmt.format(Math.round(value));
+  if (!Number.isFinite(value)) return '—'
+  intFmt ??= new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+  return intFmt.format(Math.round(value))
 }
 
 export function formatOne(value: number): string {
-  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(value)) return '—'
   oneFmt ??= new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
-  });
-  return oneFmt.format(value);
+  })
+  return oneFmt.format(value)
 }
 
 /** Format a signed delta with a real minus sign and no "-0". */
 export function formatDelta(value: number, digits = 1): string {
-  if (!Number.isFinite(value)) return '—';
-  const rounded = Number(value.toFixed(digits));
-  if (rounded === 0) return `±${(0).toFixed(digits)}`;
-  const sign = rounded > 0 ? '+' : '−';
-  return `${sign}${Math.abs(rounded).toFixed(digits)}`;
+  if (!Number.isFinite(value)) return '—'
+  const rounded = Number(value.toFixed(digits))
+  if (rounded === 0) return `±${(0).toFixed(digits)}`
+  const sign = rounded > 0 ? '+' : '−'
+  return `${sign}${Math.abs(rounded).toFixed(digits)}`
 }
 
 /** mm:ss from a second count, clamped at zero. */
 export function formatClock(totalSeconds: number): string {
-  const s = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0));
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${m}:${String(rem).padStart(2, '0')}`;
+  const s = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0))
+  const m = Math.floor(s / 60)
+  const rem = s % 60
+  return `${m}:${String(rem).padStart(2, '0')}`
 }

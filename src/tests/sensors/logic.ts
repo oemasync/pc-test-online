@@ -1,80 +1,80 @@
 // Framework-free pure logic for the sensors module.
 // No Vue imports and no imports from src/core.
 
-const RAD_TO_DEG = 180 / Math.PI;
+const RAD_TO_DEG = 180 / Math.PI
 
-export type Vec3 = { x: number; y: number; z: number };
+export type Vec3 = { x: number; y: number; z: number }
 
-export type Tilt = { pitch: number; roll: number };
+export type Tilt = { pitch: number; roll: number }
 
 export function lowPassFilter(previous: number | null, sample: number, alpha: number): number {
   if (previous === null) {
-    return sample;
+    return sample
   }
-  const a = Math.min(1, Math.max(0, alpha));
-  return previous + a * (sample - previous);
+  const a = Math.min(1, Math.max(0, alpha))
+  return previous + a * (sample - previous)
 }
 
 export function lowPassVector(previous: Vec3 | null, sample: Vec3, alpha: number): Vec3 {
   if (previous === null) {
-    return { x: sample.x, y: sample.y, z: sample.z };
+    return { x: sample.x, y: sample.y, z: sample.z }
   }
-  const a = Math.min(1, Math.max(0, alpha));
+  const a = Math.min(1, Math.max(0, alpha))
   return {
     x: previous.x + a * (sample.x - previous.x),
     y: previous.y + a * (sample.y - previous.y),
     z: previous.z + a * (sample.z - previous.z),
-  };
+  }
 }
 
 // Tilt is derived from accelerationIncludingGravity (the gravity vector), not
 // from linear acceleration, because gravity provides the reference "down".
 export function tiltFromAcceleration(acc: Vec3): Tilt {
-  const { x, y, z } = acc;
-  const roll = Math.atan2(y, z) * RAD_TO_DEG;
-  const pitch = Math.atan2(-x, Math.hypot(y, z)) * RAD_TO_DEG;
+  const { x, y, z } = acc
+  const roll = Math.atan2(y, z) * RAD_TO_DEG
+  const pitch = Math.atan2(-x, Math.hypot(y, z)) * RAD_TO_DEG
   return {
     pitch,
     roll,
-  };
+  }
 }
 
 export function estimateSampleRate(timestampsMs: readonly number[]): number | null {
   if (timestampsMs.length < 2) {
-    return null;
+    return null
   }
-  const deltas: number[] = [];
+  const deltas: number[] = []
   for (let i = 1; i < timestampsMs.length; i += 1) {
-    const prev = timestampsMs[i - 1];
-    const cur = timestampsMs[i];
+    const prev = timestampsMs[i - 1]
+    const cur = timestampsMs[i]
     if (prev === undefined || cur === undefined) {
-      continue;
+      continue
     }
-    const dt = cur - prev;
+    const dt = cur - prev
     if (dt > 0) {
-      deltas.push(dt);
+      deltas.push(dt)
     }
   }
   if (deltas.length === 0) {
-    return null;
+    return null
   }
-  const sorted = [...deltas].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  let median: number;
+  const sorted = [...deltas].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  let median: number
   if (sorted.length % 2 === 1) {
-    const value = sorted[mid];
-    if (value === undefined) return null;
-    median = value;
+    const value = sorted[mid]
+    if (value === undefined) return null
+    median = value
   } else {
-    const left = sorted[mid - 1];
-    const right = sorted[mid];
-    if (left === undefined || right === undefined) return null;
-    median = (left + right) / 2;
+    const left = sorted[mid - 1]
+    const right = sorted[mid]
+    if (left === undefined || right === undefined) return null
+    median = (left + right) / 2
   }
   if (median <= 0) {
-    return null;
+    return null
   }
-  return 1000 / median;
+  return 1000 / median
 }
 
 export type SensorKey =
@@ -83,28 +83,28 @@ export type SensorKey =
   | 'accelerometer'
   | 'gyroscope'
   | 'magnetometer'
-  | 'ambientLight';
+  | 'ambientLight'
 
-export type SensorStatus = 'unknown' | 'api-missing' | 'no-data' | 'active' | 'denied' | 'error';
+export type SensorStatus = 'unknown' | 'api-missing' | 'no-data' | 'active' | 'denied' | 'error'
 
 export type SensorEntry = {
-  status: SensorStatus;
-  apiPresent: boolean;
-  lastReadingMs: number | null;
-  pendingSinceMs: number | null;
-};
+  status: SensorStatus
+  apiPresent: boolean
+  lastReadingMs: number | null
+  pendingSinceMs: number | null
+}
 
 export type AvailabilityState = {
-  windowMs: number;
-  sensors: Record<SensorKey, SensorEntry>;
-};
+  windowMs: number
+  sensors: Record<SensorKey, SensorEntry>
+}
 
 export type AvailabilityAction =
   | { type: 'reset' }
   | { type: 'api'; sensor: SensorKey; present: boolean }
   | { type: 'reading'; sensor: SensorKey; timestampMs: number; hasValue: boolean }
   | { type: 'error'; sensor: SensorKey; errorName: string }
-  | { type: 'tick'; nowMs: number };
+  | { type: 'tick'; nowMs: number }
 
 const SENSOR_KEYS: SensorKey[] = [
   'deviceOrientation',
@@ -113,10 +113,10 @@ const SENSOR_KEYS: SensorKey[] = [
   'gyroscope',
   'magnetometer',
   'ambientLight',
-];
+]
 
 function makeEntry(): SensorEntry {
-  return { status: 'unknown', apiPresent: false, lastReadingMs: null, pendingSinceMs: null };
+  return { status: 'unknown', apiPresent: false, lastReadingMs: null, pendingSinceMs: null }
 }
 
 export function initialAvailabilityState(windowMs = 1000): AvailabilityState {
@@ -127,15 +127,15 @@ export function initialAvailabilityState(windowMs = 1000): AvailabilityState {
     gyroscope: makeEntry(),
     magnetometer: makeEntry(),
     ambientLight: makeEntry(),
-  };
-  return { windowMs, sensors };
+  }
+  return { windowMs, sensors }
 }
 
 function mapErrorToStatus(errorName: string): SensorStatus {
   if (errorName === 'NotAllowedError' || errorName === 'SecurityError') {
-    return 'denied';
+    return 'denied'
   }
-  return 'error';
+  return 'error'
 }
 
 export function availabilityReducer(
@@ -144,67 +144,67 @@ export function availabilityReducer(
 ): AvailabilityState {
   switch (action.type) {
     case 'reset':
-      return initialAvailabilityState(state.windowMs);
+      return initialAvailabilityState(state.windowMs)
     case 'api': {
-      const sensors = { ...state.sensors };
+      const sensors = { ...state.sensors }
       sensors[action.sensor] = {
         status: action.present ? 'unknown' : 'api-missing',
         apiPresent: action.present,
         lastReadingMs: null,
         pendingSinceMs: null,
-      };
-      return { ...state, sensors };
+      }
+      return { ...state, sensors }
     }
     case 'reading': {
-      const entry = state.sensors[action.sensor];
+      const entry = state.sensors[action.sensor]
       if (!entry.apiPresent) {
-        return state;
+        return state
       }
-      const sensors = { ...state.sensors };
+      const sensors = { ...state.sensors }
       if (action.hasValue) {
         sensors[action.sensor] = {
           ...entry,
           status: 'active',
           lastReadingMs: action.timestampMs,
           pendingSinceMs: null,
-        };
+        }
       }
-      return { ...state, sensors };
+      return { ...state, sensors }
     }
     case 'error': {
-      const entry = state.sensors[action.sensor];
-      const sensors = { ...state.sensors };
+      const entry = state.sensors[action.sensor]
+      const sensors = { ...state.sensors }
       sensors[action.sensor] = {
         ...entry,
         status: mapErrorToStatus(action.errorName),
-      };
-      return { ...state, sensors };
+      }
+      return { ...state, sensors }
     }
     case 'tick': {
-      const sensors = { ...state.sensors };
+      const sensors = { ...state.sensors }
       for (const key of SENSOR_KEYS) {
-        const entry = sensors[key];
+        const entry = sensors[key]
         if (!entry.apiPresent) {
-          continue;
+          continue
         }
         if (entry.status === 'unknown') {
-          const since = entry.pendingSinceMs ?? action.nowMs;
+          const since = entry.pendingSinceMs ?? action.nowMs
           if (action.nowMs - since >= state.windowMs) {
-            sensors[key] = { ...entry, status: 'no-data', pendingSinceMs: since };
+            sensors[key] = { ...entry, status: 'no-data', pendingSinceMs: since }
           } else {
-            sensors[key] = { ...entry, pendingSinceMs: since };
+            sensors[key] = { ...entry, pendingSinceMs: since }
           }
         } else if (entry.status === 'active' && entry.lastReadingMs !== null) {
           if (action.nowMs - entry.lastReadingMs >= state.windowMs) {
-            sensors[key] = { ...entry, status: 'no-data' };
+            sensors[key] = { ...entry, status: 'no-data' }
           }
         }
       }
-      return { ...state, sensors };
+      return { ...state, sensors }
     }
     default: {
-      const _exhaustive: never = action;
-      return _exhaustive;
+      const _exhaustive: never = action
+      return _exhaustive
     }
   }
 }
@@ -213,23 +213,23 @@ export function reduceSensorList(
   entries: ReadonlyArray<readonly [SensorKey, boolean]>,
   windowMs = 1000,
 ): AvailabilityState {
-  let state = initialAvailabilityState(windowMs);
+  let state = initialAvailabilityState(windowMs)
   for (const [sensor, present] of entries) {
-    state = availabilityReducer(state, { type: 'api', sensor, present });
+    state = availabilityReducer(state, { type: 'api', sensor, present })
   }
-  return state;
+  return state
 }
 
-export type SensorSummary = 'some-active' | 'none-detected' | 'pending';
+export type SensorSummary = 'some-active' | 'none-detected' | 'pending'
 
 export function sensorSummary(state: AvailabilityState): SensorSummary {
   if (SENSOR_KEYS.some((key) => state.sensors[key].status === 'active')) {
-    return 'some-active';
+    return 'some-active'
   }
   if (SENSOR_KEYS.some((key) => state.sensors[key].status === 'unknown')) {
-    return 'pending';
+    return 'pending'
   }
-  return 'none-detected';
+  return 'none-detected'
 }
 
 /* ------------------------------------------------------------------ *
@@ -237,24 +237,24 @@ export function sensorSummary(state: AvailabilityState): SensorSummary {
  * ------------------------------------------------------------------ */
 
 /** Expected gravitational magnitude in m/s^2. */
-export const GRAVITY_NOMINAL = 9.80665;
+export const GRAVITY_NOMINAL = 9.80665
 
 /** A gravity reading is "in spec" inside this band (m/s^2). */
-export const GRAVITY_MIN = 9.3;
-export const GRAVITY_MAX = 10.3;
+export const GRAVITY_MIN = 9.3
+export const GRAVITY_MAX = 10.3
 
 export function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min;
-  return Math.min(max, Math.max(min, value));
+  if (!Number.isFinite(value)) return min
+  return Math.min(max, Math.max(min, value))
 }
 
 /** Magnitude of a gravity/acceleration vector. */
 export function vectorMagnitude(v: Vec3): number {
-  return Math.hypot(v.x, v.y, v.z);
+  return Math.hypot(v.x, v.y, v.z)
 }
 
 export function isGravityInSpec(magnitude: number): boolean {
-  return Number.isFinite(magnitude) && magnitude >= GRAVITY_MIN && magnitude <= GRAVITY_MAX;
+  return Number.isFinite(magnitude) && magnitude >= GRAVITY_MIN && magnitude <= GRAVITY_MAX
 }
 
 /**
@@ -263,23 +263,23 @@ export function isGravityInSpec(magnitude: number): boolean {
  * `gravity` is the accelerationIncludingGravity vector in device space.
  */
 export function bubbleOffset(gravity: Vec3): { x: number; y: number } {
-  const mag = vectorMagnitude(gravity);
-  if (mag <= 0) return { x: 0, y: 0 };
+  const mag = vectorMagnitude(gravity)
+  if (mag <= 0) return { x: 0, y: 0 }
   return {
     x: clamp(gravity.x / GRAVITY_NOMINAL, -1, 1),
     y: clamp(-gravity.y / GRAVITY_NOMINAL, -1, 1),
-  };
+  }
 }
 
 /** CSS transform for the CSS-3D phone. Alpha/beta/gamma are degrees. */
 export function deviceTransform(alpha: number, beta: number, gamma: number): string {
-  const a = Number.isFinite(alpha) ? alpha : 0;
-  const b = Number.isFinite(beta) ? beta : 0;
-  const g = Number.isFinite(gamma) ? gamma : 0;
-  return `rotateX(${b.toFixed(2)}deg) rotateY(${g.toFixed(2)}deg) rotateZ(${(-a).toFixed(2)}deg)`;
+  const a = Number.isFinite(alpha) ? alpha : 0
+  const b = Number.isFinite(beta) ? beta : 0
+  const g = Number.isFinite(gamma) ? gamma : 0
+  return `rotateX(${b.toFixed(2)}deg) rotateY(${g.toFixed(2)}deg) rotateZ(${(-a).toFixed(2)}deg)`
 }
 
-export type ChartPoint = { t: number; value: number };
+export type ChartPoint = { t: number; value: number }
 
 /** Keep only samples newer than `nowMs - windowMs` (inclusive). */
 export function windowPoints(
@@ -287,8 +287,8 @@ export function windowPoints(
   nowMs: number,
   windowMs: number,
 ): ChartPoint[] {
-  const cutoff = nowMs - windowMs;
-  return points.filter((p) => p.t >= cutoff);
+  const cutoff = nowMs - windowMs
+  return points.filter((p) => p.t >= cutoff)
 }
 
 /**
@@ -305,39 +305,39 @@ export function chartPolyline(
   min: number,
   max: number,
 ): string {
-  if (points.length === 0 || width <= 0 || height <= 0) return '';
-  const span = max - min || 1;
-  const start = nowMs - windowMs;
-  const parts: string[] = [];
+  if (points.length === 0 || width <= 0 || height <= 0) return ''
+  const span = max - min || 1
+  const start = nowMs - windowMs
+  const parts: string[] = []
   for (const p of points) {
-    const x = ((p.t - start) / windowMs) * width;
-    const norm = (p.value - min) / span;
-    const y = height - clamp(norm, 0, 1) * height;
-    parts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    const x = ((p.t - start) / windowMs) * width
+    const norm = (p.value - min) / span
+    const y = height - clamp(norm, 0, 1) * height
+    parts.push(`${x.toFixed(1)},${y.toFixed(1)}`)
   }
-  return parts.join(' ');
+  return parts.join(' ')
 }
 
 /** Tone for a metric given the motion-sensor evidence. */
 export function motionTone(ok: boolean): 'success' | 'danger' {
-  return ok ? 'success' : 'danger';
+  return ok ? 'success' : 'danger'
 }
 
 /** Human label key for a sensor status (i18n key, not translated here). */
 export function sensorStatusKey(status: SensorStatus): string {
   switch (status) {
     case 'active':
-      return 'tests.sensors.statusActive';
+      return 'tests.sensors.statusActive'
     case 'api-missing':
-      return 'tests.sensors.statusApiMissing';
+      return 'tests.sensors.statusApiMissing'
     case 'no-data':
-      return 'tests.sensors.statusNoData';
+      return 'tests.sensors.statusNoData'
     case 'denied':
-      return 'tests.sensors.statusDenied';
+      return 'tests.sensors.statusDenied'
     case 'error':
-      return 'tests.sensors.statusError';
+      return 'tests.sensors.statusError'
     default:
-      return 'tests.sensors.statusPending';
+      return 'tests.sensors.statusPending'
   }
 }
 
@@ -350,16 +350,16 @@ export function sensorStatusKey(status: SensorStatus): string {
  */
 export function sensorDisplayStatus(entry: SensorEntry, permissionAsked = false): SensorStatus {
   if (entry.status === 'no-data' && entry.lastReadingMs === null) {
-    return 'unknown';
+    return 'unknown'
   }
   // N1: a denial or an error only means something once the user has actually
   // been asked. Chromium's generic Accelerometer/Gyroscope constructors throw
   // NotAllowedError on page load without any prompt, so reporting that as a red
   // "Denied" would claim a denial that never happened.
   if (!permissionAsked && (entry.status === 'denied' || entry.status === 'error')) {
-    return 'unknown';
+    return 'unknown'
   }
-  return entry.status;
+  return entry.status
 }
 
 /** KitBadge tone for a sensor status.
@@ -372,14 +372,14 @@ export function sensorBadgeTone(
 ): 'success' | 'warning' | 'danger' | 'neutral' {
   switch (status) {
     case 'active':
-      return 'success';
+      return 'success'
     case 'no-data':
-      return 'warning';
+      return 'warning'
     case 'denied':
     case 'error':
-      return 'danger';
+      return 'danger'
     default:
-      return 'neutral';
+      return 'neutral'
   }
 }
 
@@ -388,16 +388,16 @@ export function sensorBadgeTone(
 export function sensorStateKey(status: SensorStatus): string {
   switch (status) {
     case 'active':
-      return 'tests.sensors.stateActive';
+      return 'tests.sensors.stateActive'
     case 'denied':
-      return 'tests.sensors.stateDenied';
+      return 'tests.sensors.stateDenied'
     case 'error':
-      return 'tests.sensors.stateError';
+      return 'tests.sensors.stateError'
     case 'api-missing':
-      return 'tests.sensors.stateUnavailable';
+      return 'tests.sensors.stateUnavailable'
     case 'no-data':
-      return 'tests.sensors.stateNoData';
+      return 'tests.sensors.stateNoData'
     default:
-      return 'tests.sensors.statePending';
+      return 'tests.sensors.statePending'
   }
 }

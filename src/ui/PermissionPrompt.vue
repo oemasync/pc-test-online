@@ -1,10 +1,5 @@
 <template>
-  <KitCallout
-    v-if="kind"
-    tone="warning"
-    :title="t('mediaErrors.' + kind)"
-    :icon="Lock"
-  />
+  <KitCallout v-if="kind" tone="warning" :title="t('mediaErrors.' + kind)" :icon="Lock" />
 </template>
 
 <script setup lang="ts">

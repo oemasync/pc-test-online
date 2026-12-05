@@ -8,26 +8,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Accessibility:** the shell keeps a visible focus ring on every interactive
-  element, focus moves to the route heading on navigation, and dialogs trap and
-  restore focus.
-- **Report details:** the report and the share link carry each module's metric
-  details, and unknown module ids in a shared payload are filtered out.
+- **Accessibility:** the shell keeps a visible focus ring on every interactive element, focus moves
+  to the route heading on navigation, and dialogs trap and restore focus.
+- **Report details:** the report and the share link carry each module's metric details, and unknown
+  module ids in a shared payload are filtered out.
 
 ### Changed
 
-- **Performance:** only the two first-viewport font faces are preloaded, and the
-  service worker no longer calls `skipWaiting()`, so a new worker waits for
-  existing tabs instead of breaking lazy chunks after a deploy.
-- **Modules:** battery binds `getBattery` so its level and charging state are
-  read from the live battery object; readings show a `—` placeholder until the
-  first sample arrives.
-- **Shell:** an unavailable module uses one neutral pattern (no red/amber pill),
-  the stage header says `Live` only while a module streams and `Idle` otherwise,
-  and the rail follows the category grouping.
-- **Polish:** the tab strip scrolls with a surface-coloured edge fade at narrow
-  widths, the fullscreen gate states the colour once, and the sensors value rows
-  align each swatch to the text's centre.
+- **Performance:** only the two first-viewport font faces are preloaded, and the service worker no
+  longer calls `skipWaiting()`, so a new worker waits for existing tabs instead of breaking lazy
+  chunks after a deploy.
+- **Modules:** battery binds `getBattery` so its level and charging state are read from the live
+  battery object; readings show a `—` placeholder until the first sample arrives.
+- **Shell:** an unavailable module uses one neutral pattern (no red/amber pill), the stage header
+  says `Live` only while a module streams and `Idle` otherwise, and the rail follows the category
+  grouping.
+- **Polish:** the tab strip scrolls with a surface-coloured edge fade at narrow widths, the
+  fullscreen gate states the colour once, and the sensors value rows align each swatch to the text's
+  centre.
 
 ## [2.0.0] - 2026-11-27 — rebuild
 

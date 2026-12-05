@@ -21,7 +21,10 @@ export function readStoredThemeMode(): ThemeMode | null {
  * so writing data-theme="system" would match neither block and leave light-theme
  * users on the dark defaults.
  */
-export function resolveInitialTheme(mode: ThemeMode | null, prefersDark: boolean): 'dark' | 'light' {
+export function resolveInitialTheme(
+  mode: ThemeMode | null,
+  prefersDark: boolean,
+): 'dark' | 'light' {
   if (mode === 'dark' || mode === 'light') return mode
   return prefersDark ? 'dark' : 'light'
 }

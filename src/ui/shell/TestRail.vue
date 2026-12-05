@@ -1,14 +1,12 @@
 <template>
   <div class="test-rail">
     <div class="test-rail__scroll">
-      <section
-        v-for="group in groups"
-        :key="group.category"
-        class="test-rail__group"
-      >
+      <section v-for="group in groups" :key="group.category" class="test-rail__group">
         <h2 class="test-rail__title">
           {{ t(group.labelKey) }}
-          <span class="test-rail__count">{{ doneIn(group.modules) }}/{{ group.modules.length }}</span>
+          <span class="test-rail__count"
+            >{{ doneIn(group.modules) }}/{{ group.modules.length }}</span
+          >
         </h2>
         <router-link
           v-for="m in group.modules"
@@ -23,19 +21,14 @@
           @click="emit('navigate')"
         >
           <span class="test-rail__icon">
-            <component
-              :is="m.icon"
-              :size="15"
-            />
+            <component :is="m.icon" :size="15" />
           </span>
           <span class="test-rail__text">
             <span class="test-rail__name">{{ t(m.titleKey) }}</span>
             <!-- U1: one "unavailable" wording, short enough never to truncate. -->
-            <span
-              v-if="!isUsable(m)"
-              class="test-rail__sub"
-              data-testid="rail-unavailable"
-            >{{ t('capability.unavailable') }}</span>
+            <span v-if="!isUsable(m)" class="test-rail__sub" data-testid="rail-unavailable">{{
+              t('capability.unavailable')
+            }}</span>
           </span>
           <StatusLight
             :status="statusOf(m.id)"
@@ -48,26 +41,17 @@
 
     <div class="test-rail__footer">
       <div class="test-rail__progress">
-        <KitRing
-          :progress="prog.ratio"
-          :size="40"
-          :stroke="4"
-          :label="t('shell.progressLabel')"
-        >
+        <KitRing :progress="prog.ratio" :size="40" :stroke="4" :label="t('shell.progressLabel')">
           <span class="test-rail__pct">{{ Math.round(prog.ratio * 100) }}</span>
         </KitRing>
         <div class="test-rail__progress-text">
           <strong>{{ t('shell.doneOf', { done: prog.done, total: prog.total }) }}</strong>
-          <span>{{ t('shell.passedFailed', { passed: counts.passed, failed: counts.failed }) }}</span>
+          <span>{{
+            t('shell.passedFailed', { passed: counts.passed, failed: counts.failed })
+          }}</span>
         </div>
       </div>
-      <KitButton
-        variant="primary"
-        size="md"
-        block
-        to="/report"
-        @click="emit('navigate')"
-      >
+      <KitButton variant="primary" size="md" block to="/report" @click="emit('navigate')">
         <template #leading>
           <FileBarChart :size="15" />
         </template>
@@ -146,7 +130,9 @@ function doneIn(list: TestModule[]): number {
   color: var(--color-text-2);
   font-size: var(--fs-sm);
   text-decoration: none;
-  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  transition:
+    background var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
 }
 .test-rail__row:hover {
   background: var(--color-surface-3);

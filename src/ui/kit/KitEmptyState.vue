@@ -1,28 +1,15 @@
 <template>
   <div class="kit-empty">
     <div class="kit-empty__icon">
-      <component
-        :is="icon"
-        :size="24"
-        aria-hidden="true"
-      />
+      <component :is="icon" :size="24" aria-hidden="true" />
     </div>
-    <component
-      :is="`h${level}`"
-      class="kit-empty__title"
-    >
+    <component :is="`h${level}`" class="kit-empty__title">
       {{ title }}
     </component>
-    <p
-      v-if="body"
-      class="kit-empty__body"
-    >
+    <p v-if="body" class="kit-empty__body">
       {{ body }}
     </p>
-    <div
-      v-if="$slots.actions"
-      class="kit-empty__actions"
-    >
+    <div v-if="$slots.actions" class="kit-empty__actions">
       <slot name="actions" />
     </div>
   </div>
@@ -71,8 +58,23 @@ withDefaults(
   color: var(--color-accent-text);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 6%, transparent);
 }
-.kit-empty__title { font-size: var(--fs-xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); color: var(--color-text); }
-.kit-empty__body { max-width: 52ch; font-size: var(--fs-sm); color: var(--color-text-3); line-height: var(--lh-normal); }
-.kit-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+.kit-empty__title {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  color: var(--color-text);
+}
+.kit-empty__body {
+  max-width: 52ch;
+  font-size: var(--fs-sm);
+  color: var(--color-text-3);
+  line-height: var(--lh-normal);
+}
+.kit-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
 </style>
-

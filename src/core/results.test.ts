@@ -1,6 +1,31 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
-import { activeTime, attachVisibilityTracking, concludedCount, elapsed, enter, fail, getAllResults, getResult, getStatus, isLive, leave, leaveAll, markStarted, pass, progress, reset, resume, setLive, setMetrics, skip, start, suggest, upsertMetric, useResults } from '@/core/results'
+import {
+  activeTime,
+  attachVisibilityTracking,
+  concludedCount,
+  elapsed,
+  enter,
+  fail,
+  getAllResults,
+  getResult,
+  getStatus,
+  isLive,
+  leave,
+  leaveAll,
+  markStarted,
+  pass,
+  progress,
+  reset,
+  resume,
+  setLive,
+  setMetrics,
+  skip,
+  start,
+  suggest,
+  upsertMetric,
+  useResults,
+} from '@/core/results'
 
 describe('results store', () => {
   beforeEach(() => {
@@ -99,7 +124,10 @@ describe('results store', () => {
   it('drops invalid persisted data on load', async () => {
     sessionStorage.clear()
     reset()
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({ bad: { id: 'bad', status: 'passed' } }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({ bad: { id: 'bad', status: 'passed' } }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getStatus('bad')).toBe('pending')
@@ -122,7 +150,10 @@ describe('results store', () => {
   it('isResult rejects non-string id', async () => {
     sessionStorage.clear()
     reset()
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({ a: { id: 1, status: 'passed', durationMs: 1, details: {} } }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({ a: { id: 1, status: 'passed', durationMs: 1, details: {} } }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getStatus('a')).toBe('pending')
@@ -131,7 +162,10 @@ describe('results store', () => {
   it('isResult rejects non-number duration', async () => {
     sessionStorage.clear()
     reset()
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 'x', details: {} } }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 'x', details: {} } }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getStatus('a')).toBe('pending')
@@ -140,7 +174,10 @@ describe('results store', () => {
   it('isResult rejects missing details', async () => {
     sessionStorage.clear()
     reset()
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 1 } }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 1 } }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getStatus('a')).toBe('pending')
@@ -149,7 +186,10 @@ describe('results store', () => {
   it('isResult rejects non-object details', async () => {
     sessionStorage.clear()
     reset()
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 1, details: null } }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 1, details: null } }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getStatus('a')).toBe('pending')
@@ -367,9 +407,23 @@ describe('results new behaviour', () => {
   })
 
   it('loads valid persisted data with new fields', async () => {
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
-      a: { id: 'a', status: 'passed', durationMs: 0, details: {}, activeMs: 5, visits: 2, metrics: [{ key: 'x', labelKey: 'l', value: 1, unit: 'ms', tone: 'success', hintKey: 'h' }], suggestion: { verdict: 'pass', reasonKey: 'r', params: { n: 1 } } },
-    }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({
+        a: {
+          id: 'a',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          activeMs: 5,
+          visits: 2,
+          metrics: [
+            { key: 'x', labelKey: 'l', value: 1, unit: 'ms', tone: 'success', hintKey: 'h' },
+          ],
+          suggestion: { verdict: 'pass', reasonKey: 'r', params: { n: 1 } },
+        },
+      }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getResult('a')?.metrics).toHaveLength(1)
@@ -377,16 +431,25 @@ describe('results new behaviour', () => {
   })
 
   it('rejects malformed persisted data', async () => {
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
-      a: { id: 'a', status: 'passed', durationMs: 0, details: {}, metrics: 'bad' },
-      b: { id: 'b', status: 'nope', durationMs: 0, details: {} },
-      c: { id: 'c', status: 'passed', durationMs: 'x', details: {} },
-      d: { id: 'd', status: 'passed', durationMs: 0, details: 5 },
-      e: { id: 'e', status: 'passed', durationMs: 0, details: {}, activeMs: 'x' },
-      f: { id: 'f', status: 'passed', durationMs: 0, details: {}, visits: 'x' },
-      g: { id: 'g', status: 'passed', durationMs: 0, details: {}, suggestion: { verdict: 'maybe', reasonKey: 'r' } },
-      h: { id: 'h', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x' }] },
-    }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({
+        a: { id: 'a', status: 'passed', durationMs: 0, details: {}, metrics: 'bad' },
+        b: { id: 'b', status: 'nope', durationMs: 0, details: {} },
+        c: { id: 'c', status: 'passed', durationMs: 'x', details: {} },
+        d: { id: 'd', status: 'passed', durationMs: 0, details: 5 },
+        e: { id: 'e', status: 'passed', durationMs: 0, details: {}, activeMs: 'x' },
+        f: { id: 'f', status: 'passed', durationMs: 0, details: {}, visits: 'x' },
+        g: {
+          id: 'g',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          suggestion: { verdict: 'maybe', reasonKey: 'r' },
+        },
+        h: { id: 'h', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x' }] },
+      }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getResult('a')).toBeUndefined()
@@ -410,27 +473,81 @@ describe('results new behaviour', () => {
     const mod2 = await import('@/core/results')
     expect(mod2.getAllResults()).toEqual({})
 
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 0, details: {}, note: 5 } }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({ a: { id: 'a', status: 'passed', durationMs: 0, details: {}, note: 5 } }),
+    )
     vi.resetModules()
     const mod3 = await import('@/core/results')
     expect(mod3.getResult('a')).toBeUndefined()
   })
 
   it('loadInitial validates suggestion params and metric fields', async () => {
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
-      a: { id: 'a', status: 'passed', durationMs: 0, details: {}, suggestion: { verdict: 'pass', reasonKey: 'r', params: { n: true } } },
-      b: { id: 'b', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: 1, unit: 5 }] },
-      c: { id: 'c', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: 1, tone: 'nope' }] },
-      d: { id: 'd', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: 1, hintKey: 5 }] },
-      e: { id: 'e', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 5, value: 1 }] },
-      f: { id: 'f', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 5, labelKey: 'l', value: 1 }] },
-      g: { id: 'g', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: undefined }] },
-      h: { id: 'h', status: 'passed', durationMs: 0, details: {}, suggestion: { verdict: 'pass', reasonKey: 5 } },
-      i: { id: 'i', status: 'passed', durationMs: 0, details: {}, suggestion: 'x' },
-    }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({
+        a: {
+          id: 'a',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          suggestion: { verdict: 'pass', reasonKey: 'r', params: { n: true } },
+        },
+        b: {
+          id: 'b',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 'l', value: 1, unit: 5 }],
+        },
+        c: {
+          id: 'c',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 'l', value: 1, tone: 'nope' }],
+        },
+        d: {
+          id: 'd',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 'l', value: 1, hintKey: 5 }],
+        },
+        e: {
+          id: 'e',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 5, value: 1 }],
+        },
+        f: {
+          id: 'f',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 5, labelKey: 'l', value: 1 }],
+        },
+        g: {
+          id: 'g',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 'l', value: undefined }],
+        },
+        h: {
+          id: 'h',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          suggestion: { verdict: 'pass', reasonKey: 5 },
+        },
+        i: { id: 'i', status: 'passed', durationMs: 0, details: {}, suggestion: 'x' },
+      }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
-    for (const id of ['a','b','c','d','e','f','g','h','i']) {
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) {
       expect(mod.getResult(id)).toBeUndefined()
     }
   })
@@ -453,19 +570,43 @@ describe('results new behaviour', () => {
     const env = import.meta.env as { DEV: boolean }
     const prev = env.DEV
     env.DEV = false
-    setMetrics('p', [{ key: 'x', labelKey: 'l', value: 1 }, { key: 'x', labelKey: 'l2', value: 2 }])
+    setMetrics('p', [
+      { key: 'x', labelKey: 'l', value: 1 },
+      { key: 'x', labelKey: 'l2', value: 2 },
+    ])
     expect(getResult('p')?.metrics).toHaveLength(1)
     env.DEV = prev
   })
 
   it('persisted invalid value types', async () => {
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
-      a: { id: 'a', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: { bad: 1 } }] },
-      b: { id: 'b', status: 'passed', durationMs: 0, details: {}, metrics: [{ key: 'x', labelKey: 'l', value: 1, tone: 'nope' }] },
-      c: { id: 'c', status: 'passed', durationMs: 0, details: {}, startedAt: 'x' },
-      d: { id: 'd', status: 'passed', durationMs: 0, details: {}, finishedAt: 'x' },
-      e: { id: 'e', status: 'passed', durationMs: 0, details: {}, suggestion: { verdict: 'pass', reasonKey: 'r' } },
-    }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({
+        a: {
+          id: 'a',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 'l', value: { bad: 1 } }],
+        },
+        b: {
+          id: 'b',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          metrics: [{ key: 'x', labelKey: 'l', value: 1, tone: 'nope' }],
+        },
+        c: { id: 'c', status: 'passed', durationMs: 0, details: {}, startedAt: 'x' },
+        d: { id: 'd', status: 'passed', durationMs: 0, details: {}, finishedAt: 'x' },
+        e: {
+          id: 'e',
+          status: 'passed',
+          durationMs: 0,
+          details: {},
+          suggestion: { verdict: 'pass', reasonKey: 'r' },
+        },
+      }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getResult('a')).toBeUndefined()
@@ -477,9 +618,12 @@ describe('results new behaviour', () => {
   })
 
   it('persisted invalid details value', async () => {
-    sessionStorage.setItem('pc-test-online:results', JSON.stringify({
-      a: { id: 'a', status: 'passed', durationMs: 0, details: { x: { bad: 1 } } },
-    }))
+    sessionStorage.setItem(
+      'pc-test-online:results',
+      JSON.stringify({
+        a: { id: 'a', status: 'passed', durationMs: 0, details: { x: { bad: 1 } } },
+      }),
+    )
     vi.resetModules()
     const mod = await import('@/core/results')
     expect(mod.getResult('a')).toBeUndefined()

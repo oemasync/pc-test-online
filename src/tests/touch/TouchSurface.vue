@@ -1,9 +1,5 @@
 <template>
-  <div
-    ref="wrapEl"
-    class="ts"
-    :class="{ 'ts--full': isFullscreen }"
-  >
+  <div ref="wrapEl" class="ts" :class="{ 'ts--full': isFullscreen }">
     <div class="ts__bar">
       <KitTabs
         :model-value="tab"
@@ -13,26 +9,13 @@
         @update:model-value="setTab"
       />
       <div class="ts__actions">
-        <KitButton
-          v-if="tab === 'coverage'"
-          size="sm"
-          variant="secondary"
-          @click="emit('done')"
-        >
+        <KitButton v-if="tab === 'coverage'" size="sm" variant="secondary" @click="emit('done')">
           {{ t('tests.touch.done') }}
         </KitButton>
-        <KitButton
-          size="sm"
-          variant="ghost"
-          @click="emit('reset')"
-        >
+        <KitButton size="sm" variant="ghost" @click="emit('reset')">
           {{ t('tests.touch.reset') }}
         </KitButton>
-        <KitButton
-          size="sm"
-          variant="ghost"
-          @click="toggleFullscreen"
-        >
+        <KitButton size="sm" variant="ghost" @click="toggleFullscreen">
           {{ isFullscreen ? t('tests.touch.exitFullscreen') : t('tests.touch.fullscreen') }}
         </KitButton>
       </div>
@@ -50,20 +33,11 @@
       @pointercancel="onUp"
       @pointerleave="onUp"
     >
-      <canvas
-        ref="canvasEl"
-        class="ts__canvas"
-        role="img"
-        :aria-label="ariaLabel"
-      />
+      <canvas ref="canvasEl" class="ts__canvas" role="img" :aria-label="ariaLabel" />
 
       <!-- The painted state also lives in the DOM, as a class on each cell,
            so it is assertable and never only a canvas pixel. -->
-      <div
-        class="ts__cells"
-        :style="cellGridStyle"
-        aria-hidden="true"
-      >
+      <div class="ts__cells" :style="cellGridStyle" aria-hidden="true">
         <span
           v-for="(painted, index) in covered"
           :key="index"
@@ -72,11 +46,7 @@
         />
       </div>
 
-      <div
-        v-if="tab === 'precision'"
-        class="ts__targets"
-        aria-hidden="true"
-      >
+      <div v-if="tab === 'precision'" class="ts__targets" aria-hidden="true">
         <span
           v-for="(target, index) in targets"
           :key="index"
@@ -91,10 +61,7 @@
         <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
       </span>
 
-      <div
-        v-if="penActive"
-        class="ts__pen"
-      >
+      <div v-if="penActive" class="ts__pen">
         <span class="ts__pen-row">
           <span class="ts__pen-label">{{ t('tests.touch.penPressureLabel') }}</span>
           <KitMeter
@@ -124,564 +91,578 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import KitTabs from '@/ui/kit/KitTabs.vue';
-import KitButton from '@/ui/kit/KitButton.vue';
-import KitMeter from '@/ui/kit/KitMeter.vue';
-import { useReducedMotion } from '@/lib/useReducedMotion';
-import type { NormalizedPoint } from './logic';
-import { GRID_COLUMNS, GRID_ROWS, pointerColour } from './logic';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import KitTabs from '@/ui/kit/KitTabs.vue'
+import KitButton from '@/ui/kit/KitButton.vue'
+import KitMeter from '@/ui/kit/KitMeter.vue'
+import { useReducedMotion } from '@/lib/useReducedMotion'
+import type { NormalizedPoint } from './logic'
+import { GRID_COLUMNS, GRID_ROWS, pointerColour } from './logic'
 
 interface TrailPoint {
-    readonly x: number;
-    readonly y: number;
+  readonly x: number
+  readonly y: number
 }
 
 interface PointerState {
-    x: number;
-    y: number;
-    startX: number;
-    startY: number;
-    type: string;
-    pressure: number;
-    tiltX: number;
-    tiltY: number;
-    twist: number;
-    colour: string;
-    trail: TrailPoint[];
+  x: number
+  y: number
+  startX: number
+  startY: number
+  type: string
+  pressure: number
+  tiltX: number
+  tiltY: number
+  twist: number
+  colour: string
+  trail: TrailPoint[]
 }
 
 const props = defineProps<{
-    tab: string;
-    covered: readonly boolean[];
-    targets: readonly NormalizedPoint[];
-    hitTargets: ReadonlySet<number>;
-    activeCount: number;
-    resetToken: number;
-}>();
+  tab: string
+  covered: readonly boolean[]
+  targets: readonly NormalizedPoint[]
+  hitTargets: ReadonlySet<number>
+  activeCount: number
+  resetToken: number
+}>()
 
 const emit = defineEmits<{
-    (e: 'update:tab', value: string): void;
-    (e: 'resize', size: { width: number; height: number }): void;
-    (e: 'point', payload: { type: 'down' | 'move' | 'up'; x: number; y: number; pointerId: number; pointerType: string; pressure: number; tiltX: number; tiltY: number; twist: number }): void;
-    (e: 'done'): void;
-    (e: 'reset'): void;
-}>();
+  (e: 'update:tab', value: string): void
+  (e: 'resize', size: { width: number; height: number }): void
+  (
+    e: 'point',
+    payload: {
+      type: 'down' | 'move' | 'up'
+      x: number
+      y: number
+      pointerId: number
+      pointerType: string
+      pressure: number
+      tiltX: number
+      tiltY: number
+      twist: number
+    },
+  ): void
+  (e: 'done'): void
+  (e: 'reset'): void
+}>()
 
-const { t } = useI18n();
-const { reduced } = useReducedMotion();
+const { t } = useI18n()
+const { reduced } = useReducedMotion()
 
-const wrapEl = ref<HTMLElement | null>(null);
-const surfaceEl = ref<HTMLElement | null>(null);
-const canvasEl = ref<HTMLCanvasElement | null>(null);
-const isFullscreen = ref(false);
-const penActive = ref(false);
-const penPressure = ref(0);
-const tiltX = ref(0);
-const tiltY = ref(0);
-const twist = ref(0);
+const wrapEl = ref<HTMLElement | null>(null)
+const surfaceEl = ref<HTMLElement | null>(null)
+const canvasEl = ref<HTMLCanvasElement | null>(null)
+const isFullscreen = ref(false)
+const penActive = ref(false)
+const penPressure = ref(0)
+const tiltX = ref(0)
+const tiltY = ref(0)
+const twist = ref(0)
 
-const pointers = new Map<number, PointerState>();
+const pointers = new Map<number, PointerState>()
 
 const tabs = computed(() => {
-    const list = [
-        { value: 'coverage', label: t('tests.touch.tabCoverage') },
-        { value: 'multi', label: t('tests.touch.tabMulti') },
-        { value: 'precision', label: t('tests.touch.tabPrecision') },
-    ];
-    if (penActive.value) list.push({ value: 'pen', label: t('tests.touch.tabPen') });
-    return list;
-});
+  const list = [
+    { value: 'coverage', label: t('tests.touch.tabCoverage') },
+    { value: 'multi', label: t('tests.touch.tabMulti') },
+    { value: 'precision', label: t('tests.touch.tabPrecision') },
+  ]
+  if (penActive.value) list.push({ value: 'pen', label: t('tests.touch.tabPen') })
+  return list
+})
 
 const hint = computed(() => {
-    switch (props.tab) {
-        case 'multi':
-            return t('tests.touch.multiHint');
-        case 'precision':
-            return t('tests.touch.precisionHint');
-        case 'pen':
-            return t('tests.touch.penHint');
-        default:
-            return t('tests.touch.coverageHint');
-    }
-});
+  switch (props.tab) {
+    case 'multi':
+      return t('tests.touch.multiHint')
+    case 'precision':
+      return t('tests.touch.precisionHint')
+    case 'pen':
+      return t('tests.touch.penHint')
+    default:
+      return t('tests.touch.coverageHint')
+  }
+})
 
-const tiltText = computed(() =>
-    `${format(tiltX.value, 0)}° / ${format(tiltY.value, 0)}°`,
-);
-const twistText = computed(() => `${format(twist.value, 0)}°`);
+const tiltText = computed(() => `${format(tiltX.value, 0)}° / ${format(tiltY.value, 0)}°`)
+const twistText = computed(() => `${format(twist.value, 0)}°`)
 
 function format(value: number, digits: number): string {
-    if (!Number.isFinite(value)) return '—';
-    return value.toLocaleString(undefined, {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-    });
+  if (!Number.isFinite(value)) return '—'
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
 }
 
 const cellGridStyle = {
-    gridTemplateColumns: `repeat(${GRID_COLUMNS}, minmax(0, 1fr))`,
-    gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
-};
+  gridTemplateColumns: `repeat(${GRID_COLUMNS}, minmax(0, 1fr))`,
+  gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
+}
 
 const ariaLabel = computed(() =>
-    t('tests.touch.a11ySurface', {
-        covered: props.covered.filter(Boolean).length,
-        total: props.covered.length,
-        touches: props.activeCount,
-    }),
-);
+  t('tests.touch.a11ySurface', {
+    covered: props.covered.filter(Boolean).length,
+    total: props.covered.length,
+    touches: props.activeCount,
+  }),
+)
 
 function setTab(value: string | number): void {
-    emit('update:tab', String(value));
+  emit('update:tab', String(value))
 }
 
 function onDown(event: PointerEvent): void {
-    const surface = surfaceEl.value;
-    if (!surface) return;
-    event.preventDefault();
-    // Synthetic and already-released pointers cannot be captured; the visual
-    // state matters more than the capture, so a failure here is not fatal.
-    try {
-        surface.setPointerCapture?.(event.pointerId);
-    } catch {
-        /* pointer is gone or the event is synthetic */
-    }
-    const rect = surface.getBoundingClientRect();
-    const x = rect.width === 0 ? 0 : (event.clientX - rect.left) / rect.width;
-    const y = rect.height === 0 ? 0 : (event.clientY - rect.top) / rect.height;
-    const colour = pointerColour(event.pointerId);
-    pointers.set(event.pointerId, {
-        x,
-        y,
-        startX: x,
-        startY: y,
-        type: event.pointerType,
-        pressure: event.pressure,
-        tiltX: event.tiltX ?? 0,
-        tiltY: event.tiltY ?? 0,
-        twist: event.twist ?? 0,
-        colour,
-        trail: [{ x, y }],
-    });
-    if (event.pointerType === 'pen') {
-        penActive.value = true;
-        penPressure.value = event.pressure;
-        tiltX.value = event.tiltX ?? 0;
-        tiltY.value = event.tiltY ?? 0;
-        twist.value = event.twist ?? 0;
-    }
-    emit('point', {
-        type: 'down',
-        x,
-        y,
-        pointerId: event.pointerId,
-        pointerType: event.pointerType,
-        pressure: event.pressure,
-        tiltX: event.tiltX ?? 0,
-        tiltY: event.tiltY ?? 0,
-        twist: event.twist ?? 0,
-    });
-    dirty = true;
+  const surface = surfaceEl.value
+  if (!surface) return
+  event.preventDefault()
+  // Synthetic and already-released pointers cannot be captured; the visual
+  // state matters more than the capture, so a failure here is not fatal.
+  try {
+    surface.setPointerCapture?.(event.pointerId)
+  } catch {
+    /* pointer is gone or the event is synthetic */
+  }
+  const rect = surface.getBoundingClientRect()
+  const x = rect.width === 0 ? 0 : (event.clientX - rect.left) / rect.width
+  const y = rect.height === 0 ? 0 : (event.clientY - rect.top) / rect.height
+  const colour = pointerColour(event.pointerId)
+  pointers.set(event.pointerId, {
+    x,
+    y,
+    startX: x,
+    startY: y,
+    type: event.pointerType,
+    pressure: event.pressure,
+    tiltX: event.tiltX ?? 0,
+    tiltY: event.tiltY ?? 0,
+    twist: event.twist ?? 0,
+    colour,
+    trail: [{ x, y }],
+  })
+  if (event.pointerType === 'pen') {
+    penActive.value = true
+    penPressure.value = event.pressure
+    tiltX.value = event.tiltX ?? 0
+    tiltY.value = event.tiltY ?? 0
+    twist.value = event.twist ?? 0
+  }
+  emit('point', {
+    type: 'down',
+    x,
+    y,
+    pointerId: event.pointerId,
+    pointerType: event.pointerType,
+    pressure: event.pressure,
+    tiltX: event.tiltX ?? 0,
+    tiltY: event.tiltY ?? 0,
+    twist: event.twist ?? 0,
+  })
+  dirty = true
 }
 
 function onMove(event: PointerEvent): void {
-    const state = pointers.get(event.pointerId);
-    const surface = surfaceEl.value;
-    if (!state || !surface) return;
-    event.preventDefault();
-    const rect = surface.getBoundingClientRect();
-    const x = rect.width === 0 ? 0 : (event.clientX - rect.left) / rect.width;
-    const y = rect.height === 0 ? 0 : (event.clientY - rect.top) / rect.height;
-    state.x = x;
-    state.y = y;
-    state.pressure = event.pressure;
-    const trail = state.trail;
-    trail.push({ x, y });
-    if (trail.length > 48) trail.shift();
-    if (event.pointerType === 'pen') {
-        penPressure.value = event.pressure;
-        tiltX.value = event.tiltX ?? 0;
-        tiltY.value = event.tiltY ?? 0;
-        twist.value = event.twist ?? 0;
-    }
-    emit('point', {
-        type: 'move',
-        x,
-        y,
-        pointerId: event.pointerId,
-        pointerType: event.pointerType,
-        pressure: event.pressure,
-        tiltX: event.tiltX ?? 0,
-        tiltY: event.tiltY ?? 0,
-        twist: event.twist ?? 0,
-    });
-    dirty = true;
+  const state = pointers.get(event.pointerId)
+  const surface = surfaceEl.value
+  if (!state || !surface) return
+  event.preventDefault()
+  const rect = surface.getBoundingClientRect()
+  const x = rect.width === 0 ? 0 : (event.clientX - rect.left) / rect.width
+  const y = rect.height === 0 ? 0 : (event.clientY - rect.top) / rect.height
+  state.x = x
+  state.y = y
+  state.pressure = event.pressure
+  const trail = state.trail
+  trail.push({ x, y })
+  if (trail.length > 48) trail.shift()
+  if (event.pointerType === 'pen') {
+    penPressure.value = event.pressure
+    tiltX.value = event.tiltX ?? 0
+    tiltY.value = event.tiltY ?? 0
+    twist.value = event.twist ?? 0
+  }
+  emit('point', {
+    type: 'move',
+    x,
+    y,
+    pointerId: event.pointerId,
+    pointerType: event.pointerType,
+    pressure: event.pressure,
+    tiltX: event.tiltX ?? 0,
+    tiltY: event.tiltY ?? 0,
+    twist: event.twist ?? 0,
+  })
+  dirty = true
 }
 
 function onUp(event: PointerEvent): void {
-    if (!pointers.has(event.pointerId)) return;
-    pointers.delete(event.pointerId);
-    emit('point', {
-        type: 'up',
-        x: 0,
-        y: 0,
-        pointerId: event.pointerId,
-        pointerType: event.pointerType,
-        pressure: 0,
-        tiltX: 0,
-        tiltY: 0,
-        twist: 0,
-    });
-    dirty = true;
+  if (!pointers.has(event.pointerId)) return
+  pointers.delete(event.pointerId)
+  emit('point', {
+    type: 'up',
+    x: 0,
+    y: 0,
+    pointerId: event.pointerId,
+    pointerType: event.pointerType,
+    pressure: 0,
+    tiltX: 0,
+    tiltY: 0,
+    twist: 0,
+  })
+  dirty = true
 }
 
 async function toggleFullscreen(): Promise<void> {
-    const el = wrapEl.value;
-    if (!el) return;
-    try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await el.requestFullscreen();
-    } catch {
-        isFullscreen.value = false;
-    }
+  const el = wrapEl.value
+  if (!el) return
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await el.requestFullscreen()
+  } catch {
+    isFullscreen.value = false
+  }
 }
 
 function onFullscreenChange(): void {
-    isFullscreen.value = document.fullscreenElement === wrapEl.value;
+  isFullscreen.value = document.fullscreenElement === wrapEl.value
 }
 
 interface Palette {
-    line: string;
-    grid: string;
-    painted: string;
-    surface: string;
-    text: string;
+  line: string
+  grid: string
+  painted: string
+  surface: string
+  text: string
 }
 
 function readPalette(): Palette {
-    const styles = getComputedStyle(document.documentElement);
-    const get = (name: string, fallback: string): string =>
-        styles.getPropertyValue(name).trim() || fallback;
-    return {
-        line: get('--color-border', '#3f3f46'),
-        grid: get('--color-border-soft', '#27272a'),
-        // A painted cell must read as painted: a solid success tone, not a
-        // 7%-opacity accent wash that looks exactly like an unpainted cell.
-        painted: get('--touch-cell-painted', 'color-mix(in srgb, var(--color-success) 35%, transparent)'),
-        surface: get('--color-surface-1', '#18181b'),
-        text: get('--color-text', '#fafafa'),
-    };
+  const styles = getComputedStyle(document.documentElement)
+  const get = (name: string, fallback: string): string =>
+    styles.getPropertyValue(name).trim() || fallback
+  return {
+    line: get('--color-border', '#3f3f46'),
+    grid: get('--color-border-soft', '#27272a'),
+    // A painted cell must read as painted: a solid success tone, not a
+    // 7%-opacity accent wash that looks exactly like an unpainted cell.
+    painted: get(
+      '--touch-cell-painted',
+      'color-mix(in srgb, var(--color-success) 35%, transparent)',
+    ),
+    surface: get('--color-surface-1', '#18181b'),
+    text: get('--color-text', '#fafafa'),
+  }
 }
 
-let palette: Palette = readPalette();
-let raf = 0;
-let observer: ResizeObserver | null = null;
-let themeObserver: MutationObserver | null = null;
-let dirty = true;
-let lastDraw = 0;
+let palette: Palette = readPalette()
+let raf = 0
+let observer: ResizeObserver | null = null
+let themeObserver: MutationObserver | null = null
+let dirty = true
+let lastDraw = 0
 
 function resize(): void {
-    const canvas = canvasEl.value;
-    if (!canvas) return;
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
-    const width = canvas.clientWidth || 640;
-    const height = canvas.clientHeight || 400;
-    // The parent converts fractional touch coordinates to real pixels, so it
-    // needs the surface's measured CSS size, not the backing-store size.
-    emit('resize', { width, height });
-    const targetW = Math.round(width * dpr);
-    const targetH = Math.round(height * dpr);
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-    }
-    dirty = true;
+  const canvas = canvasEl.value
+  if (!canvas) return
+  const dpr = Math.min(3, window.devicePixelRatio || 1)
+  const width = canvas.clientWidth || 640
+  const height = canvas.clientHeight || 400
+  // The parent converts fractional touch coordinates to real pixels, so it
+  // needs the surface's measured CSS size, not the backing-store size.
+  emit('resize', { width, height })
+  const targetW = Math.round(width * dpr)
+  const targetH = Math.round(height * dpr)
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW
+    canvas.height = targetH
+  }
+  dirty = true
 }
 
 function draw(): void {
-    const canvas = canvasEl.value;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
-    const width = canvas.width / dpr;
-    const height = canvas.height / dpr;
-    if (width <= 0 || height <= 0) return;
+  const canvas = canvasEl.value
+  if (!canvas) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const dpr = Math.min(3, window.devicePixelRatio || 1)
+  const width = canvas.width / dpr
+  const height = canvas.height / dpr
+  if (width <= 0 || height <= 0) return
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.scale(dpr, dpr);
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.scale(dpr, dpr)
 
-    const cellW = width / GRID_COLUMNS;
-    const cellH = height / GRID_ROWS;
-    const radius = Math.min(cellW, cellH) * 0.32;
+  const cellW = width / GRID_COLUMNS
+  const cellH = height / GRID_ROWS
+  const radius = Math.min(cellW, cellH) * 0.32
 
-    // coverage cells
-    for (let i = 0; i < props.covered.length; i += 1) {
-        const row = Math.floor(i / GRID_COLUMNS);
-        const column = i % GRID_COLUMNS;
-        const x = column * cellW;
-        const y = row * cellH;
-        if (props.covered[i]) {
-            // A painted cell is a solid tone block: a hairline wash of the
-            // accent was indistinguishable from an unpainted cell.
-            ctx.fillStyle = palette.painted;
-            ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
-        } else {
-            ctx.strokeStyle = palette.grid;
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
-        }
+  // coverage cells
+  for (let i = 0; i < props.covered.length; i += 1) {
+    const row = Math.floor(i / GRID_COLUMNS)
+    const column = i % GRID_COLUMNS
+    const x = column * cellW
+    const y = row * cellH
+    if (props.covered[i]) {
+      // A painted cell is a solid tone block: a hairline wash of the
+      // accent was indistinguishable from an unpainted cell.
+      ctx.fillStyle = palette.painted
+      ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2)
+    } else {
+      ctx.strokeStyle = palette.grid
+      ctx.lineWidth = 1
+      ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1)
     }
+  }
 
-    // multi-touch rings with trails
-    for (const [id, state] of pointers) {
-        const colour = state.colour;
-        const trail = state.trail;
-        if (trail.length > 1) {
-            ctx.beginPath();
-            ctx.moveTo(trail[0]!.x * width, trail[0]!.y * height);
-            for (let i = 1; i < trail.length; i += 1) {
-                ctx.lineTo(trail[i]!.x * width, trail[i]!.y * height);
-            }
-            ctx.strokeStyle = colour;
-            ctx.globalAlpha = 0.5;
-            ctx.lineWidth = 2;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-        }
-        const cx = state.x * width;
-        const cy = state.y * height;
-        const ringRadius = state.type === 'pen' ? 6 + state.pressure * 14 : radius;
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = colour;
-        ctx.fill();
-        // index label
-        ctx.fillStyle = palette.text;
-        ctx.font = `600 11px var(--font-mono), monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const labels = [...pointers.keys()];
-        ctx.fillText(String(labels.indexOf(id) + 1), cx, cy - ringRadius - 8);
+  // multi-touch rings with trails
+  for (const [id, state] of pointers) {
+    const colour = state.colour
+    const trail = state.trail
+    if (trail.length > 1) {
+      ctx.beginPath()
+      ctx.moveTo(trail[0]!.x * width, trail[0]!.y * height)
+      for (let i = 1; i < trail.length; i += 1) {
+        ctx.lineTo(trail[i]!.x * width, trail[i]!.y * height)
+      }
+      ctx.strokeStyle = colour
+      ctx.globalAlpha = 0.5
+      ctx.lineWidth = 2
+      ctx.lineCap = 'round'
+      ctx.stroke()
+      ctx.globalAlpha = 1
     }
+    const cx = state.x * width
+    const cy = state.y * height
+    const ringRadius = state.type === 'pen' ? 6 + state.pressure * 14 : radius
+    ctx.beginPath()
+    ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2)
+    ctx.strokeStyle = colour
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(cx, cy, 2.5, 0, Math.PI * 2)
+    ctx.fillStyle = colour
+    ctx.fill()
+    // index label
+    ctx.fillStyle = palette.text
+    ctx.font = `600 11px var(--font-mono), monospace`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const labels = [...pointers.keys()]
+    ctx.fillText(String(labels.indexOf(id) + 1), cx, cy - ringRadius - 8)
+  }
 
-    dirty = false;
+  dirty = false
 }
 
 function frame(now: number): void {
-    raf = requestAnimationFrame(frame);
-    if (document.hidden) return;
-    const interval = reduced.value ? 400 : 32;
-    if (!dirty && now - lastDraw < interval) return;
-    if (now - lastDraw < interval) return;
-    lastDraw = now;
-    draw();
+  raf = requestAnimationFrame(frame)
+  if (document.hidden) return
+  const interval = reduced.value ? 400 : 32
+  if (!dirty && now - lastDraw < interval) return
+  if (now - lastDraw < interval) return
+  lastDraw = now
+  draw()
 }
 
 function onVisibility(): void {
-    if (!document.hidden) dirty = true;
+  if (!document.hidden) dirty = true
 }
 
 watch(
-    () => [props.covered.length, props.activeCount, props.tab, props.resetToken],
-    () => {
-        dirty = true;
-        pointers.clear();
-    },
-);
+  () => [props.covered.length, props.activeCount, props.tab, props.resetToken],
+  () => {
+    dirty = true
+    pointers.clear()
+  },
+)
 
 onMounted(() => {
-    palette = readPalette();
-    resize();
-    observer = new ResizeObserver(() => resize());
-    if (canvasEl.value) observer.observe(canvasEl.value);
-    themeObserver = new MutationObserver(() => {
-        palette = readPalette();
-        dirty = true;
-    });
-    themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-    });
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    document.addEventListener('visibilitychange', onVisibility);
-    raf = requestAnimationFrame(frame);
-});
+  palette = readPalette()
+  resize()
+  observer = new ResizeObserver(() => resize())
+  if (canvasEl.value) observer.observe(canvasEl.value)
+  themeObserver = new MutationObserver(() => {
+    palette = readPalette()
+    dirty = true
+  })
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  })
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  document.addEventListener('visibilitychange', onVisibility)
+  raf = requestAnimationFrame(frame)
+})
 
 onUnmounted(() => {
-    cancelAnimationFrame(raf);
-    observer?.disconnect();
-    observer = null;
-    themeObserver?.disconnect();
-    themeObserver = null;
-    document.removeEventListener('fullscreenchange', onFullscreenChange);
-    document.removeEventListener('visibilitychange', onVisibility);
-    pointers.clear();
-});
+  cancelAnimationFrame(raf)
+  observer?.disconnect()
+  observer = null
+  themeObserver?.disconnect()
+  themeObserver = null
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+  document.removeEventListener('visibilitychange', onVisibility)
+  pointers.clear()
+})
 </script>
 
 <style scoped>
 .ts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-3);
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
 }
 .ts--full {
-    background: var(--color-bg);
-    padding: var(--sp-4);
-    height: 100%;
-    box-sizing: border-box;
+  background: var(--color-bg);
+  padding: var(--sp-4);
+  height: 100%;
+  box-sizing: border-box;
 }
 .ts__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
 }
 .ts__actions {
-    display: flex;
-    gap: var(--sp-2);
-    flex-wrap: wrap;
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
 }
 .ts__surface {
-    position: relative;
-    width: 100%;
-    height: min(70vh, 640px);
-    min-height: 260px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
-    background:
-        linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% var(--cell, 40px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / var(--cell, 40px) 100%,
-        var(--color-surface-1);
-    overflow: hidden;
-    /* Only this surface opts out of browser gesture handling. */
-    touch-action: none;
-    cursor: crosshair;
+  position: relative;
+  width: 100%;
+  height: min(70vh, 640px);
+  min-height: 260px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% var(--cell, 40px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / var(--cell, 40px) 100%,
+    var(--color-surface-1);
+  overflow: hidden;
+  /* Only this surface opts out of browser gesture handling. */
+  touch-action: none;
+  cursor: crosshair;
 }
 .ts__surface--pen {
-    cursor: none;
+  cursor: none;
 }
 .ts__canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .ts__cells {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
 }
 .ts__cell {
-    display: block;
-    min-width: 0;
-    min-height: 0;
-    margin: 1px;
-    border: 1px solid var(--color-border-soft);
-    border-radius: 3px;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 1px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 3px;
 }
 /* Painted is unmistakable: a solid success tone against the neutral cell. */
 .ts__cell--painted {
-    border-color: transparent;
-    background: color-mix(in srgb, var(--color-success) 35%, transparent);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 .ts__targets {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .ts__target {
-    position: absolute;
-    width: 44px;
-    height: 44px;
-    transform: translate(-50%, -50%);
-    border-radius: var(--radius-full);
-    border: 1px dashed var(--color-border-strong);
-    background: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-full);
+  border: 1px dashed var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
 }
 .ts__target--hit {
-    border-style: solid;
-    border-color: var(--color-success-line);
-    background: var(--color-success-soft);
+  border-style: solid;
+  border-color: var(--color-success-line);
+  background: var(--color-success-soft);
 }
 .ts__counter {
-    position: absolute;
-    top: var(--sp-3);
-    right: var(--sp-3);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-surface-2) 82%, transparent);
-    backdrop-filter: blur(6px);
-    pointer-events: none;
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-2) 82%, transparent);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
 }
 .ts__counter-value {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--fs-3xl);
-    font-weight: var(--fw-semibold);
-    line-height: 1;
-    color: var(--color-text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  color: var(--color-text);
 }
 .ts__counter-label {
-    font-size: var(--fs-2xs);
-    color: var(--color-text-3);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
 }
 .ts__pen {
-    position: absolute;
-    left: var(--sp-3);
-    bottom: var(--sp-3);
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-surface-2) 82%, transparent);
-    pointer-events: none;
-    min-width: 180px;
+  position: absolute;
+  left: var(--sp-3);
+  bottom: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-2) 82%, transparent);
+  pointer-events: none;
+  min-width: 180px;
 }
 .ts__pen-row {
-    display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
-    align-items: center;
-    gap: var(--sp-2);
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
 }
 .ts__pen-value {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 .ts__hint {
-    font-size: var(--fs-xs);
-    color: var(--color-text-3);
-    margin: 0;
-    max-width: 70ch;
-    line-height: var(--lh-normal);
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+  margin: 0;
+  max-width: 70ch;
+  line-height: var(--lh-normal);
 }
 
 @media (max-width: 640px) {
-    .ts__surface {
-        height: min(60vh, 520px);
-    }
+  .ts__surface {
+    height: min(60vh, 520px);
+  }
 }
 </style>

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="kit-gauge"
-    :style="{ width: size + 'px', height: size + 'px' }"
-  >
+  <div class="kit-gauge" :style="{ width: size + 'px', height: size + 'px' }">
     <svg
       :width="size"
       :height="size"
@@ -36,15 +33,9 @@
     </svg>
     <div class="kit-gauge__center">
       <span class="kit-gauge__value">{{ formatted }}</span>
-      <span
-        v-if="unit"
-        class="kit-gauge__unit"
-      >{{ unit }}</span>
+      <span v-if="unit" class="kit-gauge__unit">{{ unit }}</span>
       <span class="kit-gauge__label">{{ label }}</span>
-      <span
-        v-if="caption"
-        class="kit-gauge__caption"
-      >{{ caption }}</span>
+      <span v-if="caption" class="kit-gauge__caption">{{ caption }}</span>
     </div>
   </div>
 </template>
@@ -116,7 +107,9 @@ const activeTone = computed(() => {
   return t === 'default' ? props.tone : t
 })
 
-const fillColor = computed(() => toneColor[activeTone.value as keyof typeof toneColor] ?? toneColor.accent)
+const fillColor = computed(
+  () => toneColor[activeTone.value as keyof typeof toneColor] ?? toneColor.accent,
+)
 
 const formatted = computed(() => props.value.toFixed(props.decimals))
 </script>
@@ -177,4 +170,3 @@ const formatted = computed(() => props.value.toFixed(props.decimals))
   }
 }
 </style>
-

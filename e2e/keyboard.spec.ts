@@ -5,7 +5,10 @@ test.use({ viewport: { width: 390, height: 844 } })
 
 test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
   await page.goto('/test/keyboard')
-  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+    'data-ready',
+    'true',
+  )
 
   const scroller = page.locator('[data-testid="keyboard-scroll"]')
   await expect(scroller).toBeVisible()
@@ -41,10 +44,13 @@ test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
   for (const entry of clipped) {
     expect(entry.overflow, `${entry.text} overflow style`).toBe('ellipsis')
   }
-  const legendSample = await page.getByTestId('key-PrintScreen').locator('.kb__legend').evaluate((el) => ({
-    overflow: getComputedStyle(el).textOverflow,
-    font: Number.parseFloat(getComputedStyle(el).fontSize),
-  }))
+  const legendSample = await page
+    .getByTestId('key-PrintScreen')
+    .locator('.kb__legend')
+    .evaluate((el) => ({
+      overflow: getComputedStyle(el).textOverflow,
+      font: Number.parseFloat(getComputedStyle(el).fontSize),
+    }))
   expect(legendSample.overflow).toBe('ellipsis')
   expect(legendSample.font).toBeGreaterThanOrEqual(11)
 
@@ -56,7 +62,10 @@ test('keyboard at 390px keeps 28px keys and scrolls', async ({ page }) => {
 // from an untouched one is its tone. Assert the rendered fill actually differs.
 test('keyboard at 390px fills a tested key after press and release', async ({ page }) => {
   await page.goto('/test/keyboard')
-  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+    'data-ready',
+    'true',
+  )
 
   const tested = page.getByTestId('key-KeyA')
   const untested = page.getByTestId('key-KeyJ')

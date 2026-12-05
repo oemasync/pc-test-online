@@ -21,8 +21,7 @@ const router = createRouter({
   ],
 })
 
-const section = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.get('.report-page__history')
+const section = (wrapper: ReturnType<typeof mount>) => wrapper.get('.report-page__history')
 
 describe('ReportPage history section reservation', () => {
   beforeEach(async () => {
@@ -49,7 +48,11 @@ describe('ReportPage history section reservation', () => {
     // and only cleared once loadHistory() has the entries.
     expect(section(wrapper).classes()).toContain('report-page__history--pending')
 
-    for (let i = 0; i < 60 && section(wrapper).classes().includes('report-page__history--pending'); i++) {
+    for (
+      let i = 0;
+      i < 60 && section(wrapper).classes().includes('report-page__history--pending');
+      i++
+    ) {
       await flushPromises()
       await new Promise((r) => setTimeout(r, 10))
     }

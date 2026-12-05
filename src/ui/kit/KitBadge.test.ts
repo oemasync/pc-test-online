@@ -30,4 +30,3 @@ describe('KitBadge', () => {
     expect(heights).toEqual(['height: auto'])
   })
 })
-

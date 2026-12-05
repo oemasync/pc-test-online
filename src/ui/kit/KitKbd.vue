@@ -4,8 +4,7 @@
   </kbd>
 </template>
 
-<script setup lang="ts">
-</script>
+<script setup lang="ts"></script>
 
 <style scoped>
 .kit-kbd {
@@ -25,4 +24,3 @@
   line-height: 1;
 }
 </style>
-

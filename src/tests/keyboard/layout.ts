@@ -319,9 +319,13 @@ export function buildLayout(preset: LayoutPreset, physical: PhysicalLayout): Key
   }
 
   // ISO's extra keys are not in the layout map, so they keep a fixed legend.
-  const keys = rows.flatMap((r) => r.keys).map((k) =>
-    k.display === undefined && ISO_EXTRA_LABELS[k.code] ? { ...k, display: ISO_EXTRA_LABELS[k.code] } : k,
-  )
+  const keys = rows
+    .flatMap((r) => r.keys)
+    .map((k) =>
+      k.display === undefined && ISO_EXTRA_LABELS[k.code]
+        ? { ...k, display: ISO_EXTRA_LABELS[k.code] }
+        : k,
+    )
   const scannable = keys.filter((k) => !k.os)
   const finalRows = rows.map((r) => ({
     ...r,
@@ -398,7 +402,10 @@ export async function readLayoutMap(): Promise<Record<string, string>> {
 }
 
 /** Apply layout-map labels to a layout, returning a new layout. */
-export function applyLayoutMap(layout: KeyboardLayout, map: Record<string, string>): KeyboardLayout {
+export function applyLayoutMap(
+  layout: KeyboardLayout,
+  map: Record<string, string>,
+): KeyboardLayout {
   if (Object.keys(map).length === 0) return layout
   const rows = layout.rows.map((r) => ({
     ...r,

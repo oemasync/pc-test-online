@@ -9,11 +9,7 @@
         :data-testid="`mouse-button-${i - 1}`"
       >
         <span class="mb__tile-label">{{ buttonName(i - 1) }}</span>
-        <span
-          v-if="isTested(i - 1)"
-          class="mb__tile-check"
-          aria-hidden="true"
-        >✓</span>
+        <span v-if="isTested(i - 1)" class="mb__tile-check" aria-hidden="true">✓</span>
       </div>
     </div>
     <!-- D3: the wheel's four directions are reported by the legend under the pad

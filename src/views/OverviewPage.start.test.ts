@@ -23,7 +23,8 @@ vi.mock('@/core/registry', () => ({
       isSupported: () => true,
     },
   ],
-  getTestModule: (id: string) => (id === 'keyboard' ? { id, titleKey: 'tests.keyboard.title' } : undefined),
+  getTestModule: (id: string) =>
+    id === 'keyboard' ? { id, titleKey: 'tests.keyboard.title' } : undefined,
 }))
 
 describe('OverviewPage start button', () => {

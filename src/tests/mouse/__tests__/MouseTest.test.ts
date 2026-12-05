@@ -221,7 +221,9 @@ describe('MouseTest component', () => {
     // tick is styled from it (.is-done .mouse-test__tick)
     expect(buttons.classes().join(' ')).toContain('is-done')
     expect(buttons.find('.mouse-test__tick').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="check-wheel"]')!.attributes('aria-label')).toMatch(/: pending$/)
+    expect(wrapper.find('[data-testid="check-wheel"]')!.attributes('aria-label')).toMatch(
+      /: pending$/,
+    )
     wrapper.unmount()
   })
 
@@ -418,7 +420,7 @@ describe('MouseTest component', () => {
       wrapper
         .findAll('.tl__reading')
         .map((r) => r.text())
-        .join(' ')
+        .join(' '),
     ).not.toContain('Optional buttons')
     wrapper.unmount()
   })
@@ -467,7 +469,9 @@ describe('MouseTest component', () => {
       await pad.trigger('pointerdown', { button, pointerId: button + 1 })
       await pad.trigger('pointerup', { button, pointerId: button + 1 })
     }
-    await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', { deltaY: -100, deltaX: 0 })
+    await wrapper
+      .find('[data-testid="wheel-surface"]')
+      .trigger('wheel', { deltaY: -100, deltaX: 0 })
     await flush()
     expect(getResult('mouse')?.suggestion?.verdict).not.toBe('pass')
     expect(wrapper.find('[data-testid="check-wheel"]')!.attributes('aria-label')).toMatch(
@@ -534,7 +538,7 @@ describe('MouseTest component', () => {
     }
     // the legend ticks only once that direction has been seen
     expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).not.toContain(
-      'is-on'
+      'is-on',
     )
     await wrapper.find('[data-testid="wheel-surface"]').trigger('wheel', {
       deltaY: -100,
@@ -568,9 +572,7 @@ describe('MouseTest component', () => {
         deltaMode: 0,
       })
       // The flash is armed: the legend entry is still lit before the 140 ms elapses.
-      expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).toContain(
-        'is-on',
-      )
+      expect(wrapper.find('[data-testid="mouse-scroll-up"]').classes().join(' ')).toContain('is-on')
       wrapper.unmount()
       // Unmount must hand the pending timer back, not leave it to fire later.
       expect(clearSpy).toHaveBeenCalled()

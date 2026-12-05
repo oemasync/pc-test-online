@@ -67,7 +67,11 @@ describe('KeyboardTest component', () => {
     const wrapper = mountWithPlugins(KeyboardTest)
     await flush()
     const surface = wrapper.find('[data-testid="keyboard-surface"]')
-    await surface.trigger('keydown', { code: 'MediaPlayPause', key: 'MediaPlayPause', timeStamp: 10 })
+    await surface.trigger('keydown', {
+      code: 'MediaPlayPause',
+      key: 'MediaPlayPause',
+      timeStamp: 10,
+    })
     expect(wrapper.find('[data-testid="extra-MediaPlayPause"]').exists()).toBe(true)
     wrapper.unmount()
   })

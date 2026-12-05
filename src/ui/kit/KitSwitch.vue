@@ -14,10 +14,7 @@
     </button>
     <span class="kit-switch__text">
       <span class="kit-switch__label">{{ label }}</span>
-      <span
-        v-if="description"
-        class="kit-switch__description"
-      >{{ description }}</span>
+      <span v-if="description" class="kit-switch__description">{{ description }}</span>
     </span>
   </label>
 </template>
@@ -60,9 +57,14 @@ function toggle(): void {
   border-radius: var(--radius-pill);
   background: var(--color-surface-4);
   cursor: pointer;
-  transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  transition:
+    background var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
 }
-.kit-switch__track:hover:not(:disabled) { background: var(--color-surface-4); border-color: var(--color-text-4); }
+.kit-switch__track:hover:not(:disabled) {
+  background: var(--color-surface-4);
+  border-color: var(--color-text-4);
+}
 .kit-switch__track[aria-checked='true'],
 .kit-switch__track[aria-checked='true']:hover:not(:disabled) {
   background: var(--color-accent);
@@ -77,14 +79,26 @@ function toggle(): void {
   border-radius: 50%;
   background: var(--color-text-2);
   box-shadow: var(--shadow-1);
-  transition: transform var(--dur-2) var(--ease-spring), background var(--dur-2) var(--ease-out);
+  transition:
+    transform var(--dur-2) var(--ease-spring),
+    background var(--dur-2) var(--ease-out);
 }
 .kit-switch__track[aria-checked='true'] .kit-switch__knob {
   transform: translateX(14px);
   background: var(--color-on-accent);
 }
-.kit-switch__text { display: flex; flex-direction: column; gap: 2px; }
-.kit-switch__label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--color-text); }
-.kit-switch__description { font-size: var(--fs-xs); color: var(--color-text-3); }
+.kit-switch__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kit-switch__label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+}
+.kit-switch__description {
+  font-size: var(--fs-xs);
+  color: var(--color-text-3);
+}
 </style>
-

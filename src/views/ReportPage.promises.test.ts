@@ -19,7 +19,10 @@ const router = createRouter({
 })
 
 async function mountLoaded() {
-  const wrapper = mount(ReportPage, { attachTo: document.body, global: { plugins: [i18n, router] } })
+  const wrapper = mount(ReportPage, {
+    attachTo: document.body,
+    global: { plugins: [i18n, router] },
+  })
   for (let i = 0; i < 60 && !wrapper.find('.report-page__score').exists(); i++) {
     await flushPromises()
     await new Promise((r) => setTimeout(r, 10))

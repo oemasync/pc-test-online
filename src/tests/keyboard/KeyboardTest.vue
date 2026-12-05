@@ -23,11 +23,7 @@
         @keyup="onKeyUp"
       >
         <div class="mod-tabs">
-          <KitTabs
-            v-model="tab"
-            :tabs="tabs"
-            :label="t('tests.keyboard.title')"
-          >
+          <KitTabs v-model="tab" :tabs="tabs" :label="t('tests.keyboard.title')">
             <template #panel="{ active }">
               <div
                 v-if="active === 'keys'"
@@ -61,10 +57,7 @@
             </template>
           </KitTabs>
         </div>
-        <p
-          class="kb-scroll__hint"
-          aria-hidden="true"
-        >
+        <p class="kb-scroll__hint" aria-hidden="true">
           {{ t('tests.keyboard.scrollHint') }}
         </p>
       </div>
@@ -83,32 +76,20 @@
         :label="t('tests.keyboard.layoutPreset')"
         size="sm"
       />
-      <span
-        v-if="layoutMapReady"
-        class="kb-test__detected chip"
-      >
+      <span v-if="layoutMapReady" class="kb-test__detected chip">
         {{ t('tests.keyboard.detectedLayout') }}: {{ detectedLabel }}
       </span>
     </template>
 
     <template #aside>
-      <KitCallout
-        tone="info"
-        :title="t('tests.keyboard.focusHint')"
-      >
+      <KitCallout tone="info" :title="t('tests.keyboard.focusHint')">
         {{ escArmed ? t('tests.keyboard.focusArmed') : t('tests.keyboard.a11y.surfaceHint') }}
       </KitCallout>
       <KitCallout tone="neutral">
         {{ t('tests.keyboard.osReservedNote') }}
       </KitCallout>
-      <KeyboardEventLog
-        :events="state.recentEvents"
-        @clear="onClearLog"
-      />
-      <div
-        v-if="state.extra.size"
-        class="kb-test__extra"
-      >
+      <KeyboardEventLog :events="state.recentEvents" @clear="onClearLog" />
+      <div v-if="state.extra.size" class="kb-test__extra">
         <h3 class="kb-test__extra-title">
           {{ t('tests.keyboard.extraKeys') }}
         </h3>
@@ -118,7 +99,8 @@
             :key="code"
             class="chip"
             :data-testid="`extra-${code}`"
-          >{{ code }}</span>
+            >{{ code }}</span
+          >
         </div>
       </div>
     </template>
@@ -175,9 +157,7 @@ function readStored(key: string, allowed: readonly string[], fallback: string): 
   return fallback
 }
 
-const preset = ref<LayoutPreset>(
-  readStored(PRESET_KEY, LAYOUT_PRESETS, 'full') as LayoutPreset,
-)
+const preset = ref<LayoutPreset>(readStored(PRESET_KEY, LAYOUT_PRESETS, 'full') as LayoutPreset)
 const physical = ref<PhysicalLayout>(
   readStored(PHYS_KEY, ['ansi', 'iso'], 'ansi') as PhysicalLayout,
 )
@@ -290,7 +270,6 @@ const details = computed(() => ({
   rolloverTotal: rollBest.value.total,
 }))
 
-
 function keyLabel(code: string): string {
   for (const k of layout.value.keys) if (k.code === code) return k.display ?? k.label
   return code
@@ -309,13 +288,7 @@ function onKeyDown(e: KeyboardEvent): void {
     return
   }
   if (shouldPreventDefault(e.code)) e.preventDefault()
-  state.value = pressKey(
-    state.value,
-    e.code,
-    e.key,
-    e.timeStamp,
-    layoutCodes.value,
-  )
+  state.value = pressKey(state.value, e.code, e.key, e.timeStamp, layoutCodes.value)
 }
 
 function onKeyUp(e: KeyboardEvent): void {

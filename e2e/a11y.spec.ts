@@ -36,7 +36,9 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
  */
 async function settle(page: Page): Promise<void> {
   await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') !== null)
-  await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+  await page.evaluate(
+    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  )
   await page.waitForFunction(() => {
     const token = getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim()
     const hex = token.replace('#', '')
@@ -44,7 +46,9 @@ async function settle(page: Page): Promise<void> {
     const rgb = `rgb(${parseInt(hex.slice(0, 2), 16)}, ${parseInt(hex.slice(2, 4), 16)}, ${parseInt(hex.slice(4, 6), 16)})`
     return getComputedStyle(document.body).color === rgb
   })
-  await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+  await page.evaluate(
+    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  )
 }
 
 async function runAxe(page: Page) {
@@ -101,14 +105,25 @@ for (const scheme of ['light', 'dark'] as const) {
         // wait for async module to render its heading or unsupported message
         await Promise.race([
           page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 }),
-          page.locator('button[data-testid="skip-button"]').first().waitFor({ state: 'visible', timeout: 10000 }),
+          page
+            .locator('button[data-testid="skip-button"]')
+            .first()
+            .waitFor({ state: 'visible', timeout: 10000 }),
         ])
         // V4: the race above resolves when EITHER selector appears; without this
         // assertion a page that never mounted at all (both waits timing out) was
         // still scanned and could come back "clean".
         const mounted =
-          (await page.locator('h1').first().isVisible().catch(() => false)) ||
-          (await page.locator('button[data-testid="skip-button"]').first().isVisible().catch(() => false))
+          (await page
+            .locator('h1')
+            .first()
+            .isVisible()
+            .catch(() => false)) ||
+          (await page
+            .locator('button[data-testid="skip-button"]')
+            .first()
+            .isVisible()
+            .catch(() => false))
         expect(mounted, `/test/${id} never mounted (no h1, no skip button)`).toBe(true)
         await settle(page)
         const v = await runAxe(page)

@@ -15,7 +15,7 @@
  * classic script (no modules, no build step) because the CSP is script-src
  * 'self'.
  */
-(function () {
+;(function () {
   var KEY = 'pc-test-online:theme'
   var mode = null
   try {

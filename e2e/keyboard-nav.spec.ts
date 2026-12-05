@@ -14,7 +14,13 @@ function parseColor(input: string): [number, number, number] {
   const value = input.trim()
   if (value.startsWith('#')) {
     const hex = value.slice(1)
-    const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex
+    const full =
+      hex.length === 3
+        ? hex
+            .split('')
+            .map((c) => c + c)
+            .join('')
+        : hex
     return [
       parseInt(full.slice(0, 2), 16),
       parseInt(full.slice(2, 4), 16),
@@ -93,7 +99,11 @@ test.describe('keyboard navigation', () => {
         await el.focus()
         const ring = await el.evaluate((node) => {
           const cs = getComputedStyle(node)
-          return { visible: node.matches(':focus-visible'), shadow: cs.boxShadow, outline: cs.outlineStyle }
+          return {
+            visible: node.matches(':focus-visible'),
+            shadow: cs.boxShadow,
+            outline: cs.outlineStyle,
+          }
         })
         expect(ring.visible, `${selector} is not :focus-visible in ${scheme}`).toBe(true)
         expect(ring.shadow, `${selector} has no box-shadow ring in ${scheme}`).not.toBe('none')
@@ -117,9 +127,9 @@ test.describe('keyboard navigation', () => {
     // every dock button keeps an accessible name at 390px, where the labels are
     // hidden and only the icons remain
     for (let i = 0; i < count; i += 1) {
-      const name = await dockButtons.nth(i).evaluate(
-        (node) => node.getAttribute('aria-label') ?? node.textContent?.trim() ?? '',
-      )
+      const name = await dockButtons
+        .nth(i)
+        .evaluate((node) => node.getAttribute('aria-label') ?? node.textContent?.trim() ?? '')
       expect(name.length, `dock button ${i} has no accessible name`).toBeGreaterThan(0)
     }
 
@@ -148,7 +158,9 @@ test.describe('keyboard navigation', () => {
     await expect(page.locator('.tl__status')).toContainText('Skipped')
   })
 
-  test('mobile drawer moves focus in, traps it, closes on Esc and returns focus', async ({ page }) => {
+  test('mobile drawer moves focus in, traps it, closes on Esc and returns focus', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/test/display')
 
@@ -161,12 +173,16 @@ test.describe('keyboard navigation', () => {
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
 
     // focus moved into the dialog
-    await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('#app-drawer')))).toBe(true)
+    await expect
+      .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('#app-drawer'))))
+      .toBe(true)
 
     // Tab cycles inside the drawer for a few full loops
     for (let i = 0; i < 40; i += 1) {
       await page.keyboard.press('Tab')
-      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('#app-drawer')))
+      const inside = await page.evaluate(() =>
+        Boolean(document.activeElement?.closest('#app-drawer')),
+      )
       expect(inside, `focus escaped the drawer on Tab ${i}`).toBe(true)
     }
 
@@ -236,7 +252,9 @@ test.describe('keyboard navigation', () => {
     expect(motion).toEqual([])
 
     await page.locator('.topbar__left .icon-btn').click()
-    const drawerTransform = await page.locator('#app-drawer').evaluate((el) => getComputedStyle(el).transform)
+    const drawerTransform = await page
+      .locator('#app-drawer')
+      .evaluate((el) => getComputedStyle(el).transform)
     expect(drawerTransform).toBe('none')
   })
 
@@ -245,7 +263,8 @@ test.describe('keyboard navigation', () => {
     for (const route of ['/', '/report', '/kit', '/this-route-does-not-exist']) {
       await page.goto(route)
       const small = await page.evaluate(() => {
-        const selector = 'button, select, input, textarea, a[href], [role="button"], [role="radio"], [role="tab"], [role="switch"]'
+        const selector =
+          'button, select, input, textarea, a[href], [role="button"], [role="radio"], [role="tab"], [role="switch"]'
         const bad: string[] = []
         document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
           const cs = getComputedStyle(el)
@@ -255,7 +274,9 @@ test.describe('keyboard navigation', () => {
           // inline links are exempt from the target-size floor (WCAG 2.5.8 inline)
           if (cs.display === 'inline' && el.tagName === 'A') return
           if (r.width < 24 || r.height < 24) {
-            bad.push(`${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.width)}x${Math.round(r.height)}`)
+            bad.push(
+              `${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.width)}x${Math.round(r.height)}`,
+            )
           }
         })
         return bad

@@ -39,9 +39,7 @@ export function detailValueText(
   if (typeof value === 'boolean') {
     const key = value ? 'testLayout.yes' : 'testLayout.no'
     const v = t ? t(key) : ''
-    return v && v !== key ? v : value
-      ? 'Yes'
-      : 'No'
+    return v && v !== key ? v : value ? 'Yes' : 'No'
   }
   return value.trim() === '' ? '—' : value
 }

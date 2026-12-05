@@ -53,8 +53,12 @@ describe('shell locale parity (en / es)', () => {
   })
 
   it('contains no empty strings', () => {
-    const emptyEn = Object.entries(enFlat).filter(([, v]) => v.trim() === '').map(([k]) => k)
-    const emptyEs = Object.entries(esFlat).filter(([, v]) => v.trim() === '').map(([k]) => k)
+    const emptyEn = Object.entries(enFlat)
+      .filter(([, v]) => v.trim() === '')
+      .map(([k]) => k)
+    const emptyEs = Object.entries(esFlat)
+      .filter(([, v]) => v.trim() === '')
+      .map(([k]) => k)
     expect(emptyEn, `empty en values: ${emptyEn.join(', ')}`).toEqual([])
     expect(emptyEs, `empty es values: ${emptyEs.join(', ')}`).toEqual([])
   })
@@ -105,7 +109,15 @@ const DYNAMIC_FAMILIES: Record<string, readonly string[]> = {
     'unknown',
   ],
   status: ['pending', 'running', 'passed', 'failed', 'skipped'],
-  mediaErrors: ['denied', 'not-found', 'in-use', 'overconstrained', 'insecure-context', 'unsupported', 'unknown'],
+  mediaErrors: [
+    'denied',
+    'not-found',
+    'in-use',
+    'overconstrained',
+    'insecure-context',
+    'unsupported',
+    'unknown',
+  ],
   'shell.theme': ['system', 'dark', 'light'],
 }
 

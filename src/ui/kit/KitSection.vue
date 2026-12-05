@@ -2,29 +2,17 @@
   <section class="kit-section">
     <header class="kit-section__header">
       <div class="kit-section__title-wrap">
-        <p
-          v-if="eyebrow"
-          class="kit-section__eyebrow"
-        >
+        <p v-if="eyebrow" class="kit-section__eyebrow">
           {{ eyebrow }}
         </p>
-        <component
-          :is="headingTag"
-          class="kit-section__title"
-        >
+        <component :is="headingTag" class="kit-section__title">
           {{ title }}
         </component>
-        <p
-          v-if="description"
-          class="kit-section__description"
-        >
+        <p v-if="description" class="kit-section__description">
           {{ description }}
         </p>
       </div>
-      <div
-        v-if="$slots.actions"
-        class="kit-section__actions"
-      >
+      <div v-if="$slots.actions" class="kit-section__actions">
         <slot name="actions" />
       </div>
     </header>
@@ -55,9 +43,24 @@ const headingTag = computed(() => (props.level === 3 ? 'h3' : 'h2'))
 </script>
 
 <style scoped>
-.kit-section { display: flex; flex-direction: column; gap: var(--sp-4); }
-.kit-section__header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
-.kit-section__title-wrap { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.kit-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.kit-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.kit-section__title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
 .kit-section__eyebrow {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
@@ -66,9 +69,22 @@ const headingTag = computed(() => (props.level === 3 ? 'h3' : 'h2'))
   text-transform: uppercase;
   color: var(--color-accent-text);
 }
-.kit-section__title { font-size: var(--fs-xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); }
-.kit-section__description { font-size: var(--fs-sm); color: var(--color-text-3); max-width: 70ch; }
-.kit-section__actions { display: flex; gap: var(--sp-2); align-items: center; }
-.kit-section__body { min-width: 0; }
+.kit-section__title {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+}
+.kit-section__description {
+  font-size: var(--fs-sm);
+  color: var(--color-text-3);
+  max-width: 70ch;
+}
+.kit-section__actions {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.kit-section__body {
+  min-width: 0;
+}
 </style>
-

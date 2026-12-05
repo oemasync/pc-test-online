@@ -4,10 +4,7 @@ import type { MountingOptions } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { i18n } from '@/i18n'
 
-export function mountWithPlugins(
-  component: Component,
-  options: MountingOptions<unknown> = {},
-) {
+export function mountWithPlugins(component: Component, options: MountingOptions<unknown> = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/', component: { template: '<div />' } }],

@@ -40,7 +40,9 @@ describe('renderFallback', () => {
     vi.stubGlobal('location', { ...window.location, reload })
     renderFallback(new Error('boom'))
 
-    const retry = document.getElementById('app')!.querySelector('.boot-fallback__retry') as HTMLButtonElement
+    const retry = document
+      .getElementById('app')!
+      .querySelector('.boot-fallback__retry') as HTMLButtonElement
     expect(retry.tagName).toBe('BUTTON')
     retry.click()
     expect(reload).toHaveBeenCalled()

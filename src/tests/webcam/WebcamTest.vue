@@ -18,11 +18,7 @@
         :body="t('tests.webcam.allowBody')"
       >
         <template #actions>
-          <KitButton
-            variant="primary"
-            data-testid="allow-camera-button"
-            @click="requestAccess"
-          >
+          <KitButton variant="primary" data-testid="allow-camera-button" @click="requestAccess">
             <template #leading>
               <Camera :size="15" />
             </template>
@@ -38,12 +34,7 @@
         :body="t('tests.webcam.noDeviceBody')"
       />
 
-      <div
-        v-else-if="hasStream"
-        ref="frameRef"
-        class="cam"
-        :class="{ 'cam--flash': flashing }"
-      >
+      <div v-else-if="hasStream" ref="frameRef" class="cam" :class="{ 'cam--flash': flashing }">
         <video
           ref="videoRef"
           class="cam__video"
@@ -53,32 +44,18 @@
           muted
         />
 
-        <div
-          v-if="grid"
-          class="cam__grid"
-        >
+        <div v-if="grid" class="cam__grid">
           <span class="cam__line cam__line--v1" />
           <span class="cam__line cam__line--v2" />
           <span class="cam__line cam__line--h1" />
           <span class="cam__line cam__line--h2" />
         </div>
 
-        <div
-          v-for="box in focusBoxes"
-          :key="box.id"
-          class="cam__focus"
-          :style="box.style"
-        />
+        <div v-for="box in focusBoxes" :key="box.id" class="cam__focus" :style="box.style" />
 
         <div class="cam__hud">
-          <span
-            class="cam__live"
-            :class="{ 'cam__live--paused': frozen }"
-          >
-            <span
-              class="cam__live-dot"
-              aria-hidden="true"
-            />
+          <span class="cam__live" :class="{ 'cam__live--paused': frozen }">
+            <span class="cam__live-dot" aria-hidden="true" />
             {{ frozen ? t('tests.webcam.frozenBadge') : t('tests.webcam.liveBadge') }}
           </span>
           <span class="cam__res">{{ liveBadge }}</span>
@@ -152,12 +129,7 @@
         </div>
       </div>
 
-      <KitCallout
-        v-if="showError"
-        tone="danger"
-        :title="t('mediaErrors.' + errorKind)"
-        assertive
-      >
+      <KitCallout v-if="showError" tone="danger" :title="t('mediaErrors.' + errorKind)" assertive>
         {{ t('tests.webcam.reenableBody') }}
         <template #actions>
           <KitButton
@@ -171,17 +143,9 @@
         </template>
       </KitCallout>
 
-      <canvas
-        ref="canvasRef"
-        class="cam__probe"
-        aria-hidden="true"
-      />
+      <canvas ref="canvasRef" class="cam__probe" aria-hidden="true" />
 
-      <p
-        class="cam__sr"
-        aria-live="polite"
-        aria-atomic="true"
-      >
+      <p class="cam__sr" aria-live="polite" aria-atomic="true">
         {{ announcement }}
       </p>
     </template>
@@ -220,18 +184,11 @@
     </template>
 
     <template #aside>
-      <section
-        v-if="snapshotUrl"
-        class="surface cam__card"
-      >
+      <section v-if="snapshotUrl" class="surface cam__card">
         <h2 class="cam__card-title">
           {{ t('tests.webcam.snapshotTitle') }}
         </h2>
-        <img
-          class="cam__thumb"
-          :src="snapshotUrl"
-          :alt="t('tests.webcam.snapshotAlt')"
-        >
+        <img class="cam__thumb" :src="snapshotUrl" :alt="t('tests.webcam.snapshotAlt')" />
         <div class="cam__card-actions">
           <KitButton
             variant="secondary"
@@ -295,30 +252,18 @@
         <h2 class="cam__card-title">
           {{ t('tests.webcam.rangesTitle') }}
         </h2>
-        <p
-          v-if="!hasStream"
-          class="cam__hint"
-        >
+        <p v-if="!hasStream" class="cam__hint">
           {{ t('tests.webcam.rangesAfterAccess') }}
         </p>
-        <p
-          v-else-if="!hasCapabilities"
-          class="cam__hint"
-        >
+        <p v-else-if="!hasCapabilities" class="cam__hint">
           {{ t('tests.webcam.noCapabilities') }}
         </p>
-        <ul
-          v-else
-          class="cam__ranges"
-        >
+        <ul v-else class="cam__ranges">
           <li>{{ t('tests.webcam.widthRange') }} {{ rangeText(capabilities?.width) }}</li>
           <li>{{ t('tests.webcam.heightRange') }} {{ rangeText(capabilities?.height) }}</li>
           <li>{{ t('tests.webcam.frameRateRange') }} {{ rangeText(capabilities?.frameRate) }}</li>
         </ul>
-        <p
-          v-if="hasStream"
-          class="cam__hint"
-        >
+        <p v-if="hasStream" class="cam__hint">
           {{ t('tests.webcam.grantedHint', { size: grantedText }) }}
         </p>
       </section>
@@ -327,8 +272,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Camera,
   CameraOff,
@@ -337,18 +282,18 @@ import {
   Focus,
   Grid3x3,
   Maximize,
-} from 'lucide-vue-next';
-import TestLayout from '@/ui/TestLayout.vue';
-import KitButton from '@/ui/kit/KitButton.vue';
-import KitCallout from '@/ui/kit/KitCallout.vue';
-import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
-import KitMeter from '@/ui/kit/KitMeter.vue';
-import KitSegmented from '@/ui/kit/KitSegmented.vue';
-import KitSelect from '@/ui/kit/KitSelect.vue';
-import type { Metric } from '@/core/types';
-import { suggest } from '@/core/results';
-import { useDevices, useMediaStream } from '@/lib/media';
-import type { MediaErrorKind } from '@/lib/media';
+} from 'lucide-vue-next'
+import TestLayout from '@/ui/TestLayout.vue'
+import KitButton from '@/ui/kit/KitButton.vue'
+import KitCallout from '@/ui/kit/KitCallout.vue'
+import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
+import KitMeter from '@/ui/kit/KitMeter.vue'
+import KitSegmented from '@/ui/kit/KitSegmented.vue'
+import KitSelect from '@/ui/kit/KitSelect.vue'
+import type { Metric } from '@/core/types'
+import { suggest } from '@/core/results'
+import { useDevices, useMediaStream } from '@/lib/media'
+import type { MediaErrorKind } from '@/lib/media'
 import {
   ANALYSIS_HEIGHT,
   ANALYSIS_INTERVAL_MS,
@@ -367,129 +312,130 @@ import {
   resolutionIdeal,
   sharpnessStats,
   snapshotFilename,
-} from './logic';
-import type { FreezeState, LuminanceStats } from './logic';
+} from './logic'
+import type { FreezeState, LuminanceStats } from './logic'
 
-const id = 'webcam';
-const { t } = useI18n();
-const devices = useDevices('videoinput');
-const media = useMediaStream();
+const id = 'webcam'
+const { t } = useI18n()
+const devices = useDevices('videoinput')
+const media = useMediaStream()
 
-const videoRef = ref<HTMLVideoElement | null>(null);
-const canvasRef = ref<HTMLCanvasElement | null>(null);
-const frameRef = ref<HTMLElement | null>(null);
-const selectedDeviceId = ref('');
-const errorKind = ref<MediaErrorKind | null>(null);
-const started = ref(false);
-const mirror = ref(false);
-const grid = ref(false);
-const focusPeaking = ref(false);
-const flashing = ref(false);
-const presetIndex = ref('0');
+const videoRef = ref<HTMLVideoElement | null>(null)
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+const frameRef = ref<HTMLElement | null>(null)
+const selectedDeviceId = ref('')
+const errorKind = ref<MediaErrorKind | null>(null)
+const started = ref(false)
+const mirror = ref(false)
+const grid = ref(false)
+const focusPeaking = ref(false)
+const flashing = ref(false)
+const presetIndex = ref('0')
 
-const settings = ref<MediaTrackSettings | null>(null);
-const capabilities = ref<MediaTrackCapabilities | null>(null);
-const measuredFps = ref(0);
-const brightness = ref(0);
-const sharpness = ref(0);
-const frozen = ref(false);
-const coveredLens = ref(false);
-const frameStalled = ref(false);
-const snapshotUrl = ref<string | null>(null);
-const announcement = ref('');
-const focusBoxes = ref<Array<{ id: number; style: Record<string, string> }>>([]);
+const settings = ref<MediaTrackSettings | null>(null)
+const capabilities = ref<MediaTrackCapabilities | null>(null)
+const measuredFps = ref(0)
+const brightness = ref(0)
+const sharpness = ref(0)
+const frozen = ref(false)
+const coveredLens = ref(false)
+const frameStalled = ref(false)
+const snapshotUrl = ref<string | null>(null)
+const announcement = ref('')
+const focusBoxes = ref<Array<{ id: number; style: Record<string, string> }>>([])
 
-const timestamps: number[] = [];
+const timestamps: number[] = []
 // R16: the luminance spread of the frame being analysed. A ref, not a plain
 // let, so the `details` computed recomputes as frames arrive.
-const luminanceVariance = ref(0);
-let previousFrame: Uint8ClampedArray | null = null;
-let freeze: FreezeState = createFreezeState();
-let rVfcId = 0;
-let rafId = 0;
-let running = false;
-let disposed = false;
-let measuredVideo: HTMLVideoElement | null = null;
-let lastAnalysis = 0;
-let lastAnnounce = 0;
-let flashTimer = 0;
-let boxSeed = 0;
+const luminanceVariance = ref(0)
+let previousFrame: Uint8ClampedArray | null = null
+let freeze: FreezeState = createFreezeState()
+let rVfcId = 0
+let rafId = 0
+let running = false
+let disposed = false
+let measuredVideo: HTMLVideoElement | null = null
+let lastAnalysis = 0
+let lastAnnounce = 0
+let flashTimer = 0
+let boxSeed = 0
 
 const deviceOptions = computed(() => {
-  const list = devices.devices.value;
+  const list = devices.devices.value
   // P2: before permission there are no labels to show, so the select would
   // render blank; the disabled "Default camera" option names the state instead.
-  if (list.length === 0) return [{ value: '', label: t('tests.webcam.defaultDevice') }];
+  if (list.length === 0) return [{ value: '', label: t('tests.webcam.defaultDevice') }]
   return list.map((device, index) => ({
     value: device.deviceId,
     // W2: an enumerated device with no label still reads "Camera 1", never blank.
     label: device.label || `${t('tests.webcam.deviceLabel')} ${index + 1}`,
-  }));
-});
+  }))
+})
 
 // W2: nothing can be chosen until the devices are enumerated.
-const deviceSelectDisabled = computed(() => devices.devices.value.length === 0);
+const deviceSelectDisabled = computed(() => devices.devices.value.length === 0)
 
 const deviceHint = computed(() =>
   devices.devices.value.some((d) => d.label)
     ? t('tests.webcam.deviceHintReady')
     : t('tests.webcam.deviceHintLabels'),
-);
+)
 
 const presetOptions = computed(() =>
   RESOLUTION_PRESETS.map((preset, index) => ({
     value: String(index),
     label: preset.label === 'Auto' ? t('tests.webcam.presetAuto') : preset.label,
   })),
-);
+)
 
-const showPermission = computed(() => !started.value && !errorKind.value);
+const showPermission = computed(() => !started.value && !errorKind.value)
 // A missing device is an empty state, not an error: no stream, nothing to show.
 const showNoDevice = computed(
   () =>
     errorKind.value === 'not-found' ||
-    (started.value && !errorKind.value && !media.stream.value && devices.devices.value.length === 0),
-);
-const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-found');
-const hasCapabilities = computed(() => capabilities.value !== null);
-const hasStream = computed(() => !!media.stream.value);
+    (started.value &&
+      !errorKind.value &&
+      !media.stream.value &&
+      devices.devices.value.length === 0),
+)
+const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-found')
+const hasCapabilities = computed(() => capabilities.value !== null)
+const hasStream = computed(() => !!media.stream.value)
 
 // W4: the snapshot control exists before the camera starts, so its accessible
 // name has to carry the reason it cannot be used yet.
 const snapshotLabel = computed(() =>
-  hasStream.value
-    ? t('tests.webcam.snapshotButton')
-    : t('tests.webcam.snapshotDisabled'),
-);
+  hasStream.value ? t('tests.webcam.snapshotButton') : t('tests.webcam.snapshotDisabled'),
+)
 
 const grantedText = computed(() => {
-  const current = settings.value;
-  if (!current?.width || !current.height) return '—';
-  return `${current.width}×${current.height}`;
-});
+  const current = settings.value
+  if (!current?.width || !current.height) return '—'
+  return `${current.width}×${current.height}`
+})
 
 const liveBadge = computed(() =>
   formatLiveBadge(settings.value?.width ?? 0, settings.value?.height ?? 0, measuredFps.value),
-);
+)
 
 const brightnessZones = [
   { from: 0, tone: 'danger' as const },
   { from: 15, tone: 'success' as const },
   { from: 90, tone: 'danger' as const },
-];
+]
 
 const canPass = computed(
   () => measuredFps.value > 0 && (settings.value?.width ?? 0) > 0 && !frozen.value,
-);
+)
 
 const metrics = computed<Metric[]>(() => {
-  const current = settings.value;
+  const current = settings.value
   const brightnessTone =
     brightness.value < 15 || brightness.value > 90
       ? 'warning'
       : brightness.value > 0
         ? 'success'
-        : 'neutral';
+        : 'neutral'
   const fpsTone =
     measuredFps.value <= 0
       ? 'neutral'
@@ -497,7 +443,7 @@ const metrics = computed<Metric[]>(() => {
         ? 'success'
         : measuredFps.value >= 15
           ? 'warning'
-          : 'danger';
+          : 'danger'
   const sharpnessTone =
     !started.value || sharpness.value <= 0
       ? 'neutral'
@@ -505,7 +451,7 @@ const metrics = computed<Metric[]>(() => {
         ? 'success'
         : sharpness.value >= 15
           ? 'warning'
-          : 'neutral';
+          : 'neutral'
   return [
     {
       key: 'resolution',
@@ -538,9 +484,7 @@ const metrics = computed<Metric[]>(() => {
       labelKey: 'tests.webcam.metrics.brightness',
       value: started.value ? Number(brightness.value.toFixed(1)) : null,
       unit: started.value ? '%' : undefined,
-      tone: !started.value
-        ? 'neutral'
-        : brightnessTone,
+      tone: !started.value ? 'neutral' : brightnessTone,
     },
     {
       key: 'sharpness',
@@ -560,8 +504,8 @@ const metrics = computed<Metric[]>(() => {
       value: devices.devices.value.length,
       tone: 'neutral',
     },
-  ];
-});
+  ]
+})
 
 const details = computed(() => ({
   width: settings.value?.width ?? 0,
@@ -592,63 +536,63 @@ const details = computed(() => ({
   snapshotCaptured: snapshotUrl.value !== null,
   brightness: Number(brightness.value.toFixed(1)),
   sharpness: Math.round(sharpness.value),
-}));
+}))
 
 function rangeMin(
   value: number | (MediaTrackConstraintSet & { min?: number }) | undefined,
 ): number {
   if (value && typeof value === 'object' && 'min' in value && typeof value.min === 'number') {
-    return value.min;
+    return value.min
   }
-  return typeof value === 'number' ? value : 0;
+  return typeof value === 'number' ? value : 0
 }
 
 function rangeMax(
   value: number | (MediaTrackConstraintSet & { max?: number }) | undefined,
 ): number {
   if (value && typeof value === 'object' && 'max' in value && typeof value.max === 'number') {
-    return value.max;
+    return value.max
   }
-  return typeof value === 'number' ? value : 0;
+  return typeof value === 'number' ? value : 0
 }
 
 function rangeText(
   value: number | (MediaTrackConstraintSet & { min?: number; max?: number }) | undefined,
 ): string {
-  const min = rangeMin(value);
-  const max = rangeMax(value);
-  if (min === 0 && max === 0) return '—';
-  return `${min} – ${max}`;
+  const min = rangeMin(value)
+  const max = rangeMax(value)
+  if (min === 0 && max === 0) return '—'
+  return `${min} – ${max}`
 }
 
 function sampleFrame(): void {
-  const video = videoRef.value;
-  const canvas = canvasRef.value;
-  if (!video || !canvas || video.videoWidth === 0) return;
-  if (canvas.width !== ANALYSIS_WIDTH) canvas.width = ANALYSIS_WIDTH;
-  if (canvas.height !== ANALYSIS_HEIGHT) canvas.height = ANALYSIS_HEIGHT;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) return;
-  context.drawImage(video, 0, 0, ANALYSIS_WIDTH, ANALYSIS_HEIGHT);
-  const data = context.getImageData(0, 0, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).data;
+  const video = videoRef.value
+  const canvas = canvasRef.value
+  if (!video || !canvas || video.videoWidth === 0) return
+  if (canvas.width !== ANALYSIS_WIDTH) canvas.width = ANALYSIS_WIDTH
+  if (canvas.height !== ANALYSIS_HEIGHT) canvas.height = ANALYSIS_HEIGHT
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (!context) return
+  context.drawImage(video, 0, 0, ANALYSIS_WIDTH, ANALYSIS_HEIGHT)
+  const data = context.getImageData(0, 0, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).data
 
-  const stats: LuminanceStats = luminanceStats(data);
-  brightness.value = brightnessPercent(stats.mean);
-  luminanceVariance.value = stats.variance;
+  const stats: LuminanceStats = luminanceStats(data)
+  brightness.value = brightnessPercent(stats.mean)
+  luminanceVariance.value = stats.variance
   // R16: one sharpness pass per frame; focus peaking reuses the score.
-  const sharpnessScore = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score;
-  sharpness.value = sharpnessScore;
-  coveredLens.value = isCoveredLens(stats);
+  const sharpnessScore = sharpnessStats(data, ANALYSIS_WIDTH, ANALYSIS_HEIGHT).score
+  sharpness.value = sharpnessScore
+  coveredLens.value = isCoveredLens(stats)
 
-  let difference: number | null = null;
+  let difference: number | null = null
   if (previousFrame) {
-    difference = frameDifference(previousFrame, data);
+    difference = frameDifference(previousFrame, data)
   }
-  previousFrame = data.slice();
-  const focused = focusPeaking.value ? sharpnessScore : 0;
-  freeze = freezeReducer(freeze, difference, performance.now());
-  frozen.value = freeze.frozen || isFrameStalled(timestamps, performance.now(), 2000);
-  updateFocusBoxes(focused);
+  previousFrame = data.slice()
+  const focused = focusPeaking.value ? sharpnessScore : 0
+  freeze = freezeReducer(freeze, difference, performance.now())
+  frozen.value = freeze.frozen || isFrameStalled(timestamps, performance.now(), 2000)
+  updateFocusBoxes(focused)
 }
 
 /**
@@ -657,13 +601,13 @@ function sampleFrame(): void {
  */
 function updateFocusBoxes(score: number): void {
   if (!focusPeaking.value || score <= 0) {
-    if (focusBoxes.value.length > 0) focusBoxes.value = [];
-    return;
+    if (focusBoxes.value.length > 0) focusBoxes.value = []
+    return
   }
-  boxSeed = (boxSeed + 1) % 997;
-  const cell = (boxSeed * 7 + Math.round(score)) % 16;
-  const col = cell % 4;
-  const row = Math.floor(cell / 4);
+  boxSeed = (boxSeed + 1) % 997
+  const cell = (boxSeed * 7 + Math.round(score)) % 16
+  const col = cell % 4
+  const row = Math.floor(cell / 4)
   focusBoxes.value = [
     {
       id: cell,
@@ -674,223 +618,223 @@ function updateFocusBoxes(score: number): void {
         height: '17%',
       },
     },
-  ];
+  ]
 }
 
 function onVideoFrame(now: number, metadata?: { presentationTime?: number }): void {
-  if (!running) return;
-  const presentationTime = metadata?.presentationTime ?? now;
-  timestamps.push(presentationTime);
-  if (timestamps.length > 60) timestamps.shift();
-  measuredFps.value = estimateFps(timestamps);
-  frameStalled.value = isFrameStalled(timestamps, now, 1000);
+  if (!running) return
+  const presentationTime = metadata?.presentationTime ?? now
+  timestamps.push(presentationTime)
+  if (timestamps.length > 60) timestamps.shift()
+  measuredFps.value = estimateFps(timestamps)
+  frameStalled.value = isFrameStalled(timestamps, now, 1000)
 
   if (now - lastAnalysis >= ANALYSIS_INTERVAL_MS) {
-    lastAnalysis = now;
-    sampleFrame();
+    lastAnalysis = now
+    sampleFrame()
     const verdict = evaluateWebcamVerdict({
       width: settings.value?.width ?? 0,
       height: settings.value?.height ?? 0,
       measuredFps: measuredFps.value,
       frozen: frozen.value,
       brightness: brightness.value,
-    });
+    })
     if (verdict) {
-      const size = `${settings.value?.width ?? 0}×${settings.value?.height ?? 0}`;
-      const fps = String(Math.round(measuredFps.value));
+      const size = `${settings.value?.width ?? 0}×${settings.value?.height ?? 0}`
+      const fps = String(Math.round(measuredFps.value))
       const params: Record<string, string> =
         verdict.verdict === 'pass'
           ? { size, fps }
           : verdict.reasonKey === 'tests.webcam.suggest.lowFps'
             ? { fps }
-            : {};
-      suggest(id, { verdict: verdict.verdict, reasonKey: verdict.reasonKey, params });
+            : {}
+      suggest(id, { verdict: verdict.verdict, reasonKey: verdict.reasonKey, params })
     }
     if (now - lastAnnounce > 2000) {
-      lastAnnounce = now;
+      lastAnnounce = now
       announcement.value = frozen.value
         ? t('tests.webcam.announceFrozen')
-        : t('tests.webcam.announceLive', { size: liveBadge.value });
+        : t('tests.webcam.announceLive', { size: liveBadge.value })
     }
   }
 
-  const video = videoRef.value;
+  const video = videoRef.value
   if (video && typeof video.requestVideoFrameCallback === 'function') {
-    rVfcId = video.requestVideoFrameCallback(onVideoFrame);
+    rVfcId = video.requestVideoFrameCallback(onVideoFrame)
   } else {
-    rafId = requestAnimationFrame(onVideoFrame);
+    rafId = requestAnimationFrame(onVideoFrame)
   }
 }
 
 function stopMeasurement(): void {
-  running = false;
-  const video = measuredVideo;
+  running = false
+  const video = measuredVideo
   if (video && rVfcId && typeof video.cancelVideoFrameCallback === 'function') {
-    video.cancelVideoFrameCallback(rVfcId);
+    video.cancelVideoFrameCallback(rVfcId)
   }
-  if (rafId) cancelAnimationFrame(rafId);
-  rVfcId = 0;
-  rafId = 0;
-  measuredVideo = null;
+  if (rafId) cancelAnimationFrame(rafId)
+  rVfcId = 0
+  rafId = 0
+  measuredVideo = null
 }
 
 async function attachAndMeasure(): Promise<void> {
-  const video = videoRef.value;
-  const stream = media.stream.value;
-  if (!video || !stream) return;
-  video.srcObject = stream;
-  measuredVideo = video;
+  const video = videoRef.value
+  const stream = media.stream.value
+  if (!video || !stream) return
+  video.srcObject = stream
+  measuredVideo = video
   try {
-    await video.play();
+    await video.play()
   } catch (err) {
-    console.debug('webcam: play() rejected', err);
+    console.debug('webcam: play() rejected', err)
   }
 
-  const currentTrack = stream.getVideoTracks()[0] ?? null;
+  const currentTrack = stream.getVideoTracks()[0] ?? null
   if (currentTrack) {
-    settings.value = currentTrack.getSettings();
-    capabilities.value = currentTrack.getCapabilities ? currentTrack.getCapabilities() : null;
+    settings.value = currentTrack.getSettings()
+    capabilities.value = currentTrack.getCapabilities ? currentTrack.getCapabilities() : null
   }
 
-  timestamps.length = 0;
-  luminanceVariance.value = 0;
-  previousFrame = null;
-  freeze = createFreezeState();
-  frozen.value = false;
-  measuredFps.value = 0;
-  brightness.value = 0;
-  sharpness.value = 0;
-  running = true;
+  timestamps.length = 0
+  luminanceVariance.value = 0
+  previousFrame = null
+  freeze = createFreezeState()
+  frozen.value = false
+  measuredFps.value = 0
+  brightness.value = 0
+  sharpness.value = 0
+  running = true
 
   if (typeof video.requestVideoFrameCallback === 'function') {
-    rVfcId = video.requestVideoFrameCallback(onVideoFrame);
+    rVfcId = video.requestVideoFrameCallback(onVideoFrame)
   } else {
-    rafId = requestAnimationFrame(onVideoFrame);
+    rafId = requestAnimationFrame(onVideoFrame)
   }
 }
 
 async function startCamera(deviceId?: string): Promise<void> {
-  errorKind.value = null;
-  stopMeasurement();
-  const preset = RESOLUTION_PRESETS[Number(presetIndex.value)] ?? RESOLUTION_PRESETS[0]!;
-  const ideal = resolutionIdeal(preset);
+  errorKind.value = null
+  stopMeasurement()
+  const preset = RESOLUTION_PRESETS[Number(presetIndex.value)] ?? RESOLUTION_PRESETS[0]!
+  const ideal = resolutionIdeal(preset)
   const video: MediaTrackConstraints = {
     ...ideal,
     ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-  };
-  const result = await media.start({ video });
+  }
+  const result = await media.start({ video })
   if (disposed) {
-    media.stop();
-    stopMeasurement();
-    return;
+    media.stop()
+    stopMeasurement()
+    return
   }
   if (result.error || !result.stream) {
-    errorKind.value = result.error ?? 'unknown';
-    started.value = true;
-    return;
+    errorKind.value = result.error ?? 'unknown'
+    started.value = true
+    return
   }
-  started.value = true;
+  started.value = true
   // The <video> element only exists once the live branch has rendered.
-  await nextTick();
-  await attachAndMeasure();
+  await nextTick()
+  await attachAndMeasure()
   if (disposed) {
-    media.stop();
-    stopMeasurement();
-    return;
+    media.stop()
+    stopMeasurement()
+    return
   }
-  await devices.refresh();
-  if (disposed) return;
-  const currentDeviceId = settings.value?.deviceId;
-  if (currentDeviceId && !selectedDeviceId.value) selectedDeviceId.value = currentDeviceId;
+  await devices.refresh()
+  if (disposed) return
+  const currentDeviceId = settings.value?.deviceId
+  if (currentDeviceId && !selectedDeviceId.value) selectedDeviceId.value = currentDeviceId
 }
 
 async function requestAccess(): Promise<void> {
-  started.value = false;
-  errorKind.value = null;
-  await startCamera();
-  await devices.refresh();
+  started.value = false
+  errorKind.value = null
+  await startCamera()
+  await devices.refresh()
 }
 
 function onDeviceChange(value: string | number): void {
-  selectedDeviceId.value = String(value);
-  void startCamera(String(value));
+  selectedDeviceId.value = String(value)
+  void startCamera(String(value))
 }
 
 function onPresetChange(value: string | number): void {
-  presetIndex.value = String(value);
-  void startCamera(selectedDeviceId.value || undefined);
+  presetIndex.value = String(value)
+  void startCamera(selectedDeviceId.value || undefined)
 }
 
 function captureSnapshot(): void {
-  const video = videoRef.value;
-  if (!video || video.videoWidth === 0) return;
-  const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const context = canvas.getContext('2d');
-  if (!context) return;
+  const video = videoRef.value
+  if (!video || video.videoWidth === 0) return
+  const canvas = document.createElement('canvas')
+  canvas.width = video.videoWidth
+  canvas.height = video.videoHeight
+  const context = canvas.getContext('2d')
+  if (!context) return
   if (mirror.value) {
-    context.save();
-    context.translate(canvas.width, 0);
-    context.scale(-1, 1);
-    context.drawImage(video, 0, 0);
-    context.restore();
+    context.save()
+    context.translate(canvas.width, 0)
+    context.scale(-1, 1)
+    context.drawImage(video, 0, 0)
+    context.restore()
   } else {
-    context.drawImage(video, 0, 0);
+    context.drawImage(video, 0, 0)
   }
-  if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value);
+  if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value)
   canvas.toBlob((blob) => {
-    if (!blob) return;
-    snapshotUrl.value = URL.createObjectURL(blob);
-  }, 'image/png');
-  flashing.value = true;
-  if (flashTimer) window.clearTimeout(flashTimer);
+    if (!blob) return
+    snapshotUrl.value = URL.createObjectURL(blob)
+  }, 'image/png')
+  flashing.value = true
+  if (flashTimer) window.clearTimeout(flashTimer)
   flashTimer = window.setTimeout(() => {
-    flashing.value = false;
-    flashTimer = 0;
-  }, 220);
+    flashing.value = false
+    flashTimer = 0
+  }, 220)
 }
 
 function downloadSnapshot(): void {
-  if (!snapshotUrl.value) return;
-  const link = document.createElement('a');
-  link.href = snapshotUrl.value;
-  link.download = snapshotFilename();
-  link.click();
+  if (!snapshotUrl.value) return
+  const link = document.createElement('a')
+  link.href = snapshotUrl.value
+  link.download = snapshotFilename()
+  link.click()
 }
 
 function discardSnapshot(): void {
-  if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value);
-  snapshotUrl.value = null;
+  if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value)
+  snapshotUrl.value = null
 }
 
 async function toggleFullscreen(): Promise<void> {
-  const element = frameRef.value;
-  if (!element) return;
+  const element = frameRef.value
+  if (!element) return
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await element.requestFullscreen();
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await element.requestFullscreen()
   } catch (err) {
-    console.debug('webcam: fullscreen refused', err);
+    console.debug('webcam: fullscreen refused', err)
   }
 }
 
 onMounted(() => {
-  disposed = false;
+  disposed = false
   // Access is never requested on mount: the empty state's button is the click
   // that carries the permission prompt. Devices are only enumerable after access
   // has been granted, so refresh to learn whether there is hardware at all.
-  void devices.refresh();
-});
+  void devices.refresh()
+})
 
 onBeforeUnmount(() => {
-  disposed = true;
-  stopMeasurement();
-  media.stop();
-  if (flashTimer) window.clearTimeout(flashTimer);
-  if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value);
-  suggest(id, null);
-});
+  disposed = true
+  stopMeasurement()
+  media.stop()
+  if (flashTimer) window.clearTimeout(flashTimer)
+  if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value)
+  suggest(id, null)
+})
 </script>
 
 <style scoped>

@@ -104,7 +104,11 @@ async function measure(browser, viewport, route) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: viewport.throttle })
   }
   await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: 'load' })
-  await page.locator('h1').first().waitFor({ state: 'visible' }).catch(() => {})
+  await page
+    .locator('h1')
+    .first()
+    .waitFor({ state: 'visible' })
+    .catch(() => {})
   await page.waitForTimeout(2000)
   const perf = await page.evaluate(() => globalThis.__perf)
   await context.close()
@@ -133,7 +137,9 @@ try {
       console.log(
         `${r.viewport.padEnd(8)} ${r.route.padEnd(16)} FCP ${String(r.fcp).padStart(5)}  LCP ${String(
           r.lcp,
-        ).padStart(5)}  CLS ${String(r.cls).padStart(7)}  JS ${String(r.jsKB).padStart(6)}KB  req ${r.requests}`,
+        ).padStart(
+          5,
+        )}  CLS ${String(r.cls).padStart(7)}  JS ${String(r.jsKB).padStart(6)}KB  req ${r.requests}`,
       )
     }
   }

@@ -12,7 +12,16 @@ describe('KitGauge', () => {
     expect(w.text()).toContain('5.0')
   })
   it('zones tone', () => {
-    const w = mount(KitGauge, { props: { value: 9, label: 'THD', zones: [{ from: 0, tone: 'success' }, { from: 5, tone: 'danger' }] } })
+    const w = mount(KitGauge, {
+      props: {
+        value: 9,
+        label: 'THD',
+        zones: [
+          { from: 0, tone: 'success' },
+          { from: 5, tone: 'danger' },
+        ],
+      },
+    })
     expect(w.html()).toContain('var(--color-danger)')
   })
   it('caption', () => {
@@ -24,4 +33,3 @@ describe('KitGauge', () => {
     expect(w.text()).toContain('%')
   })
 })
-

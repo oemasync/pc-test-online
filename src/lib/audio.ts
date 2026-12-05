@@ -4,7 +4,8 @@ export function getAudioContext(): AudioContext | null {
   if (context) return context
   const Ctor =
     typeof window !== 'undefined'
-      ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+      ? (window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
       : undefined
   if (!Ctor) return null
   context = new Ctor()

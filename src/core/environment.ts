@@ -93,16 +93,21 @@ function parseOs(ua: string): { name: string; version: string } {
  * system test shows — the home page and the system module must never disagree.
  * Both args are locale keys so the caller stays i18n-driven.
  */
-export function formatDeviceMemory(gb: number | null, cappedKey: string, notReportedKey: string): string {
+export function formatDeviceMemory(
+  gb: number | null,
+  cappedKey: string,
+  notReportedKey: string,
+): string {
   if (gb === null || !Number.isFinite(gb)) return notReportedKey
   return gb >= 8 ? cappedKey : `${gb} GB`
 }
 
 export async function getEnvironment(): Promise<EnvironmentInfo> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-  const uaData = (typeof navigator !== 'undefined'
-    ? (navigator as { userAgentData?: NavigatorUAData }).userAgentData
-    : undefined)
+  const uaData =
+    typeof navigator !== 'undefined'
+      ? (navigator as { userAgentData?: NavigatorUAData }).userAgentData
+      : undefined
 
   let browser = parseBrowser(ua)
   let os = parseOs(ua)
@@ -134,7 +139,8 @@ export async function getEnvironment(): Promise<EnvironmentInfo> {
         else if (/macos/i.test(platform)) os = { name: 'macOS', version: he.platformVersion }
         else if (/android/i.test(platform)) os = { name: 'Android', version: he.platformVersion }
         else if (/ios/i.test(platform)) os = { name: 'iOS', version: he.platformVersion }
-        else if (/chrome os/i.test(platform) || /cros/i.test(platform)) os = { name: 'ChromeOS', version: he.platformVersion }
+        else if (/chrome os/i.test(platform) || /cros/i.test(platform))
+          os = { name: 'ChromeOS', version: he.platformVersion }
       }
     } catch {
       // fall back to UA parsing
@@ -153,7 +159,7 @@ export async function getEnvironment(): Promise<EnvironmentInfo> {
     cores: nav && typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
     memoryGb:
       nav && typeof (nav as { deviceMemory?: number }).deviceMemory === 'number'
-        ? (nav as { deviceMemory?: number }).deviceMemory ?? null
+        ? ((nav as { deviceMemory?: number }).deviceMemory ?? null)
         : null,
     screen: {
       width: screenObj?.width ?? 0,
@@ -164,9 +170,7 @@ export async function getEnvironment(): Promise<EnvironmentInfo> {
     touchPoints: nav ? nav.maxTouchPoints || 0 : 0,
     languages: nav?.languages ? [...nav.languages] : nav?.language ? [nav.language] : [],
     timeZone:
-      typeof Intl !== 'undefined'
-        ? Intl.DateTimeFormat().resolvedOptions().timeZone || ''
-        : '',
+      typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : '',
   }
 }
 
@@ -175,80 +179,83 @@ export async function detectCapability(id: CapabilityId): Promise<CapabilityStat
   const secure = Boolean(window.isSecureContext)
 
   switch (id) {
-      case 'camera':
-      case 'microphone': {
-        if (!secure) return 'insecure-context'
-        const md = navigator.mediaDevices
-        if (!md?.getUserMedia) return 'unsupported'
-        const permName = (id === 'camera' ? 'camera' : 'microphone') as PermissionName
-        let state: PermissionState | undefined
-        try {
-          const res = await navigator.permissions?.query({ name: permName })
-          state = res?.state
-        } catch {
-          state = undefined
-        }
-        if (state === 'denied') return 'denied'
-        if (state === 'granted') {
-          try {
-            const devices = await md.enumerateDevices()
-            const kind = id === 'camera' ? 'videoinput' : 'audioinput'
-            if (!devices.some((d) => d.kind === kind)) return 'not-detected'
-          } catch {
-            // ignore
-          }
-          return 'available'
-        }
-        return 'needs-permission'
+    case 'camera':
+    case 'microphone': {
+      if (!secure) return 'insecure-context'
+      const md = navigator.mediaDevices
+      if (!md?.getUserMedia) return 'unsupported'
+      const permName = (id === 'camera' ? 'camera' : 'microphone') as PermissionName
+      let state: PermissionState | undefined
+      try {
+        const res = await navigator.permissions?.query({ name: permName })
+        state = res?.state
+      } catch {
+        state = undefined
       }
-      case 'audioOutput':
-        return typeof AudioContext !== 'undefined' ? 'available' : 'unsupported'
-      case 'outputSelection':
-        return 'setSinkId' in HTMLMediaElement.prototype ? 'available' : 'unsupported'
-      case 'gamepad':
-        if (!('getGamepads' in navigator)) return 'unsupported'
-        {
-          const pads = navigator.getGamepads?.() ?? []
-          return Array.from(pads).some((p) => p !== null) ? 'available' : 'not-detected'
-        }
-      case 'battery':
-        return 'getBattery' in navigator ? 'available' : 'unsupported'
-      case 'motionSensors':
-        if (!('DeviceMotionEvent' in window)) return 'unsupported'
-        if (typeof (DeviceMotionEvent as { requestPermission?: unknown }).requestPermission === 'function')
-          return 'needs-permission'
-        return 'available'
-      case 'genericSensors':
-        if (!('Accelerometer' in window) && !('Gyroscope' in window)) return 'unsupported'
-        if (!secure) return 'insecure-context'
-        return 'available'
-      case 'touch':
-        if (navigator.maxTouchPoints > 0) return 'available'
-        if ('ontouchstart' in window || typeof PointerEvent !== 'undefined') return 'not-detected'
-        return 'unsupported'
-      case 'fullscreen':
-        return document.fullscreenEnabled ? 'available' : 'unsupported'
-      case 'vibration':
-        return 'vibrate' in navigator ? 'available' : 'unsupported'
-      case 'wakeLock':
-        if (!('wakeLock' in navigator)) return 'unsupported'
-        if (!secure) return 'insecure-context'
-        return 'available'
-      case 'webgl':
-      case 'webgl2': {
+      if (state === 'denied') return 'denied'
+      if (state === 'granted') {
         try {
-          const canvas = document.createElement('canvas')
-          const ctx = canvas.getContext(id === 'webgl' ? 'webgl' : 'webgl2')
-          return ctx ? 'available' : 'unsupported'
+          const devices = await md.enumerateDevices()
+          const kind = id === 'camera' ? 'videoinput' : 'audioinput'
+          if (!devices.some((d) => d.kind === kind)) return 'not-detected'
         } catch {
-          return 'unsupported'
+          // ignore
         }
+        return 'available'
       }
-      case 'workers':
-        return typeof Worker === 'function' ? 'available' : 'unsupported'
-      default:
-        return 'unsupported'
+      return 'needs-permission'
     }
+    case 'audioOutput':
+      return typeof AudioContext !== 'undefined' ? 'available' : 'unsupported'
+    case 'outputSelection':
+      return 'setSinkId' in HTMLMediaElement.prototype ? 'available' : 'unsupported'
+    case 'gamepad':
+      if (!('getGamepads' in navigator)) return 'unsupported'
+      {
+        const pads = navigator.getGamepads?.() ?? []
+        return Array.from(pads).some((p) => p !== null) ? 'available' : 'not-detected'
+      }
+    case 'battery':
+      return 'getBattery' in navigator ? 'available' : 'unsupported'
+    case 'motionSensors':
+      if (!('DeviceMotionEvent' in window)) return 'unsupported'
+      if (
+        typeof (DeviceMotionEvent as { requestPermission?: unknown }).requestPermission ===
+        'function'
+      )
+        return 'needs-permission'
+      return 'available'
+    case 'genericSensors':
+      if (!('Accelerometer' in window) && !('Gyroscope' in window)) return 'unsupported'
+      if (!secure) return 'insecure-context'
+      return 'available'
+    case 'touch':
+      if (navigator.maxTouchPoints > 0) return 'available'
+      if ('ontouchstart' in window || typeof PointerEvent !== 'undefined') return 'not-detected'
+      return 'unsupported'
+    case 'fullscreen':
+      return document.fullscreenEnabled ? 'available' : 'unsupported'
+    case 'vibration':
+      return 'vibrate' in navigator ? 'available' : 'unsupported'
+    case 'wakeLock':
+      if (!('wakeLock' in navigator)) return 'unsupported'
+      if (!secure) return 'insecure-context'
+      return 'available'
+    case 'webgl':
+    case 'webgl2': {
+      try {
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext(id === 'webgl' ? 'webgl' : 'webgl2')
+        return ctx ? 'available' : 'unsupported'
+      } catch {
+        return 'unsupported'
+      }
+    }
+    case 'workers':
+      return typeof Worker === 'function' ? 'available' : 'unsupported'
+    default:
+      return 'unsupported'
+  }
 }
 
 export async function detectCapabilities(

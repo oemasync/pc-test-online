@@ -13,7 +13,10 @@ const modules = [
     order: 1,
     titleKey: 'tests.a.title',
     descriptionKey: 'tests.a.description',
-    component: () => new Promise((resolve) => { deferreds.a = { resolve } }),
+    component: () =>
+      new Promise((resolve) => {
+        deferreds.a = { resolve }
+      }),
     isSupported: () => true,
   },
   {
@@ -21,7 +24,10 @@ const modules = [
     order: 2,
     titleKey: 'tests.b.title',
     descriptionKey: 'tests.b.description',
-    component: () => new Promise((resolve) => { deferreds.b = { resolve } }),
+    component: () =>
+      new Promise((resolve) => {
+        deferreds.b = { resolve }
+      }),
     isSupported: () => true,
   },
   {
@@ -29,7 +35,10 @@ const modules = [
     order: 3,
     titleKey: 'tests.c.title',
     descriptionKey: 'tests.c.description',
-    component: () => new Promise((resolve) => { deferreds.c = { resolve } }),
+    component: () =>
+      new Promise((resolve) => {
+        deferreds.c = { resolve }
+      }),
     isSupported: () => false,
   },
 ]
@@ -111,7 +120,9 @@ describe('TestPage', () => {
     // U1: the header pill is the neutral Unavailable, not "Not started"
     const header = wrapper.find('[data-testid="test-status"]')
     expect(header.text()).toBe('Unavailable')
-    expect(header.classes().join(' ')).not.toMatch(/kit-badge--(danger|warning|success|accent|info)/)
+    expect(header.classes().join(' ')).not.toMatch(
+      /kit-badge--(danger|warning|success|accent|info)/,
+    )
 
     // U1b: the header pill says it once — the block itself carries no second
     // pill — and the heading names the problem with the reason as body.

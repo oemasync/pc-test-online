@@ -19,11 +19,16 @@ test('kit page', async ({ page }) => {
   await walkPage(page)
 
   // token sanity
-  const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim())
+  const accent = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
+  )
   expect(accent).toBe('#fafafa')
 
   // primary button fill
-  const primaryBg = await page.locator('.kit-button--primary').first().evaluate((el) => getComputedStyle(el).backgroundColor)
+  const primaryBg = await page
+    .locator('.kit-button--primary')
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor)
   expect(primaryBg).toBe('rgb(250, 250, 250)')
 
   // meter fill non-zero
@@ -58,7 +63,6 @@ test('kit page', async ({ page }) => {
 
   expect(errors).toEqual([])
 })
-
 
 // P1: the kit page was 407px wide at a 390px viewport — two 160px gauges in
 // one row pushed the document sideways. Nothing may scroll horizontally.

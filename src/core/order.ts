@@ -37,10 +37,14 @@ export function moduleCategory(module: TestModule): ModuleCategory {
 }
 
 /** Grouped modules in shell order: category order first, `order` inside a group. */
-export function groupModules(modules: readonly TestModule[]): { category: ModuleCategory; modules: TestModule[] }[] {
+export function groupModules(
+  modules: readonly TestModule[],
+): { category: ModuleCategory; modules: TestModule[] }[] {
   return CATEGORY_ORDER.map((category) => ({
     category,
-    modules: modules.filter((m) => moduleCategory(m) === category).sort((a, b) => a.order - b.order),
+    modules: modules
+      .filter((m) => moduleCategory(m) === category)
+      .sort((a, b) => a.order - b.order),
   })).filter((group) => group.modules.length > 0)
 }
 

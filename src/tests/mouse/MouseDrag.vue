@@ -1,21 +1,11 @@
 <template>
   <div class="mdrag">
-    <div
-      ref="track"
-      class="mdrag__track"
-      data-testid="drag-track"
-    >
-      <div
-        class="mdrag__slot mdrag__slot--a"
-        data-testid="drag-slot-a"
-      >
+    <div ref="track" class="mdrag__track" data-testid="drag-track">
+      <div class="mdrag__slot mdrag__slot--a" data-testid="drag-slot-a">
         <span class="mdrag__slot-label">A</span>
       </div>
       <div class="mdrag__line" />
-      <div
-        class="mdrag__slot mdrag__slot--b"
-        data-testid="drag-slot-b"
-      >
+      <div class="mdrag__slot mdrag__slot--b" data-testid="drag-slot-b">
         <span class="mdrag__slot-label">B</span>
       </div>
       <div
@@ -30,15 +20,10 @@
     </div>
     <div class="mdrag__readout">
       <span class="mdrag__label">{{ t('tests.mouse.dragDistance') }}</span>
-      <span
-        class="mdrag__value mono"
-        data-testid="drag-distance"
-      >{{ Math.round(distance) }}</span>
-      <span
-        v-if="completed"
-        class="mdrag__done"
-        data-testid="drag-done"
-      >{{ t('tests.mouse.dragDone') }}</span>
+      <span class="mdrag__value mono" data-testid="drag-distance">{{ Math.round(distance) }}</span>
+      <span v-if="completed" class="mdrag__done" data-testid="drag-done">{{
+        t('tests.mouse.dragDone')
+      }}</span>
     </div>
   </div>
 </template>

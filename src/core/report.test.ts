@@ -5,7 +5,11 @@ import { pass, reset, start } from '@/core/results'
 describe('report', () => {
   it('buildReportV2 env failure', async () => {
     const w = {} as Record<string, unknown>
-    Object.defineProperty(w, 'isSecureContext', { get() { throw new Error('boom') } })
+    Object.defineProperty(w, 'isSecureContext', {
+      get() {
+        throw new Error('boom')
+      },
+    })
     vi.stubGlobal('window', w)
     const report = await buildReportV2()
     expect(report.environment).toBeNull()

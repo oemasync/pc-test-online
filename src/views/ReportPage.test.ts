@@ -145,7 +145,8 @@ describe('ReportPage', () => {
   /* ---------- D1: one primary CTA, in the empty state ---------- */
   it('D1: only the empty state carries a "Start full check" CTA', async () => {
     const wrapper = await mountLoaded()
-    const ctas = wrapper.findAll('.kit-button--primary')
+    const ctas = wrapper
+      .findAll('.kit-button--primary')
       .filter((b) => b.text().includes('Start full check'))
     expect(ctas.length).toBe(1)
     expect(wrapper.find('.score-hero__nodata .kit-button').exists()).toBe(false)
@@ -229,9 +230,9 @@ describe('ReportPage', () => {
     // real keydown dispatch: the handler lives on the menu node, and trigger()
     // does not bubble the event up to it in a detached tree
 
-    wrapper.get('[role="menu"]').element.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    )
+    wrapper
+      .get('[role="menu"]')
+      .element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     await flushPromises()
     expect(wrapper.find('[role="menu"]').exists()).toBe(false)
     // focus restore targets the same DOM node the button rendered

@@ -11,18 +11,11 @@
     </template>
 
     <template #visual>
-      <div
-        class="mouse-test"
-        data-testid="mouse-test"
-      >
+      <div class="mouse-test" data-testid="mouse-test">
         <!-- Tabs sit at the TOP of the stage; each tab's panel is the stage
              content it controls. -->
         <div class="mod-tabs">
-          <KitTabs
-            v-model="tab"
-            :tabs="tabs"
-            :label="t('tests.mouse.title')"
-          />
+          <KitTabs v-model="tab" :tabs="tabs" :label="t('tests.mouse.title')" />
         </div>
 
         <div class="mouse-test__stage">
@@ -79,16 +72,14 @@
             :data-testid="`check-${c.key}`"
             :aria-label="`${c.label}: ${c.done ? t('tests.mouse.stateDone') : c.optional ? t('tests.mouse.stateOptional') : t('tests.mouse.statePending')}`"
           >
-            <span
-              class="mouse-test__tick"
-              aria-hidden="true"
-            >{{ c.done ? '✓' : c.optional ? '–' : '·' }}</span>
+            <span class="mouse-test__tick" aria-hidden="true">{{
+              c.done ? '✓' : c.optional ? '–' : '·'
+            }}</span>
             <span>{{ c.label }}</span>
             <!-- M1: an optional row says so in words, not only in a greyed tone. -->
-            <span
-              v-if="c.optional && !c.done"
-              class="mouse-test__check-state"
-            >{{ t('tests.mouse.stateOptional') }}</span>
+            <span v-if="c.optional && !c.done" class="mouse-test__check-state">{{
+              t('tests.mouse.stateOptional')
+            }}</span>
           </li>
         </ol>
 
@@ -132,10 +123,7 @@
          outright, and back/forward is optional, so neither needs a control. -->
 
     <template #aside>
-      <KitCallout
-        tone="info"
-        :title="t('tests.mouse.a11y.surfaceHint')"
-      />
+      <KitCallout tone="info" :title="t('tests.mouse.a11y.surfaceHint')" />
       <KitCallout tone="neutral">
         {{ t('tests.mouse.contextSuppressed') }}
       </KitCallout>
@@ -145,10 +133,7 @@
         </h3>
         <p class="mouse-test__legend-row">
           <span>{{ t('tests.mouse.deltaMode') }}:</span>
-          <span
-            class="mono"
-            data-testid="wheel-delta-mode"
-          >{{ deltaModeText }}</span>
+          <span class="mono" data-testid="wheel-delta-mode">{{ deltaModeText }}</span>
         </p>
       </div>
     </template>
@@ -209,7 +194,12 @@ const hasInteracted = ref(false)
 // promote to five the moment a side button actually fires.
 const presentButtons = ref(3)
 
-const polling = ref<PollingWindow>({ samples: [], intervals: [], medianHz: null, nearestRate: null })
+const polling = ref<PollingWindow>({
+  samples: [],
+  intervals: [],
+  medianHz: null,
+  nearestRate: null,
+})
 const series = ref<number[]>([])
 const clickTimeline = ref(createClickTimeline())
 const drag = ref(createDragState())
@@ -222,7 +212,7 @@ const wheelSurface = ref<HTMLElement | null>(null)
 
 // U1: how many of the two required buttons (left, right) have been pressed.
 const requiredTested = computed(
-  () => REQUIRED_BUTTONS.filter((b) => testedButtons.value.has(b)).length
+  () => REQUIRED_BUTTONS.filter((b) => testedButtons.value.has(b)).length,
 )
 
 // U1: the accessible label counts only the two required buttons.
@@ -288,7 +278,12 @@ const checks = computed<Check[]>(() => {
       }),
       done: mm.allRequiredWheel,
     },
-    { key: 'polling', label: t('tests.mouse.checkPolling'), done: mm.pollingHz !== null, optional: true },
+    {
+      key: 'polling',
+      label: t('tests.mouse.checkPolling'),
+      done: mm.pollingHz !== null,
+      optional: true,
+    },
     {
       key: 'chatter',
       label: t('tests.mouse.checkChatter'),
@@ -385,12 +380,7 @@ const metrics = computed<Metric[]>(() => {
       key: 'dragOk',
       labelKey: 'tests.mouse.metrics.dragOk',
       // P2: a dash until a drag has been attempted (completed or abandoned).
-      value:
-        mm.buttonsTested === 0
-          ? null
-          : mm.dragOk
-            ? t('tests.mouse.yes')
-            : t('tests.mouse.no'),
+      value: mm.buttonsTested === 0 ? null : mm.dragOk ? t('tests.mouse.yes') : t('tests.mouse.no'),
       tone: mm.dragOk ? 'success' : 'neutral',
     },
   ]

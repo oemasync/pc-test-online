@@ -11,7 +11,10 @@ export type MediaErrorKind =
 
 export function mapMediaError(err: unknown): MediaErrorKind {
   const name =
-    err && typeof err === 'object' && 'name' in err && typeof (err as { name: unknown }).name === 'string'
+    err &&
+    typeof err === 'object' &&
+    'name' in err &&
+    typeof (err as { name: unknown }).name === 'string'
       ? (err as { name: string }).name
       : ''
   switch (name) {

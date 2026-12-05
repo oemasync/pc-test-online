@@ -9,8 +9,10 @@ describe('KitRing', () => {
     expect(w.attributes('aria-valuenow')).toBe('50')
   })
   it('renders slot', () => {
-    const w = mount(KitRing, { props: { progress: 0.5, label: 'Progress' }, slots: { default: '50%' } })
+    const w = mount(KitRing, {
+      props: { progress: 0.5, label: 'Progress' },
+      slots: { default: '50%' },
+    })
     expect(w.text()).toContain('50%')
   })
 })
-

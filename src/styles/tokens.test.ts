@@ -17,8 +17,8 @@ type Rgb = [number, number, number]
 
 function parseHex(hex: string): Rgb {
   const h = hex.trim().replace(/^#/, '')
-  const full = h.length === 3 ? [...h].map(c => c + c).join('') : h
-  return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16)) as Rgb
+  const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb
 }
 
 function channel(c: number): number {
@@ -43,7 +43,7 @@ function over(fg: Rgb, bg: Rgb, alpha: number): Rgb {
 }
 
 function rgbToHex([r, g, b]: Rgb): string {
-  return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')
+  return '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')
 }
 
 /* ---------- tokens.css parsing ---------- */
@@ -55,7 +55,7 @@ function rgbToHex([r, g, b]: Rgb): string {
  */
 function blockFor(at: string): string {
   const blocks = tokensCss.match(/[^{}]+\{[^{}]*\}/g) ?? []
-  const block = blocks.find(b => (b.split('{')[0] ?? '').includes(at))
+  const block = blocks.find((b) => (b.split('{')[0] ?? '').includes(at))
   if (!block) throw new Error(`no block matching ${at} in tokens.css`)
   return block
 }
@@ -80,7 +80,7 @@ const THEMES = ['light', 'dark'] as const
  *  the warning-soft tint composited over the page background. */
 function backdrops(theme: string): { name: string; hex: string }[] {
   const bg = tokenInBlock('--color-bg', theme)
-  const surfaces = [1, 2, 3, 4].map(n => tokenInBlock(`--color-surface-${n}`, theme))
+  const surfaces = [1, 2, 3, 4].map((n) => tokenInBlock(`--color-surface-${n}`, theme))
   const out = [
     { name: '--color-bg', hex: bg },
     ...surfaces.map((hex, i) => ({ name: `--color-surface-${i + 1}`, hex })),
@@ -92,7 +92,10 @@ function backdrops(theme: string): { name: string; hex: string }[] {
   const soft = tokenInBlock('--color-warning-soft', theme)
   const tint = parseRgba(soft)
   if (!tint) throw new Error(`--color-warning-soft in ${theme} is not an rgba(): ${soft}`)
-  out.push({ name: 'warning-soft tint on bg', hex: rgbToHex(over(tint.rgb, parseHex(bg), tint.alpha)) })
+  out.push({
+    name: 'warning-soft tint on bg',
+    hex: rgbToHex(over(tint.rgb, parseHex(bg), tint.alpha)),
+  })
   return out
 }
 
@@ -105,7 +108,9 @@ describe('tokens.css', () => {
 
   it('defines --color-warning-fill in both themes', () => {
     for (const theme of THEMES) {
-      expect(tokenInBlock('--color-warning-fill', theme), `${theme} block`).toMatch(/^#[0-9a-fA-F]{6}$/)
+      expect(tokenInBlock('--color-warning-fill', theme), `${theme} block`).toMatch(
+        /^#[0-9a-fA-F]{6}$/,
+      )
     }
   })
 })
@@ -119,15 +124,15 @@ describe('--color-warning-fill (K6): the graphic tone for warning fills', () => 
   for (const theme of THEMES) {
     it(`clears ${MIN_GRAPHIC}:1 against every ${theme} backdrop`, () => {
       const fill = tokenInBlock('--color-warning-fill', theme)
-      const results = backdrops(theme).map(b => ({
+      const results = backdrops(theme).map((b) => ({
         backdrop: b.name,
         hex: b.hex,
         ratio: Number(contrast(fill, b.hex).toFixed(2)),
       }))
-      const failing = results.filter(r => r.ratio < MIN_GRAPHIC)
+      const failing = results.filter((r) => r.ratio < MIN_GRAPHIC)
       // the measured ratios ride in the assertion message, so a token change
       // shows every ratio on failure without the test printing anything
-      const measured = results.map(r => `${r.backdrop}(${r.hex})=${r.ratio}:1`).join(', ')
+      const measured = results.map((r) => `${r.backdrop}(${r.hex})=${r.ratio}:1`).join(', ')
       expect(
         failing,
         `--color-warning-fill ${fill} below ${MIN_GRAPHIC}:1 in ${theme} — measured: ${measured}`,
@@ -141,8 +146,8 @@ describe('--color-warning-fill (K6): the graphic tone for warning fills', () => 
       // its own threshold rather than against the other.
       const text = tokenInBlock('--color-warning', theme)
       const failing = backdrops(theme)
-        .map(b => ({ backdrop: b.name, ratio: Number(contrast(text, b.hex).toFixed(2)) }))
-        .filter(r => r.ratio < MIN_TEXT)
+        .map((b) => ({ backdrop: b.name, ratio: Number(contrast(text, b.hex).toFixed(2)) }))
+        .filter((r) => r.ratio < MIN_TEXT)
       expect(
         failing,
         `--color-warning ${text} below ${MIN_TEXT}:1 for text in ${theme}: ${JSON.stringify(failing)}`,
@@ -161,7 +166,9 @@ describe('--color-warning-fill (K6): the graphic tone for warning fills', () => 
 
   for (const { component, src } of GRAPHIC_SOURCES) {
     it(`${component} draws its warning tone from --color-warning-fill`, () => {
-      expect(src, `${component} must reference --color-warning-fill`).toContain('var(--color-warning-fill)')
+      expect(src, `${component} must reference --color-warning-fill`).toContain(
+        'var(--color-warning-fill)',
+      )
       // ...and must not send the `warning` tone to the text token instead
       expect(src, `${component} must not map warning to --color-warning`).not.toContain(
         `warning: 'var(--color-warning)'`,
@@ -179,4 +186,3 @@ describe('--color-warning-fill (K6): the graphic tone for warning fills', () => 
     }
   })
 })
-

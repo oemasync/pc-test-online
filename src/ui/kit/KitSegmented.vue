@@ -1,10 +1,7 @@
 <template>
   <div
     class="kit-segmented"
-    :class="[
-      `kit-segmented--${size}`,
-      { 'kit-segmented--block': block },
-    ]"
+    :class="[`kit-segmented--${size}`, { 'kit-segmented--block': block }]"
     role="radiogroup"
     :aria-label="label"
   >
@@ -21,12 +18,7 @@
       @click="select(opt.value)"
       @keydown="onKeydown($event, i)"
     >
-      <component
-        :is="opt.icon"
-        v-if="opt.icon"
-        :size="14"
-        aria-hidden="true"
-      />
+      <component :is="opt.icon" v-if="opt.icon" :size="14" aria-hidden="true" />
       {{ opt.label }}
     </button>
   </div>
@@ -100,10 +92,23 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   background: var(--color-surface-2);
   overflow-x: auto;
 }
-.kit-segmented--block { display: flex; width: 100%; }
-.kit-segmented--block .kit-segmented__option { flex: 1 1 0; }
-.kit-segmented--sm .kit-segmented__option { height: 24px; font-size: var(--fs-xs); padding: 0 var(--sp-2-5); }
-.kit-segmented--md .kit-segmented__option { height: 28px; font-size: var(--fs-sm); padding: 0 var(--sp-3); }
+.kit-segmented--block {
+  display: flex;
+  width: 100%;
+}
+.kit-segmented--block .kit-segmented__option {
+  flex: 1 1 0;
+}
+.kit-segmented--sm .kit-segmented__option {
+  height: 24px;
+  font-size: var(--fs-xs);
+  padding: 0 var(--sp-2-5);
+}
+.kit-segmented--md .kit-segmented__option {
+  height: 28px;
+  font-size: var(--fs-sm);
+  padding: 0 var(--sp-3);
+}
 .kit-segmented__option {
   display: inline-flex;
   flex: 0 0 auto;
@@ -119,9 +124,14 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   font-weight: var(--fw-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  transition:
+    background var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
 }
-.kit-segmented__option:hover:not(:disabled) { color: var(--color-text); background: var(--color-surface-3); }
+.kit-segmented__option:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-surface-3);
+}
 .kit-segmented__option--active,
 .kit-segmented__option--active:hover:not(:disabled) {
   background: var(--color-surface-1);
@@ -129,6 +139,8 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-1);
 }
-.kit-segmented__option:disabled { opacity: 0.45; cursor: not-allowed; }
+.kit-segmented__option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 </style>
-

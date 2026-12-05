@@ -65,7 +65,9 @@ test('sensors device motion activates the visuals, metrics and suggestion', asyn
   await page.evaluate(() => {
     const motion = (): Event => {
       const ev = new Event('devicemotion')
-      Object.defineProperty(ev, 'accelerationIncludingGravity', { value: { x: 0.2, y: 0.1, z: 9.79 } })
+      Object.defineProperty(ev, 'accelerationIncludingGravity', {
+        value: { x: 0.2, y: 0.1, z: 9.79 },
+      })
       Object.defineProperty(ev, 'interval', { value: 16 })
       return ev
     }
@@ -89,7 +91,13 @@ test('sensors device motion activates the visuals, metrics and suggestion', asyn
   await expect(page.getByTestId('no-sensors')).toBeHidden()
 
   // Metric tiles reflect the live gravity reading (Readings list in TestLayout).
-  await expect(page.locator('.tl__reading').filter({ hasText: /Gravity/i }).locator('.tl__reading-value').filter({ hasText: '9.79' })).toBeVisible()
+  await expect(
+    page
+      .locator('.tl__reading')
+      .filter({ hasText: /Gravity/i })
+      .locator('.tl__reading-value')
+      .filter({ hasText: '9.79' }),
+  ).toBeVisible()
 
   // N5: the axis legend is rendered once per chart, in the header.
   await expect(page.locator('.chart__legend')).toHaveCount(2)
@@ -99,7 +107,9 @@ test('sensors device motion activates the visuals, metrics and suggestion', asyn
   // Suggestion offers a one-click pass. The sentence also exists in the live
   // region that announces the same verdict, so the locator has to name the
   // suggestion element rather than the text.
-  await expect(page.locator('.tl__suggestion-text').filter({ hasText: 'Motion sensors respond' })).toBeVisible()
+  await expect(
+    page.locator('.tl__suggestion-text').filter({ hasText: 'Motion sensors respond' }),
+  ).toBeVisible()
 
   expect(errors).toEqual([])
 })

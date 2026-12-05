@@ -3,7 +3,10 @@ import { test, expect } from '@playwright/test'
 test('report score and share link', async ({ page }) => {
   await page.goto('/test/keyboard')
   // The surface is the readiness marker: its window listeners are attached.
-  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+    'data-ready',
+    'true',
+  )
   await page.keyboard.press('KeyA')
   await page.getByRole('button', { name: 'Pass' }).click()
 
@@ -15,7 +18,10 @@ test('shared report banner', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/test/keyboard')
   // The surface is the readiness marker: its window listeners are attached.
-  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+    'data-ready',
+    'true',
+  )
   await page.keyboard.press('KeyA')
   await page.getByRole('button', { name: 'Pass' }).click()
 
@@ -35,7 +41,10 @@ test('shared report banner', async ({ page }) => {
 test('html download', async ({ page }) => {
   await page.goto('/test/keyboard')
   // The surface is the readiness marker: its window listeners are attached.
-  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+    'data-ready',
+    'true',
+  )
   await page.keyboard.press('KeyA')
   await page.getByRole('button', { name: 'Pass' }).click()
   await page.goto('/report')

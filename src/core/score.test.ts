@@ -30,10 +30,17 @@ describe('score', () => {
   it('grade thresholds', () => {
     const mk = (passed: number, failed: number) => {
       const r: Record<string, TestResult> = {}
-      for (let i = 0; i < passed; i++) r[`p${i}`] = { id: `p${i}`, status: 'passed', durationMs: 0, details: {} }
-      for (let i = 0; i < failed; i++) r[`f${i}`] = { id: `f${i}`, status: 'failed', durationMs: 0, details: {} }
+      for (let i = 0; i < passed; i++)
+        r[`p${i}`] = { id: `p${i}`, status: 'passed', durationMs: 0, details: {} }
+      for (let i = 0; i < failed; i++)
+        r[`f${i}`] = { id: `f${i}`, status: 'failed', durationMs: 0, details: {} }
       return r
     }
-    expect(computeScore(mk(9, 1), Array.from({ length: 10 }, (_, i) => (i < 9 ? `p${i}` : `f0`))).grade).toBe('A')
+    expect(
+      computeScore(
+        mk(9, 1),
+        Array.from({ length: 10 }, (_, i) => (i < 9 ? `p${i}` : `f0`)),
+      ).grade,
+    ).toBe('A')
   })
 })

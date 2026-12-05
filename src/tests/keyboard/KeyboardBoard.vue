@@ -18,11 +18,7 @@
       :data-w="k.w"
       :title="fullLabel(k)"
     >
-      <span
-        v-if="stateClass(k).includes('is-tested')"
-        class="kb__check"
-        aria-hidden="true"
-      >✓</span>
+      <span v-if="stateClass(k).includes('is-tested')" class="kb__check" aria-hidden="true">✓</span>
       <span class="kb__legend">{{ legend(k) }}</span>
     </div>
   </div>

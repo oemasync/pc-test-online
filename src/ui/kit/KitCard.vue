@@ -8,19 +8,13 @@
       { 'kit-card--interactive': interactive },
     ]"
   >
-    <header
-      v-if="$slots.header"
-      class="kit-card__header"
-    >
+    <header v-if="$slots.header" class="kit-card__header">
       <slot name="header" />
     </header>
     <div class="kit-card__body">
       <slot />
     </div>
-    <footer
-      v-if="$slots.footer"
-      class="kit-card__footer"
-    >
+    <footer v-if="$slots.footer" class="kit-card__footer">
       <slot name="footer" />
     </footer>
   </component>
@@ -54,12 +48,20 @@ withDefaults(
   box-shadow: var(--shadow-1);
   color: var(--color-text);
 }
-.kit-card--tone-raised { box-shadow: var(--shadow-2), var(--inner-highlight); }
-.kit-card--tone-inset { background: var(--color-surface-2); box-shadow: none; }
+.kit-card--tone-raised {
+  box-shadow: var(--shadow-2), var(--inner-highlight);
+}
+.kit-card--tone-inset {
+  background: var(--color-surface-2);
+  box-shadow: none;
+}
 .kit-card--interactive {
   cursor: pointer;
-  transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    background var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
 }
 .kit-card--interactive:hover {
   border-color: var(--color-border-strong);
@@ -86,13 +88,25 @@ withDefaults(
   background: var(--color-surface-2);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
-.kit-card__body { flex: 1; min-width: 0; }
-.kit-card--padding-none .kit-card__body { padding: 0; }
-.kit-card--padding-sm .kit-card__body { padding: var(--sp-3); }
-.kit-card--padding-md .kit-card__body { padding: var(--sp-4); }
-.kit-card--padding-lg .kit-card__body { padding: var(--sp-6); }
+.kit-card__body {
+  flex: 1;
+  min-width: 0;
+}
+.kit-card--padding-none .kit-card__body {
+  padding: 0;
+}
+.kit-card--padding-sm .kit-card__body {
+  padding: var(--sp-3);
+}
+.kit-card--padding-md .kit-card__body {
+  padding: var(--sp-4);
+}
+.kit-card--padding-lg .kit-card__body {
+  padding: var(--sp-6);
+}
 @media (prefers-reduced-motion: reduce) {
-  .kit-card--interactive:hover { transform: none; }
+  .kit-card--interactive:hover {
+    transform: none;
+  }
 }
 </style>
-

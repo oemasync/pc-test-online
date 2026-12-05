@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vitest'
    Spanish. Asserted on the stylesheet source, the way the existing R3 case does,
    because happy-dom does not lay out. */
 
-const source = () =>
-  readFileSync(resolve(process.cwd(), 'src/views/ReportPage.vue'), 'utf8')
+const source = () => readFileSync(resolve(process.cwd(), 'src/views/ReportPage.vue'), 'utf8')
 
 const rule = (css: string, selector: string) => {
   const m = new RegExp(`\\${selector}\\s*\\{([^}]*)\\}`).exec(css)

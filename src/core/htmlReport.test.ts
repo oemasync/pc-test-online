@@ -39,7 +39,15 @@ describe('htmlReport', () => {
 
   it('renderHtmlReport no-data branch', async () => {
     const report = await buildReportV2()
-    report.score = { score: null, grade: null, passed: 0, failed: 0, skipped: 0, untested: report.score.total, total: report.score.total }
+    report.score = {
+      score: null,
+      grade: null,
+      passed: 0,
+      failed: 0,
+      skipped: 0,
+      untested: report.score.total,
+      total: report.score.total,
+    }
     const t = (k: string) => k
     const html = renderHtmlReport(report, t, 'en')
     expect(html).toContain('no-data')
@@ -115,7 +123,9 @@ describe('htmlReport', () => {
     expect(detailLabel('keysTested')).toBe('Keys Tested')
     expect(detailLabel('coveragePct')).toBe('Coverage Pct')
     expect(detailLabel('screen_width')).toBe('Screen width')
-    expect(detailLabel('keysTested', (k) => (k === 'report.details.keysTested' ? 'Teclas' : k))).toBe('Teclas')
+    expect(
+      detailLabel('keysTested', (k) => (k === 'report.details.keysTested' ? 'Teclas' : k)),
+    ).toBe('Teclas')
   })
 
   it('detailValueText formats numbers, booleans and blanks', () => {

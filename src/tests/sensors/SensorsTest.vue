@@ -15,42 +15,24 @@
         <!-- N4: the empty state and the live visualisation are mutually exclusive.
              Showing both doubled the stage height on a phone and contradicted
              itself (an amber "No data" next to an "Enable" button). -->
-        <div
-          v-if="summary === 'none-detected'"
-          class="stage__empty"
-          data-testid="no-sensors"
-        >
+        <div v-if="summary === 'none-detected'" class="stage__empty" data-testid="no-sensors">
           <KitEmptyState
             :icon="Compass"
             :title="t('tests.sensors.noSensors')"
             :body="t('tests.sensors.noSensorsBody')"
           >
             <template #actions>
-              <KitButton
-                variant="primary"
-                data-testid="no-sensors-skip"
-                @click="onSkip"
-              >
+              <KitButton variant="primary" data-testid="no-sensors-skip" @click="onSkip">
                 {{ t('tests.sensors.skipThisTest') }}
               </KitButton>
             </template>
           </KitEmptyState>
         </div>
 
-        <div
-          v-else
-          class="stage__grid"
-        >
+        <div v-else class="stage__grid">
           <figure class="device">
-            <div
-              class="device__scene"
-              role="img"
-              :aria-label="phoneAria"
-            >
-              <div
-                class="device__phone"
-                :style="deviceStyle"
-              >
+            <div class="device__scene" role="img" :aria-label="phoneAria">
+              <div class="device__phone" :style="deviceStyle">
                 <span class="device__face device__face--front">
                   <span class="device__grid" />
                 </span>
@@ -69,18 +51,11 @@
 
           <div class="level">
             <span class="level__label">{{ t('tests.sensors.bubbleLabel') }}</span>
-            <div
-              class="level__dial"
-              role="img"
-              :aria-label="levelAria"
-            >
+            <div class="level__dial" role="img" :aria-label="levelAria">
               <span class="level__ring" />
               <span class="level__axis level__axis--x" />
               <span class="level__axis level__axis--y" />
-              <span
-                class="level__bubble"
-                :style="bubbleStyle"
-              />
+              <span class="level__bubble" :style="bubbleStyle" />
             </div>
             <!-- N6: the number under the dial is labelled, so it never reads as a
                  stray dash. -->
@@ -90,20 +65,12 @@
           <!-- N4/N5: the charts belong to the live branch, so they are never
                rendered underneath the no-sensors empty state. -->
           <div class="charts">
-            <div
-              v-for="chart in charts"
-              :key="chart.key"
-              class="chart"
-            >
+            <div v-for="chart in charts" :key="chart.key" class="chart">
               <div class="chart__head">
                 <span class="chart__title">{{ chart.title }}</span>
                 <!-- N5: the axis legend is shown once, in the header. -->
                 <span class="chart__legend">
-                  <span
-                    v-for="l in chart.legend"
-                    :key="l.label"
-                    class="chart__legend-item"
-                  >
+                  <span v-for="l in chart.legend" :key="l.label" class="chart__legend-item">
                     <span
                       class="chart__swatch"
                       :style="{ background: l.color }"
@@ -122,16 +89,8 @@
               <!-- N5: values read "—" until a real sample arrives, and the axis
                    letter lives only in the legend above. -->
               <div class="chart__values">
-                <span
-                  v-for="v in chart.values"
-                  :key="v.label"
-                  class="chart__value"
-                >
-                  <span
-                    class="chart__swatch"
-                    :style="{ background: v.color }"
-                    aria-hidden="true"
-                  />
+                <span v-for="v in chart.values" :key="v.label" class="chart__value">
+                  <span class="chart__swatch" :style="{ background: v.color }" aria-hidden="true" />
                   <span class="chart__value-number">{{ v.text }}</span>
                 </span>
               </div>
@@ -139,10 +98,7 @@
           </div>
         </div>
 
-        <p
-          class="visually-hidden"
-          aria-live="polite"
-        >
+        <p class="visually-hidden" aria-live="polite">
           {{ liveText }}
         </p>
       </div>
@@ -209,18 +165,10 @@
             <span class="sensors__count">{{ activeCount }}/{{ sensorKeys.length }}</span>
           </div>
           <ul class="sensors__list">
-            <li
-              v-for="key in sensorKeys"
-              :key="key"
-              class="sensors__item"
-            >
+            <li v-for="key in sensorKeys" :key="key" class="sensors__item">
               <span class="sensors__name">{{ sensorName(key) }}</span>
               <span :data-testid="`sensor-status-${key}`">
-                <KitBadge
-                  :tone="sensorBadgeTone(statusOf(key))"
-                  size="sm"
-                  dot
-                >
+                <KitBadge :tone="sensorBadgeTone(statusOf(key))" size="sm" dot>
                   {{ statusLabel(statusOf(key)) }}
                 </KitBadge>
               </span>
@@ -265,40 +213,40 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import TestLayout from '@/ui/TestLayout.vue';
-import KitBadge from '@/ui/kit/KitBadge.vue';
-import KitButton from '@/ui/kit/KitButton.vue';
-import KitCallout from '@/ui/kit/KitCallout.vue';
-import KitCard from '@/ui/kit/KitCard.vue';
-import KitEmptyState from '@/ui/kit/KitEmptyState.vue';
-import KitSegmented from '@/ui/kit/KitSegmented.vue';
-import { suggest, skip } from '@/core/results';
-import { useGuided } from '@/ui/shell/useGuided';
-import { useModuleStates } from '@/ui/shell/useModuleStates';
-import { useRouter } from 'vue-router';
-import { Compass, ShieldQuestion, Vibrate } from 'lucide-vue-next';
-import { useSensors } from './useSensors';
-import { sensorBadgeTone, sensorStateKey } from './logic';
-import type { Metric } from '@/core/types';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import TestLayout from '@/ui/TestLayout.vue'
+import KitBadge from '@/ui/kit/KitBadge.vue'
+import KitButton from '@/ui/kit/KitButton.vue'
+import KitCallout from '@/ui/kit/KitCallout.vue'
+import KitCard from '@/ui/kit/KitCard.vue'
+import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
+import KitSegmented from '@/ui/kit/KitSegmented.vue'
+import { suggest, skip } from '@/core/results'
+import { useGuided } from '@/ui/shell/useGuided'
+import { useModuleStates } from '@/ui/shell/useModuleStates'
+import { useRouter } from 'vue-router'
+import { Compass, ShieldQuestion, Vibrate } from 'lucide-vue-next'
+import { useSensors } from './useSensors'
+import { sensorBadgeTone, sensorStateKey } from './logic'
+import type { Metric } from '@/core/types'
 
 interface SeriesDef {
-  label: string;
-  color: string;
-  pick: (s: SensorSnapshot) => number;
+  label: string
+  color: string
+  pick: (s: SensorSnapshot) => number
 }
 
 interface SensorSnapshot {
-  ax: number;
-  ay: number;
-  az: number;
-  gx: number;
-  gy: number;
-  gz: number;
+  ax: number
+  ay: number
+  az: number
+  gx: number
+  gy: number
+  gz: number
 }
 
-const { t } = useI18n();
+const { t } = useI18n()
 
 const {
   availability,
@@ -333,7 +281,7 @@ const {
   history,
   CHART_WINDOW_MS,
   start,
-} = useSensors();
+} = useSensors()
 
 /* ---------- chart definitions ---------- */
 const series: Record<'accel' | 'gyro', SeriesDef[]> = {
@@ -347,13 +295,13 @@ const series: Record<'accel' | 'gyro', SeriesDef[]> = {
     { label: 'β', color: 'var(--color-data-2)', pick: (s) => s.gy },
     { label: 'γ', color: 'var(--color-data-3)', pick: (s) => s.gz },
   ],
-};
+}
 
-const canvasEls: Record<string, HTMLCanvasElement | null> = { accel: null, gyro: null };
+const canvasEls: Record<string, HTMLCanvasElement | null> = { accel: null, gyro: null }
 
 function setCanvas(key: string, el: unknown): void {
-  canvasEls[key] = (el as HTMLCanvasElement | null) ?? null;
-  if (canvasEls[key]) resizeCanvas(key);
+  canvasEls[key] = (el as HTMLCanvasElement | null) ?? null
+  if (canvasEls[key]) resizeCanvas(key)
 }
 
 function snapshot(): SensorSnapshot {
@@ -364,14 +312,14 @@ function snapshot(): SensorSnapshot {
     gx: gyro.value.x,
     gy: gyro.value.y,
     gz: gyro.value.z,
-  };
+  }
 }
 
 const charts = computed(() => {
-  const snap = snapshot();
+  const snap = snapshot()
   // N5: a missing sample renders as an em dash, never as "0.00".
-  const fmt = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : '—');
-  const has = (key: 'accel' | 'gyro') => history.value[key].length > 0;
+  const fmt = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : '—')
+  const has = (key: 'accel' | 'gyro') => history.value[key].length > 0
   return [
     {
       key: 'accel',
@@ -396,174 +344,172 @@ const charts = computed(() => {
       })),
       aria: `${t('tests.sensors.chartGyroTitle')}: X ${has('gyro') ? fmt(snap.gx) : '—'}, Y ${has('gyro') ? fmt(snap.gy) : '—'}, Z ${has('gyro') ? fmt(snap.gz) : '—'}`,
     },
-  ];
-});
+  ]
+})
 
 /* ---------- canvas painting ---------- */
-let rafId: number | null = null;
-let lastPaint = 0;
-let lastAria = 0;
-const nowMs = ref(0);
-const phoneAria = ref('—');
-const levelAria = ref('—');
-const liveText = ref('');
-const sizes: Record<string, { w: number; h: number; dpr: number }> = {};
+let rafId: number | null = null
+let lastPaint = 0
+let lastAria = 0
+const nowMs = ref(0)
+const phoneAria = ref('—')
+const levelAria = ref('—')
+const liveText = ref('')
+const sizes: Record<string, { w: number; h: number; dpr: number }> = {}
 
 function resizeCanvas(key: string): void {
-  const canvas = canvasEls[key];
-  if (!canvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.clientWidth || 320;
-  const h = canvas.clientHeight || 54;
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
-  sizes[key] = { w, h, dpr };
+  const canvas = canvasEls[key]
+  if (!canvas) return
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const w = canvas.clientWidth || 320
+  const h = canvas.clientHeight || 54
+  canvas.width = Math.round(w * dpr)
+  canvas.height = Math.round(h * dpr)
+  sizes[key] = { w, h, dpr }
 }
 
 function cssVar(name: string): string {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || '#888';
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return v || '#888'
 }
 
-const colorCache: Record<string, string> = {};
+const colorCache: Record<string, string> = {}
 function cachedColor(varName: string): string {
-  const key = varName;
-  if (!colorCache[key]) colorCache[key] = cssVar(varName);
-  return colorCache[key];
+  const key = varName
+  if (!colorCache[key]) colorCache[key] = cssVar(varName)
+  return colorCache[key]
 }
 
 function clearColorCache(): void {
-  for (const k of Object.keys(colorCache)) delete colorCache[k];
+  for (const k of Object.keys(colorCache)) delete colorCache[k]
 }
 
 function paintChart(key: 'accel' | 'gyro'): void {
-  const canvas = canvasEls[key];
-  if (!canvas) return;
-  const size = sizes[key] ?? { w: 320, h: 54, dpr: 1 };
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const { w, h, dpr } = size;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
+  const canvas = canvasEls[key]
+  if (!canvas) return
+  const size = sizes[key] ?? { w: 320, h: 54, dpr: 1 }
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const { w, h, dpr } = size
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, w, h)
 
   // grid baseline
-  ctx.strokeStyle = cachedColor('--color-border');
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, h - 0.5);
-  ctx.lineTo(w, h - 0.5);
-  ctx.stroke();
+  ctx.strokeStyle = cachedColor('--color-border')
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(0, h - 0.5)
+  ctx.lineTo(w, h - 0.5)
+  ctx.stroke()
 
-  const points = history.value[key];
-  const now = nowMs.value || performance.now();
-  const start = now - CHART_WINDOW_MS;
-  const visible = points.filter((p) => p.t >= start);
+  const points = history.value[key]
+  const now = nowMs.value || performance.now()
+  const start = now - CHART_WINDOW_MS
+  const visible = points.filter((p) => p.t >= start)
 
-  const defs = series[key];
-  const snap = snapshot();
-  const values = defs.map((d) => visible.map((p) => d.pick({ ...snap, ...p })));
-  const all = values.flat().filter((v) => Number.isFinite(v));
-  const maxAbs = Math.max(1, ...all.map((v) => Math.abs(v)));
+  const defs = series[key]
+  const snap = snapshot()
+  const values = defs.map((d) => visible.map((p) => d.pick({ ...snap, ...p })))
+  const all = values.flat().filter((v) => Number.isFinite(v))
+  const maxAbs = Math.max(1, ...all.map((v) => Math.abs(v)))
 
   defs.forEach((def, i) => {
-    const seriesVals = values[i] ?? [];
-    if (seriesVals.length < 2) return;
+    const seriesVals = values[i] ?? []
+    if (seriesVals.length < 2) return
     ctx.strokeStyle = cachedColor(
       def.color === 'var(--color-accent)'
         ? '--color-accent'
         : def.color === 'var(--color-data-2)'
           ? '--color-data-2'
           : '--color-data-3',
-    );
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
+    )
+    ctx.lineWidth = 1.5
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
     seriesVals.forEach((v, idx) => {
-      const p = visible[idx];
-      if (!p) return;
-      const x = ((p.t - start) / CHART_WINDOW_MS) * w;
-      const y = h / 2 - (v / maxAbs) * (h / 2 - 3);
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  });
+      const p = visible[idx]
+      if (!p) return
+      const x = ((p.t - start) / CHART_WINDOW_MS) * w
+      const y = h / 2 - (v / maxAbs) * (h / 2 - 3)
+      if (idx === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    })
+    ctx.stroke()
+  })
 }
 
 function paint(now: number): void {
-  nowMs.value = now;
+  nowMs.value = now
   if (now - lastPaint >= 100) {
-    lastPaint = now;
-    paintChart('accel');
-    paintChart('gyro');
+    lastPaint = now
+    paintChart('accel')
+    paintChart('gyro')
     phoneAria.value = `${t('tests.sensors.alphaLabel')} ${(alpha.value ?? 0).toFixed(0)}° · ${t(
       'tests.sensors.betaLabel',
-    )} ${(pitch.value ?? 0).toFixed(0)}° · ${t('tests.sensors.gammaLabel')} ${(roll.value ?? 0).toFixed(0)}°`;
-    levelAria.value = levelValue.value;
+    )} ${(pitch.value ?? 0).toFixed(0)}° · ${t('tests.sensors.gammaLabel')} ${(roll.value ?? 0).toFixed(0)}°`
+    levelAria.value = levelValue.value
   }
   if (now - lastAria >= 2000) {
-    lastAria = now;
+    lastAria = now
     liveText.value = canPass.value
       ? t('tests.sensors.suggestMotionOk')
-      : t('tests.sensors.noSensors');
+      : t('tests.sensors.noSensors')
   }
-  rafId = requestAnimationFrame(paint);
+  rafId = requestAnimationFrame(paint)
 }
 
 function startLoop(): void {
   if (rafId === null) {
-    resizeCanvas('accel');
-    resizeCanvas('gyro');
-    rafId = requestAnimationFrame(paint);
+    resizeCanvas('accel')
+    resizeCanvas('gyro')
+    rafId = requestAnimationFrame(paint)
   }
 }
 function stopLoop(): void {
-  if (rafId !== null) cancelAnimationFrame(rafId);
-  rafId = null;
+  if (rafId !== null) cancelAnimationFrame(rafId)
+  rafId = null
 }
 function onVisibility(): void {
-  if (document.hidden) stopLoop();
-  else startLoop();
+  if (document.hidden) stopLoop()
+  else startLoop()
 }
 
 /* ---------- resize + theme observers ---------- */
-let ro: ResizeObserver | null = null;
-let mo: MutationObserver | null = null;
+let ro: ResizeObserver | null = null
+let mo: MutationObserver | null = null
 
 /* ---------- vibration answer ---------- */
-const vibrationAnswer = ref<'yes' | 'no' | ''>('');
+const vibrationAnswer = ref<'yes' | 'no' | ''>('')
 const showVibrationAnswer = computed(
   () => vibrationResult.value === 'yes' || vibrationResult.value === 'no',
-);
+)
 const vibrationOptions = [
   { value: 'yes', label: t('tests.sensors.vibrationYes') },
   { value: 'no', label: t('tests.sensors.vibrationNo') },
-];
+]
 function onVibrationAnswer(value: string | number): void {
-  vibrationAnswer.value = value === 'yes' ? 'yes' : 'no';
+  vibrationAnswer.value = value === 'yes' ? 'yes' : 'no'
 }
 
 /* ---------- derived ---------- */
 const activeCount = computed(
   () => sensorKeys.filter((k) => availability.value.sensors[k].status === 'active').length,
-);
+)
 
 const levelValue = computed(() =>
   gravityMag.value === null ? '—' : `${gravityMag.value.toFixed(2)} m/s²`,
-);
+)
 
 // N6: the figure under the level dial is a labelled tilt, never a bare dash.
 const tiltText = computed(() =>
   gravityMag.value === null
     ? `${t('tests.sensors.tiltLabel')} —°`
     : `${t('tests.sensors.tiltLabel')} ${levelValue.value}`,
-);
+)
 
 // N3: the screen angle is a number or an em dash, with the degree sign only
 // when there is a number to carry it.
-const screenAngleText = computed(() =>
-  screenAngle.value === null ? '—' : `${screenAngle.value}°`,
-);
+const screenAngleText = computed(() => (screenAngle.value === null ? '—' : `${screenAngle.value}°`))
 
 // N4: "Enable motion sensors" is only honest while the browser is still
 // waiting for permission — never on a device that reports no sensors at all.
@@ -572,11 +518,11 @@ const showPermissionButton = computed(
     needsPermission.value &&
     permissionStatus.value !== 'granted' &&
     summary.value !== 'none-detected',
-);
+)
 
 function fmtDeg(v: number | null): string {
-  if (v === null || !Number.isFinite(v)) return '—';
-  return `${v.toFixed(1)}°`;
+  if (v === null || !Number.isFinite(v)) return '—'
+  return `${v.toFixed(1)}°`
 }
 
 function sensorName(key: string): string {
@@ -587,8 +533,8 @@ function sensorName(key: string): string {
     gyroscope: t('tests.sensors.sensorGyroscope'),
     magnetometer: t('tests.sensors.sensorMagnetometer'),
     ambientLight: t('tests.sensors.sensorAmbientLight'),
-  };
-  return map[key] ?? key;
+  }
+  return map[key] ?? key
 }
 
 const metrics = computed<Metric[]>(() => {
@@ -639,88 +585,94 @@ const metrics = computed<Metric[]>(() => {
             ? 'warning'
             : 'neutral',
     },
-
-  ];
-});
+  ]
+})
 
 /* ---------- suggestion ---------- */
 // A suggestion is an offer to conclude, so it only exists when there is
 // evidence for a verdict. A desktop with no motion sensors at all is not a
 // failing device — that case offers nothing and the user skips instead.
 watch(
-  () => [orientationActive.value, motionActive.value, gravityOk.value, canPass.value, summary.value] as const,
+  () =>
+    [
+      orientationActive.value,
+      motionActive.value,
+      gravityOk.value,
+      canPass.value,
+      summary.value,
+    ] as const,
   () => {
     if (summary.value === 'none-detected') {
-      suggest('sensors', null);
+      suggest('sensors', null)
     } else if (canPass.value && orientationActive.value && motionActive.value && gravityOk.value) {
-      suggest('sensors', { verdict: 'pass', reasonKey: 'tests.sensors.suggestMotionOk' });
+      suggest('sensors', { verdict: 'pass', reasonKey: 'tests.sensors.suggestMotionOk' })
     } else if (motionActive.value && !gravityOk.value) {
       // Readings are flowing but gravity is out of the 9.3–10.3 m/s² band:
       // the sensor is present and misbehaving, which is a real verdict.
-      suggest('sensors', { verdict: 'fail', reasonKey: 'tests.sensors.suggestGravityOff' });
+      suggest('sensors', { verdict: 'fail', reasonKey: 'tests.sensors.suggestGravityOff' })
     } else {
-      suggest('sensors', null);
+      suggest('sensors', null)
     }
   },
   { immediate: true },
-);
+)
 
-const guided = useGuided();
-const router = useRouter();
-const { nextUp } = useModuleStates();
+const guided = useGuided()
+const router = useRouter()
+const { nextUp } = useModuleStates()
 
 // The empty state carries its own Skip: on a machine with no motion sensors
 // the dock's Fail suggestion would be wrong, so skipping is the way out.
 // R5: the guided-advance timer is held so it can be cancelled. A pending
 // timeout that fires after the component unmounts navigates the user away from
 // whatever page they have since opened.
-let advanceTimer: number | null = null;
+let advanceTimer: number | null = null
 
 function clearAdvanceTimer(): void {
   if (advanceTimer !== null) {
-    window.clearTimeout(advanceTimer);
-    advanceTimer = null;
+    window.clearTimeout(advanceTimer)
+    advanceTimer = null
   }
 }
 
 function onSkip(): void {
-  skip('sensors', details.value);
-  if (!guided.guided.value) return;
-  clearAdvanceTimer();
+  skip('sensors', details.value)
+  if (!guided.guided.value) return
+  clearAdvanceTimer()
   advanceTimer = window.setTimeout(() => {
-    advanceTimer = null;
-    const next = nextUp('sensors');
-    void router.push(next ? `/test/${next.id}` : '/report');
-  }, 700);
+    advanceTimer = null
+    const next = nextUp('sensors')
+    void router.push(next ? `/test/${next.id}` : '/report')
+  }, 700)
 }
 
 onMounted(() => {
-  document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('visibilitychange', onVisibility)
   ro = new ResizeObserver(() => {
-    resizeCanvas('accel');
-    resizeCanvas('gyro');
-  });
-  Object.values(canvasEls).forEach((c) => c && ro?.observe(c));
-  mo = new MutationObserver(() => clearColorCache());
+    resizeCanvas('accel')
+    resizeCanvas('gyro')
+  })
+  Object.values(canvasEls).forEach((c) => c && ro?.observe(c))
+  mo = new MutationObserver(() => clearColorCache())
   mo.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
-  });
-  void start();
-  startLoop();
-});
+  })
+  void start()
+  startLoop()
+})
 
 onUnmounted(() => {
-  document.removeEventListener('visibilitychange', onVisibility);
-  ro?.disconnect();
-  ro = null;
-  mo?.disconnect();
-  mo = null;
-  stopLoop();
+  document.removeEventListener('visibilitychange', onVisibility)
+  ro?.disconnect()
+  ro = null
+  mo?.disconnect()
+  mo = null
+  stopLoop()
   // R5: a pending guided advance must not outlive the component.
-  clearAdvanceTimer();
-  suggest('sensors', null);
-});
+  clearAdvanceTimer()
+  suggest('sensors', null)
+})
 </script>
 
 <style scoped>
@@ -781,9 +733,10 @@ onUnmounted(() => {
 .device__face--front {
   transform: translateZ(9px);
   background:
-    linear-gradient(160deg, var(--color-accent-soft), transparent 62%),
-    var(--color-surface-1);
-  box-shadow: 0 0 0 4px var(--color-accent-soft), var(--shadow-2);
+    linear-gradient(160deg, var(--color-accent-soft), transparent 62%), var(--color-surface-1);
+  box-shadow:
+    0 0 0 4px var(--color-accent-soft),
+    var(--shadow-2);
   display: grid;
   place-items: center;
   overflow: hidden;

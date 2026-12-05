@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="kit-stat-grid"
-    :style="{ '--kit-min': minWidth + 'px' }"
-  >
+  <div class="kit-stat-grid" :style="{ '--kit-min': minWidth + 'px' }">
     <slot />
   </div>
 </template>
@@ -25,4 +22,3 @@ withDefaults(
   gap: var(--sp-3);
 }
 </style>
-

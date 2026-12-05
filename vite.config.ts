@@ -48,7 +48,8 @@ function precacheManifestPlugin() {
       // first paint uses the fallback face, and the hero reflows when the web
       // font lands - measured as the entire CLS on / (0.054 at 1440x900).
       const fonts = selectFirstViewportFonts(emitted).map(
-        (f) => `    <link rel="preload" href="${rootUrl(`assets/${f}`)}" as="font" type="font/woff2" crossorigin />`
+        (f) =>
+          `    <link rel="preload" href="${rootUrl(`assets/${f}`)}" as="font" type="font/woff2" crossorigin />`,
       )
       const fontCount = injectIntoHtml(htmlPath, '<!--FONT_PRELOADS-->', fonts)
       if (fontCount > 0) console.log(`html preloads: ${fontCount} fonts`)
@@ -60,7 +61,8 @@ function precacheManifestPlugin() {
         const csp = readMetaCsp(path.join(process.cwd(), 'nginx', 'security-headers.conf'))
         const meta = `    <meta http-equiv="Content-Security-Policy" content="${csp}" />`
         const injected = injectIntoHtml(htmlPath, CSP_META_PLACEHOLDER, [meta])
-        if (injected === 0) throw new Error('pages build: CSP_META placeholder missing from index.html')
+        if (injected === 0)
+          throw new Error('pages build: CSP_META placeholder missing from index.html')
         // Pages serves 404.html for unknown paths: a copy of index.html makes
         // /<repo>/test/webcam render the app instead of the Pages 404 page.
         fs.copyFileSync(htmlPath, path.join(dist, '404.html'))

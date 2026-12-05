@@ -7,11 +7,7 @@
       { 'kit-badge--uppercase': uppercase, 'kit-badge--dot': dot },
     ]"
   >
-    <span
-      v-if="dot"
-      class="kit-badge__dot"
-      aria-hidden="true"
-    />
+    <span v-if="dot" class="kit-badge__dot" aria-hidden="true" />
     <slot />
   </span>
 </template>
@@ -54,14 +50,43 @@ withDefaults(
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.kit-badge--sm { min-height: 20px; padding: 2px var(--sp-1-5); }
-.kit-badge--md { min-height: 22px; }
-.kit-badge--uppercase { text-transform: uppercase; letter-spacing: var(--ls-wide); font-size: 0.65rem; }
-.kit-badge--accent { color: var(--color-accent-text); background: var(--color-accent-soft); border-color: var(--color-accent-line); }
-.kit-badge--success { color: var(--color-success); background: var(--color-success-soft); border-color: var(--color-success-line); }
-.kit-badge--warning { color: var(--color-warning); background: var(--color-warning-soft); border-color: var(--color-warning-line); }
-.kit-badge--danger { color: var(--color-danger); background: var(--color-danger-soft); border-color: var(--color-danger-line); }
-.kit-badge--info { color: var(--color-info); background: var(--color-info-soft); border-color: var(--color-info-line); }
+.kit-badge--sm {
+  min-height: 20px;
+  padding: 2px var(--sp-1-5);
+}
+.kit-badge--md {
+  min-height: 22px;
+}
+.kit-badge--uppercase {
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+  font-size: 0.65rem;
+}
+.kit-badge--accent {
+  color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
+}
+.kit-badge--success {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-line);
+}
+.kit-badge--warning {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-line);
+}
+.kit-badge--danger {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-line);
+}
+.kit-badge--info {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+  border-color: var(--color-info-line);
+}
 .kit-badge__dot {
   width: 6px;
   height: 6px;
@@ -70,4 +95,3 @@ withDefaults(
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
 }
 </style>
-

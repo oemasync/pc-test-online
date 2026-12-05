@@ -28,4 +28,3 @@ describe('KitSparkline', () => {
     expect(w.find('svg').exists()).toBe(true)
   })
 })
-

@@ -31,14 +31,8 @@
         :style="{ left: peakPct + '%' }"
       />
     </div>
-    <div
-      v-if="showValue"
-      class="kit-meter__value"
-    >
-      {{ formattedValue }}<span
-        v-if="unit"
-        class="kit-meter__unit"
-      >{{ unit }}</span>
+    <div v-if="showValue" class="kit-meter__value">
+      {{ formattedValue }}<span v-if="unit" class="kit-meter__unit">{{ unit }}</span>
     </div>
   </div>
 </template>
@@ -196,4 +190,3 @@ const formattedValue = computed(() => {
   }
 }
 </style>
-

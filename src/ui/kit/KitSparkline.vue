@@ -9,32 +9,12 @@
     :aria-hidden="label ? undefined : 'true'"
   >
     <defs>
-      <linearGradient
-        v-if="fill"
-        :id="gradId"
-        x1="0"
-        y1="0"
-        x2="0"
-        y2="1"
-      >
-        <stop
-          offset="0%"
-          :stop-color="strokeColor"
-          stop-opacity="0.25"
-        />
-        <stop
-          offset="100%"
-          :stop-color="strokeColor"
-          stop-opacity="0"
-        />
+      <linearGradient v-if="fill" :id="gradId" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" :stop-color="strokeColor" stop-opacity="0.25" />
+        <stop offset="100%" :stop-color="strokeColor" stop-opacity="0" />
       </linearGradient>
     </defs>
-    <path
-      v-if="fill && points"
-      :d="areaPath"
-      :fill="`url(#${gradId})`"
-      stroke="none"
-    />
+    <path v-if="fill && points" :d="areaPath" :fill="`url(#${gradId})`" stroke="none" />
     <polyline
       v-if="points"
       :points="points"
@@ -55,7 +35,16 @@ const props = withDefaults(
     values: number[]
     width?: number
     height?: number
-    tone?: 'default' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'data-1' | 'data-2' | 'data-3'
+    tone?:
+      | 'default'
+      | 'accent'
+      | 'success'
+      | 'warning'
+      | 'danger'
+      | 'info'
+      | 'data-1'
+      | 'data-2'
+      | 'data-3'
     fill?: boolean
     min?: number
     max?: number
@@ -132,4 +121,3 @@ const areaPath = computed(() => {
   display: block;
 }
 </style>
-

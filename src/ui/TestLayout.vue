@@ -1,18 +1,8 @@
 <template>
-  <div
-    class="tl"
-    :class="{ 'tl--wide': hasAside, 'tl--with-aside': hasAside }"
-  >
+  <div class="tl" :class="{ 'tl--wide': hasAside, 'tl--with-aside': hasAside }">
     <div class="tl__main">
-      <div
-        v-if="$slots.instructions"
-        class="tl__instructions"
-      >
-        <Info
-          :size="15"
-          aria-hidden="true"
-          class="tl__instructions-icon"
-        />
+      <div v-if="$slots.instructions" class="tl__instructions">
+        <Info :size="15" aria-hidden="true" class="tl__instructions-icon" />
         <span class="tl__instructions-text">
           <slot name="instructions" />
         </span>
@@ -20,22 +10,11 @@
 
       <div class="tl__stage">
         <div class="tl__stage-head">
-          <span
-            v-if="live"
-            class="tl__live"
-            data-testid="live-badge"
-          >
-            <span
-              class="tl__live-dot"
-              aria-hidden="true"
-            />
+          <span v-if="live" class="tl__live" data-testid="live-badge">
+            <span class="tl__live-dot" aria-hidden="true" />
             {{ t('testLayout.live') }}
           </span>
-          <span
-            v-else
-            class="tl__idle"
-            data-testid="idle-badge"
-          >{{ t('testLayout.idle') }}</span>
+          <span v-else class="tl__idle" data-testid="idle-badge">{{ t('testLayout.idle') }}</span>
         </div>
         <div class="tl__stage-body">
           <slot name="visual" />
@@ -43,67 +22,37 @@
         </div>
       </div>
 
-      <div
-        v-if="$slots.controls"
-        class="tl__toolbar"
-      >
+      <div v-if="$slots.controls" class="tl__toolbar">
         <slot name="controls" />
       </div>
 
-      <div
-        v-if="$slots.metrics"
-        class="tl__metrics"
-      >
+      <div v-if="$slots.metrics" class="tl__metrics">
         <KitStatGrid>
           <slot name="metrics" />
         </KitStatGrid>
       </div>
     </div>
 
-    <aside
-      v-if="hasAside"
-      class="tl__aside"
-    >
-      <section
-        v-if="metrics && metrics.length"
-        class="surface tl__readings"
-      >
+    <aside v-if="hasAside" class="tl__aside">
+      <section v-if="metrics && metrics.length" class="surface tl__readings">
         <div class="tl__readings-head">
           <span class="tl__readings-title">{{ t('testLayout.readings') }}</span>
-          <span
-            v-if="live"
-            class="tl__live"
-            data-testid="readings-live"
-          >
-            <span
-              class="tl__live-dot"
-              aria-hidden="true"
-            />
+          <span v-if="live" class="tl__live" data-testid="readings-live">
+            <span class="tl__live-dot" aria-hidden="true" />
             {{ t('testLayout.live') }}
           </span>
-          <span
-            v-else
-            class="tl__idle"
-            data-testid="readings-idle"
-          >{{ t('testLayout.idle') }}</span>
+          <span v-else class="tl__idle" data-testid="readings-idle">{{
+            t('testLayout.idle')
+          }}</span>
         </div>
         <dl class="tl__readings-list">
-          <div
-            v-for="m in metrics"
-            :key="m.key"
-            class="tl__reading"
-          >
+          <div v-for="m in metrics" :key="m.key" class="tl__reading">
             <dt class="tl__reading-label">
               {{ t(m.labelKey) }}
             </dt>
-            <dd
-              class="tl__reading-value"
-              :style="{ color: toneColor(m.tone) }"
-            >
-              {{ formatValue(m.value) }}<span
-                v-if="m.unit"
-                class="tl__reading-unit"
-              >{{ m.unit }}</span>
+            <dd class="tl__reading-value" :style="{ color: toneColor(m.tone) }">
+              {{ formatValue(m.value)
+              }}<span v-if="m.unit" class="tl__reading-unit">{{ m.unit }}</span>
             </dd>
           </div>
         </dl>
@@ -113,25 +62,13 @@
 
       <!-- U6: a module's aside help slot is wrapped in the standard callout, so
            every module gets the same note treatment without repeating markup. -->
-      <KitCallout
-        v-if="$slots.help"
-        class="tl__help"
-        tone="neutral"
-      >
+      <KitCallout v-if="$slots.help" class="tl__help" tone="neutral">
         <slot name="help" />
       </KitCallout>
     </aside>
 
-    <div
-      v-if="failing"
-      class="surface tl__fail"
-      data-testid="fail-panel"
-      @keydown.esc="cancelFail"
-    >
-      <label
-        class="tl__fail-label"
-        for="tl-fail-note"
-      >{{ t('testLayout.failQuestion') }}</label>
+    <div v-if="failing" class="surface tl__fail" data-testid="fail-panel" @keydown.esc="cancelFail">
+      <label class="tl__fail-label" for="tl-fail-note">{{ t('testLayout.failQuestion') }}</label>
       <textarea
         id="tl-fail-note"
         ref="noteRef"
@@ -141,11 +78,7 @@
         :placeholder="t('testLayout.failPlaceholder')"
       />
       <div class="tl__fail-actions">
-        <KitButton
-          variant="ghost"
-          size="sm"
-          @click="cancelFail"
-        >
+        <KitButton variant="ghost" size="sm" @click="cancelFail">
           {{ t('buttons.cancel') }}
         </KitButton>
         <KitButton
@@ -160,28 +93,14 @@
     </div>
 
     <div class="tl__dock-wrap">
-      <div
-        class="tl__dock"
-        role="toolbar"
-        :aria-label="title"
-      >
+      <div class="tl__dock" role="toolbar" :aria-label="title">
         <div class="tl__dock-left">
           <template v-if="suggestion">
-            <span
-              class="tl__suggestion"
-              :class="`tl__suggestion--${suggestion.verdict}`"
-            >
-              <Sparkles
-                :size="13"
-                aria-hidden="true"
-              />
+            <span class="tl__suggestion" :class="`tl__suggestion--${suggestion.verdict}`">
+              <Sparkles :size="13" aria-hidden="true" />
               <span class="tl__suggestion-text">{{ suggestionText }}</span>
             </span>
-            <KitButton
-              variant="secondary"
-              size="sm"
-              @click="acceptSuggestion"
-            >
+            <KitButton variant="secondary" size="sm" @click="acceptSuggestion">
               {{ t('buttons.accept') }}
             </KitButton>
           </template>
@@ -254,7 +173,17 @@ import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Metric, Suggestion } from '@/core/types'
-import { pass, fail, skip, start, getStatus, getResult, isLive, setMetrics, suggest } from '@/core/results'
+import {
+  pass,
+  fail,
+  skip,
+  start,
+  getStatus,
+  getResult,
+  isLive,
+  setMetrics,
+  suggest,
+} from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { showToast } from '@/ui/toast'
 import { announce } from '@/ui/shell/announcer'
@@ -292,14 +221,18 @@ const noteRef = ref<HTMLTextAreaElement | null>(null)
 const failBtnRef = ref<{ focus: () => void } | null>(null)
 
 const metrics = computed<Metric[]>(() => props.metrics ?? [])
-const hasAside = computed(() => Boolean(slots.aside) || Boolean(slots.help) || metrics.value.length > 0)
+const hasAside = computed(
+  () => Boolean(slots.aside) || Boolean(slots.help) || metrics.value.length > 0,
+)
 
 const status = computed(() => getStatus(props.testId))
 const suggestion = computed<Suggestion | null>(() => getResult(props.testId)?.suggestion ?? null)
 // The params cast lives here rather than in the template: a TS `as` expression
 // inside a mustache is not valid HTML to the template compiler.
 const suggestionText = computed(() =>
-  suggestion.value ? t(suggestion.value.reasonKey, (suggestion.value.params ?? {}) as Record<string, unknown>) : '',
+  suggestion.value
+    ? t(suggestion.value.reasonKey, (suggestion.value.params ?? {}) as Record<string, unknown>)
+    : '',
 )
 /** U2: "Live" only while the module reports streaming data, "Idle" otherwise. */
 const live = computed(() => isLive(props.testId))
@@ -504,8 +437,7 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   background:
     radial-gradient(80% 60% at 50% 0%, var(--color-accent-soft), transparent 70%),
     linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    var(--color-surface-1);
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px), var(--color-surface-1);
   background-size:
     auto,
     32px 32px,
@@ -755,7 +687,9 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
      modules, so it paints one colour and then switches to the neutral
      disabled look on mount — a colour transition on the first frames, which
      theme-boot forbids. Keep the hover lift, drop the colour tween. */
-  transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  transition:
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
 }
 .tl__pass:disabled,
 .tl__pass:disabled:hover {

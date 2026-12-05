@@ -5,7 +5,10 @@ import KitButton from './KitButton.vue'
 
 const router = createRouter({
   history: createMemoryHistory(),
-  routes: [{ path: '/', component: { template: '<div />' } }, { path: '/report', component: { template: '<div />' } }],
+  routes: [
+    { path: '/', component: { template: '<div />' } },
+    { path: '/report', component: { template: '<div />' } },
+  ],
 })
 
 describe('KitButton', () => {
@@ -58,4 +61,3 @@ describe('KitButton', () => {
     expect(w.attributes('disabled')).toBe('false')
   })
 })
-

@@ -14,11 +14,7 @@
         {{ t('tests.keyboard.eventClear') }}
       </KitButton>
     </div>
-    <ol
-      v-if="events.length"
-      class="kb-ev__list"
-      data-testid="keyboard-event-log"
-    >
+    <ol v-if="events.length" class="kb-ev__list" data-testid="keyboard-event-log">
       <li
         v-for="(e, i) in events"
         :key="`${e.code}-${e.type}-${e.timestamp}-${i}`"
@@ -31,17 +27,13 @@
         />
         <span class="kb-ev__code">{{ e.code }}</span>
         <span class="kb-ev__key">{{ e.key }}</span>
-        <span
-          class="kb-ev__type"
-          :class="e.type"
-        >{{ e.type === 'down' ? t('tests.keyboard.eventDown') : t('tests.keyboard.eventUp') }}</span>
+        <span class="kb-ev__type" :class="e.type">{{
+          e.type === 'down' ? t('tests.keyboard.eventDown') : t('tests.keyboard.eventUp')
+        }}</span>
         <span class="kb-ev__dt">{{ deltaLabel(e) }}</span>
       </li>
     </ol>
-    <p
-      v-else
-      class="kb-ev__empty"
-    >
+    <p v-else class="kb-ev__empty">
       {{ t('tests.keyboard.eventEmpty') }}
     </p>
   </div>

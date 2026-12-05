@@ -57,9 +57,24 @@ describe('OverviewPage test cards', () => {
     reset()
     currentModules = [
       mod(),
-      mod({ id: 'battery', order: 2, titleKey: 'tests.battery.title', descriptionKey: 'tests.battery.description' }),
-      mod({ id: 'touch', order: 3, titleKey: 'tests.touch.title', descriptionKey: 'tests.touch.description' }),
-      mod({ id: 'system', order: 4, titleKey: 'tests.system.title', descriptionKey: 'tests.system.description' }),
+      mod({
+        id: 'battery',
+        order: 2,
+        titleKey: 'tests.battery.title',
+        descriptionKey: 'tests.battery.description',
+      }),
+      mod({
+        id: 'touch',
+        order: 3,
+        titleKey: 'tests.touch.title',
+        descriptionKey: 'tests.touch.description',
+      }),
+      mod({
+        id: 'system',
+        order: 4,
+        titleKey: 'tests.system.title',
+        descriptionKey: 'tests.system.description',
+      }),
     ]
     await router.push('/')
     await router.isReady()
@@ -102,7 +117,13 @@ describe('OverviewPage test cards', () => {
   it('H1: a blocked card shows the Unavailable pill and never "Ready"', async () => {
     currentModules = [
       mod(),
-      mod({ id: 'touch', order: 2, titleKey: 'tests.touch.title', descriptionKey: 'tests.touch.description', isSupported: () => false }),
+      mod({
+        id: 'touch',
+        order: 2,
+        titleKey: 'tests.touch.title',
+        descriptionKey: 'tests.touch.description',
+        isSupported: () => false,
+      }),
     ]
     const wrapper = await mountPage()
     const card = cardFor(wrapper, 'Touch Test')
@@ -117,7 +138,13 @@ describe('OverviewPage test cards', () => {
   it('H2: an unsupported test uses a neutral Unavailable pill', async () => {
     currentModules = [
       mod(),
-      mod({ id: 'touch', order: 2, titleKey: 'tests.touch.title', descriptionKey: 'tests.touch.description', isSupported: () => false }),
+      mod({
+        id: 'touch',
+        order: 2,
+        titleKey: 'tests.touch.title',
+        descriptionKey: 'tests.touch.description',
+        isSupported: () => false,
+      }),
     ]
     const wrapper = await mountPage()
     const card = cardFor(wrapper, 'Touch Test')
@@ -135,7 +162,13 @@ describe('OverviewPage test cards', () => {
   it('H2: an unsupported card keeps its real description', async () => {
     currentModules = [
       mod(),
-      mod({ id: 'touch', order: 2, titleKey: 'tests.touch.title', descriptionKey: 'tests.touch.description', isSupported: () => false }),
+      mod({
+        id: 'touch',
+        order: 2,
+        titleKey: 'tests.touch.title',
+        descriptionKey: 'tests.touch.description',
+        isSupported: () => false,
+      }),
     ]
     const wrapper = await mountPage()
     const card = cardFor(wrapper, 'Touch Test')
@@ -152,7 +185,10 @@ describe('OverviewPage test cards', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }
-    vi.stubGlobal('matchMedia', vi.fn(() => mm))
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => mm),
+    )
     const wrapper = await mountPage()
     // happy-dom lays nothing out, so the overflow is stubbed on the segmented
     // control (the element that scrolls) and the viewport change is replayed
@@ -162,7 +198,8 @@ describe('OverviewPage test cards', () => {
     Object.defineProperty(seg, 'clientWidth', { value: 200 })
     // several components register matchMedia listeners; replay all of them
     for (const [type, fn] of mm.addEventListener.mock.calls) {
-      if (type === 'change') (fn as (e: MediaQueryListEvent) => void)({ matches: true } as MediaQueryListEvent)
+      if (type === 'change')
+        (fn as (e: MediaQueryListEvent) => void)({ matches: true } as MediaQueryListEvent)
     }
     await nextTick()
     expect(wrapper.get('.tests__filter').classes()).toContain('tests__filter--scroll')
@@ -173,11 +210,14 @@ describe('OverviewPage test cards', () => {
   })
 
   it('H4: a narrow viewport that fits shows no fade or hint', async () => {
-    vi.stubGlobal('matchMedia', vi.fn(() => ({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })))
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    )
     const wrapper = await mountPage()
     // scrollWidth === clientWidth: nothing to scroll, so no affordance
     expect(wrapper.get('.tests__filter').classes()).not.toContain('tests__filter--scroll')
@@ -186,11 +226,14 @@ describe('OverviewPage test cards', () => {
   })
 
   it('H4: the filter row is not scrollable on a wide viewport', async () => {
-    vi.stubGlobal('matchMedia', vi.fn(() => ({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })))
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    )
     const wrapper = await mountPage()
     expect(wrapper.get('.tests__filter').classes()).not.toContain('tests__filter--scroll')
     vi.unstubAllGlobals()
@@ -199,7 +242,9 @@ describe('OverviewPage test cards', () => {
   /* ---------- H6: real track, not placeholder dashes ---------- */
   it('H6: the time card renders a meter, not a row of dashes', async () => {
     const wrapper = await mountPage()
-    const timeCard = wrapper.findAll('.stat').find((s) => s.get('.stat__head').text().includes('Time spent'))!
+    const timeCard = wrapper
+      .findAll('.stat')
+      .find((s) => s.get('.stat__head').text().includes('Time spent'))!
     expect(timeCard.find('.stat__meter').exists()).toBe(true)
     expect(timeCard.find('.stat__bars').exists()).toBe(false)
     expect(timeCard.text()).not.toContain('____')
@@ -207,7 +252,9 @@ describe('OverviewPage test cards', () => {
 
   it('H6: the time meter stays empty until time is recorded', async () => {
     const wrapper = await mountPage()
-    const timeCard = wrapper.findAll('.stat').find((s) => s.get('.stat__head').text().includes('Time spent'))!
+    const timeCard = wrapper
+      .findAll('.stat')
+      .find((s) => s.get('.stat__head').text().includes('Time spent'))!
     const fill = timeCard.get('.stat__meter-fill')
     expect(fill.attributes('style')).toContain('width: 0%')
   })
@@ -217,7 +264,8 @@ describe('OverviewPage test cards', () => {
     // A Linux desktop, the case the review screenshotted: platform "Linux" under
     // OS "Linux" was the duplicate.
     vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       platform: 'Linux x86_64',
       languages: ['en-US'],
       language: 'en-US',
@@ -242,7 +290,9 @@ describe('OverviewPage test cards', () => {
     expect(labels).not.toContain('Platform')
     // and the architecture never just repeats the OS name
     const osRow = wrapper.findAll('.device__row').find((r) => r.get('dt').text() === 'OS')!
-    const archRow = wrapper.findAll('.device__row').find((r) => r.get('dt').text() === 'Architecture')!
+    const archRow = wrapper
+      .findAll('.device__row')
+      .find((r) => r.get('dt').text() === 'Architecture')!
     const osName = osRow.get('dd').text().split(' ')[0]
     expect(archRow.get('dd').text()).not.toBe(osName)
     vi.unstubAllGlobals()
@@ -271,7 +321,9 @@ describe('OverviewPage test cards', () => {
   /* ---------- score / time cards ---------- */
   it('shows an em dash for the score with no results', async () => {
     const wrapper = await mountPage()
-    const scoreCard = wrapper.findAll('.stat').find((s) => s.get('.stat__head').text().includes('Health score'))!
+    const scoreCard = wrapper
+      .findAll('.stat')
+      .find((s) => s.get('.stat__head').text().includes('Health score'))!
     expect(scoreCard.get('.stat__num').text()).toContain('—')
   })
 
@@ -286,7 +338,12 @@ describe('OverviewPage test cards', () => {
   it('D1: the main grid holds the core flow and the extras sit in their own section', async () => {
     currentModules = [
       mod(),
-      mod({ id: 'battery', order: 2, titleKey: 'tests.battery.title', descriptionKey: 'tests.battery.description' }),
+      mod({
+        id: 'battery',
+        order: 2,
+        titleKey: 'tests.battery.title',
+        descriptionKey: 'tests.battery.description',
+      }),
       mod({
         id: 'gamepad',
         order: 3,
@@ -313,7 +370,12 @@ describe('OverviewPage test cards', () => {
   it('U6: gamepad is an extra, so it is not part of the health score total', async () => {
     currentModules = [
       mod(),
-      mod({ id: 'battery', order: 2, titleKey: 'tests.battery.title', descriptionKey: 'tests.battery.description' }),
+      mod({
+        id: 'battery',
+        order: 2,
+        titleKey: 'tests.battery.title',
+        descriptionKey: 'tests.battery.description',
+      }),
       mod({
         id: 'gamepad',
         order: 3,

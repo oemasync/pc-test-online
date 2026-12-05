@@ -1,14 +1,6 @@
 <template>
-  <div
-    class="toast-host"
-    aria-live="polite"
-    role="status"
-  >
-    <TransitionGroup
-      name="toast"
-      tag="div"
-      class="toast-host__list"
-    >
+  <div class="toast-host" aria-live="polite" role="status">
+    <TransitionGroup name="toast" tag="div" class="toast-host__list">
       <div
         v-for="item in toasts"
         :key="item.id"
@@ -47,10 +39,17 @@ const toasts = useToasts()
   pointer-events: none;
   width: min(90vw, 420px);
 }
-.toast-host__list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.toast-host__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
 .toast-host__item {
   pointer-events: auto;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   background: var(--color-surface-1);
   border: 1px solid var(--color-border);
@@ -61,11 +60,19 @@ const toasts = useToasts()
   animation: toastIn var(--dur-2) var(--ease-out);
 }
 @keyframes toastIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .toast-host__item { animation: none; }
+  .toast-host__item {
+    animation: none;
+  }
 }
 .toast-host__close {
   display: grid;
@@ -82,5 +89,8 @@ const toasts = useToasts()
   font-size: var(--fs-lg);
   line-height: 1;
 }
-.toast-host__close:hover { color: var(--color-text); background: var(--color-surface-3); }
+.toast-host__close:hover {
+  color: var(--color-text);
+  background: var(--color-surface-3);
+}
 </style>

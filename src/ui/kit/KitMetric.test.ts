@@ -17,4 +17,3 @@ describe('KitMetric', () => {
     expect(w.attributes('aria-label')).toBe('CPU')
   })
 })
-

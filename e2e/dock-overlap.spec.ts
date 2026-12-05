@@ -43,7 +43,10 @@ test('the sticky dock does not cover content at 390px', async ({ page }) => {
   const scrollPadding = await page.evaluate(
     () => getComputedStyle(document.documentElement).scrollPaddingBottom,
   )
-  expect(parseFloat(scrollPadding), `html scroll-padding-bottom was ${scrollPadding}`).toBeGreaterThan(0)
+  expect(
+    parseFloat(scrollPadding),
+    `html scroll-padding-bottom was ${scrollPadding}`,
+  ).toBeGreaterThan(0)
 
   // 3. and so does the bottom of the page.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

@@ -24,7 +24,8 @@ const modules: Array<{
     order: 1,
     titleKey: 'tests.a.title',
     descriptionKey: 'tests.a.description',
-    component: () => Promise.reject(new Error('Failed to fetch dynamically imported module: /assets/a.js')),
+    component: () =>
+      Promise.reject(new Error('Failed to fetch dynamically imported module: /assets/a.js')),
     isSupported: () => true,
   },
   {

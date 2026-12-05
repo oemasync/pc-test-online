@@ -17,4 +17,3 @@ describe('KitSection', () => {
     expect(w.text()).toContain('Act')
   })
 })
-

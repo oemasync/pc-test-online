@@ -1,72 +1,70 @@
 import { onMounted, onUnmounted, ref, type Ref } from 'vue'
 
 interface FullscreenElement extends HTMLElement {
-    webkitRequestFullscreen?: () => Promise<void> | void
+  webkitRequestFullscreen?: () => Promise<void> | void
 }
 
 interface FullscreenDocument extends Document {
-    webkitFullscreenElement?: Element | null
-    webkitExitFullscreen?: () => Promise<void> | void
+  webkitFullscreenElement?: Element | null
+  webkitExitFullscreen?: () => Promise<void> | void
 }
 
 /**
  * Request fullscreen on a target element, tolerating the prefixed variants and
  * reporting (never throwing) when the API is missing or the browser refuses.
  */
-export function useFullscreen(
-    target: Ref<HTMLElement | null> | (() => HTMLElement | null),
-) {
-    const unavailable = ref(false)
-    const active = ref(false)
+export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLElement | null)) {
+  const unavailable = ref(false)
+  const active = ref(false)
 
-    function resolveTarget(): HTMLElement | null {
-        return typeof target === 'function' ? target() : target.value
+  function resolveTarget(): HTMLElement | null {
+    return typeof target === 'function' ? target() : target.value
+  }
+
+  async function request(): Promise<void> {
+    const element = resolveTarget() as FullscreenElement | null
+    if (!element) {
+      return
     }
 
-    async function request(): Promise<void> {
-        const element = resolveTarget() as FullscreenElement | null
-        if (!element) {
-            return
-        }
+    unavailable.value = false
 
-        unavailable.value = false
-
-        const requestFn = element.requestFullscreen ?? element.webkitRequestFullscreen
-        if (typeof requestFn !== 'function') {
-            unavailable.value = true
-            return
-        }
-
-        try {
-            await requestFn.call(element)
-            active.value = true
-        } catch {
-            unavailable.value = true
-        }
+    const requestFn = element.requestFullscreen ?? element.webkitRequestFullscreen
+    if (typeof requestFn !== 'function') {
+      unavailable.value = true
+      return
     }
 
-    async function exit(): Promise<void> {
-        const doc = document as FullscreenDocument
-        const exitFn = document.exitFullscreen ?? doc.webkitExitFullscreen
-        if (typeof exitFn === 'function') {
-            try {
-                await exitFn.call(document)
-            } catch {
-                /* ignore: the browser may already have left fullscreen */
-            }
-        }
-        active.value = false
+    try {
+      await requestFn.call(element)
+      active.value = true
+    } catch {
+      unavailable.value = true
     }
+  }
 
-    function sync(): void {
-        const doc = document as FullscreenDocument
-        active.value = Boolean(document.fullscreenElement ?? doc.webkitFullscreenElement)
+  async function exit(): Promise<void> {
+    const doc = document as FullscreenDocument
+    const exitFn = document.exitFullscreen ?? doc.webkitExitFullscreen
+    if (typeof exitFn === 'function') {
+      try {
+        await exitFn.call(document)
+      } catch {
+        /* ignore: the browser may already have left fullscreen */
+      }
     }
+    active.value = false
+  }
 
-    onMounted(() => document.addEventListener('fullscreenchange', sync))
-    onUnmounted(() => {
-        document.removeEventListener('fullscreenchange', sync)
-    })
+  function sync(): void {
+    const doc = document as FullscreenDocument
+    active.value = Boolean(document.fullscreenElement ?? doc.webkitFullscreenElement)
+  }
 
-    return { unavailable, active, request, exit }
+  onMounted(() => document.addEventListener('fullscreenchange', sync))
+  onUnmounted(() => {
+    document.removeEventListener('fullscreenchange', sync)
+  })
+
+  return { unavailable, active, request, exit }
 }
