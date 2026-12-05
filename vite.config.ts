@@ -7,6 +7,7 @@ import { injectIntoHtml } from './scripts/htmlInject.ts'
 import { selectFirstViewportFonts } from './scripts/fontPreloads.ts'
 import { httpsOptions } from './scripts/httpsOptions.ts'
 import { readMetaCsp } from './scripts/pagesCsp.ts'
+import { isPrecached, precacheUrl } from './scripts/precache.ts'
 
 // HTTPS is opt-in (HTTPS=1 or HTTPS_CERT/HTTPS_KEY) so CI, e2e and the size /
 // CSP checks keep serving plain http. See README "Testing over HTTPS".
@@ -78,13 +79,9 @@ function precacheManifestPlugin() {
         return res
       }
       const files = walk(dist)
-        .map((f) => base + path.relative(dist, f).split(path.sep).join('/'))
-        .filter((f) => {
-          if (f === rootUrl('sw.js')) return false
-          if (f.endsWith('.map')) return false
-          if (f.startsWith(rootUrl('.vite/'))) return false
-          return true
-        })
+        .map((f) => path.relative(dist, f).split(path.sep).join('/'))
+        .filter((f) => isPrecached(f, base))
+        .map((f) => precacheUrl(f, base))
         .sort()
       const hash = crypto.createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 8)
       const swPath = path.join(dist, 'sw.js')
