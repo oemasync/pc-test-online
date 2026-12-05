@@ -246,8 +246,8 @@
          the two boxes are held open by an empty placeholder. Without this the
          body inserts above the history section and pushes it down. -->
     <section
-      v-else
-      class="report-page__score surface report-page__score--pending"
+      v-if="!currentReport"
+      class="report-page__body-pending report-page__body-pending--score surface"
       aria-hidden="true"
     />
     <section
@@ -399,8 +399,8 @@
     </section>
 
     <section
-      v-else
-      class="report-page__results report-page__results--pending"
+      v-if="!currentReport"
+      class="report-page__body-pending report-page__body-pending--results"
       aria-hidden="true"
     />
     <section
@@ -1335,10 +1335,10 @@ a.chip:hover {
 }
 /* F3: the body is built from an async chunk; hold its two boxes open so the
    history section below does not move when the report lands. */
-.report-page__score--pending {
+.report-page__body-pending--score {
   min-block-size: 250px;
 }
-.report-page__results--pending {
+.report-page__body-pending--results {
   min-block-size: 287px;
 }
 .history-empty {

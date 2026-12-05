@@ -67,10 +67,10 @@ describe('ReportPage history section reservation', () => {
     const source = readSource()
     // The body is built from an async chunk; without these placeholders it
     // inserts above the history section and pushes it down (measured 0.1118).
-    expect(source).toMatch(/report-page__score--pending/)
-    expect(source).toMatch(/report-page__results--pending/)
-    expect(source).toMatch(/\.report-page__score--pending \{[^}]*min-block-size:\s*\d+px/)
-    expect(source).toMatch(/\.report-page__results--pending \{[^}]*min-block-size:\s*\d+px/)
+    expect(source).toMatch(/report-page__body-pending--score/)
+    expect(source).toMatch(/report-page__body-pending--results/)
+    expect(source).toMatch(/\.report-page__body-pending--score \{[^}]*min-block-size:\s*\d+px/)
+    expect(source).toMatch(/\.report-page__body-pending--results \{[^}]*min-block-size:\s*\d+px/)
   })
 })
 
