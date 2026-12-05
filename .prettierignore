@@ -1,0 +1,14 @@
+# Build output and generated files — never format these.
+dist/
+coverage/
+node_modules/
+test-results/
+playwright-report/
+audits/
+package-lock.json
+*.min.*
+
+# Generated icons (scripts/generate-icons.mjs) and the service worker.
+public/icon-*.png
+public/favicon-*.svg
+public/sw.js
