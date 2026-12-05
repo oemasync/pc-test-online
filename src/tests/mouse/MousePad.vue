@@ -284,8 +284,8 @@ const wheelH = 48
 const wheelX = splitX - wheelW / 2
 const wheelY = 60
 const sideY = 152
-/** U2: the scroll legend sits just under the mouse, inside the viewBox. */
-const scrollY = bodyY + bodyH + 8
+/** U2: the scroll legend sits clear of the body's bottom edge, inside the viewBox. */
+const scrollY = bodyY + bodyH + 20
 
 /** Body outline: rounded front, pinched waist, full palm, rounded base. */
 const bodyPath = [
