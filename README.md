@@ -202,10 +202,9 @@ environment variables. Full notes, including HSTS at the TLS-terminating proxy, 
 The site is also published at **<https://oemasync.github.io/pc-test-online/>** — a _project_ site,
 so it is served from the sub-path `/pc-test-online/`, not from the domain root.
 
-It deploys only when the **Deploy to GitHub Pages** workflow is run: open the _Actions_ tab, pick
+Every push to `main` deploys automatically. To redeploy by hand, open the _Actions_ tab, pick
 _Deploy to GitHub Pages_, and press _Run workflow_ (or
-`gh workflow run pages.yml --repo oemasync/pc-test-online`). Pushes to `main` do **not** deploy yet;
-the `push` trigger is commented out in the workflow until auto-deploy is approved.
+`gh workflow run pages.yml --repo oemasync/pc-test-online`).
 
 The workflow builds with the sub-path baked in:
 

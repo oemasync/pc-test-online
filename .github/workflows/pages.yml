@@ -1,11 +1,10 @@
 name: Deploy to GitHub Pages
 
 on:
+  # Every push to main deploys (user-approved); workflow_dispatch stays for manual redeploys.
+  push:
+    branches: [main]
   workflow_dispatch:
-  # Auto-deploy on every push to main is deliberately OFF: deploys are a
-  # deliberate run until the user approves auto-deploy. Uncomment to enable.
-  # push:
-  #   branches: [main]
 
 permissions:
   contents: read
