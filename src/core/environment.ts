@@ -27,6 +27,9 @@ const ALL_CAPABILITY_IDS: CapabilityId[] = [
   'touch',
   'fullscreen',
   'vibration',
+  // M2-NEWMODS: phone/tablet modules. Appended in one block.
+  'location',
+  'nfc',
   'wakeLock',
   'webgl',
   'webgl2',
@@ -237,6 +240,10 @@ export async function detectCapability(id: CapabilityId): Promise<CapabilityStat
       return document.fullscreenEnabled ? 'available' : 'unsupported'
     case 'vibration':
       return 'vibrate' in navigator ? 'available' : 'unsupported'
+    case 'location':
+      return 'geolocation' in navigator ? 'available' : 'unsupported'
+    case 'nfc':
+      return 'NDEFReader' in window ? 'available' : 'unsupported'
     case 'wakeLock':
       if (!('wakeLock' in navigator)) return 'unsupported'
       if (!secure) return 'insecure-context'
