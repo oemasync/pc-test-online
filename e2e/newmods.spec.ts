@@ -70,11 +70,15 @@ test.describe('vibration (Pixel 7)', () => {
     await openTest(page, 'vibration')
     const pass = page.locator('[data-testid="pass-button"]').first()
     await expect(pass).toBeDisabled()
+    // Nothing has played, so there is nothing to confirm yet.
+    await expect(page.locator('[data-testid="vibration-confirm-short"]')).toHaveCount(0)
 
+    await page.locator('[data-testid="vibration-play-short"]').click()
     await page.locator('[data-testid="vibration-confirm-short"]').click()
     await expect(page.locator('[data-testid="vibration-progress"]')).toContainText('1 of 2')
     await expect(pass).toBeDisabled()
 
+    await page.locator('[data-testid="vibration-play-sos"]').click()
     await page.locator('[data-testid="vibration-confirm-sos"]').click()
     await expect(page.locator('[data-testid="vibration-progress"]')).toContainText('2 of 2')
     await expect(pass).toBeEnabled()
@@ -82,6 +86,7 @@ test.describe('vibration (Pixel 7)', () => {
 
   test('the same pattern twice is still one confirmation', async ({ page }) => {
     await openTest(page, 'vibration')
+    await page.locator('[data-testid="vibration-play-heartbeat"]').click()
     await page.locator('[data-testid="vibration-confirm-heartbeat"]').click()
     await page.locator('[data-testid="vibration-confirm-heartbeat"]').click()
     await expect(page.locator('[data-testid="vibration-progress"]')).toContainText('1 of 2')
