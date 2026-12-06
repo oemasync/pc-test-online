@@ -1,5 +1,5 @@
 <template>
-  <div ref="wrapEl" class="ts" :class="{ 'ts--full': isFullscreen }">
+  <div ref="wrapEl" class="ts" :class="{ 'ts--full': isFullscreen, 'ts--fallback': fallback }">
     <div class="ts__bar">
       <KitTabs
         :model-value="tab"
@@ -42,7 +42,7 @@
           v-for="(painted, index) in covered"
           :key="index"
           class="ts__cell"
-          :class="{ 'ts__cell--painted': painted }"
+          :class="{ 'ts__cell--painted': painted, 'ts__cell--dead': finished && !painted }"
         />
       </div>
 
@@ -56,10 +56,21 @@
         />
       </div>
 
-      <span class="ts__counter">
+      <!-- D3: on a phone the coverage is the glanceable state, so it is big. -->
+      <span v-if="touchMode" class="ts__coverage" data-testid="touch-coverage">
+        <span class="ts__coverage-value">{{ coverageText }}</span>
+        <span class="ts__coverage-label">{{ t('tests.touch.metrics.coverage') }}</span>
+      </span>
+
+      <span class="ts__counter" data-testid="touch-counter">
         <span class="ts__counter-value">{{ activeCount }}</span>
         <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
       </span>
+
+      <!-- D3: the browser bars cannot be removed on iPhone Safari. -->
+      <p v-if="fallback" class="ts__bars" data-testid="touch-bars">
+        {{ t('tests.touch.hideBars') }}
+      </p>
 
       <div v-if="penActive" class="ts__pen">
         <span class="ts__pen-row">
@@ -97,6 +108,7 @@ import KitTabs from '@/ui/kit/KitTabs.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitMeter from '@/ui/kit/KitMeter.vue'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import type { NormalizedPoint } from './logic'
 import { GRID_COLUMNS, GRID_ROWS, pointerColour } from './logic'
 
@@ -126,6 +138,8 @@ const props = defineProps<{
   hitTargets: ReadonlySet<number>
   activeCount: number
   resetToken: number
+  /** D3: the tester pressed Done, so never-painted cells are now dead zones. */
+  finished: boolean
 }>()
 
 const emit = defineEmits<{
@@ -152,6 +166,10 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { reduced } = useReducedMotion()
 
+// D3: the profile decides the driving mode; never UA-sniff in here.
+const { profile } = useDeviceProfile()
+const touchMode = computed(() => profile.value !== 'desktop')
+
 const wrapEl = ref<HTMLElement | null>(null)
 const surfaceEl = ref<HTMLElement | null>(null)
 const canvasEl = ref<HTMLCanvasElement | null>(null)
@@ -164,12 +182,17 @@ const twist = ref(0)
 
 const pointers = new Map<number, PointerState>()
 
+// D3: on a phone the sweep is the grid, the multi-touch count and — only when
+// a pen has actually been seen — the pen readout. The 3x3 precision targets are
+// a desktop pointing test, so they are not offered on a phone.
 const tabs = computed(() => {
   const list = [
     { value: 'coverage', label: t('tests.touch.tabCoverage') },
     { value: 'multi', label: t('tests.touch.tabMulti') },
-    { value: 'precision', label: t('tests.touch.tabPrecision') },
   ]
+  if (!touchMode.value) {
+    list.push({ value: 'precision', label: t('tests.touch.tabPrecision') })
+  }
   if (penActive.value) list.push({ value: 'pen', label: t('tests.touch.tabPen') })
   return list
 })
@@ -185,6 +208,13 @@ const hint = computed(() => {
     default:
       return t('tests.touch.coverageHint')
   }
+})
+
+const coverageText = computed(() => {
+  const total = props.covered.length
+  if (total === 0) return '—'
+  const painted = props.covered.reduce((sum, cell) => sum + (cell ? 1 : 0), 0)
+  return `${Math.round((painted / total) * 100)}%`
 })
 
 const tiltText = computed(() => `${format(tiltX.value, 0)}° / ${format(tiltY.value, 0)}°`)
@@ -315,18 +345,34 @@ function onUp(event: PointerEvent): void {
   dirty = true
 }
 
+// D3: iPhone Safari has no element fullscreen, so the surface covers the
+// viewport with a fixed overlay instead and says how to hide the browser bars.
+const fallback = ref(false)
+
 async function toggleFullscreen(): Promise<void> {
   const el = wrapEl.value
   if (!el) return
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await el.requestFullscreen()
-  } catch {
+  if (fallback.value) {
+    fallback.value = false
     isFullscreen.value = false
+    return
+  }
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+      isFullscreen.value = false
+      return
+    }
+    await el.requestFullscreen()
+    isFullscreen.value = true
+  } catch {
+    fallback.value = true
+    isFullscreen.value = true
   }
 }
 
 function onFullscreenChange(): void {
+  if (fallback.value) return
   isFullscreen.value = document.fullscreenElement === wrapEl.value
 }
 
@@ -523,6 +569,16 @@ onUnmounted(() => {
   height: 100%;
   box-sizing: border-box;
 }
+
+/* D3: no element fullscreen (iPhone Safari) — cover the viewport anyway. */
+.ts--fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
+}
 .ts__bar {
   display: flex;
   flex-wrap: wrap;
@@ -579,6 +635,44 @@ onUnmounted(() => {
 .ts__cell--painted {
   border-color: transparent;
   background: color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+/* D3: after Done, the cells a finger never reached are the finding. */
+.ts__cell--dead {
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+}
+
+.ts__coverage {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+}
+
+.ts__coverage-value {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ts__coverage-label {
+  font-size: var(--fs-2xs);
+  color: var(--color-text-2);
+}
+
+.ts__bars {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font-size: var(--fs-2xs);
+  text-align: center;
 }
 .ts__targets {
   position: absolute;

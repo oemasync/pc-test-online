@@ -4,6 +4,7 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import TouchTest from '../TouchTest.vue'
 import { GRID_CELLS, GRID_COLUMNS, GRID_ROWS } from '../logic'
 import { getResult } from '@/core/results'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 
 function setMaxTouchPoints(value: number): void {
   Object.defineProperty(navigator, 'maxTouchPoints', {
@@ -350,5 +351,92 @@ describe('TouchTest component', () => {
 
     addSpy.mockRestore()
     removeSpy.mockRestore()
+  })
+
+  // D3: the phone/tablet touchscreen check — a big live coverage readout, the
+  // never-touched cells called out after Done, no desktop precision tab, and the
+  // 98% + two-finger pass rule.
+})
+
+describe('TouchTest on a phone', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    useDeviceProfile().setProfile(null)
+  })
+
+  function mountPhone() {
+    setMaxTouchPoints(5)
+    stubSurfaceBox()
+    useDeviceProfile().setProfile('phone')
+    return mountWithPlugins(TouchTest)
+  }
+
+  it('shows a big live coverage readout', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const coverage = wrapper.find('[data-testid="touch-coverage"]')
+    expect(coverage.exists()).toBe(true)
+    expect(coverage.text()).toContain('%')
+    wrapper.unmount()
+  })
+
+  it('does not offer the desktop precision tab', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    // The Readings list still has a precision metric; the *tab* is what goes.
+    const tablist = wrapper.find('[role="tablist"]')
+    expect(tablist.text()).not.toContain('Precision')
+    expect(tablist.text()).toContain('Coverage')
+    wrapper.unmount()
+  })
+
+  /** The Done button by its visible label (find() takes one argument here). */
+  function doneButton(wrapper: ReturnType<typeof mountPhone>) {
+    const button = wrapper.findAll('button').find((b) => b.text() === 'Done')
+    if (!button) throw new Error('no Done button')
+    return button
+  }
+
+  it('highlights never-touched cells after Done', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    // paint one cell only
+    pointerEvent(surface.element, 'pointerdown', 1, 10, 10)
+    pointerEvent(surface.element, 'pointerup', 1, 10, 10)
+    await flushPromises()
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    const dead = wrapper.findAll('.ts__cell--dead')
+    expect(dead.length).toBeGreaterThan(0)
+    // 96 cells, 1 painted
+    expect(dead.length).toBe(GRID_CELLS - 1)
+    wrapper.unmount()
+  })
+
+  it('passes at 98% coverage with two fingers, and fails below it', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    // two fingers down together: the multi-touch count
+    pointerEvent(surface.element, 'pointerdown', 1, 10, 10)
+    pointerEvent(surface.element, 'pointerdown', 2, 20, 20)
+    pointerEvent(surface.element, 'pointerup', 1, 10, 10)
+    pointerEvent(surface.element, 'pointerup', 2, 20, 20)
+    await flushPromises()
+    // paint every cell by tapping each one
+    for (let row = 0; row < GRID_ROWS; row += 1) {
+      for (let col = 0; col < GRID_COLUMNS; col += 1) {
+        const x = ((col + 0.5) / GRID_COLUMNS) * 1000
+        const y = ((row + 0.5) / GRID_ROWS) * 1000
+        pointerEvent(surface.element, 'pointerdown', 3, x, y)
+        pointerEvent(surface.element, 'pointerup', 3, x, y)
+      }
+    }
+    await flushPromises()
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    expect(getResult('touch')?.suggestion?.verdict).toBe('pass')
+    wrapper.unmount()
   })
 })

@@ -9,7 +9,9 @@ import {
   createCoverageGrid,
   createCoverageState,
   createPointerTracker,
+  evaluatePhoneVerdict,
   evaluateVerdict,
+  PHONE_COVERAGE_THRESHOLD,
   hasPen,
   isTouchSupported,
   lineCells,
@@ -379,5 +381,48 @@ describe('pointer colours', () => {
 
   it('uses only design tokens', () => {
     expect(pointerColour(3)).toMatch(/^var\(--color-/)
+  })
+
+  // D3: the phone pass rule — 98% coverage and at least two simultaneous
+  // touches, pen optional. Desktop's every-cell rule is untouched above.
+})
+
+describe('phone verdicts', () => {
+  const total = 96
+
+  it('passes at 98% coverage with two touches', () => {
+    const covered = Math.ceil(total * PHONE_COVERAGE_THRESHOLD) // 95
+    expect(covered / total).toBeGreaterThanOrEqual(PHONE_COVERAGE_THRESHOLD)
+    expect(evaluatePhoneVerdict({ covered, total, maxTouches: 2, finished: true })).toEqual({
+      verdict: 'pass',
+      reasonKey: 'tests.touch.verdict.pass',
+      params: { coverage: 99 },
+    })
+  })
+
+  it('fails below 98% coverage and names the dead zones', () => {
+    const verdict = evaluatePhoneVerdict({ covered: 90, total, maxTouches: 3, finished: true })
+    expect(verdict?.verdict).toBe('fail')
+    expect(verdict?.reasonKey).toBe('tests.touch.verdict.deadZones')
+    expect(verdict?.params).toEqual({ count: 6 })
+  })
+
+  it('offers nothing until Done, and nothing without two touches', () => {
+    expect(
+      evaluatePhoneVerdict({ covered: total, total, maxTouches: 2, finished: false }),
+    ).toBeNull()
+    expect(
+      evaluatePhoneVerdict({ covered: total, total, maxTouches: 1, finished: true }),
+    ).toBeNull()
+  })
+
+  it('never asks for a pen', () => {
+    // The pen is optional: a phone with no pen still passes. Nothing in the
+    // verdict input describes a pen, so no pen state can be required.
+    expect(evaluatePhoneVerdict({ covered: total, total, maxTouches: 2, finished: true })).toEqual({
+      verdict: 'pass',
+      reasonKey: 'tests.touch.verdict.pass',
+      params: { coverage: 100 },
+    })
   })
 })

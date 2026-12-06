@@ -45,5 +45,6 @@
   },
   "yes": "Sí",
   "no": "No",
-  "pxUnit": "px"
+  "pxUnit": "px",
+  "hideBars": "Desplázate un poco hacia abajo para ocultar las barras del navegador."
 }
