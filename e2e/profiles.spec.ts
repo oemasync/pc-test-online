@@ -1,9 +1,37 @@
-import { test, expect, devices } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 // M1 P7: the device profiles, driven through real device emulation. Each
 // describe block pins its own device with test.use, so the whole file runs
 // against the same build with no extra config.
+//
+// The descriptors are spelled out rather than spread from `devices[...]`: that
+// object carries `defaultBrowserType`, which test.use refuses inside a describe
+// group ("it forces a new worker"). The three fields that matter for profile
+// detection are the user agent, the viewport and touch.
+const IPHONE_15 = {
+  viewport: { width: 393, height: 852 },
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+  hasTouch: true,
+  isMobile: true,
+  deviceScaleFactor: 3,
+}
+const PIXEL_7 = {
+  viewport: { width: 412, height: 915 },
+  userAgent:
+    'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
+  hasTouch: true,
+  isMobile: true,
+  deviceScaleFactor: 2.6,
+}
+const IPAD_PRO_11 = {
+  viewport: { width: 834, height: 1194 },
+  userAgent:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15',
+  hasTouch: true,
+  deviceScaleFactor: 2,
+}
 
 const BASE = process.env.E2E_BASE_PATH ?? '/'
 
@@ -23,13 +51,11 @@ async function openHome(page: Page, query = ''): Promise<void> {
 /** The rail is a drawer on a phone; the home grid is the always-there list. */
 async function homeModuleIds(page: Page): Promise<string[]> {
   return page
-    .locator('.test-card')
+    .locator('#all-tests .test-card')
     .evaluateAll((links) => links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')))
 }
 
 test.describe('desktop (default project)', () => {
-  test.use({ ...devices['Desktop Chrome'] })
-
   test('home lists the 9-test desktop flow and the 3 extras', async ({ page }) => {
     await openHome(page)
     const ids = await homeModuleIds(page)
@@ -49,17 +75,19 @@ test.describe('desktop (default project)', () => {
 
   test('the crumb counts 9 and the switch reads Computer', async ({ page }) => {
     await openHome(page)
-    await expect(page.locator('[data-testid="profile-desktop"]')).toHaveAttribute(
+    // auto mode: the Auto option is the active one and names the detection
+    await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Computer')
     await page.goto(`${BASE}test/keyboard`)
     await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 1 of 9/)
   })
 })
 
 test.describe('iPhone 15', () => {
-  test.use({ ...devices['iPhone 15'] })
+  test.use(IPHONE_15)
 
   test('home shows the phone flow, not the desktop one', async ({ page }) => {
     await openHome(page)
@@ -71,10 +99,11 @@ test.describe('iPhone 15', () => {
     expect(ids).not.toContain('gamepad')
     // 7 flow tests + 2 extras, and the hero count is the flow
     await expect(page.locator('.hero__facts')).toContainText('7 tests')
-    await expect(page.locator('[data-testid="profile-phone"]')).toHaveAttribute(
+    await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Phone')
   })
 
   test('the crumb counts 7 on the first phone test', async ({ page }) => {
@@ -128,7 +157,7 @@ test.describe('iPhone 15', () => {
 })
 
 test.describe('Pixel 7', () => {
-  test.use({ ...devices['Pixel 7'] })
+  test.use(PIXEL_7)
 
   test('home shows the phone flow', async ({ page }) => {
     await openHome(page)
@@ -141,20 +170,28 @@ test.describe('Pixel 7', () => {
 })
 
 test.describe('iPad Pro 11', () => {
-  test.use({ ...devices['iPad Pro 11'] })
+  test.use(IPAD_PRO_11)
 
   test('home shows the tablet flow with the keyboard as an extra', async ({ page }) => {
     await openHome(page)
     const ids = await homeModuleIds(page)
     expect(ids).toContain('display')
     expect(ids).toContain('sensors')
-    // the tablet shows the keyboard, but as an extra, not in the flow
-    expect(ids).toContain('keyboard')
+    // the keyboard is NOT in the tablet flow…
+    expect(ids).not.toContain('keyboard')
+    // …it is an extra, in its own section below the grid
+    const extras = await page
+      .locator('#extras .test-card')
+      .evaluateAll((links) =>
+        links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')),
+      )
+    expect(extras).toContain('keyboard')
     await expect(page.locator('.hero__facts')).toContainText('7 tests')
-    await expect(page.locator('[data-testid="profile-tablet"]')).toHaveAttribute(
+    await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Tablet')
   })
 
   test('the crumb counts 7 and the keyboard is an extra with no position', async ({ page }) => {
@@ -167,8 +204,6 @@ test.describe('iPad Pro 11', () => {
 })
 
 test.describe('the ?device= override', () => {
-  test.use({ ...devices['Desktop Chrome'] })
-
   test('?device=phone re-filters a desktop browser without a reload', async ({ page }) => {
     await openHome(page, '?device=phone')
     const ids = await homeModuleIds(page)
