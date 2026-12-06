@@ -1,0 +1,17 @@
+{
+  "title": "Flashlight",
+  "description": "Check the phone flashlight (torch) turns on and off.",
+  "instructions": "Allow the camera, then switch the flashlight on and confirm it lit.",
+  "allowTitle": "Allow camera access",
+  "allowBody": "The flashlight is controlled through the camera; the video never leaves your device.",
+  "allowAction": "Allow camera",
+  "reenableBody": "Open your browser's site settings, allow the camera, then try again.",
+  "tryAgain": "Try again",
+  "noTorchTitle": "This browser can't control the flashlight",
+  "noTorchBody": "The camera does not expose a flashlight control here. On iPhone the torch is not available to web pages.",
+  "on": "On",
+  "off": "Off",
+  "blink": "Blink",
+  "litHint": "The flashlight is on.",
+  "offHint": "The flashlight is off."
+}

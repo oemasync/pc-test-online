@@ -1,0 +1,17 @@
+{
+  "title": "Linterna",
+  "description": "Comprueba que la linterna del teléfono (torch) se enciende y se apaga.",
+  "instructions": "Permite la cámara y enciende la linterna para confirmar que ilumina.",
+  "allowTitle": "Permite el acceso a la cámara",
+  "allowBody": "La linterna se controla a través de la cámara; el vídeo nunca sale de tu dispositivo.",
+  "allowAction": "Permitir cámara",
+  "reenableBody": "Abre los ajustes del sitio en tu navegador, permite la cámara y vuelve a intentarlo.",
+  "tryAgain": "Reintentar",
+  "noTorchTitle": "Este navegador no puede controlar la linterna",
+  "noTorchBody": "La cámara no expone un control de linterna aquí. En iPhone la linterna no está disponible para las páginas web.",
+  "on": "Encender",
+  "off": "Apagar",
+  "blink": "Parpadear",
+  "litHint": "La linterna está encendida.",
+  "offHint": "La linterna está apagada."
+}

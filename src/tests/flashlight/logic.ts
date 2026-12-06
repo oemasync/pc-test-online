@@ -43,7 +43,9 @@ export function readTorchCapability(
  * for `torch`.
  */
 export function torchConstraint(on: boolean): MediaTrackConstraints {
-  return { advanced: [{ torch: on }] }
+  // `torch` is a non-standard capability, not in MediaTrackConstraintSet.
+  const torch = { torch: on } as unknown as MediaTrackConstraintSet
+  return { advanced: [torch] }
 }
 
 /**
