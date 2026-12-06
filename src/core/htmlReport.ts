@@ -93,11 +93,8 @@ function replaceCanvases(clone: HTMLElement, source: HTMLElement): void {
   const sources = Array.from(source.querySelectorAll('canvas'))
   const targets = Array.from(clone.querySelectorAll('canvas'))
   targets.forEach((canvas, i) => {
-    const original = sources[i]
-    if (!original) {
-      canvas.remove()
-      return
-    }
+    // The clone mirrors the source, so index i is the same canvas in both.
+    const original = sources[i]!
     const img = document.createElement('img')
     try {
       img.src = original.toDataURL('image/png')

@@ -3,6 +3,7 @@ import {
   collectCss,
   downloadHtmlReport,
   escapeHtml,
+  fetchFontData,
   inlineFonts,
   snapshotReport,
 } from '@/core/htmlReport'
@@ -34,7 +35,7 @@ function reportPage(): HTMLElement {
         <input type="text" readonly value="https://example.test/s/abc" />
       </div>
     </header>
-    <section class="report-page__score surface">
+    <section class="report-page__score surface" onclick="void 0">
       <svg class="score-hero__gauge-svg" role="img" aria-label="Score">
         <circle class="score-hero__gauge-track" cx="100" cy="100" r="91" />
       </svg>
@@ -102,6 +103,22 @@ describe('htmlReport snapshot', () => {
     document.head.appendChild(style)
     expect(collectCss(document)).toContain('.report-page')
     style.remove()
+  })
+
+  it('collectCss skips a sheet it cannot read', () => {
+    // A cross-origin sheet throws on cssRules; the exporter must skip it
+    // rather than produce a broken file. A stand-in document keeps the real
+    // stylesheet list untouched.
+    const unreadable = {
+      styleSheets: [
+        {
+          get cssRules(): CSSRuleList {
+            throw new Error('cross-origin')
+          },
+        },
+      ],
+    } as unknown as Document
+    expect(collectCss(unreadable)).toBe('')
   })
 
   it('inlineFonts inlines a reachable font and keeps the rule when it cannot', async () => {
@@ -173,6 +190,97 @@ describe('htmlReport snapshot', () => {
     expect(html).toContain('alt="Frame graph"')
     expect(html).not.toContain('<canvas')
     root.remove()
+  })
+
+  it('survives a canvas it cannot read', () => {
+    const root = reportPage()
+    const tainted = document.createElement('canvas')
+    tainted.setAttribute('aria-label', 'Tainted')
+    root.querySelector('.report-page__results')!.appendChild(tainted)
+    vi.spyOn(tainted, 'toDataURL').mockImplementation(() => {
+      throw new Error('tainted')
+    })
+
+    const html = snapshotReport(root, document, OPTS)
+    expect(html).not.toContain('<canvas')
+    expect(html).toContain('alt="Tainted"')
+    root.remove()
+  })
+
+  it('fetchFontData returns null for a failed or unreadable font', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    fetchSpy.mockResolvedValueOnce(new Response('', { status: 404 }))
+    await expect(fetchFontData('/fonts/missing.woff2')).resolves.toBeNull()
+
+    fetchSpy.mockRejectedValueOnce(new Error('offline'))
+    await expect(fetchFontData('/fonts/a.woff2')).resolves.toBeNull()
+    fetchSpy.mockRestore()
+  })
+
+  it('fetchFontData turns a readable font into a data URL', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200 }))
+    const data = await fetchFontData('/fonts/a.woff2')
+    expect(data).toMatch(/^data:/)
+    fetchSpy.mockRestore()
+  })
+
+  it('inlineFonts leaves data URLs alone and handles quoted url forms', async () => {
+    const css = [
+      '@font-face { src: url(data:font/woff2;base64,KKK) format("woff2"); }',
+      '@font-face { src: url(\'/fonts/b.woff2\') format("woff2"); }',
+      '@font-face { src: url("/fonts/c.woff2") format("woff2"); }',
+    ].join('\n')
+    const seen: string[] = []
+    const out = await inlineFonts(css, async (url) => {
+      seen.push(url)
+      return 'data:font/woff2;base64,ZZZ'
+    })
+    expect(out).toContain('data:font/woff2;base64,KKK')
+    expect(out).not.toContain('/fonts/b.woff2')
+    expect(out).not.toContain('/fonts/c.woff2')
+    expect(seen).toHaveLength(2)
+  })
+
+  it('collectCss tolerates a sheet with no readable rules', () => {
+    const empty = { styleSheets: [{ cssRules: null }] } as unknown as Document
+    expect(collectCss(empty)).toBe('')
+  })
+
+  it('omits the theme attribute and the font css when there is none', () => {
+    const root = reportPage()
+    const html = snapshotReport(root, document, { ...OPTS, theme: null, fontCss: undefined })
+    expect(html).toContain('<html lang="en">')
+    expect(html).toContain('color-scheme: dark')
+    root.remove()
+  })
+
+  it('drops a top-level Vue comment anchor from the clone', () => {
+    const root = reportPage()
+    root.appendChild(document.createComment('v-if'))
+    const html = snapshotReport(root, document, OPTS)
+    expect(html).not.toContain('v-if')
+    root.remove()
+  })
+
+  it('fetchFontData yields null when the reader returns no string', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(new Uint8Array([1]), { status: 200 }))
+    class OddReader {
+      result: ArrayBuffer | null = new ArrayBuffer(0)
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      readAsDataURL(): void {
+        this.onload?.()
+      }
+    }
+    const original = globalThis.FileReader
+    globalThis.FileReader = OddReader as unknown as typeof FileReader
+    await expect(fetchFontData('/fonts/a.woff2')).resolves.toBeNull()
+    globalThis.FileReader = original
+    fetchSpy.mockRestore()
   })
 
   it('downloadHtmlReport builds an html blob and clicks a temporary anchor', async () => {
