@@ -627,8 +627,11 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--color-surface-1) 88%, transparent);
-  backdrop-filter: saturate(160%) blur(16px);
+  /* Opaque on purpose: the dock floats over module content, and a translucent
+     fill let dark content (a fullscreen runner stage, webcam video) drop the
+     button labels below 4.5:1. Labels must keep 4.5:1 over any content
+     scrolled under the dock. */
+  background: var(--color-surface-1);
   box-shadow: var(--shadow-3);
 }
 .tl__dock-left {

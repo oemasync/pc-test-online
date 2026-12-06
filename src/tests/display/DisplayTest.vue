@@ -369,13 +369,4 @@ onMounted(() => {
 .tabwrap :deep(.panel__hint) {
   max-width: 80ch;
 }
-
-/* D8: the runner stage is a large black area, and the translucent verdict dock
-   composited over it dropped the Fail button's label contrast to 3.73:1 in
-   light theme. While this module is on screen the dock paints opaque, which
-   keeps the label above 4.5:1. Scoped to this module by :has(.display) so no
-   other page's dock changes. */
-:global(html:has(.display) .tl__dock) {
-  background: var(--color-surface-1);
-}
 </style>
