@@ -8,9 +8,18 @@ export function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;')
 }
 
-/** R1: every same-origin stylesheet the page actually uses, as text. */
-export function collectCss(doc: Document): string {
-  const chunks: string[] = []
+/** A stylesheet plus the base URL its relative url() values resolve against. */
+export interface CssSheet {
+  css: string
+  base: string
+}
+
+/** R1: every same-origin stylesheet the page actually uses, deduped by href. */
+export function collectCssSheets(doc: Document): CssSheet[] {
+  const seenHrefs = new Set<string>()
+  const seenSheets = new WeakSet<CSSStyleSheet>()
+  const seenText = new Set<string>()
+  const sheets: CssSheet[] = []
   for (const sheet of Array.from(doc.styleSheets)) {
     let rules: CSSRuleList | null
     try {
@@ -21,37 +30,92 @@ export function collectCss(doc: Document): string {
       continue
     }
     if (!rules) continue
-    for (const rule of Array.from(rules)) chunks.push(rule.cssText)
+    // Vite emits one <link> per chunk and the dev server can list the same sheet
+    // twice; keying on href (or object identity for inline sheets) drops the
+    // duplicate instead of doubling every rule in the export.
+    if (sheet.href ? seenHrefs.has(sheet.href) : seenSheets.has(sheet)) continue
+    if (sheet.href) seenHrefs.add(sheet.href)
+    else seenSheets.add(sheet)
+    // The same rules can also arrive under a second href (a <link> plus an
+    // injected copy); keying on the text as well keeps the export single-copy.
+    const text = Array.from(rules)
+      .map((rule) => rule.cssText)
+      .join('\n')
+    if (seenText.has(text)) continue
+    seenText.add(text)
+    sheets.push({ css: text, base: sheet.href ?? doc.baseURI })
   }
-  return chunks.join('\n')
+  return sheets
+}
+
+/**
+ * The @font-face blocks, removed. The exporter emits the inlined set from
+ * `inlineFonts` instead, so keeping the raw rules would print every face twice
+ * (once with its /assets/ url, once with the data: URL).
+ */
+export function stripFontFaces(css: string): string {
+  return css
+    .split('@font-face')
+    .map((part, i) => (i === 0 ? part : part.replace(/^[^}]*}\s*/, '')))
+    .join('')
+}
+
+/** R1: the same sheets as one string, for callers that only need the text. */
+export function collectCss(doc: Document): string {
+  return collectCssSheets(doc)
+    .map((sheet) => sheet.css)
+    .join('\n')
 }
 
 const FONT_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g
 
-/** R1: the @font-face files the page uses, inlined as data: URLs. */
+/** Only these faces are embedded: the two the app actually renders with. */
+const USED_FAMILIES = ['Inter Variable', 'JetBrains Mono Variable']
+
+function isUsedFace(css: string): boolean {
+  return USED_FAMILIES.some((family) => css.includes(`font-family: "${family}"`))
+}
+
+/**
+ * R1: the @font-face files the page uses, inlined as data: URLs. Each url() is
+ * resolved against its own sheet's href so it also works under a BASE_PATH.
+ */
 export async function inlineFonts(
-  css: string,
+  sheets: CssSheet[],
   fetcher: (url: string) => Promise<string | null>,
 ): Promise<string> {
-  const urls = new Set<string>()
-  for (const match of css.matchAll(FONT_URL)) {
-    const raw = match[2]?.trim()
-    if (!raw || raw.startsWith('data:')) continue
-    urls.add(raw)
-  }
+  const blocks = sheets.map((sheet) => ({
+    base: sheet.base,
+    css: sheet.css
+      .split('@font-face')
+      .map((part, i) => (i === 0 ? part : `@font-face${part}`))
+      .filter((part) => !part.includes('@font-face') || isUsedFace(part))
+      .join('\n'),
+  }))
+
   const replacements = new Map<string, string>()
-  for (const raw of urls) {
-    const absolute = new URL(raw, 'http://localhost/').toString()
-    const data = await fetcher(absolute)
-    if (data) replacements.set(raw, data)
+  for (const block of blocks) {
+    for (const match of block.css.matchAll(FONT_URL)) {
+      const raw = match[2]?.trim()
+      if (!raw || raw.startsWith('data:')) continue
+      const absolute = new URL(raw, block.base).toString()
+      if (replacements.has(raw)) continue
+      const data = await fetcher(absolute)
+      if (data) replacements.set(raw, data)
+    }
   }
-  let out = css
-  for (const [raw, data] of replacements) {
-    out = out.split(`url(${raw})`).join(`url(${data})`)
-    out = out.split(`url('${raw}')`).join(`url('${data}')`)
-    out = out.split(`url("${raw}")`).join(`url("${data}")`)
-  }
-  return out
+
+  const inlined = blocks.map((block) => {
+    let css = block.css
+    for (const match of css.matchAll(FONT_URL)) {
+      const raw = match[2]?.trim()
+      if (!raw || raw.startsWith('data:')) continue
+      const data = replacements.get(raw)
+      if (data) css = css.split(raw).join(data)
+    }
+    return css
+  })
+  return inlined.join('\n')
 }
 
 export interface SnapshotOptions {
@@ -67,6 +131,8 @@ export interface SnapshotOptions {
   color: string
   /** Centred content max-width, copied from the live page. */
   maxWidth: string
+  /** The page container's own padding, so the content starts at the same x. */
+  padding: string
   /** data-theme carried over from <html>. */
   theme: string | null
   /** Inlined @font-face CSS. */
@@ -116,6 +182,11 @@ export function snapshotReport(root: HTMLElement, doc: Document, opts: SnapshotO
 
   const themeAttr = opts.theme ? ` data-theme="${escapeHtml(opts.theme)}"` : ''
   const fontCss = opts.fontCss ?? ''
+  const sheetCss = stripFontFaces(
+    collectCssSheets(doc)
+      .map((sheet) => sheet.css)
+      .join('\n'),
+  )
 
   return `<!doctype html>
 <html lang="${escapeHtml(opts.locale)}"${themeAttr}>
@@ -125,10 +196,21 @@ export function snapshotReport(root: HTMLElement, doc: Document, opts: SnapshotO
 <title>${escapeHtml(opts.title)}</title>
 <style>
 ${fontCss}
-${collectCss(doc)}
+${sheetCss}
 :root { color-scheme: ${opts.theme === 'light' ? 'light' : 'dark'}; }
 body { margin: 0; background: ${opts.background}; color: ${opts.color}; }
-.report-export { max-width: ${opts.maxWidth}; margin: 0 auto; padding: 24px; }
+/* The clone keeps the page container's own max-width and padding, so the
+   wrapper must not add a second gutter: the content would start one padding
+   further right than on the live page. The footer repeats the container's
+   max-width and padding so it lines up with the content instead of the page
+   edge. */
+.report-export { max-width: ${opts.maxWidth}; margin: 0 auto; padding: 0; }
+.report-export > .report-page { max-width: ${opts.maxWidth}; margin: 0 auto; }
+.report-export__footer {
+  max-width: ${opts.maxWidth};
+  margin: 0 auto;
+  padding: ${opts.padding};
+}
 .report-export__footer { margin-top: 32px; font-size: 12px; opacity: 0.7; }
 @media print {
   body { background: #fff; color: #000; }
@@ -168,7 +250,7 @@ export async function downloadHtmlReport(
   doc: Document,
   opts: Omit<SnapshotOptions, 'fontCss'>,
 ): Promise<void> {
-  const fontCss = await inlineFonts(collectCss(doc), fetchFontData)
+  const fontCss = await inlineFonts(collectCssSheets(doc), fetchFontData)
   const html = snapshotReport(root, doc, { ...opts, fontCss })
   const date = new Date().toISOString().slice(0, 10)
   const blob = new Blob([html], { type: 'text/html' })

@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   collectCss,
+  collectCssSheets,
   downloadHtmlReport,
   escapeHtml,
   fetchFontData,
   inlineFonts,
   snapshotReport,
+  stripFontFaces,
+  type CssSheet,
 } from '@/core/htmlReport'
 import { detailLabel, detailValueText } from '@/core/reportDetails'
 
@@ -15,7 +18,8 @@ const OPTS = {
   footer: 'Exported from PC Test Online · 5 Dec 2026, 10:05 · v0.1.0',
   background: 'rgb(11, 13, 16)',
   color: 'rgb(233, 237, 242)',
-  maxWidth: '1200px',
+  maxWidth: '1140px',
+  padding: '24px',
   theme: 'dark',
   fontCss: '@font-face { font-family: X; src: url(data:font/woff2;base64,AAA) format("woff2"); }',
 }
@@ -105,6 +109,77 @@ describe('htmlReport snapshot', () => {
     style.remove()
   })
 
+  it('collectCssSheets dedupes a sheet listed twice under one href', () => {
+    const sheet = { href: 'https://cdn.test/app.css', cssRules: [0] }
+    const doc = { styleSheets: [sheet, sheet], baseURI: 'https://cdn.test/' } as unknown as Document
+    expect(collectCssSheets(doc)).toHaveLength(1)
+  })
+
+  it('stripFontFaces removes the raw faces the inlined set replaces', () => {
+    const css =
+      'a { color: red; }\n@font-face { font-family: "Inter Variable"; src: url("/f.woff2"); }\nb { color: blue; }'
+    const out = stripFontFaces(css)
+    expect(out).not.toContain('@font-face')
+    expect(out).not.toContain('/f.woff2')
+    expect(out).toContain('a { color: red; }')
+    expect(out).toContain('b { color: blue; }')
+  })
+
+  it('the document carries each font face once, with its data URL', () => {
+    const root = reportPage()
+    const style = document.createElement('style')
+    style.textContent =
+      '@font-face { font-family: "Inter Variable"; src: url("/fonts/a.woff2"); }\n.worker { color: red; }'
+    document.head.appendChild(style)
+    const html = snapshotReport(root, document, {
+      ...OPTS,
+      fontCss:
+        '@font-face { font-family: "Inter Variable"; src: url("data:font/woff2;base64,ZZZ"); }',
+    })
+    // The inlined set is the only @font-face in the file: the raw rule from the
+    // page stylesheet is stripped, not repeated.
+    expect(html.match(/@font-face/g)).toHaveLength(1)
+    expect(html).toContain('data:font/woff2;base64,ZZZ')
+    expect(html).not.toContain('/fonts/a.woff2')
+    expect(html).toContain('.worker { color: red; }')
+    style.remove()
+    root.remove()
+  })
+
+  it('collectCssSheets drops a second sheet carrying the same rules', () => {
+    const rules = [0]
+    const doc = {
+      styleSheets: [
+        { href: 'https://cdn.test/a.css', cssRules: rules },
+        { href: 'https://cdn.test/b.css', cssRules: rules },
+      ],
+      baseURI: 'https://cdn.test/',
+    } as unknown as Document
+    expect(collectCssSheets(doc)).toHaveLength(1)
+  })
+
+  it('collectCssSheets keeps two inline sheets that differ', () => {
+    const a = document.createElement('style')
+    a.textContent = '.dedupe-probe { color: red; }'
+    const b = document.createElement('style')
+    b.textContent = '.dedupe-probe { color: blue; }'
+    document.head.append(a, b)
+    const sheets = collectCssSheets(document).filter((s) => s.css.includes('.dedupe-probe'))
+    expect(sheets).toHaveLength(2)
+    a.remove()
+    b.remove()
+  })
+
+  it('wraps the clone in the page container max-width and padding', () => {
+    const root = reportPage()
+    const html = snapshotReport(root, document, OPTS)
+    // No second gutter on the wrapper: the clone's own container padding is the
+    // only one, so the content starts at the same x as on the page.
+    expect(html).toContain('.report-export { max-width: 1140px; margin: 0 auto; padding: 0; }')
+    expect(html).toContain('padding: 24px;\n}')
+    root.remove()
+  })
+
   it('collectCss skips a sheet it cannot read', () => {
     // A cross-origin sheet throws on cssRules; the exporter must skip it
     // rather than produce a broken file. A stand-in document keeps the real
@@ -121,14 +196,54 @@ describe('htmlReport snapshot', () => {
     expect(collectCss(unreadable)).toBe('')
   })
 
-  it('inlineFonts inlines a reachable font and keeps the rule when it cannot', async () => {
-    const css = '@font-face { src: url("/fonts/a.woff2") format("woff2"); }'
-    const inlined = await inlineFonts(css, async () => 'data:font/woff2;base64,AAA')
-    expect(inlined).toContain('data:font/woff2;base64,AAA')
-    expect(inlined).not.toContain('/fonts/a.woff2')
+  const face = (family: string, url: string) =>
+    `@font-face { font-family: "${family}"; src: url("${url}") format("woff2"); }`
 
-    const kept = await inlineFonts(css, async () => null)
+  it('inlineFonts resolves a relative url against the sheet href and embeds it', async () => {
+    const sheets: CssSheet[] = [
+      {
+        css: face('Inter Variable', './assets/inter-latin.woff2'),
+        base: 'https://cdn.test/pc-test-online/assets/index.css',
+      },
+    ]
+    const seen: string[] = []
+    const out = await inlineFonts(sheets, async (url) => {
+      seen.push(url)
+      return 'data:font/woff2;base64,AAA'
+    })
+    expect(seen).toEqual(['https://cdn.test/pc-test-online/assets/assets/inter-latin.woff2'])
+    expect(out).toContain('data:font/woff2;base64,AAA')
+    expect(out).not.toContain('.woff2')
+  })
+
+  it('inlineFonts keeps the rule when the fetch fails', async () => {
+    const sheets: CssSheet[] = [
+      { css: face('Inter Variable', '/fonts/a.woff2'), base: 'http://localhost/' },
+    ]
+    const kept = await inlineFonts(sheets, async () => null)
     expect(kept).toContain('/fonts/a.woff2')
+  })
+
+  it('inlineFonts drops the faces for families the page does not render with', async () => {
+    const sheets: CssSheet[] = [
+      {
+        css: [
+          face('Inter Variable', '/fonts/a.woff2'),
+          face('JetBrains Mono Variable', '/fonts/b.woff2'),
+          face('Noto Sans', '/fonts/n.woff2'),
+        ].join('\n'),
+        base: 'http://localhost/',
+      },
+    ]
+    const seen: string[] = []
+    const out = await inlineFonts(sheets, async (url) => {
+      seen.push(url)
+      return `data:font/woff2;base64,${url}`
+    })
+    expect(seen).toHaveLength(2)
+    expect(seen.some((u) => u.endsWith('/fonts/n.woff2'))).toBe(false)
+    expect(out).not.toContain('Noto Sans')
+    expect(out).toContain('data:font/woff2')
   })
 
   it('exports the report content with no interactive chrome', () => {
@@ -170,7 +285,6 @@ describe('htmlReport snapshot', () => {
     expect(html).toContain('data-theme="light"')
     expect(html).toContain('color-scheme: light')
     expect(html).toContain('.worker { border-radius: 12px; }')
-    expect(html).toContain('max-width: 1200px')
     style.remove()
     root.remove()
   })
@@ -228,12 +342,12 @@ describe('htmlReport snapshot', () => {
 
   it('inlineFonts leaves data URLs alone and handles quoted url forms', async () => {
     const css = [
-      '@font-face { src: url(data:font/woff2;base64,KKK) format("woff2"); }',
-      '@font-face { src: url(\'/fonts/b.woff2\') format("woff2"); }',
-      '@font-face { src: url("/fonts/c.woff2") format("woff2"); }',
+      '@font-face { font-family: "Inter Variable"; src: url(data:font/woff2;base64,KKK) format("woff2"); }',
+      '@font-face { font-family: "Inter Variable"; src: url(\'/fonts/b.woff2\') format("woff2"); }',
+      '@font-face { font-family: "Inter Variable"; src: url("/fonts/c.woff2") format("woff2"); }',
     ].join('\n')
     const seen: string[] = []
-    const out = await inlineFonts(css, async (url) => {
+    const out = await inlineFonts([{ css, base: 'http://localhost/' }], async (url) => {
       seen.push(url)
       return 'data:font/woff2;base64,ZZZ'
     })
