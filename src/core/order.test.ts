@@ -26,21 +26,30 @@ function mod(id: string, order: number, over: Partial<TestModule> = {}): TestMod
 }
 
 describe('module order (U4)', () => {
-  it('groups by CATEGORY_ORDER and keeps `order` inside a group', () => {
+  it('groups by flow order and keeps `order` inside a group', () => {
     const modules = [
       mod('bench', 70, { category: 'performance' }),
       mod('sensors', 40, { category: 'system' }),
-      mod('battery', 20, { category: 'system' }),
+      mod('battery', 30, { category: 'system' }),
       mod('mouse', 20, { category: 'input' }),
       mod('keyboard', 10, { category: 'input' }),
-      mod('display', 20, { category: 'display' }),
-      mod('webcam', 20, { category: 'av' }),
+      mod('display', 50, { category: 'display' }),
+      mod('webcam', 25, { category: 'av' }),
     ]
+    // The rail is the flow, grouped: distinct ranks so the order is the flow's.
     expect(
       groupFor('desktop', modules)
         .flatMap((g) => g.modules)
         .map((m) => m.id),
-    ).toEqual(['keyboard', 'mouse', 'webcam', 'display', 'battery', 'sensors', 'bench'])
+    ).toEqual(['keyboard', 'mouse', 'webcam', 'battery', 'sensors', 'display', 'bench'])
+    // …and the group headings follow the flow, not CATEGORY_ORDER.
+    expect(groupFor('desktop', modules).map((g) => g.category)).toEqual([
+      'input',
+      'av',
+      'system',
+      'display',
+      'performance',
+    ])
   })
 
   it('treats a module with no category as system', () => {
@@ -59,6 +68,36 @@ describe('module order (U4)', () => {
     expect(
       groupFor('desktop', [mod('keyboard', 10, { category: 'input' })]).map((g) => g.category),
     ).toEqual(['input'])
+  })
+
+  // Audit M1 r1 #1: the rail is DERIVED from the flow, so flattening its groups
+  // (minus the extras group) must reproduce the flow exactly — for every
+  // profile, desktop included. This is the assertion that would have caught the
+  // phone rail starting with Touch while the flow started with Display.
+  it('flattens to the flow for every profile', () => {
+    for (const profile of ['desktop', 'phone', 'tablet'] as const) {
+      const modules = getTestModules(profile)
+      const flow = flowFor(profile, modules)
+      const flattened = groupFor(profile, modules)
+        .filter((g) => g.category !== 'extras')
+        .flatMap((g) => g.modules)
+      expect(
+        flattened.map((m) => m.id),
+        profile,
+      ).toEqual(flow.map((m) => m.id))
+      // and the extras group is exactly extrasFor
+      const extrasGroup = groupFor(profile, modules).find((g) => g.category === 'extras')
+      expect(extrasGroup?.modules.map((m) => m.id) ?? [], profile).toEqual(
+        extrasFor(profile, modules).map((m) => m.id),
+      )
+    }
+  })
+
+  it('starts the phone and tablet rails with Display, like the flow', () => {
+    for (const profile of ['phone', 'tablet'] as const) {
+      const first = groupFor(profile, getTestModules(profile))[0]!
+      expect(first.modules[0]!.id, profile).toBe('display')
+    }
   })
 
   it('is the sequence the registry hands the shell', () => {

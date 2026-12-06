@@ -1,10 +1,10 @@
-import type { DeviceProfile, ModuleCategory, Placement, TestModule } from './types'
+import type { DeviceProfile, ModuleCategory, TestModule } from './types'
 
 /**
- * The ONE module order. The rail groups modules by category in this sequence and
- * keeps every module's own `order` inside a group; the home grid, the header's
- * prev/next buttons and the "Test N of N" counter all read the flattened result
- * of these groups, so the four can never disagree.
+ * The ONE module order. `flowFor` is the sequence; the rail's groups are derived
+ * from it, so the rail, the home grid, the header's prev/next buttons and the
+ * "Test N of N" counter cannot disagree — flattening the groups and dropping the
+ * extras group reproduces `flowFor` exactly, for every profile.
  *
  * A module with no `category` belongs to `system` (the historical default).
  *
@@ -28,11 +28,6 @@ export function moduleCategory(module: TestModule): ModuleCategory {
   return module.category ?? 'system'
 }
 
-/** M1: the placement of `module` in `profile`, or undefined when it is hidden. */
-export function placementFor(module: TestModule, profile: DeviceProfile): Placement | undefined {
-  return module.profiles[profile]
-}
-
 /** M1: is this module shown at all in this profile? */
 export function isVisible(module: TestModule, profile: DeviceProfile): boolean {
   return module.profiles[profile] !== undefined
@@ -48,7 +43,7 @@ function rank(module: TestModule, profile: DeviceProfile): number {
   return module.profileOrder?.[profile] ?? module.order
 }
 
-/** M1: every module shown in `profile`, flow first then extras, each by rank. */
+/** M1: every module shown in `profile`, each by rank (its `profileOrder`, else `order`). */
 export function orderedFor(profile: DeviceProfile, modules: readonly TestModule[]): TestModule[] {
   return modules
     .filter((m) => isVisible(m, profile))
@@ -60,7 +55,7 @@ export function flowFor(profile: DeviceProfile, modules: readonly TestModule[]):
   return orderedFor(profile, modules).filter((m) => !isExtra(m, profile))
 }
 
-/** M1: the optional modules for `profile` — shown and reported, never scored. */
+/** M1: the optional modules for `profile` — shown, never scored or reported. */
 export function extrasFor(profile: DeviceProfile, modules: readonly TestModule[]): TestModule[] {
   return orderedFor(profile, modules).filter((m) => isExtra(m, profile))
 }
@@ -71,19 +66,34 @@ export interface ModuleGroup {
 }
 
 /**
- * M1: grouped modules in shell order — category order first, rank inside a
- * group, and the extras as the last group. Empty groups are dropped, so a
+ * M1: grouped modules in shell order. The groups follow the FLOW, not
+ * `CATEGORY_ORDER`: a group is ordered by where its first module appears in
+ * `flowFor(profile)`, and the modules inside it keep their flow order. That is
+ * what makes the phone rail start with Display (the phone flow's first test)
+ * instead of Touch, and it is why flattening these groups minus the extras group
+ * equals `flowFor(profile)` for every profile — desktop included, where the flow
+ * order happens to reproduce the old category order exactly.
+ *
+ * The extras come last, in `extrasFor` order. Empty groups are dropped, so a
  * category with nothing in it never renders an empty heading.
  */
 export function groupFor(profile: DeviceProfile, modules: readonly TestModule[]): ModuleGroup[] {
-  const visible = orderedFor(profile, modules)
-  const groups: ModuleGroup[] = CATEGORY_ORDER.map((category) => ({
-    category,
-    modules: visible
-      .filter((m) => moduleCategory(m) === category && !isExtra(m, profile))
-      .sort((a, b) => rank(a, profile) - rank(b, profile)),
-  }))
-  const extras = visible.filter((m) => isExtra(m, profile))
+  const flow = flowFor(profile, modules)
+  const flowIndex = new Map(flow.map((m, i) => [m.id, i]))
+  const groups: ModuleGroup[] = []
+  for (const m of flow) {
+    const category = moduleCategory(m)
+    let group = groups.find((g) => g.category === category)
+    if (!group) {
+      group = { category, modules: [] }
+      groups.push(group)
+    }
+    group.modules.push(m)
+  }
+  // `flowIndex` is what the sort below reads; the map exists so the order is
+  // explicit rather than a second sort by rank.
+  for (const g of groups) g.modules.sort((a, b) => flowIndex.get(a.id)! - flowIndex.get(b.id)!)
+  const extras = extrasFor(profile, modules)
   if (extras.length > 0) groups.push({ category: EXTRA_GROUP, modules: extras })
-  return groups.filter((g) => g.modules.length > 0)
+  return groups
 }
