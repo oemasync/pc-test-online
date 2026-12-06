@@ -56,10 +56,12 @@ describe('SystemMap', () => {
     })
     expect(points.length).toBe(flow.length)
     for (const [left, top] of points) {
+      // style.left/top are `string | undefined` in the DOM lib, but this
+      // component always sets both; the assertions below prove they are numbers.
       expect(left).not.toContain('NaN')
       expect(top).not.toContain('NaN')
-      expect(parseFloat(left)).toBeGreaterThan(0)
-      expect(parseFloat(top)).toBeGreaterThan(0)
+      expect(parseFloat(left ?? '')).toBeGreaterThan(0)
+      expect(parseFloat(top ?? '')).toBeGreaterThan(0)
     }
   })
 
