@@ -1,6 +1,6 @@
 import type { TestModule } from '@/core/types'
 import { Flashlight } from 'lucide-vue-next'
-import { TORCH_FACING, isTorchSupported } from './logic'
+import { isTorchSupported } from './logic'
 
 const module: TestModule = {
   id: 'flashlight',

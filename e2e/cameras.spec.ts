@@ -8,7 +8,6 @@ test.use({ ...devices['Pixel 7'] })
 // Item 13: the phone modules never request the camera before the tester taps
 // the allow button (no getUserMedia on load).
 test('camera-front does not call getUserMedia before the tap', async ({ page }) => {
-  let getUserMediaCalls = 0
   await page.addInitScript(() => {
     const md = navigator.mediaDevices
     if (md && md.getUserMedia) {
@@ -24,7 +23,7 @@ test('camera-front does not call getUserMedia before the tap', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Front camera', exact: true })).toBeVisible()
   // Give any (wrong) eager request a chance to fire.
   await page.waitForTimeout(500)
-  getUserMediaCalls = await page.evaluate(
+  const getUserMediaCalls = await page.evaluate(
     () => (window as unknown as { __gum?: number }).__gum ?? 0,
   )
   expect(getUserMediaCalls).toBe(0)
