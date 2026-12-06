@@ -376,7 +376,10 @@ function onMove(event: PointerEvent): void {
 }
 
 function onUp(event: PointerEvent): void {
-  if (!pointers.has(event.pointerId)) return
+  // The up is always forwarded, even for a pointer this component never saw:
+  // pointerleave/cancel can arrive for a pointer another handler already
+  // released, and a swallowed up leaves the live count stuck (audit r1). The
+  // reducer ignores ids it does not know, so this cannot invent a pointer.
   pointers.delete(event.pointerId)
   emit('point', {
     type: 'up',

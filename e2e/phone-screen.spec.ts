@@ -193,6 +193,8 @@ test.describe('phone touchscreen sweep', () => {
     // the coverage would fall short. CDP touchStart/touchEnd is used rather than
     // page.touchscreen.tap because each tap carries an actionability round-trip
     // and 96 of them do not fit the test budget.
+    // One session for the whole loop: detaching between cells cancels the
+    // pending touch and the pointerup never lands.
     const cdp = await page.context().newCDPSession(page)
     for (let row = 0; row < 8; row += 1) {
       for (let col = 0; col < 12; col += 1) {
@@ -204,15 +206,22 @@ test.describe('phone touchscreen sweep', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       }
     }
+    await cdp.detach()
 
     // The live readout reaches 100%.
     await expect(page.getByTestId('touch-coverage')).toContainText('100%')
 
+    // Every finger lifted: the live counter must fall back to 0. If pointerup
+    // were missed the counter would sit at the number of taps instead.
+    await expect(page.getByTestId('touch-counter')).toContainText('0')
+
     // Done: no dead zones and two touches seen. The touch module never owns the
-    // Pass button (can-pass is false); the verdict is offered as a suggestion.
+    // Pass button (can-pass is false); the verdict is offered as a suggestion,
+    // and on a phone it names the coverage it measured rather than claiming the
+    // surface "responds everywhere".
     await page.getByRole('button', { name: 'Done', exact: true }).tap()
     await expect(page.locator('.ts__cell--dead')).toHaveCount(0)
-    await expect(page.locator('.tl__suggestion')).toContainText(/responds everywhere/i)
+    await expect(page.locator('.tl__suggestion')).toContainText(/responds across 100%/i)
 
     expect(consoleErrors).toEqual([])
   })

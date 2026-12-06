@@ -371,6 +371,21 @@ describe('TouchTest on a phone', () => {
     return mountWithPlugins(TouchTest)
   }
 
+  it('drops a finger from the live count when it lifts', async () => {
+    // The counter is live pointers, not a total: a tap must return it to 0.
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    const counter = wrapper.find('[data-testid="touch-counter"] .ts__counter-value')
+    pointerEvent(surface.element, 'pointerdown', 7, 40, 40)
+    await flushPromises()
+    expect(counter.text()).toBe('1')
+    pointerEvent(surface.element, 'pointerup', 7, 40, 40)
+    await flushPromises()
+    expect(counter.text()).toBe('0')
+    wrapper.unmount()
+  })
+
   it('shows a big live coverage readout', async () => {
     const wrapper = mountPhone()
     await flushPromises()
