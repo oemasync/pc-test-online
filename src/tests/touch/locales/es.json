@@ -46,5 +46,6 @@
   "yes": "Sí",
   "no": "No",
   "pxUnit": "px",
-  "hideBars": "Desplázate un poco hacia abajo para ocultar las barras del navegador."
+  "hideBars": "Desplázate un poco hacia abajo para ocultar las barras del navegador.",
+  "exitStage": "Salir del barrido a pantalla completa"
 }

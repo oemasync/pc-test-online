@@ -2,7 +2,11 @@
   <div
     ref="wrapEl"
     class="ts"
-    :class="{ 'ts--full': isFullscreen, 'ts--fallback': fallback, 'ts--touch': touchMode }"
+    :class="{
+      'ts--full': isFullscreen,
+      'ts--fallback': fallback,
+      'ts--touch': touchMode && stageOpen,
+    }"
   >
     <div class="ts__bar">
       <KitTabs
@@ -12,14 +16,40 @@
         size="sm"
         @update:model-value="setTab"
       />
+      <!-- D3: in touch mode the live chips sit in this bar, never over a cell. -->
+      <div v-if="touchMode && stageOpen" class="ts__chips">
+        <span class="ts__coverage" data-testid="touch-coverage">
+          <span class="ts__coverage-value">{{ coverageText }}</span>
+          <span class="ts__coverage-label">{{ t('tests.touch.metrics.coverage') }}</span>
+        </span>
+        <span class="ts__counter" data-testid="touch-counter">
+          <span class="ts__counter-value">{{ activeCount }}</span>
+          <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
+        </span>
+      </div>
       <div class="ts__actions">
-        <KitButton v-if="tab === 'coverage'" size="sm" variant="secondary" @click="emit('done')">
+        <KitButton
+          v-if="tab === 'coverage' && (!touchMode || stageOpen)"
+          size="sm"
+          variant="secondary"
+          @click="emit('done')"
+        >
           {{ t('tests.touch.done') }}
         </KitButton>
         <KitButton size="sm" variant="ghost" @click="emit('reset')">
           {{ t('tests.touch.reset') }}
         </KitButton>
-        <KitButton size="sm" variant="ghost" @click="toggleFullscreen">
+        <KitButton
+          v-if="touchMode"
+          size="sm"
+          variant="ghost"
+          :aria-label="t('tests.touch.exitStage')"
+          data-testid="touch-stage-exit"
+          @click="stageOpen = false"
+        >
+          <span aria-hidden="true">✕</span>
+        </KitButton>
+        <KitButton v-else size="sm" variant="ghost" @click="toggleFullscreen">
           {{ isFullscreen ? t('tests.touch.exitFullscreen') : t('tests.touch.fullscreen') }}
         </KitButton>
       </div>
@@ -60,16 +90,19 @@
         />
       </div>
 
-      <!-- D3: on a phone the coverage is the glanceable state, so it is big. -->
-      <span v-if="touchMode" class="ts__coverage" data-testid="touch-coverage">
-        <span class="ts__coverage-value">{{ coverageText }}</span>
-        <span class="ts__coverage-label">{{ t('tests.touch.metrics.coverage') }}</span>
-      </span>
+      <!-- Desktop keeps the chips over the surface; touch mode lifts them into
+           the bar so they can never cover a cell. -->
+      <template v-if="!touchMode">
+        <span class="ts__coverage" data-testid="touch-coverage">
+          <span class="ts__coverage-value">{{ coverageText }}</span>
+          <span class="ts__coverage-label">{{ t('tests.touch.metrics.coverage') }}</span>
+        </span>
 
-      <span class="ts__counter" data-testid="touch-counter">
-        <span class="ts__counter-value">{{ activeCount }}</span>
-        <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
-      </span>
+        <span class="ts__counter" data-testid="touch-counter">
+          <span class="ts__counter-value">{{ activeCount }}</span>
+          <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
+        </span>
+      </template>
 
       <!-- D3: the browser bars cannot be removed on iPhone Safari. -->
       <p v-if="fallback" class="ts__bars" data-testid="touch-bars">
@@ -178,6 +211,8 @@ const wrapEl = ref<HTMLElement | null>(null)
 const surfaceEl = ref<HTMLElement | null>(null)
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 const isFullscreen = ref(false)
+// D3: the touch sweep is a full-viewport stage; ✕ collapses it back to the page.
+const stageOpen = ref(true)
 const penActive = ref(false)
 const penPressure = ref(0)
 const tiltX = ref(0)
@@ -216,7 +251,8 @@ const coverageText = computed(() => {
   const total = props.covered.length
   if (total === 0) return '—'
   const painted = props.covered.reduce((sum, cell) => sum + (cell ? 1 : 0), 0)
-  return `${Math.round((painted / total) * 100)}%`
+  // Floor, never round: 94/96 must not read 98% while the 98% pass rule fails it.
+  return `${Math.floor((painted / total) * 100)}%`
 })
 
 const tiltText = computed(() => `${format(tiltX.value, 0)}° / ${format(tiltY.value, 0)}°`)
@@ -565,10 +601,57 @@ onUnmounted(() => {
   gap: var(--sp-3);
   width: 100%;
 }
-/* D3: the verdict dock covers the bottom of a phone viewport, so the grid is
-   shortened until every cell — including the last row — clears it. */
+/* D3: the verdict dock is fixed to the bottom of a phone viewport. Shorten the
+   grid a little and pad the page so the last row can always be scrolled clear of
+   it — a dead zone the tester cannot see is a dead zone they cannot report. */
+/* D3: on a phone the whole viewport is the sweep. The grid fills it and the
+   controls live in a slim bar above it, so no chip ever covers a cell and the
+   last row can never sit under the fixed verdict dock. */
+.ts--touch {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--color-bg);
+  margin-bottom: 0;
+}
+
+.ts--touch .ts__bar {
+  flex: 0 0 auto;
+}
+
+.ts__chips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* In the bar the chips are laid out, not pinned over the grid. */
+.ts--touch .ts__coverage,
+.ts--touch .ts__counter {
+  position: static;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.ts--touch .ts__counter-value {
+  font-size: var(--fs-lg);
+}
+
 .ts--touch .ts__surface {
-  height: min(56vh, 640px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.ts--touch .ts__hint {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .ts--full {
@@ -603,9 +686,6 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   height: min(70vh, 640px);
-  /* D3: on a phone the verdict dock covers the bottom of the viewport, so the
-     grid is shortened until every cell — including the last row — clears it. */
-  margin-bottom: var(--sp-4);
   min-height: 260px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);

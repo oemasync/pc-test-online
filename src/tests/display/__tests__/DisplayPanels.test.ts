@@ -161,9 +161,9 @@ describe('FullscreenRunner', () => {
     wrapper.unmount()
   })
 
-  it('falls back to the overlay when the browser refuses fullscreen', async () => {
-    // D2: a refusal is not a dead end — the fixed overlay takes over and the
-    // runner says how to hide the browser bars.
+  it('reports a refused fullscreen on desktop and keeps the preview working', async () => {
+    // Desktop: an iframe without allowfullscreen, or a denied request, must not
+    // cover the page with an overlay. The note comes back and the gate stays.
     const element = document.createElement('div')
     Object.defineProperty(element, 'requestFullscreen', {
       configurable: true,
@@ -176,19 +176,45 @@ describe('FullscreenRunner', () => {
     const runner = wrapper.vm as unknown as { start: () => Promise<void> }
     await runner.start()
     await flushPromises()
-    expect(wrapper.find('[data-testid="runner-bars"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="runner-unavailable"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="runner-unavailable"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="runner-bars"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="runner-stage"]').classes()).not.toContain(
+      'runner__stage--full',
+    )
     wrapper.unmount()
   })
 
   it('reports unavailable when there is no element to promote', async () => {
-    // The composable is the unit that decides: no target means no fullscreen
-    // and no overlay, so the caller shows its unavailable note.
+    // The composable is the unit that decides: no target means no fullscreen.
     const target = ref<HTMLElement | null>(null)
-    const { unavailable, fallback, request } = useFullscreen(target)
+    const { unavailable, request } = useFullscreen(target)
     await request()
     expect(unavailable.value).toBe(true)
-    expect(fallback.value).toBe(false)
+  })
+
+  // The grid is a uniformity aid; on a dead-pixel screen a grey line is exactly
+  // where a dead pixel hides, so the panel's :grid="false" must reach the DOM.
+  it('renders no grid when the panel turns it off', async () => {
+    const wrapper = mountWithPlugins(FullscreenRunner, {
+      props: { screens: [{ name: 'black', value: '#000000' }], grid: false },
+    })
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.runner__grid').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('renders the grid when the panel asks for it, and follows a change', async () => {
+    const wrapper = mountWithPlugins(FullscreenRunner, {
+      props: { screens: [{ name: 'gray50', value: '#808080' }], grid: true },
+    })
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.runner__grid').exists()).toBe(true)
+    await wrapper.setProps({ grid: false })
+    await flushPromises()
+    expect(wrapper.find('.runner__grid').exists()).toBe(false)
+    wrapper.unmount()
   })
 })
 
@@ -372,6 +398,53 @@ describe('FullscreenRunner on a phone', () => {
     const wrapper = mountWithPlugins(FullscreenRunner, { props: { screens } })
     expect(wrapper.find('.runner__keys').exists()).toBe(true)
     expect(wrapper.find('.runner__mark--big').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('falls back to the overlay when the browser refuses fullscreen', async () => {
+    // A phone has no element fullscreen (iPhone Safari): the fixed overlay takes
+    // over and says how to hide the browser bars.
+    const element = document.createElement('div')
+    Object.defineProperty(element, 'requestFullscreen', {
+      configurable: true,
+      value: vi.fn().mockRejectedValue(new Error('nope')),
+    })
+    useDeviceProfile().setProfile('phone')
+    const wrapper = mountWithPlugins(FullscreenRunner, {
+      props: { screens },
+      attachTo: element,
+    })
+    const runner = wrapper.vm as unknown as { start: () => Promise<void> }
+    await runner.start()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="runner-bars"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="runner-unavailable"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('cancels the long press once the finger moves', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    const stage = wrapper.find('[data-testid="runner-stage"]')
+    await stage.trigger('pointerdown', { clientX: 200, clientY: 400 })
+    // a slow swipe: the finger travels before the hold threshold
+    await stage.trigger('pointermove', { clientX: 260, clientY: 400 })
+    await vi.advanceTimersByTimeAsync(700)
+    await stage.trigger('pointerup', { clientX: 120, clientY: 400 })
+    const text = wrapper.find('[data-testid="runner-hud"]').text()
+    expect(text).toContain('Defects marked: 0')
+    expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 3')
+    vi.useRealTimers()
+    wrapper.unmount()
+  })
+
+  it('suppresses the browser context menu on a long press', async () => {
+    const wrapper = mountPhone()
+    const event = new MouseEvent('contextmenu', { cancelable: true })
+    wrapper.find('[data-testid="runner-stage"]').element.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
     wrapper.unmount()
   })
 })

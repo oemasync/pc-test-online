@@ -18,7 +18,7 @@
     <div
       ref="stageRef"
       class="runner__stage"
-      :class="{ 'runner__stage--full': overlayVisible && (touchMode || fallback) }"
+      :class="{ 'runner__stage--full': overlayVisible && (touchMode || active) }"
       :style="{ background: screenValue }"
       data-testid="runner-stage"
       @click="onClickStage"
@@ -26,13 +26,12 @@
       @pointerup="onPointerUp"
       @pointercancel="cancelPointer"
       @pointermove="onPointerMove"
+      @contextmenu="onContextMenu"
     >
-      <div
-        v-if="overlayVisible"
-        class="runner__grid"
-        :class="{ 'runner__grid--on': showGrid }"
-        aria-hidden="true"
-      >
+      <!-- The grid is a uniformity aid. On the dead-pixel screens it must not
+           draw anything: a grey line over black is exactly where a dead pixel
+           hides. The panel's :grid="false" has to reach this element. -->
+      <div v-if="overlayVisible && showGrid" class="runner__grid" aria-hidden="true">
         <span v-for="n in 9" :key="n" class="runner__zone" />
       </div>
 
@@ -113,7 +112,9 @@
       </div>
     </div>
 
-    <p v-if="unavailable && !fallback" class="runner__note" data-testid="runner-unavailable">
+    <!-- Desktop: a refused fullscreen is reported, and the preview below still
+         works. Only touch mode falls back to the fixed overlay. -->
+    <p v-if="unavailable && !touchMode" class="runner__note" data-testid="runner-unavailable">
       {{ t('tests.display.runner.unavailable') }}
     </p>
   </div>
@@ -150,10 +151,17 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const stageRef = ref<HTMLElement | null>(null)
-const { unavailable, active, fallback, request, exit: exitFullscreen } = useFullscreen(stageRef)
+const { unavailable, active, request, exit: exitFullscreen } = useFullscreen(stageRef)
 const index = ref(props.startIndex)
 const defects = ref<string[]>([])
+// The grid follows the panel: Uniformity toggles it, DeadPixels turns it off.
 const showGrid = ref(props.grid)
+watch(
+  () => props.grid,
+  (grid) => {
+    showGrid.value = grid
+  },
+)
 const hudVisible = ref(true)
 const overlayVisible = ref(false)
 
@@ -161,6 +169,10 @@ const overlayVisible = ref(false)
 // one source of truth — never UA-sniff in here.
 const { profile } = useDeviceProfile()
 const touchMode = computed(() => profile.value !== 'desktop')
+// D2: only a touch profile falls back to the fixed overlay. A desktop that is
+// refused fullscreen (an iframe without allowfullscreen, a denied request) keeps
+// the old behaviour: the note, and the inline preview still working.
+const fallback = computed(() => touchMode.value && unavailable.value)
 
 const screens = computed(() => props.screens)
 const current = computed(() => screens.value[index.value])
@@ -201,7 +213,14 @@ function scheduleHide(): void {
   }, 2000)
 }
 
-function onPointerMove(): void {
+function onPointerMove(event: PointerEvent): void {
+  // D2: a moving finger is not a long press. Without this a slow swipe or a
+  // drag marked a defect on the way past.
+  if (longPressTimer && !longPressFired) {
+    const dx = event.clientX - downX
+    const dy = event.clientY - downY
+    if (Math.hypot(dx, dy) > MOVE_CANCEL_PX) cancelPointer()
+  }
   scheduleHide()
 }
 
@@ -264,11 +283,18 @@ function onKeydown(event: KeyboardEvent): void {
 // tap. A long press past LONG_PRESS_MS marks a defect instead of stepping.
 const SWIPE_THRESHOLD = 40
 const LONG_PRESS_MS = 500
+// A finger that travels further than this is scrolling or swiping, not holding.
+const MOVE_CANCEL_PX = 10
 
 let downX = 0
 let downY = 0
 let longPressTimer: ReturnType<typeof setTimeout> | null = null
 let longPressFired = false
+
+function onContextMenu(event: MouseEvent): void {
+  // A long press on a phone opens the browser's own menu; it must not.
+  if (touchMode.value) event.preventDefault()
+}
 
 function cancelPointer(): void {
   if (longPressTimer) clearTimeout(longPressTimer)
@@ -383,6 +409,10 @@ defineExpose({ start, stageRef, defects, index, mark, step })
   min-height: 100dvh;
   border: 0;
   border-radius: 0;
+  /* D2: a horizontal drag must reach the runner as a pointermove. With
+     `manipulation` the browser pans and sends pointercancel instead, so the
+     swipe never fired on a real phone. */
+  touch-action: none;
 }
 
 .runner__bars {
