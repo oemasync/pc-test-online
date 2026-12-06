@@ -5,12 +5,8 @@
   "warning": "This test shows full-screen flashes and colour changes. If you are photosensitive, skip it.",
   "ackWarning": "I understand, continue",
   "subtabsLabel": "Display sub-tests",
-  "previewLabel": "Preview",
-  "sessionTitle": "This session",
   "asideNote": "Run the fullscreen tests in a dark room and look at the panel from arm's length.",
   "notMeasured": "Not measured",
-  "noDefects": "No defects",
-  "defectCount": "{count} defects",
   "deadPixels": {
     "title": "Dead pixels",
     "hint": "Step through each solid colour in fullscreen and mark any that stay lit or dark.",
@@ -114,6 +110,5 @@
     "resolution": "Resolution"
   },
   "instructions": "Dim the lights, then run each test in fullscreen: step through every colour and mark anything that stays lit or dark.",
-  "notTested": "Not tested",
   "asideTitle": "Before you start"
 }

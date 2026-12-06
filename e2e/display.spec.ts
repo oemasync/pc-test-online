@@ -21,21 +21,30 @@ test('display module', async ({ page }) => {
   // The SPA renders after the initial chunk evaluates; wait for the app root.
   await expect(page.getByRole('heading', { name: 'Display Test', exact: true })).toBeVisible()
 
+  // D1: the pass button is enabled the moment the page loads, with nothing
+  // run, measured or acknowledged. Marking a defect disables it.
+  await expect(page.getByTestId('pass-button')).toBeEnabled()
+
+  // D7/D8: the sub-tests are the main stage — the tabs render inside the stage
+  // body and the old idle preview chips are gone.
+  await expect(page.locator('.tl__stage-body [role="tab"]')).toHaveCount(6)
+  await expect(page.locator('.stage__readout')).toHaveCount(0)
+  await expect(page.getByTestId('display-refresh-chip')).toHaveCount(0)
+
   // The photosensitivity warning gates the first fullscreen run. It is held
   // in memory (never persisted), so a reload asks again.
   await expect(page.getByTestId('photosensitivity-warning')).toBeVisible()
-  // D5: the warning and the tab bar both span the card, so their right edges
-  // align. Measured while the warning is still up.
+  // D8: the warning and the tab strip both live in the stage body, so their
+  // right edges align with the stage's content box.
   const edges = await page.evaluate(() => {
-    const bar = document.querySelector('.tl__toolbar') as HTMLElement | null
+    const body = document.querySelector('.tl__stage-body') as HTMLElement | null
     const warn = document.querySelector(
       '[data-testid="photosensitivity-warning"]',
     ) as HTMLElement | null
     const list = document.querySelector('.kit-tabs__list') as HTMLElement | null
-    if (!bar || !warn || !list) return null
-    // The toolbar has padding, so compare against its content box.
+    if (!body || !warn || !list) return null
     const inner =
-      bar.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(bar).paddingRight)
+      body.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(body).paddingRight)
     return {
       inner,
       warn: warn.getBoundingClientRect().right,
@@ -49,14 +58,10 @@ test('display module', async ({ page }) => {
   await page.getByTestId('ack-warning').click()
   await expect(page.getByTestId('photosensitivity-warning')).toHaveCount(0)
 
-  // Six sub-tests, each with a preview and a start button.
+  // Six sub-tests, each with a start button.
   await expect(page.getByRole('tab')).toHaveCount(6)
-  await expect(page.getByTestId('display-refresh-chip')).toBeVisible()
 
-  // D1: nothing has run yet, so the chip is neutral and the readings are dashes.
-  await expect(
-    page.locator('.stage__readout .stage__chip--muted', { hasText: 'Not tested' }),
-  ).toBeVisible()
+  // D1: nothing has run yet, so the readings are dashes.
   await expect(page.locator('.tl__reading', { hasText: 'Dead pixel defects' })).toContainText('—')
   await expect(page.locator('.tl__reading', { hasText: 'Uniformity defects' })).toContainText('—')
 
@@ -79,6 +84,8 @@ test('display module', async ({ page }) => {
   await page.keyboard.press('d')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('dead-pixel-defects')).not.toHaveText('0')
+  // D1: a marked defect is the one thing that disables Pass.
+  await expect(page.getByTestId('pass-button')).toBeDisabled()
 
   // D6: the aside help note is a callout card.
   await expect(page.getByTestId('display-aside-note')).toBeVisible()
