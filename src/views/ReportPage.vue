@@ -1,5 +1,5 @@
 <template>
-  <div class="report-page">
+  <div ref="reportRoot" class="report-page">
     <header class="report-page__header">
       <div class="report-page__head-text">
         <h1 tabindex="-1" class="report-page__title">
@@ -9,7 +9,7 @@
           {{ formatDate(currentReport.createdAt) }}
         </p>
       </div>
-      <div class="report-page__actions">
+      <div class="report-page__actions" data-export="omit">
         <KitButton
           variant="primary"
           data-testid="report-download"
@@ -93,7 +93,7 @@
           </div>
         </div>
       </div>
-      <div v-if="shareUrlValue" class="report-page__share-url">
+      <div v-if="shareUrlValue" class="report-page__share-url" data-export="omit">
         <input type="text" readonly :value="shareUrlValue" />
         <KitButton size="sm" @click="copyShareUrl">
           {{ t('buttons.copy') }}
@@ -101,7 +101,7 @@
       </div>
     </header>
 
-    <KitCallout v-if="sharedMode" tone="info">
+    <KitCallout v-if="sharedMode" tone="info" data-export="omit">
       {{ t('report.sharedBanner') }}
       <template #actions>
         <KitButton variant="primary" to="/">
@@ -109,7 +109,7 @@
         </KitButton>
       </template>
     </KitCallout>
-    <KitCallout v-if="sharedError" tone="danger">
+    <KitCallout v-if="sharedError" tone="danger" data-export="omit">
       {{ t('report.sharedInvalid') }}
     </KitCallout>
 
@@ -212,7 +212,7 @@
         :body="t('report.emptyBody')"
       >
         <template #actions>
-          <KitButton variant="primary" to="/">
+          <KitButton variant="primary" to="/" data-export="omit">
             {{ t('home.startFull') }}
           </KitButton>
         </template>
@@ -263,7 +263,7 @@
               {{ r.note }}
             </KitCallout>
           </div>
-          <footer class="worker__foot">
+          <footer class="worker__foot" data-export="omit">
             <router-link :to="`/test/${r.id}`" class="worker__open">
               {{ t('report.openTest') }} →
             </router-link>
@@ -316,6 +316,7 @@
           variant="ghost"
           size="sm"
           class="section-head__action"
+          data-export="omit"
           @click="clearHistory"
         >
           {{ t('report.clearHistory') }}
@@ -334,6 +335,7 @@
           <button
             type="button"
             class="table__remove"
+            data-export="omit"
             :aria-label="t('report.removeHistory')"
             @click="removeHistory(e.id)"
           >
@@ -346,10 +348,16 @@
       </div>
     </section>
 
-    <div v-if="resetDialogOpen" class="reset-dialog-overlay" @click="closeResetDialog" />
+    <div
+      v-if="resetDialogOpen"
+      class="reset-dialog-overlay"
+      data-export="omit"
+      @click="closeResetDialog"
+    />
     <div
       v-if="resetDialogOpen"
       ref="resetDialogRef"
+      data-export="omit"
       class="reset-dialog surface"
       role="dialog"
       aria-modal="true"
@@ -376,6 +384,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import pkg from '../../package.json'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
@@ -434,6 +443,9 @@ const resetDialogRef = ref<HTMLElement | null>(null)
 const resetTrigger = ref<HTMLElement | null>(null)
 const moreOpen = ref(false)
 const moreRef = ref<HTMLElement | null>(null)
+const APP_VERSION = pkg.version
+// R2: the exporter clones this element, so the download is the real page.
+const reportRoot = ref<HTMLElement | null>(null)
 const moreTrigger = ref<HTMLElement | null>(null)
 
 // The dialog is modal: focus moves in on open, is trapped while it is open and
@@ -587,10 +599,21 @@ async function loadHistory() {
 }
 
 async function downloadReport() {
-  const r = currentReport.value
-  if (!r) return
+  const root = reportRoot.value
+  if (!root || !currentReport.value) return
   const { downloadHtmlReport } = await import('@/core/htmlReport')
-  downloadHtmlReport(r, (k, p) => t(k, p ?? {}), locale.value)
+  const styles = getComputedStyle(document.body)
+  const page = getComputedStyle(root)
+  const theme = document.documentElement.getAttribute('data-theme')
+  await downloadHtmlReport(root, document, {
+    locale: locale.value,
+    title: `PC Test — health report — ${formatDate(currentReport.value.createdAt)}`,
+    footer: `Exported from PC Test Online · ${new Date().toLocaleString(locale.value)} · v${APP_VERSION}`,
+    background: styles.backgroundColor,
+    color: styles.color,
+    maxWidth: page.maxWidth === 'none' ? '960px' : page.maxWidth,
+    theme,
+  })
 }
 
 async function shareLink() {
