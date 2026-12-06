@@ -50,7 +50,7 @@
 
         <KitCallout v-if="state.phase === 'error'" tone="warning" data-testid="nfc-error">
           <strong>{{ t('tests.nfc.errorTitle') }}</strong>
-          {{ state.error ?? t('tests.nfc.errorBody') }}
+          {{ errorText }}
         </KitCallout>
 
         <KitCard v-if="state.tag" padding="md" data-testid="nfc-result">
@@ -84,6 +84,7 @@ import {
   initialNfcState,
   isNfcSupported,
   nfcDetails,
+  nfcErrorMessage,
   reduceNfc,
   truncateSerial,
   type NfcEvent,
@@ -96,8 +97,20 @@ const { t } = useI18n()
 const isSupported = isNfcSupported()
 
 const state = reactive<NfcState>({ ...initialNfcState })
+let controller: AbortController | null = null
 
 const canPass = computed(() => canPassNfc(state))
+/** The stored message is a key: 'permission' | 'hardware' | 'read'. */
+const errorText = computed(() => {
+  switch (state.error) {
+    case 'permission':
+      return t('tests.nfc.errorPermission')
+    case 'hardware':
+      return t('tests.nfc.errorHardware')
+    default:
+      return t('tests.nfc.errorBody')
+  }
+})
 const serialTail = computed(() => (state.tag ? truncateSerial(state.tag.serial) : ''))
 
 const details = computed(() => nfcDetails(state))
@@ -138,14 +151,22 @@ function syncSuggestion(): void {
 /**
  * The reader is constructed per scan and its reading handler is the only thing
  * that can move the module to "read". Nothing is scanned on load.
+ *
+ * One AbortController owns every scan: a new scan aborts the previous reader
+ * first, so "Scan again" can never leave two live readers counting the same
+ * tag, and leaving the module aborts the current one.
  */
 async function scan(): Promise<void> {
   if (!isSupported) return
+  controller?.abort()
+  controller = new AbortController()
+  const signal = controller.signal
   dispatch({ type: 'scan' })
   try {
     const Reader = (window as unknown as { NDEFReader: new () => NfcReaderLike }).NDEFReader
     const reader = new Reader()
     reader.onreading = (event: NfcReadingLike) => {
+      if (signal.aborted) return
       dispatch({
         type: 'read',
         serial: event.serialNumber ?? '',
@@ -155,12 +176,22 @@ async function scan(): Promise<void> {
       })
     }
     reader.onreadingerror = () => {
+      if (signal.aborted) return
       dispatch({ type: 'error', message: t('tests.nfc.errorBody') })
     }
-    await reader.scan()
-  } catch {
-    dispatch({ type: 'error', message: t('tests.nfc.errorBody') })
+    await reader.scan({ signal })
+  } catch (err) {
+    // An abort is the intended path, not a failure to report.
+    if (signal.aborted) return
+    dispatch({ type: 'error', message: nfcErrorMessage(errorName(err)) })
   }
+}
+
+/** The DOMException name, or undefined for anything that is not one. */
+function errorName(err: unknown): string | undefined {
+  return typeof err === 'object' && err !== null && 'name' in err
+    ? String((err as { name?: unknown }).name)
+    : undefined
 }
 
 /** NDEFRecord.recordType is a string in the spec; keep the read defensive. */
@@ -176,12 +207,16 @@ interface NfcReadingLike {
 interface NfcReaderLike {
   onreading: ((event: NfcReadingLike) => void) | null
   onreadingerror: (() => void) | null
-  scan: () => Promise<void>
+  scan: (opts?: { signal?: AbortSignal }) => Promise<void>
 }
 
 syncSuggestion()
 
 onUnmounted(() => {
+  // Stop the reader: otherwise its onreading would keep calling suggest() after
+  // the tester has moved on.
+  controller?.abort()
+  controller = null
   suggest('nfc', null)
 })
 </script>

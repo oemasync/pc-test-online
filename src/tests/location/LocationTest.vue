@@ -80,14 +80,30 @@
           <strong>{{ t('tests.location.doneTitle') }}</strong>
           {{ t('tests.location.doneBody', { accuracy: accuracyText, firstFix: firstFixText }) }}
         </KitCallout>
-        <p
+        <div
           v-else-if="state.phase === 'locating'"
           class="location__searching"
           data-testid="location-searching"
         >
-          {{ t('tests.location.locating') }}
-          <span class="location__hold">{{ t('tests.location.holdStill') }}</span>
-        </p>
+          <p class="location__searching-line">
+            {{ t('tests.location.locating') }}
+            <span class="location__hold">{{ t('tests.location.holdStill') }}</span>
+          </p>
+          <!-- The 60 s budget, so "still looking" is a quantity and not a wait. -->
+          <div
+            class="location__bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-valuenow="Math.round(progress * 100)"
+            data-testid="location-progress"
+          >
+            <div class="location__bar-fill" :style="{ inlineSize: `${progress * 100}%` }"></div>
+          </div>
+          <p class="location__searching-time" data-testid="location-searching-time">
+            {{ t('tests.location.searching', { seconds: elapsedSeconds }) }}
+          </p>
+        </div>
 
         <KitCard v-if="coords" padding="sm" data-testid="location-coordinates">
           <p class="location__label">{{ t('tests.location.coordinates') }}</p>
@@ -132,6 +148,7 @@ import { MapPin } from 'lucide-vue-next'
 import { suggest } from '@/core/results'
 import {
   accuracyCircleRadius,
+  ACCURACY_TARGET_M,
   canPassLocation,
   displayCoordinates,
   formatAccuracy,
@@ -163,9 +180,21 @@ const firstFixText = computed(() => formatFirstFix(state.firstFixMs))
 
 const speed = computed(() => state.fix?.speed ?? null)
 const heading = computed(() => state.fix?.heading ?? null)
-const moving = computed(() => (speed.value !== null && speed.value > 0.5) || heading.value !== null)
-const speedText = computed(() => (speed.value === null ? '—' : `${speed.value.toFixed(1)} m/s`))
-const headingText = computed(() => (heading.value === null ? '—' : `${Math.round(heading.value)}°`))
+// A still phone reports heading = null/NaN, so both must be real before the
+// motion readout appears — otherwise it reads "NaN°".
+const moving = computed(
+  () =>
+    speed.value !== null &&
+    speed.value > 0.5 &&
+    heading.value !== null &&
+    Number.isFinite(heading.value),
+)
+const speedText = computed(() =>
+  speed.value === null || !Number.isFinite(speed.value) ? '—' : `${speed.value.toFixed(1)} m/s`,
+)
+const headingText = computed(() =>
+  heading.value === null || !Number.isFinite(heading.value) ? '—' : `${Math.round(heading.value)}°`,
+)
 
 const circleStyle = computed(() => {
   const r = accuracyCircleRadius(state.fix?.accuracy ?? null)
@@ -173,6 +202,9 @@ const circleStyle = computed(() => {
 })
 
 const progress = computed(() => locationProgress(state, now.value))
+const elapsedSeconds = computed(() =>
+  state.startedAt === null ? 0 : Math.max(0, Math.round((now.value - state.startedAt) / 1000)),
+)
 
 const details = computed(() => locationDetails(state))
 
@@ -181,7 +213,7 @@ const metrics = computed<Metric[]>(() => [
     key: 'accuracy',
     labelKey: 'tests.location.metrics.accuracy',
     value: state.fix ? Math.round(state.fix.accuracy) : null,
-    tone: state.fix && state.fix.accuracy <= 100 ? 'success' : 'neutral',
+    tone: state.fix && state.fix.accuracy <= ACCURACY_TARGET_M ? 'success' : 'neutral',
   },
   {
     key: 'firstFix',
@@ -250,7 +282,9 @@ function start(): void {
     },
     (err) => {
       stop()
+      // 1 = PERMISSION_DENIED, 3 = TIMEOUT. Anything else is "no position".
       if (err.code === 1) dispatch({ type: 'denied' })
+      else if (err.code === 3) dispatch({ type: 'timeout' })
       else dispatch({ type: 'unavailable' })
     },
     { enableHighAccuracy: true, timeout: 60_000, maximumAge: 0 },
@@ -316,16 +350,46 @@ onUnmounted(() => {
   background: var(--color-accent);
 }
 
-.location__allow {
-  min-block-size: 44px;
-}
-
-.location__hint,
-.location__searching {
+.location__hint {
   margin: 0;
   color: var(--color-text-3);
   font-size: var(--fs-sm);
   text-align: center;
+}
+
+.location__searching {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  text-align: center;
+}
+
+.location__searching-line {
+  margin: 0;
+  color: var(--color-text-3);
+  font-size: var(--fs-sm);
+}
+
+.location__searching-time {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.location__bar {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.location__bar-fill {
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition: inline-size 0.5s linear;
 }
 
 .location__hold {

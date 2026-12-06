@@ -47,6 +47,7 @@
             </KitButton>
             <p class="vibration__name">{{ t(`tests.vibration.patterns.${p.labelKey}`) }}</p>
             <KitButton
+              v-if="wasPlayed(state, p.id)"
               variant="ghost"
               block
               class="vibration__confirm"
@@ -93,6 +94,7 @@ import {
   isVibrationSupported,
   reduceVibration,
   vibrationDetails,
+  wasPlayed,
   type VibrationEvent,
   type VibrationPattern,
   type VibrationState,
@@ -167,8 +169,9 @@ function patternLengthMs(p: VibrationPattern): number {
 
 function play(p: VibrationPattern): void {
   if (!isSupported) return
-  dispatch({ type: 'play', id: p.id })
-  lastPlayReturned.value = navigator.vibrate(p.pattern)
+  const ok = navigator.vibrate(p.pattern)
+  lastPlayReturned.value = ok
+  dispatch({ type: 'play', id: p.id, ok })
   playingId.value = p.id
   if (playTimer !== null) window.clearTimeout(playTimer)
   playTimer = window.setTimeout(() => {
@@ -188,6 +191,8 @@ onUnmounted(() => {
     window.clearTimeout(playTimer)
     playTimer = null
   }
+  // A pattern can run for seconds (SOS is ~2.9 s); leaving must stop the motor.
+  if (isSupported) navigator.vibrate(0)
   suggest('vibration', null)
 })
 </script>

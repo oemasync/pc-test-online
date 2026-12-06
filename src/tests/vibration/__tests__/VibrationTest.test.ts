@@ -44,10 +44,12 @@ describe('VibrationTest', () => {
     const pass = wrapper.get('[data-testid="pass-button"]')
     expect(pass.attributes('disabled')).toBeDefined()
 
+    await wrapper.get('[data-testid="vibration-play-short"]').trigger('click')
     await wrapper.get('[data-testid="vibration-confirm-short"]').trigger('click')
     expect(wrapper.get('[data-testid="vibration-progress"]').text()).toContain('1 of 2')
     expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeDefined()
 
+    await wrapper.get('[data-testid="vibration-play-long"]').trigger('click')
     await wrapper.get('[data-testid="vibration-confirm-long"]').trigger('click')
     expect(wrapper.get('[data-testid="vibration-progress"]').text()).toContain('2 of 2')
     expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeUndefined()
@@ -56,6 +58,7 @@ describe('VibrationTest', () => {
 
   it('counts the same pattern once', async () => {
     const wrapper = await mountTest()
+    await wrapper.get('[data-testid="vibration-play-short"]').trigger('click')
     await wrapper.get('[data-testid="vibration-confirm-short"]').trigger('click')
     await wrapper.get('[data-testid="vibration-confirm-short"]').trigger('click')
     expect(wrapper.get('[data-testid="vibration-progress"]').text()).toContain('1 of 2')
@@ -64,11 +67,13 @@ describe('VibrationTest', () => {
 
   it('publishes the confirmed count as a metric and in the details', async () => {
     const wrapper = await mountTest()
+    await wrapper.get('[data-testid="vibration-play-heartbeat"]').trigger('click')
     await wrapper.get('[data-testid="vibration-confirm-heartbeat"]').trigger('click')
     // The metric is on screen before the verdict exists.
     expect(wrapper.get('.tl__reading-value').text()).toContain('1')
 
     // Details are written with the verdict, so pass first.
+    await wrapper.get('[data-testid="vibration-play-sos"]').trigger('click')
     await wrapper.get('[data-testid="vibration-confirm-sos"]').trigger('click')
     await wrapper.get('[data-testid="pass-button"]').trigger('click')
     const stored = getResult('vibration')
@@ -82,7 +87,16 @@ describe('VibrationTest', () => {
     const wrapper = await mountTest()
     await wrapper.get('[data-testid="vibration-play-long"]').trigger('click')
     expect(wrapper.find('[data-testid="vibration-no-effect"]').exists()).toBe(true)
-    await wrapper.get('[data-testid="vibration-confirm-long"]').trigger('click')
-    expect(wrapper.get('[data-testid="vibration-progress"]').text()).toContain('1 of 2')
+    // The motor refused, so there is nothing to confirm.
+    expect(wrapper.find('[data-testid="vibration-confirm-long"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="vibration-progress"]').text()).toContain('0 of 2')
+  })
+
+  it('stops the motor when the tester leaves', async () => {
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="vibration-play-sos"]').trigger('click')
+    vibrate.mockClear()
+    wrapper.unmount()
+    expect(vibrate).toHaveBeenCalledWith(0)
   })
 })

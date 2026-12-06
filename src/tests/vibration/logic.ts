@@ -36,33 +36,48 @@ export type VibrationPhase = 'unsupported' | 'idle' | 'running' | 'done'
 /** The state after the tester confirms a pattern. */
 export interface VibrationState {
   phase: VibrationPhase
+  /**
+   * Pattern ids the motor actually played, in first-seen order. A pattern only
+   * lands here when vibrate() returned true, so "I felt it" can never be
+   * tapped for a pattern that never buzzed.
+   */
+  played: string[]
   /** Pattern ids the tester confirmed, in first-seen order. */
   confirmed: string[]
 }
 
-export const initialVibrationState: VibrationState = { phase: 'idle', confirmed: [] }
+export const initialVibrationState: VibrationState = { phase: 'idle', played: [], confirmed: [] }
 
 export type VibrationEvent =
-  { type: 'unsupported' } | { type: 'play'; id: string } | { type: 'confirm'; id: string }
+  | { type: 'unsupported' }
+  /** `ok` is what navigator.vibrate() returned: false means the motor refused. */
+  | { type: 'play'; id: string; ok: boolean }
+  | { type: 'confirm'; id: string }
 
 /**
  * The reducer. Confirming the same pattern twice counts once: the rule is
- * "at least two patterns", not "two taps".
+ * "at least two patterns", not "two taps". Confirming a pattern that was never
+ * played (or that the browser refused to play) is ignored.
  */
 export function reduceVibration(state: VibrationState, event: VibrationEvent): VibrationState {
   switch (event.type) {
     case 'unsupported':
-      return { phase: 'unsupported', confirmed: [] }
-    case 'play':
+      return { phase: 'unsupported', played: [], confirmed: [] }
+    case 'play': {
       if (state.phase === 'unsupported') return state
-      return { ...state, phase: 'running' }
+      if (!event.ok) return state
+      const played = state.played.includes(event.id) ? state.played : [...state.played, event.id]
+      return { ...state, phase: 'running', played }
+    }
     case 'confirm': {
       if (state.phase === 'unsupported') return state
+      if (!state.played.includes(event.id)) return state
       const confirmed = state.confirmed.includes(event.id)
         ? state.confirmed
         : [...state.confirmed, event.id]
       return {
         phase: confirmed.length >= REQUIRED_CONFIRMATIONS ? 'done' : state.phase,
+        played: state.played,
         confirmed,
       }
     }
@@ -71,6 +86,11 @@ export function reduceVibration(state: VibrationState, event: VibrationEvent): V
       throw new Error(`unhandled vibration event: ${JSON.stringify(_exhaustive)}`)
     }
   }
+}
+
+/** Has this pattern been played and felt? Drives the confirm button. */
+export function wasPlayed(state: VibrationState, id: string): boolean {
+  return state.played.includes(id)
 }
 
 /** True once enough distinct patterns were felt. */
@@ -87,6 +107,7 @@ export function vibrationProgress(state: VibrationState): number {
 export function vibrationDetails(state: VibrationState): Record<string, string | number | boolean> {
   return {
     supported: state.phase !== 'unsupported',
+    playedCount: state.played.length,
     confirmedCount: state.confirmed.length,
     confirmed: state.confirmed.join(','),
   }

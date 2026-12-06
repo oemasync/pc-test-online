@@ -17,6 +17,12 @@ export function isLocationSupported(nav: Navigator | undefined = undefined): boo
 /** The pass rule: a fix at or under this accuracy, within the deadline. */
 export const ACCURACY_TARGET_M = 100
 export const FIX_DEADLINE_MS = 60_000
+/**
+ * After the first fix at or under the target the watch stays live this long, so
+ * the tester sees the accuracy circle and the speed/heading settle, then it is
+ * cleared.
+ */
+export const LIVE_VIEW_MS = 20_000
 
 export interface Fix {
   latitude: number
@@ -130,6 +136,12 @@ export function formatAccuracy(accuracy: number | null, locale = 'en'): string {
   if (accuracy === null || !Number.isFinite(accuracy)) return '—'
   const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(accuracy)
   return `${n} m`
+}
+
+/** The "still looking" line: how long the fix has been hunted, of the deadline. */
+export function searchingText(elapsedMs: number, locale = 'en'): string {
+  const s = Math.max(0, Math.round(elapsedMs / 1000))
+  return `${s}s / ${FIX_DEADLINE_MS / 1000}s`
 }
 
 /** Seconds to first fix, one decimal below 10 s. */
