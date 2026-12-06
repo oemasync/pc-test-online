@@ -2,7 +2,8 @@
   "app": {
     "metaDesktop": "Free browser PC hardware test: CPU, GPU, memory, storage, display, battery and more. No downloads, private by design.",
     "metaPhone": "Free browser phone test: screen, touch, camera, sensors and battery. Nothing to install, nothing leaves your device.",
-    "metaTablet": "Free browser tablet test: screen, touch, camera, sensors and battery. Nothing to install, nothing leaves your device."
+    "metaTablet": "Free browser tablet test: screen, touch, camera, sensors and battery. Nothing to install, nothing leaves your device.",
+    "title": "PC Test Online"
   },
   "nav": {
     "overview": "Overview",

@@ -2,7 +2,8 @@
   "app": {
     "metaDesktop": "Test de hardware de PC gratis en el navegador: CPU, GPU, memoria, almacenamiento, pantalla, batería y más. Sin descargas y privado por diseño.",
     "metaPhone": "Test de teléfono gratis en el navegador: pantalla, táctil, cámara, sensores y batería. Sin instalar nada y sin salir de tu dispositivo.",
-    "metaTablet": "Test de tableta gratis en el navegador: pantalla, táctil, cámara, sensores y batería. Sin instalar nada y sin salir de tu dispositivo."
+    "metaTablet": "Test de tableta gratis en el navegador: pantalla, táctil, cámara, sensores y batería. Sin instalar nada y sin salir de tu dispositivo.",
+    "title": "PC Test Online"
   },
   "nav": {
     "overview": "Resumen general",
