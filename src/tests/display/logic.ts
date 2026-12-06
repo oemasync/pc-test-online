@@ -255,12 +255,26 @@ export function normalizeDevicePixelRatio(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 1
 }
 
+/**
+ * The DPR label: at most two decimals, trailing zeros dropped (2.6x, 3x, 1.5x).
+ * A phone reports 2.5999999046325684, so the raw value must never be printed.
+ * `src/core/environment.ts` exports `formatDpr` with the same contract for the
+ * shell; this module imports nothing from src/core, so the two are pinned
+ * together by a test instead.
+ */
+export function formatDprLabel(dpr: number): string {
+  const ratio = Number.isFinite(dpr) && dpr > 0 ? dpr : 1
+  const rounded = Math.round(ratio * 100) / 100
+  const text = Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')
+  return `${text}x`
+}
+
 /** Human label such as "2560×1440 @1.5x". */
 export function formatResolution(width: number, height: number, dpr: number): string {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return '—'
-  const ratio = normalizeDevicePixelRatio(dpr)
-  const dprLabel = Number.isInteger(ratio) ? `${ratio}x` : `${ratio.toFixed(2)}x`
-  return `${Math.round(width)}×${Math.round(height)} @${dprLabel}`
+  return `${Math.round(width)}×${Math.round(height)} @${formatDprLabel(normalizeDevicePixelRatio(dpr))}`
 }
 
 export interface DisplayDetailsInput {

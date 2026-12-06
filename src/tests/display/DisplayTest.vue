@@ -98,6 +98,7 @@ import {
   normalizeDevicePixelRatio,
 } from './logic'
 import type { DisplayCapability, DisplayColor, RefreshRateEstimate } from './logic'
+import { formatDpr } from '@/core/environment'
 import type { Metric, Suggestion } from '@/core/types'
 import { suggest } from '@/core/results'
 
@@ -136,7 +137,7 @@ const screenSize = ref({ width: window.screen.width, height: window.screen.heigh
 const fullscreenSupported = ref(typeof document.documentElement.requestFullscreen === 'function')
 
 const resolution = computed(
-  () => `${screenSize.value.width}×${screenSize.value.height} @${dpr.value}x`,
+  () => `${screenSize.value.width}×${screenSize.value.height} @${formatDpr(dpr.value)}`,
 )
 
 const totalDefects = computed(

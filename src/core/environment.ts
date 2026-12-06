@@ -102,6 +102,19 @@ export function formatDeviceMemory(
   return gb >= 8 ? cappedKey : `${gb} GB`
 }
 
+/**
+ * The ONE device-pixel-ratio formatter. A phone reports 2.5999999046325684, not
+ * 2.6, so printing the raw value puts a float tail in the UI. Round to at most
+ * two decimals and drop trailing zeros: 3 → "3x", 2.5 → "2.5x", 2.6 → "2.6x".
+ * The display module, the home "Your device" card and the system test all read
+ * this, so they can never disagree.
+ */
+export function formatDpr(dpr: number): string {
+  const ratio = Number.isFinite(dpr) && dpr > 0 ? dpr : 1
+  const rounded = Math.round(ratio * 100) / 100
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}x`
+}
+
 export async function getEnvironment(): Promise<EnvironmentInfo> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
   const uaData =

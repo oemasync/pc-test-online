@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   detectCapability,
   detectCapabilities,
+  formatDpr,
   getEnvironment,
   isUsable,
   capabilityMessageKey,
@@ -955,5 +956,23 @@ describe('env branches 3', () => {
     vi.stubGlobal('navigator', { maxTouchPoints: 2 } as unknown as Navigator)
     vi.stubGlobal('window', { isSecureContext: true } as unknown as Window)
     expect(await detectCapability('touch')).toBe('available')
+  })
+
+  // D1: a phone reports 2.5999999046325684, so the raw value must never reach
+  // the UI. At most two decimals, trailing zeros dropped.
+  it('formatDpr drops the float tail and trailing zeros', () => {
+    expect(formatDpr(2.5999999046325684)).toBe('2.6x')
+    expect(formatDpr(3)).toBe('3x')
+    expect(formatDpr(1.5)).toBe('1.5x')
+    expect(formatDpr(2.25)).toBe('2.25x')
+    expect(formatDpr(2.999)).toBe('3x')
+    expect(formatDpr(1.3333333)).toBe('1.33x')
+  })
+
+  it('formatDpr falls back to 1x for a bad value', () => {
+    expect(formatDpr(0)).toBe('1x')
+    expect(formatDpr(-2)).toBe('1x')
+    expect(formatDpr(Number.NaN)).toBe('1x')
+    expect(formatDpr(Number.POSITIVE_INFINITY)).toBe('1x')
   })
 })
