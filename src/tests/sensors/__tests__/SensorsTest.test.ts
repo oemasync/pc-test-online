@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { mountWithPlugins } from '@/test-utils/mount'
 import { reset, getResult, setLive } from '@/core/results'
+import { computeScore } from '@/core/score'
 import SensorsTest from '../SensorsTest.vue'
 
 /**
@@ -342,6 +343,18 @@ describe('SensorsTest motion play', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  // Item 6: a phone play that proves nothing is never reported as "not run".
+  // The score counts a skipped module apart from an untested one, so the report
+  // says "skipped" rather than "not run".
+  it('counts a phone with no verdict as skipped, never as not run', () => {
+    const s = computeScore(
+      { sensors: { id: 'sensors', status: 'skipped', durationMs: 0, details: {} } },
+      ['sensors'],
+    )
+    expect(s.skipped).toBe(1)
+    expect(s.untested).toBe(0)
   })
 
   it('cancels the no-sensors state as soon as a reading arrives', async () => {
