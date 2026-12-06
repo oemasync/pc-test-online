@@ -6,6 +6,17 @@
  * the pass/fail suggestion. No Vue or DOM dependencies.
  */
 
+/**
+ * `MediaTrackConstraintSet` extended with the non-standard `torch` and
+ * `focusMode` capabilities. Browsers expose these on real tracks but the
+ * standard lib.dom types omit them, so one typed alias avoids the
+ * `as unknown as` double casts at each call site.
+ */
+export type ExtendedConstraintSet = MediaTrackConstraintSet & {
+  torch?: boolean
+  focusMode?: string
+}
+
 export interface LuminanceStats {
   readonly mean: number
   readonly variance: number
@@ -319,9 +330,37 @@ export function facingModeConstraint(facing: FacingMode | undefined): {
 }
 
 /**
- * The label a facing mode maps to for the "no camera found" empty state.
- * Kept as a pure key builder so the component and tests agree on the wording.
+ * Read the facing a device advertises through its capabilities, if the browser
+ * exposes it. `InputDeviceInfo.getCapabilities()` is non-standard but present on
+ * the browsers that can enumerate physical cameras.
  */
-export function facingNoDeviceKey(facing: FacingMode): string {
-  return facing === 'user' ? 'tests.cameraFront.noDeviceTitle' : 'tests.cameraBack.noDeviceTitle'
+export function deviceFacing(device: MediaDeviceInfo): FacingMode | undefined {
+  const caps = (
+    device as MediaDeviceInfo & { getCapabilities?: () => MediaTrackCapabilities }
+  ).getCapabilities?.()
+  const facing = (caps as { facingMode?: unknown } | undefined)?.facingMode
+  return facing === 'user' || facing === 'environment' ? facing : undefined
+}
+
+/**
+ * Whether a stream that resolved for `requested` actually came from the camera
+ * the caller asked for.
+ *
+ * - No request (desktop webcam): accept.
+ * - The track reports a facing and it matches: accept.
+ * - The track reports a facing and it differs: reject (a front-only device
+ *   opened its front camera inside camera-back).
+ * - The track reports no facing: fall back to the enumerated devices' facing
+ *   when any is known, else accept (laptops often report nothing).
+ */
+export function facingMismatch(
+  requested: FacingMode | undefined,
+  actual: FacingMode | undefined,
+  knownDeviceFacings: readonly (FacingMode | undefined)[],
+): boolean {
+  if (requested === undefined) return false
+  if (actual !== undefined) return actual !== requested
+  const known = knownDeviceFacings.filter((f): f is FacingMode => f !== undefined)
+  if (known.length === 0) return false
+  return !known.includes(requested)
 }

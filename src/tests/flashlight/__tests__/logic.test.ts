@@ -3,7 +3,6 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import {
   BLINK_PATTERN_MS,
   TORCH_FACING,
-  blinkDurationMs,
   isTorchSupported,
   readTorchCapability,
   torchConstraint,
@@ -31,8 +30,12 @@ describe('isTorchSupported', () => {
 })
 
 describe('readTorchCapability', () => {
-  it('is true when the capabilities carry a torch', () => {
-    expect(readTorchCapability({ torch: {} } as MediaTrackCapabilities)).toBe(true)
+  it('is true when the capabilities carry a torch set to true', () => {
+    expect(readTorchCapability({ torch: true } as unknown as MediaTrackCapabilities)).toBe(true)
+  })
+
+  it('is false when the capabilities carry torch: false', () => {
+    expect(readTorchCapability({ torch: false } as unknown as MediaTrackCapabilities)).toBe(false)
   })
 
   it('is false when the capabilities have no torch key', () => {
@@ -65,13 +68,5 @@ describe('blink pattern', () => {
 
   it('alternates on and off phases', () => {
     expect(BLINK_PATTERN_MS.map((p) => p.on)).toEqual([true, false, true, false])
-  })
-
-  it('totals the phase durations', () => {
-    expect(blinkDurationMs()).toBe(800)
-  })
-
-  it('totals a custom pattern', () => {
-    expect(blinkDurationMs([{ ms: 100 }, { ms: 300 }])).toBe(400)
   })
 })

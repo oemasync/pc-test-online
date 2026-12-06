@@ -7,6 +7,8 @@
  * dependencies.
  */
 
+import type { ExtendedConstraintSet } from '../webcam/logic'
+
 /** The facing mode the flashlight needs: the back camera on a phone. */
 export const TORCH_FACING = 'environment' as const
 
@@ -27,13 +29,14 @@ export function isTorchSupported(): boolean {
  *
  * `getCapabilities()` may be missing (older browsers) or may not carry a
  * `torch` key; both mean the torch cannot be controlled and the caller shows
- * the Unavailable state rather than an error.
+ * the Unavailable state rather than an error. `torch: false` is treated as
+ * absent — only a present-and-true capability counts.
  */
 export function readTorchCapability(
   capabilities: MediaTrackCapabilities | null | undefined,
 ): boolean {
   if (!capabilities) return false
-  return (capabilities as { torch?: unknown }).torch !== undefined
+  return (capabilities as { torch?: unknown }).torch === true
 }
 
 /**
@@ -43,8 +46,7 @@ export function readTorchCapability(
  * for `torch`.
  */
 export function torchConstraint(on: boolean): MediaTrackConstraints {
-  // `torch` is a non-standard capability, not in MediaTrackConstraintSet.
-  const torch = { torch: on } as unknown as MediaTrackConstraintSet
+  const torch: ExtendedConstraintSet = { torch: on }
   return { advanced: [torch] }
 }
 
@@ -58,8 +60,3 @@ export const BLINK_PATTERN_MS: readonly { on: boolean; ms: number }[] = [
   { on: true, ms: 200 },
   { on: false, ms: 200 },
 ]
-
-/** Total duration of one blink cycle, in milliseconds. */
-export function blinkDurationMs(pattern: readonly { ms: number }[] = BLINK_PATTERN_MS): number {
-  return pattern.reduce((total, phase) => total + phase.ms, 0)
-}

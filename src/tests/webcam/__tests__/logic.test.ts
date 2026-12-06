@@ -7,10 +7,11 @@ import {
   RESOLUTION_PRESETS,
   brightnessPercent,
   createFreezeState,
+  deviceFacing,
   estimateFps,
   evaluateWebcamVerdict,
+  facingMismatch,
   facingModeConstraint,
-  facingNoDeviceKey,
   formatLiveBadge,
   frameDifference,
   freezeReducer,
@@ -332,12 +333,46 @@ describe('facingModeConstraint', () => {
   })
 })
 
-describe('facingNoDeviceKey', () => {
-  it('names the front-camera empty state for user', () => {
-    expect(facingNoDeviceKey('user')).toBe('tests.cameraFront.noDeviceTitle')
+describe('deviceFacing', () => {
+  it('reads the facing from getCapabilities when present', () => {
+    const device = {
+      getCapabilities: () => ({ facingMode: 'environment' }),
+    } as unknown as MediaDeviceInfo
+    expect(deviceFacing(device)).toBe('environment')
   })
 
-  it('names the back-camera empty state for environment', () => {
-    expect(facingNoDeviceKey('environment')).toBe('tests.cameraBack.noDeviceTitle')
+  it('returns undefined when the device has no getCapabilities', () => {
+    expect(deviceFacing({} as MediaDeviceInfo)).toBeUndefined()
+  })
+
+  it('returns undefined when the capability facing is unknown', () => {
+    const device = {
+      getCapabilities: () => ({ facingMode: 'left' }),
+    } as unknown as MediaDeviceInfo
+    expect(deviceFacing(device)).toBeUndefined()
+  })
+})
+
+describe('facingMismatch', () => {
+  it('accepts when no facing was requested (desktop webcam)', () => {
+    expect(facingMismatch(undefined, 'user', ['user'])).toBe(false)
+  })
+
+  it('accepts when the track facing matches the request', () => {
+    expect(facingMismatch('environment', 'environment', [])).toBe(false)
+  })
+
+  it('rejects when the track facing differs from the request', () => {
+    expect(facingMismatch('environment', 'user', [])).toBe(true)
+  })
+
+  it('falls back to known device facings when the track reports none', () => {
+    expect(facingMismatch('environment', undefined, ['user'])).toBe(true)
+    expect(facingMismatch('environment', undefined, ['environment'])).toBe(false)
+  })
+
+  it('accepts when the track reports no facing and no device facings are known', () => {
+    expect(facingMismatch('environment', undefined, [])).toBe(false)
+    expect(facingMismatch('environment', undefined, [undefined])).toBe(false)
   })
 })
