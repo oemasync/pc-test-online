@@ -65,8 +65,9 @@ All names below are the standard MDN-documented APIs. No vendor-prefixed variant
 
 ## Pass/Fail meaning
 
-- Pass: no visible defects were marked and required browser capabilities were read.
-- Fail: one or more defects were marked, or a required test could not be performed.
+- Pass: available at any time unless defects were marked; the sub-tests, refresh rate and capability
+  readout are recommended evidence, not requirements.
+- Fail: one or more defects were marked.
 - Skip: user chose not to run the module.
 
 ## Recorded `details` keys

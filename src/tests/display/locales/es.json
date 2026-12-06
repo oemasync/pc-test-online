@@ -5,12 +5,8 @@
   "warning": "Esta prueba muestra destellos y cambios de color a pantalla completa. Si eres fotosensible, saltatela.",
   "ackWarning": "Entiendo, continuar",
   "subtabsLabel": "Subpruebas de pantalla",
-  "previewLabel": "Vista previa",
-  "sessionTitle": "Esta sesion",
   "asideNote": "Ejecuta las pruebas a pantalla completa en una habitacion oscura y mira la pantalla a un brazo de distancia.",
   "notMeasured": "Sin medir",
-  "noDefects": "Sin defectos",
-  "defectCount": "{count} defectos",
   "deadPixels": {
     "title": "Pixeles muertos",
     "hint": "Avanza por cada color solido a pantalla completa y marca los que queden encendidos o apagados.",
@@ -114,6 +110,5 @@
     "resolution": "Resolucion"
   },
   "instructions": "Atenúa las luces y ejecuta cada prueba en pantalla completa: recorre todos los colores y marca lo que quede encendido o apagado.",
-  "notTested": "Sin probar",
   "asideTitle": "Antes de empezar"
 }
