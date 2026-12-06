@@ -56,6 +56,19 @@ const EXTRAS: Record<DeviceProfile, string[]> = {
 describe('useModuleStates under a profile', () => {
   beforeEach(async () => {
     reset()
+    // The walk is only literal if every phone-flow module is SUPPORTED as well
+    // as capable: `stateOf` checks `isSupported()` before the capability table,
+    // and happy-dom reports no touch points, no mediaDevices and no battery.
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true })
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: () => Promise.resolve({}) },
+      configurable: true,
+    })
+    Object.defineProperty(navigator, 'getBattery', {
+      value: () => Promise.resolve({}),
+      configurable: true,
+    })
+    Object.defineProperty(window, 'AudioContext', { value: class {}, configurable: true })
     useDeviceProfile().setProfile(null)
     await useCapabilities().refresh()
     await nextTick()
@@ -83,39 +96,29 @@ describe('useModuleStates under a profile', () => {
     }
   })
 
-  it('nextAfter walks the phone flow and stops at the last flow test', async () => {
+  it('nextAfter walks the phone flow with literal successors', async () => {
     useDeviceProfile().setProfile('phone')
     await nextTick()
-    const { nextAfter, flow, isUsable } = useModuleStates()
-    // The phone flow order is display → touch → … → battery (asserted exactly in
-    // order.test.ts). Here the point is the walk: each step is the next USABLE
-    // module, and the last flow test has no successor, which is what sends Pass
-    // to the report. Touch is unsupported in happy-dom, so the walk skips it.
-    const ids = flow.value.map((m) => m.id)
-    expect(ids).toEqual([
-      'display',
-      'touch',
-      'microphone',
-      'speakers',
-      'webcam',
-      'sensors',
-      'battery',
-    ])
-    for (let i = 0; i < ids.length; i += 1) {
-      const after = nextAfter(ids[i]!)
-      const expected = ids
-        .slice(i + 1)
-        .map((id) => flow.value.find((m) => m.id === id)!)
-        .find((m) => isUsable(m))
-      expect(after?.id, ids[i]).toBe(expected?.id)
+    const { nextAfter } = useModuleStates()
+    // Literal, not derived from nextAfter: the walk is the contract.
+    const WALK: Array<[string, string | undefined]> = [
+      ['display', 'touch'],
+      ['touch', 'microphone'],
+      ['microphone', 'speakers'],
+      ['speakers', 'webcam'],
+      ['webcam', 'sensors'],
+      ['sensors', 'battery'],
+      // battery is the last phone flow test, so it advances to the report
+      ['battery', undefined],
+      // an extra still has no successor
+      ['system', undefined],
+      ['benchmark', undefined],
+      // a hidden module has no successor either
+      ['keyboard', undefined],
+    ]
+    for (const [id, expected] of WALK) {
+      expect(nextAfter(id)?.id, id).toBe(expected)
     }
-    // battery is the last phone flow test, so it advances to the report
-    expect(nextAfter('battery')).toBeUndefined()
-    // an extra still has no successor
-    expect(nextAfter('system')).toBeUndefined()
-    expect(nextAfter('benchmark')).toBeUndefined()
-    // a hidden module has no successor either
-    expect(nextAfter('keyboard')).toBeUndefined()
   })
 
   it('nextAfter is unchanged on desktop', async () => {
@@ -123,9 +126,12 @@ describe('useModuleStates under a profile', () => {
     await nextTick()
     const { nextAfter } = useModuleStates()
     expect(nextAfter('keyboard')?.id).toBe('mouse')
+    expect(nextAfter('mouse')?.id).toBe('touch')
+    expect(nextAfter('webcam')?.id).toBe('display')
     expect(nextAfter('battery')?.id).toBe('benchmark')
     expect(nextAfter('benchmark')).toBeUndefined()
     expect(nextAfter('gamepad')).toBeUndefined()
+    expect(nextAfter('system')).toBeUndefined()
   })
 
   it('counts only the active profile flow', async () => {
