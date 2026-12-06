@@ -43,8 +43,33 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'battery',
     'benchmark',
   ],
-  phone: ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery'],
-  tablet: ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery'],
+  // M2: on phone/tablet the webcam is hidden and the front/back cameras plus
+  // the flashlight take its place. Order is by profileOrder: display(10),
+  // touch(15), camera-front(30), microphone(40), camera-back(35)... the sort
+  // is by profileOrder then insertion, giving: display, touch, camera-front,
+  // microphone, camera-back, flashlight, speakers, sensors, battery = 9.
+  phone: [
+    'display',
+    'touch',
+    'camera-front',
+    'microphone',
+    'camera-back',
+    'flashlight',
+    'speakers',
+    'sensors',
+    'battery',
+  ],
+  tablet: [
+    'display',
+    'touch',
+    'camera-front',
+    'microphone',
+    'camera-back',
+    'flashlight',
+    'speakers',
+    'sensors',
+    'battery',
+  ],
 }
 
 const EXTRAS: Record<DeviceProfile, string[]> = {
@@ -103,17 +128,20 @@ describe('useModuleStates under a profile', () => {
     // Literal, not derived from nextAfter: the walk is the contract.
     const WALK: Array<[string, string | undefined]> = [
       ['display', 'touch'],
-      ['touch', 'microphone'],
-      ['microphone', 'speakers'],
-      ['speakers', 'webcam'],
-      ['webcam', 'sensors'],
+      ['touch', 'camera-front'],
+      ['camera-front', 'microphone'],
+      ['microphone', 'camera-back'],
+      ['camera-back', 'flashlight'],
+      ['flashlight', 'speakers'],
+      ['speakers', 'sensors'],
       ['sensors', 'battery'],
       // battery is the last phone flow test, so it advances to the report
       ['battery', undefined],
       // an extra still has no successor
       ['system', undefined],
       ['benchmark', undefined],
-      // a hidden module has no successor either
+      // a hidden module has no successor either (webcam is desktop-only now)
+      ['webcam', undefined],
       ['keyboard', undefined],
     ]
     for (const [id, expected] of WALK) {
@@ -140,13 +168,13 @@ describe('useModuleStates under a profile', () => {
     pass('display')
     const { counts, prog } = useModuleStates()
     await nextTick()
-    expect(counts.value.total).toBe(7)
-    expect(prog.value.total).toBe(7)
+    expect(counts.value.total).toBe(9)
+    expect(prog.value.total).toBe(9)
     expect(prog.value.done).toBe(1)
     // a desktop-only module passing does not count towards the phone check
     pass('keyboard')
     await nextTick()
-    expect(counts.value.total).toBe(7)
+    expect(counts.value.total).toBe(9)
     expect(counts.value.done).toBe(1)
   })
 
@@ -157,7 +185,7 @@ describe('useModuleStates under a profile', () => {
     expect(states.flow.value).toHaveLength(9)
     useDeviceProfile().setProfile('phone')
     await nextTick()
-    expect(states.flow.value).toHaveLength(7)
+    expect(states.flow.value).toHaveLength(9)
     expect(states.modules.value.map((m) => m.id)).not.toContain('keyboard')
     useDeviceProfile().setProfile(null)
     await nextTick()
