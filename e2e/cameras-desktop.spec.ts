@@ -26,3 +26,28 @@ test('desktop: webcam test still renders its prompt and readings', async ({ page
   await expect(page.getByText('Measured FPS')).toBeVisible({ timeout: 20000 })
   await expect(page.locator('.cam__prompt')).toHaveCount(0)
 })
+
+test('desktop: webcam toolbar, preset and snapshot still work', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/test/webcam')
+  await page.getByTestId('allow-camera-button').click()
+  await expect(page.locator('video')).toBeVisible({ timeout: 20000 })
+
+  // The desktop toolbar toggles are present and operable.
+  await expect(page.getByTestId('mirror-toggle')).toBeVisible()
+  await expect(page.getByTestId('grid-toggle')).toBeVisible()
+  await expect(page.getByTestId('peaking-toggle')).toBeVisible()
+  await expect(page.getByTestId('fullscreen-button')).toBeVisible()
+  await page.getByTestId('grid-toggle').click()
+  await expect(page.getByTestId('grid-toggle')).toHaveAttribute('aria-pressed', 'true')
+
+  // The resolution preset segmented control is present.
+  await expect(page.locator('.kit-segmented')).toBeVisible()
+
+  // The snapshot lands in the desktop aside with Download/Discard.
+  await page.getByTestId('snapshot-button').click()
+  await expect(page.getByTestId('snapshot-download')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByTestId('snapshot-discard')).toBeVisible()
+  await page.getByTestId('snapshot-discard').click()
+  await expect(page.getByTestId('snapshot-download')).toHaveCount(0)
+})

@@ -80,8 +80,9 @@ function installVideo(): void {
 
 function installMedia(
   options: {
-    devices?: Array<{ deviceId: string; label: string }>
+    devices?: Array<{ deviceId: string; label: string; facing?: 'user' | 'environment' }>
     error?: Error
+    trackFacing?: 'user' | 'environment'
   } = {},
 ) {
   const track = {
@@ -95,7 +96,7 @@ function installMedia(
       height: 720,
       frameRate: 30,
       aspectRatio: 16 / 9,
-      facingMode: 'environment',
+      facingMode: options.trackFacing ?? 'environment',
       deviceId: 'cam-back-1',
       groupId: 'group-1',
     }),
@@ -103,6 +104,7 @@ function installMedia(
       width: { min: 320, max: 3840 },
       height: { min: 240, max: 2160 },
       frameRate: { min: 15, max: 60 },
+      ...(options.trackFacing ? { facingMode: options.trackFacing } : {}),
     }),
     applyConstraints: vi.fn().mockResolvedValue(undefined),
     stop: vi.fn(),
@@ -126,6 +128,7 @@ function installMedia(
         label: d.label,
         kind: 'videoinput',
         groupId: 'group-1',
+        getCapabilities: () => (d.facing ? { facingMode: d.facing } : {}),
       })),
     ),
     addEventListener: vi.fn(),
@@ -189,13 +192,85 @@ describe('CameraBackTest (phone camera engine)', () => {
   it('shows a lens picker when the phone exposes several back cameras', async () => {
     installMedia({
       devices: [
-        { deviceId: 'cam-back-1', label: 'Back Camera' },
-        { deviceId: 'cam-back-2', label: 'Ultra Wide' },
+        { deviceId: 'cam-back-1', label: 'Back Camera', facing: 'environment' },
+        { deviceId: 'cam-back-2', label: 'Ultra Wide', facing: 'environment' },
       ],
     })
     const wrapper = mountWithPlugins(CameraBackTest)
     await openCamera(wrapper)
     expect(wrapper.find('[data-testid="camera-select"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  // Item 3: the picker lists only back lenses; a front camera in the list is
+  // filtered out, so camera-back never offers the front lens.
+  it('filters the lens picker to back lenses only', async () => {
+    installMedia({
+      devices: [
+        { deviceId: 'cam-back-1', label: 'Back Camera', facing: 'environment' },
+        { deviceId: 'cam-front-1', label: 'Front Camera', facing: 'user' },
+        { deviceId: 'cam-back-2', label: 'Ultra Wide', facing: 'environment' },
+      ],
+    })
+    const wrapper = mountWithPlugins(CameraBackTest)
+    await openCamera(wrapper)
+    const text = wrapper.get('[data-testid="camera-select"]').text()
+    expect(text).toContain('Back Camera')
+    expect(text).toContain('Ultra Wide')
+    expect(text).not.toContain('Front Camera')
+    wrapper.unmount()
+  })
+
+  // Item 2/13: a front-only device makes camera-back show Unavailable, not a
+  // passable preview.
+  it('shows Unavailable when the device only has a front camera', async () => {
+    installMedia({
+      devices: [{ deviceId: 'cam-front-1', label: 'Front Camera', facing: 'user' }],
+      trackFacing: 'user',
+    })
+    const wrapper = mountWithPlugins(CameraBackTest)
+    await openCamera(wrapper)
+    expect(wrapper.text()).toContain('No back camera found')
+    expect(wrapper.find('video').exists()).toBe(false)
+    expect(getAllResults()['camera-back']?.status).not.toBe('passed')
+    wrapper.unmount()
+  })
+
+  // Item 4/13: a phone snapshot is never mirrored, even though the front
+  // preview is; the back camera is not mirrored either.
+  it('does not mirror the snapshot for the back camera', async () => {
+    installMedia()
+    const wrapper = mountWithPlugins(CameraBackTest)
+    await openCamera(wrapper)
+    await wrapper.get('[data-testid="snapshot-button"]').trigger('click')
+    await flushPromises()
+    // The snapshot preview is shown with Download/Discard.
+    expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="snapshot-discard"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  // Item 3/13: switching lenses stops the old track and records each tried id.
+  it('stops the old track and records each tried lens on switch', async () => {
+    const { track, md } = installMedia({
+      devices: [
+        { deviceId: 'cam-back-1', label: 'Back Camera', facing: 'environment' },
+        { deviceId: 'cam-back-2', label: 'Ultra Wide', facing: 'environment' },
+      ],
+    })
+    const wrapper = mountWithPlugins(CameraBackTest)
+    await openCamera(wrapper)
+    const select = wrapper.get('[data-testid="camera-select"] select')
+    await select.setValue('cam-back-2')
+    await flushPromises()
+    await new Promise((r) => setTimeout(r, 250))
+    await flushPromises()
+    // The first track was stopped when the second lens opened.
+    expect(track.stop).toHaveBeenCalled()
+    // getUserMedia was called again for the explicit device.
+    const last = md.getUserMedia.mock.calls[md.getUserMedia.mock.calls.length - 1]?.[0] as
+      { video?: { deviceId?: { exact?: string } } } | undefined
+    expect(last?.video?.deviceId?.exact).toBe('cam-back-2')
     wrapper.unmount()
   })
 

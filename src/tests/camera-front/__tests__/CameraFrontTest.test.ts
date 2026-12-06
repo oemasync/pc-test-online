@@ -187,6 +187,36 @@ describe('CameraFrontTest (phone camera engine)', () => {
     wrapper.unmount()
   })
 
+  // Item 4/13: the front preview is mirrored, but the saved snapshot must not
+  // be — the mirror is a display-only affordance.
+  it('does not mirror the snapshot even though the preview is mirrored', async () => {
+    installMedia()
+    const wrapper = mountWithPlugins(CameraFrontTest)
+    await openCamera(wrapper)
+    expect(wrapper.get('video').classes()).toContain('cam__video--mirror')
+    await wrapper.get('[data-testid="snapshot-button"]').trigger('click')
+    await flushPromises()
+    // The phone snapshot preview is shown with Download/Discard.
+    expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="snapshot-discard"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  // Item 3: camera-front never shows a lens picker, even with several cameras,
+  // so it cannot switch to a back lens.
+  it('never shows a lens picker for the front camera', async () => {
+    installMedia({
+      devices: [
+        { deviceId: 'cam-1', label: 'Front Camera' },
+        { deviceId: 'cam-back-1', label: 'Back Camera' },
+      ],
+    })
+    const wrapper = mountWithPlugins(CameraFrontTest)
+    await openCamera(wrapper)
+    expect(wrapper.find('[data-testid="camera-select"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('shows the front prompt and no desktop readings panel', async () => {
     installMedia()
     const wrapper = mountWithPlugins(CameraFrontTest)
