@@ -71,11 +71,14 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useModuleStates } from './useModuleStates'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { tipShift } from './tipShift'
 
 const props = defineProps<{ score: number | null }>()
 
 const { t } = useI18n()
-const { modules, statusOf, isUsable, prog } = useModuleStates()
+// The ring must agree with the "n/N TESTED" core, so it carries the main flow
+// only — the optional extras are not part of the check.
+const { flow: modules, statusOf, isUsable, prog } = useModuleStates()
 const { reduced } = useReducedMotion()
 
 const CIRC = 2 * Math.PI * 62
@@ -100,29 +103,12 @@ const nodes = computed(() => {
         pulse: (start + i) / Math.max(1, modules.length),
       }
     })
-  return [
-    ...place(inner, 112, -Math.PI / 2, 0),
-    ...place(outer, 172, -Math.PI / 2 + Math.PI / outer.length, inner.length),
-  ]
+  // The outer ring is offset by half a step so the two rings interleave. With
+  // five or fewer modules there is no outer ring, and dividing by zero would
+  // make every angle NaN, so the offset is 0 in that case.
+  const outerOffset = outer.length > 0 ? -Math.PI / 2 + Math.PI / outer.length : 0
+  return [...place(inner, 112, -Math.PI / 2, 0), ...place(outer, 172, outerOffset, inner.length)]
 })
-
-/**
- * W5 visual H: how far the tooltip of a node at viewBox x must slide back so it
- * stays inside the map. The map is 460px wide at most and the tooltip is about
- * 90px, so anything within 15% of either edge (EDGE = 60 of 400 viewBox units)
- * would be clipped by the hero's overflow:hidden. Inside that band the shift is
- * 0; across the band it ramps at 1.6px per viewBox unit and is clamped to MAX =
- * 52px, which is roughly half the tooltip width, so a node on the edge cannot
- * push the tooltip out of the other side.
- */
-function tipShift(x: number): string {
-  const EDGE = 60
-  const MAX = 52
-  if (x >= EDGE && x <= 400 - EDGE) return '0px'
-  const px = x < EDGE ? -(EDGE - x) * 1.6 : (400 - EDGE - x) * 1.6
-  const clamped = Math.max(-MAX, Math.min(MAX, px))
-  return `${clamped.toFixed(1)}px`
-}
 
 const arcLen = computed(() => {
   const ratio = props.score !== null ? props.score / 100 : prog.value.ratio

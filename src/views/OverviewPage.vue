@@ -70,8 +70,10 @@
             }}
           </p>
           <div class="stat__bars" aria-hidden="true">
+            <!-- One segment per main-flow test: the bar must agree with the n/N
+                 above it, so the optional extras are excluded. -->
             <span
-              v-for="m in modules"
+              v-for="m in flow"
               :key="m.id"
               class="stat__bar"
               :class="`stat__bar--${statusOf(m.id)}`"

@@ -10,24 +10,25 @@ install, and nothing you test ever leaves the device.
 
 ## Features
 
-| Module            | Category      | What it checks                                                                                                                                 |
-| ----------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Keyboard          | Input         | Every key registers, max simultaneous presses (rollover), recent key events                                                                    |
-| Mouse             | Input         | Five buttons, double-click interval, wheel directions and `deltaMode`, polling rate, drag, switch chatter                                      |
-| Touch             | Input         | Simultaneous touch/pen points, screen coverage grid with dead-zone detection, pressure/tilt/size                                               |
-| Gamepad           | Extras        | Connection, standard mapping, buttons, axes, stick drift, circularity, trigger range, vibration                                                |
-| Webcam            | Audio & video | Camera access, live preview, negotiated resolution/frame rate, supported ranges, PNG snapshot, device switching, covered/frozen-frame warnings |
-| Microphone        | Audio & video | Live level, clipping/silence, noise floor, waveform and spectrum, recording/playback, device switching, audio-processing constraints           |
-| Speakers          | Audio & video | Left/right/both channel tones, frequency sweep, polarity, output-device routing                                                                |
-| Display           | Display       | Dead/stuck pixels, gradient banding, backlight bleed and uniformity, sharpness, refresh rate, frame pacing, HDR and colour gamut               |
-| Battery           | System        | Charge level, charging state, time to full/empty, sampled drain/charge rate                                                                    |
-| System info       | Extras        | CPU threads, device memory, platform/architecture, GPU renderer, screen geometry, storage, network, languages, time zone                       |
-| Motion sensors    | Extras        | Device orientation and motion, Generic Sensors, screen orientation, vibration                                                                  |
-| CPU/GPU benchmark | Performance   | Single- and multi-thread CPU, memory bandwidth, GPU fill rate — all in workers, with checksum verification                                     |
+| Module            | Category      | What it checks                                                                                                                                                                                         |
+| ----------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Keyboard          | Input         | Every key registers, max simultaneous presses (rollover), recent key events                                                                                                                            |
+| Mouse             | Input         | Left and right are required and the wheel must scroll up and down; middle/back/forward buttons, tilt, polling rate and drag are optional extras. Double-click interval, `deltaMode` and switch chatter |
+| Touch             | Input         | Simultaneous touch/pen points, screen coverage grid with dead-zone detection, pressure/tilt/size                                                                                                       |
+| Gamepad           | Extras        | Connection, standard mapping, buttons, axes, stick drift, circularity, trigger range, vibration                                                                                                        |
+| Webcam            | Audio & video | Camera access, live preview, negotiated resolution/frame rate, supported ranges, PNG snapshot, device switching, covered/frozen-frame warnings                                                         |
+| Microphone        | Audio & video | Live level, clipping/silence, noise floor, waveform and spectrum, recording/playback, device switching, audio-processing constraints                                                                   |
+| Speakers          | Audio & video | Left/right/both channel tones, frequency sweep, polarity, output-device routing                                                                                                                        |
+| Display           | Display       | Dead/stuck pixels, gradient banding, backlight bleed and uniformity, sharpness, refresh rate, frame pacing, HDR and colour gamut                                                                       |
+| Battery           | System        | Charge level, charging state, time to full/empty, sampled drain/charge rate                                                                                                                            |
+| System info       | Extras        | CPU threads, device memory, platform/architecture, GPU renderer, screen geometry, storage, network, languages, time zone                                                                               |
+| Motion sensors    | Extras        | Device orientation and motion, Generic Sensors, screen orientation, vibration                                                                                                                          |
+| CPU/GPU benchmark | Performance   | Single- and multi-thread CPU, memory bandwidth, GPU fill rate — all in workers, with checksum verification                                                                                             |
 
 Around the modules:
 
-- **Guided full check** — one button walks every module in order and advances after each Pass/Skip.
+- **Guided full check** — one button walks every module in order and advances after each Pass, Fail
+  or Skip.
 - **One module order** — the rail groups modules by category (input → audio/video → display → system
   → performance → extras) and the home grid, the header's prev/next buttons and the "Test N of N"
   counter all read that same sequence (`src/core/order.ts`), so they cannot disagree. The extras are
