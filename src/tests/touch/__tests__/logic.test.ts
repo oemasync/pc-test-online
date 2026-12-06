@@ -11,7 +11,6 @@ import {
   createPointerTracker,
   evaluatePhoneVerdict,
   evaluateVerdict,
-  PHONE_COVERAGE_THRESHOLD,
   hasPen,
   isTouchSupported,
   lineCells,
@@ -390,21 +389,23 @@ describe('pointer colours', () => {
 describe('phone verdicts', () => {
   const total = 96
 
-  it('passes at 98% coverage with two touches', () => {
-    const covered = Math.ceil(total * PHONE_COVERAGE_THRESHOLD) // 95
-    expect(covered / total).toBeGreaterThanOrEqual(PHONE_COVERAGE_THRESHOLD)
-    expect(evaluatePhoneVerdict({ covered, total, maxTouches: 2, finished: true })).toEqual({
+  it('passes at 95/96 with two touches, and says what was measured', () => {
+    // 95/96 = 98.96%, above the 98% rule; the sentence carries the floored
+    // percentage and never claims "everywhere".
+    expect(evaluatePhoneVerdict({ covered: 95, total, maxTouches: 2, finished: true })).toEqual({
       verdict: 'pass',
-      reasonKey: 'tests.touch.verdict.pass',
-      params: { coverage: 99 },
+      reasonKey: 'tests.touch.verdict.passPhone',
+      params: { coverage: 98 },
     })
   })
 
-  it('fails below 98% coverage and names the dead zones', () => {
-    const verdict = evaluatePhoneVerdict({ covered: 90, total, maxTouches: 3, finished: true })
+  it('fails at 94/96 with two touches, and names the dead zones', () => {
+    // 94/96 = 97.9%, below the rule. The readout floors to 97% and the verdict
+    // fails: the number can never claim a pass the rule denies.
+    const verdict = evaluatePhoneVerdict({ covered: 94, total, maxTouches: 2, finished: true })
     expect(verdict?.verdict).toBe('fail')
     expect(verdict?.reasonKey).toBe('tests.touch.verdict.deadZones')
-    expect(verdict?.params).toEqual({ count: 6 })
+    expect(verdict?.params).toEqual({ count: 2 })
   })
 
   it('offers nothing until Done, and nothing without two touches', () => {
@@ -421,8 +422,15 @@ describe('phone verdicts', () => {
     // verdict input describes a pen, so no pen state can be required.
     expect(evaluatePhoneVerdict({ covered: total, total, maxTouches: 2, finished: true })).toEqual({
       verdict: 'pass',
-      reasonKey: 'tests.touch.verdict.pass',
+      reasonKey: 'tests.touch.verdict.passPhone',
       params: { coverage: 100 },
     })
+  })
+
+  it('keeps the desktop rule at every cell', () => {
+    // Desktop is unchanged: 95/96 is a fail there.
+    expect(evaluateVerdict({ covered: 95, total, maxTouches: 2, finished: true })?.verdict).toBe(
+      'fail',
+    )
   })
 })

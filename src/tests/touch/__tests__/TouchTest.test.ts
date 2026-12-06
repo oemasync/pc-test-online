@@ -413,25 +413,79 @@ describe('TouchTest on a phone', () => {
     wrapper.unmount()
   })
 
-  it('passes at 98% coverage with two fingers, and fails below it', async () => {
+  /** Two fingers down together, then up: the multi-touch count. */
+  function twoFingers(surface: Element) {
+    pointerEvent(surface, 'pointerdown', 1, 10, 10)
+    pointerEvent(surface, 'pointerdown', 2, 20, 20)
+    pointerEvent(surface, 'pointerup', 1, 10, 10)
+    pointerEvent(surface, 'pointerup', 2, 20, 20)
+  }
+
+  /** Tap every cell centre, in row-major order. */
+  function paintCells(surface: Element, count: number) {
+    for (let index = 0; index < count; index += 1) {
+      const row = Math.floor(index / GRID_COLUMNS)
+      const col = index % GRID_COLUMNS
+      const x = ((col + 0.5) / GRID_COLUMNS) * 1000
+      const y = ((row + 0.5) / GRID_ROWS) * 1000
+      pointerEvent(surface, 'pointerdown', 3, x, y)
+      pointerEvent(surface, 'pointerup', 3, x, y)
+    }
+  }
+
+  it('passes at 95/96 with two fingers', async () => {
     const wrapper = mountPhone()
     await flushPromises()
     const surface = wrapper.find('.ts__surface')
-    // two fingers down together: the multi-touch count
-    pointerEvent(surface.element, 'pointerdown', 1, 10, 10)
-    pointerEvent(surface.element, 'pointerdown', 2, 20, 20)
-    pointerEvent(surface.element, 'pointerup', 1, 10, 10)
-    pointerEvent(surface.element, 'pointerup', 2, 20, 20)
+    twoFingers(surface.element)
+    paintCells(surface.element, 95)
     await flushPromises()
-    // paint every cell by tapping each one
-    for (let row = 0; row < GRID_ROWS; row += 1) {
-      for (let col = 0; col < GRID_COLUMNS; col += 1) {
-        const x = ((col + 0.5) / GRID_COLUMNS) * 1000
-        const y = ((row + 0.5) / GRID_ROWS) * 1000
-        pointerEvent(surface.element, 'pointerdown', 3, x, y)
-        pointerEvent(surface.element, 'pointerup', 3, x, y)
-      }
-    }
+    // The readout floors: 95/96 must not claim 99%.
+    expect(wrapper.find('[data-testid="touch-coverage"]').text()).toContain('98%')
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    expect(getResult('touch')?.suggestion?.verdict).toBe('pass')
+    expect(getResult('touch')?.suggestion?.reasonKey).toBe('tests.touch.verdict.passPhone')
+    wrapper.unmount()
+  })
+
+  it('fails at 94/96 with two fingers', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, 94)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="touch-coverage"]').text()).toContain('97%')
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    expect(getResult('touch')?.suggestion?.verdict).toBe('fail')
+    wrapper.unmount()
+  })
+
+  it('colours the coverage success once the phone rule passes', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, 95)
+    await flushPromises()
+    const tile = wrapper
+      .findAll('.tl__reading')
+      .find((r) => r.find('.tl__reading-label').text() === 'Coverage')
+    expect(tile?.find('.tl__reading-value').attributes('style')).toContain('--color-success')
+    wrapper.unmount()
+  })
+
+  it('offers the optional pen step and passes without a pen', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const tablist = wrapper.find('[role="tablist"]')
+    expect(tablist.text()).toContain('Pen (optional)')
+    // the prompt invites a stylus but never requires one
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, GRID_CELLS)
     await flushPromises()
     await doneButton(wrapper).trigger('click')
     await flushPromises()

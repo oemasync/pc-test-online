@@ -121,7 +121,10 @@ test.describe('touch (hasTouch)', () => {
     // The verdict is only offered once the technician says the sweep is done.
     await expect(page.locator('.tl__suggestion')).toHaveCount(0)
     await page.locator('.ts__bar').getByRole('button', { name: /Done/i }).click()
-    await expect(page.locator('.tl__suggestion')).toContainText(/everywhere/i)
+    // The phone verdict names what was measured, not "everywhere".
+    await expect(page.locator('.tl__suggestion')).toContainText(
+      /responds across 100% of the surface/i,
+    )
   })
 
   test('precision tab records an average offset in pixels', async ({ page }) => {

@@ -128,18 +128,33 @@ test.describe('phone display runner', () => {
     const box = await stage.boundingBox()
     if (!box) throw new Error('stage has no box')
 
-    // Swipe left: from the right edge to the left edge.
-    await stage.dispatchEvent('pointerdown', {
-      clientX: box.x + box.width - 20,
-      clientY: box.y + 300,
+    // Real touch input, so the browser's own gesture handling applies: with
+    // touch-action:manipulation this drag would have been a pan and the runner
+    // would never have seen the pointermove.
+    const cdp = await page.context().newCDPSession(page)
+    const y = box.y + 300
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box.x + box.width - 20, y }],
     })
-    await stage.dispatchEvent('pointerup', { clientX: box.x + 20, clientY: box.y + 300 })
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: box.x + box.width / 2, y }],
+    })
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: box.x + 20, y }],
+    })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(page.getByTestId('runner-progress')).toContainText('Screen 2 of 9')
 
     // Long press: hold still past the long-press threshold, then release.
-    await stage.dispatchEvent('pointerdown', { clientX: box.x + 200, clientY: box.y + 400 })
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box.x + 200, y: box.y + 400 }],
+    })
     await page.waitForTimeout(700)
-    await stage.dispatchEvent('pointerup', { clientX: box.x + 200, clientY: box.y + 400 })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(page.getByTestId('runner-hud')).toContainText('Defects marked: 1')
     // A long press marks; it must not also step.
     await expect(page.getByTestId('runner-progress')).toContainText('Screen 2 of 9')
@@ -162,7 +177,9 @@ test.describe('phone touchscreen sweep', () => {
     // D3: the phone surface carries a big live coverage readout.
     await expect(page.getByTestId('touch-coverage')).toBeVisible()
 
-    // D3: two fingers down together — the multi-touch count.
+    // D3: two fingers down together — the multi-touch count. page.touchscreen
+    // has no multi-touch, so this one gesture is dispatched; the taps below are
+    // real input.
     const box = await surfaceBox(page)
     await gesture(page, [
       { type: 'down', id: 1, x: box.x + 40, y: box.y + 40 },
@@ -171,16 +188,22 @@ test.describe('phone touchscreen sweep', () => {
       { type: 'up', id: 2, x: box.x + 80, y: box.y + 80 },
     ])
 
-    // Paint every cell of the 12 x 8 grid, one tap per cell centre.
-    const cells: { type: 'down' | 'up'; id: number; x: number; y: number }[] = []
+    // Paint every cell of the 12 x 8 grid with real touch input, so hit-testing
+    // applies: a cell hidden behind a chip or the dock would not be painted and
+    // the coverage would fall short. CDP touchStart/touchEnd is used rather than
+    // page.touchscreen.tap because each tap carries an actionability round-trip
+    // and 96 of them do not fit the test budget.
+    const cdp = await page.context().newCDPSession(page)
     for (let row = 0; row < 8; row += 1) {
       for (let col = 0; col < 12; col += 1) {
-        const x = box.x + ((col + 0.5) / 12) * box.w
-        const y = box.y + ((row + 0.5) / 8) * box.h
-        cells.push({ type: 'down', id: 3, x, y }, { type: 'up', id: 3, x, y })
+        const point = {
+          x: box.x + ((col + 0.5) / 12) * box.w,
+          y: box.y + ((row + 0.5) / 8) * box.h,
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       }
     }
-    await gesture(page, cells)
 
     // The live readout reaches 100%.
     await expect(page.getByTestId('touch-coverage')).toContainText('100%')
