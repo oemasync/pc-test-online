@@ -343,7 +343,9 @@
     "desktop": "Ordenador",
     "auto": "Automático (detectado: {profile})",
     "label": "Probando en",
-    "notInCheck": "no forma parte de la prueba de {profile}",
-    "backToOverview": "Volver a todas las pruebas"
+    "backToOverview": "Volver a todas las pruebas",
+    "notInCheckPhone": "No forma parte de la revisión del teléfono",
+    "notInCheckTablet": "No forma parte de la revisión de la tableta",
+    "notInCheckDesktop": "No forma parte de la revisión del ordenador"
   }
 }

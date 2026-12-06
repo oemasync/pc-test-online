@@ -72,7 +72,7 @@ export interface TestResult {
 export type DeviceProfile = 'desktop' | 'phone' | 'tablet'
 
 // M1: 'flow' modules are the check (scored, counted, in prev/next); 'extra'
-// modules are shown, measured and reported but never block or score.
+// modules are shown and measured but never block, score or appear in the report.
 export type Placement = 'flow' | 'extra'
 
 export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance'

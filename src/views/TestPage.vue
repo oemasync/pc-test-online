@@ -52,7 +52,7 @@
         <!-- M1: a module hidden in the active profile still opens, shown like an
              extra: no position and no prev/next, with a note and a way back. -->
         <span v-if="hiddenHere" class="tp-head__hidden-note" data-testid="hidden-module-note">
-          {{ t('profile.notInCheck', { profile: t(profileLabelKey(profile)) }) }}
+          {{ t(notInCheckKey(profile)) }}
           <router-link to="/">{{ t('profile.backToOverview') }}</router-link>
         </span>
         <!-- U4: an extra is outside the flow, so it has no prev/next. -->
@@ -163,7 +163,7 @@ import { useI18n } from 'vue-i18n'
 import { handleRouterError } from '@/router'
 import { getTestModule } from '@/core/registry'
 import { isExtra, isVisible } from '@/core/order'
-import { profileLabelKey } from '@/ui/shell/useDeviceProfile'
+import { notInCheckKey } from '@/ui/shell/useDeviceProfile'
 import { enter, getResult, leave, resume, skip } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'

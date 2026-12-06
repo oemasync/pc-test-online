@@ -34,12 +34,12 @@ export default {
 
 `src/core/order.ts` turns that into the four lists every consumer reads:
 
-| function                       | meaning                                                               |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `orderedFor(profile, modules)` | every module shown in `profile`, flow first then extras, each by rank |
-| `flowFor(profile, modules)`    | the check: scored, counted, prev/next                                 |
-| `extrasFor(profile, modules)`  | shown and reported, never scored                                      |
-| `isVisible` / `isExtra`        | the per-module predicates                                             |
+| function                       | meaning                                       |
+| ------------------------------ | --------------------------------------------- |
+| `orderedFor(profile, modules)` | every module shown in `profile`, each by rank |
+| `flowFor(profile, modules)`    | the check: scored, counted, prev/next         |
+| `extrasFor(profile, modules)`  | shown and measured, never scored or reported  |
+| `isVisible` / `isExtra`        | the per-module predicates                     |
 
 `groupFor(profile, modules)` is the rail/home grouping; empty groups are dropped, so a category with
 nothing in it never renders an empty heading.

@@ -178,4 +178,11 @@ describe('ProfileSwitch', () => {
     await nextTick()
     expect(useDeviceProfile().profile.value).toBe('desktop')
   })
+
+  it('notInCheckKey names a sentence per profile', async () => {
+    const { notInCheckKey } = await fresh()
+    expect(notInCheckKey('phone')).toBe('profile.notInCheckPhone')
+    expect(notInCheckKey('tablet')).toBe('profile.notInCheckTablet')
+    expect(notInCheckKey('desktop')).toBe('profile.notInCheckDesktop')
+  })
 })

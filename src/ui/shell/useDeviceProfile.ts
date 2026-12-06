@@ -82,6 +82,22 @@ export function useDeviceProfile(): {
   return { profile, detected, override, setProfile }
 }
 
+/**
+ * M1: the hidden-module note for a profile. A full sentence per profile, not the
+ * capitalised switch label interpolated into one string — that produced
+ * "not part of the Phone check" in English and "de Teléfono" in Spanish.
+ */
+export function notInCheckKey(profile: DeviceProfile): string {
+  switch (profile) {
+    case 'phone':
+      return 'profile.notInCheckPhone'
+    case 'tablet':
+      return 'profile.notInCheckTablet'
+    default:
+      return 'profile.notInCheckDesktop'
+  }
+}
+
 /** M1: the label key for a profile, used by the switch and the report header. */
 export function profileLabelKey(profile: DeviceProfile): string {
   switch (profile) {

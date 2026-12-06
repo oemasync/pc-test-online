@@ -343,7 +343,9 @@
     "desktop": "Computer",
     "auto": "Auto (detected: {profile})",
     "label": "Testing on",
-    "notInCheck": "not part of the {profile} check",
-    "backToOverview": "Back to all tests"
+    "backToOverview": "Back to all tests",
+    "notInCheckPhone": "Not part of the phone check",
+    "notInCheckTablet": "Not part of the tablet check",
+    "notInCheckDesktop": "Not part of the computer check"
   }
 }
