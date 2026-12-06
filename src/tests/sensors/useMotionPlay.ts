@@ -79,7 +79,6 @@ export function useMotionPlay() {
   const headingSource = ref<HeadingSource>('none')
   const compassMoved = ref(false)
   const headingSamples: number[] = []
-  let absoluteAttached = false
 
   /* ---------- no sensors at all ---------- */
   const noSensors = ref(false)
