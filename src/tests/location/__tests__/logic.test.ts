@@ -8,10 +8,13 @@ import {
   formatAccuracy,
   formatFirstFix,
   initialLocationState,
+  isLocationSupported,
+  LIVE_VIEW_MS,
   locationDetails,
   locationProgress,
   reduceLocation,
   roundCoordinate,
+  searchingText,
   type Fix,
 } from '../logic'
 
@@ -122,6 +125,24 @@ describe('location logic', () => {
     expect(accuracyCircleRadius(40)).toBe(10)
     expect(accuracyCircleRadius(99_999)).toBe(120)
     expect(accuracyCircleRadius(1)).toBe(6)
+  })
+
+  it('accepts fixes after the pass for the live view, and keeps the pass', () => {
+    let s = reduceLocation(initialLocationState, { type: 'start', now: 0 })
+    s = reduceLocation(s, { type: 'fix', fix: fix({ accuracy: 9 }), now: 1_000 })
+    expect(s.phase).toBe('done')
+    // A better fix during the 20 s live view updates the readout, not the verdict.
+    s = reduceLocation(s, { type: 'fix', fix: fix({ accuracy: 4, speed: 2 }), now: 3_000 })
+    expect(s.phase).toBe('done')
+    expect(s.fix?.accuracy).toBe(4)
+    expect(canPassLocation(s)).toBe(true)
+    expect(LIVE_VIEW_MS).toBe(20_000)
+  })
+
+  it('describes the wait as elapsed of the deadline', () => {
+    expect(searchingText(0, 'en')).toBe('0s / 60s')
+    expect(searchingText(30_000, 'en')).toBe('30s / 60s')
+    expect(searchingText(61_000, 'en')).toBe('61s / 60s')
   })
 
   it('records accuracy, first fix and high accuracy only — never coordinates', () => {

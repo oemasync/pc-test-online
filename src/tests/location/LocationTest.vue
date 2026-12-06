@@ -130,6 +130,9 @@
             <p class="location__label">{{ t('tests.location.heading') }}</p>
             <p class="location__value">{{ headingText }}</p>
           </div>
+          <p class="location__motion-state" data-testid="location-motion-state">
+            {{ moving ? t('tests.location.moving') : t('tests.location.still') }}
+          </p>
         </div>
       </div>
     </template>
@@ -155,6 +158,7 @@ import {
   formatFirstFix,
   initialLocationState,
   isLocationSupported,
+  LIVE_VIEW_MS,
   locationDetails,
   locationProgress,
   reduceLocation,
@@ -172,6 +176,7 @@ const state = reactive<LocationState>({ ...initialLocationState, fix: null })
 const now = ref(Date.now())
 let watchId: number | null = null
 let tick: number | null = null
+let liveTimer: number | null = null
 
 const canPass = computed(() => canPassLocation(state))
 const coords = computed(() => displayCoordinates(state.fix))
@@ -256,11 +261,23 @@ function stop(): void {
     window.clearInterval(tick)
     tick = null
   }
+  if (liveTimer !== null) {
+    window.clearTimeout(liveTimer)
+    liveTimer = null
+  }
 }
 
 function onFix(fix: Fix): void {
   dispatch({ type: 'fix', fix, now: Date.now() })
-  if (state.phase === 'done') stop()
+  if (state.phase !== 'done') return
+  // The pass is earned, but the watch stays live for the live view: the accuracy
+  // circle, speed and heading keep updating, then it is cleared.
+  if (liveTimer === null) {
+    liveTimer = window.setTimeout(() => {
+      liveTimer = null
+      stop()
+    }, LIVE_VIEW_MS)
+  }
 }
 
 function start(): void {

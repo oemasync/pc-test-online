@@ -101,7 +101,8 @@ describe('LocationTest', () => {
       'width',
     )
     expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeUndefined()
-    expect(geo.clearWatch).toHaveBeenCalled()
+    // The watch stays live for the 20 s live view; it is cleared by the unmount.
+    expect(geo.clearWatch).not.toHaveBeenCalled()
   })
 
   it('keeps looking on a poor fix and shows speed and heading when moving', async () => {
@@ -153,6 +154,115 @@ describe('LocationTest', () => {
     })
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="location-unavailable"]').exists()).toBe(true)
+  })
+
+  it('maps the browser timeout (code 3) to the timeout state', async () => {
+    const geo = installGeo()
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="location-allow"]').trigger('click')
+    call(geo, 0).onErr({
+      code: 3,
+      message: 'timed out',
+      PERMISSION_DENIED: 1,
+      POSITION_UNAVAILABLE: 2,
+      TIMEOUT: 3,
+    })
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="location-timeout"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="location-unavailable"]').exists()).toBe(false)
+    expect(geo.clearWatch).toHaveBeenCalled()
+  })
+
+  it('times out on the 60 s ticker when the browser never calls back', async () => {
+    vi.useFakeTimers()
+    try {
+      const geo = installGeo()
+      const wrapper = await mountTest()
+      await wrapper.get('[data-testid="location-allow"]').trigger('click')
+      expect(wrapper.find('[data-testid="location-searching"]').exists()).toBe(true)
+
+      // Nothing arrives; the local deadline has to fire on its own.
+      await vi.advanceTimersByTimeAsync(60_500)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-testid="location-timeout"]').exists()).toBe(true)
+      expect(geo.clearWatch).toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('shows the progress bar and the elapsed-of-60s line while locating', async () => {
+    vi.useFakeTimers()
+    try {
+      const geo = installGeo()
+      const wrapper = await mountTest()
+      await wrapper.get('[data-testid="location-allow"]').trigger('click')
+      await vi.advanceTimersByTimeAsync(30_000)
+      await wrapper.vm.$nextTick()
+
+      const bar = wrapper.get('[data-testid="location-progress"]')
+      expect(bar.attributes('aria-valuenow')).toBe('50')
+      expect(wrapper.get('[data-testid="location-searching-time"]').text()).toContain('30s')
+      expect(wrapper.get('[data-testid="location-searching-time"]').text()).toContain('60s')
+      // The poor fix never arrived, so the dial is still waiting.
+      expect(call(geo, 0).opts.enableHighAccuracy).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps watching for 20 s after the first good fix, then clears', async () => {
+    vi.useFakeTimers()
+    try {
+      const geo = installGeo()
+      const wrapper = await mountTest()
+      await wrapper.get('[data-testid="location-allow"]').trigger('click')
+      call(geo, 0).onOk(position(9))
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-testid="location-done"]').exists()).toBe(true)
+      expect(geo.clearWatch).not.toHaveBeenCalled()
+
+      // A better fix lands during the live view and updates the readout.
+      call(geo, 0).onOk(position(4))
+      await wrapper.vm.$nextTick()
+      expect(wrapper.get('[data-testid="location-readout"]').text()).toContain('4 m')
+
+      await vi.advanceTimersByTimeAsync(20_500)
+      expect(geo.clearWatch).toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not show a NaN heading when the phone is still', async () => {
+    const geo = installGeo()
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="location-allow"]').trigger('click')
+    // A still phone: heading null, speed 0.
+    call(geo, 0).onOk({
+      coords: {
+        latitude: 51.5074123,
+        longitude: -0.1278123,
+        accuracy: 9,
+        altitude: null,
+        altitudeAccuracy: null,
+        speed: 0,
+        heading: null,
+      },
+      timestamp: 1_000,
+    } as GeolocationPosition)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="location-motion"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('NaN')
+  })
+
+  it('clears the watch on unmount', async () => {
+    const geo = installGeo()
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="location-allow"]').trigger('click')
+    expect(geo.clearWatch).not.toHaveBeenCalled()
+    wrapper.unmount()
+    expect(geo.clearWatch).toHaveBeenCalled()
   })
 
   it('never writes coordinates into the stored result', async () => {
