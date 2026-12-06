@@ -1,0 +1,26 @@
+{
+  "title": "NFC Test",
+  "description": "Check that the phone can read an NFC tag or contactless card.",
+  "instructions": "Tap Scan NFC, then hold a tag or card near the back of the phone.",
+  "unsupportedTitle": "NFC is unavailable",
+  "unsupportedMessage": "NFC can only be tested in Chrome on Android.",
+  "scan": "Scan NFC",
+  "scanning": "Hold the tag near the phone…",
+  "scanningHint": "Keep it still for a moment.",
+  "readTitle": "Tag read",
+  "readBody": "{count} record(s) read.",
+  "serial": "Tag serial (last 4)",
+  "recordTypes": "Record types",
+  "reads": "Successful reads",
+  "errorTitle": "The scan did not work",
+  "errorBody": "The tag could not be read. Hold it still and tap Scan again.",
+  "retry": "Scan again",
+  "privacyTitle": "Only the last 4 characters are kept",
+  "privacyBody": "The full tag serial stays on this screen. The result stores the last 4 characters, the record types and the number of records.",
+  "metrics": {
+    "reads": "Successful reads",
+    "recordTypes": "Record types"
+  },
+  "suggestOk": "An NFC tag was read",
+  "suggestPending": "Waiting for a tag"
+}
