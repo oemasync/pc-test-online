@@ -1,6 +1,8 @@
 {
   "app": {
-    "title": "PC Test Online"
+    "metaDesktop": "Test de hardware de PC gratis en el navegador: CPU, GPU, memoria, almacenamiento, pantalla, batería y más. Sin descargas y privado por diseño.",
+    "metaPhone": "Test de teléfono gratis en el navegador: pantalla, táctil, cámara, sensores y batería. Sin instalar nada y sin salir de tu dispositivo.",
+    "metaTablet": "Test de tableta gratis en el navegador: pantalla, táctil, cámara, sensores y batería. Sin instalar nada y sin salir de tu dispositivo."
   },
   "nav": {
     "overview": "Resumen general",
@@ -275,7 +277,8 @@
     "titleTabletA": "Tu tableta completa,",
     "titleTabletB": "probada en minutos.",
     "leadPhone": "Pantalla, táctil, cámara, micrófono, altavoces, sensores de movimiento y batería — comprobado en tu navegador, con un informe de salud compartible al final.",
-    "leadTablet": "Pantalla, táctil, cámara, micrófono, altavoces, sensores de movimiento y batería — comprobado en tu navegador, con un informe de salud compartible al final."
+    "leadTablet": "Pantalla, táctil, cámara, micrófono, altavoces, sensores de movimiento y batería — comprobado en tu navegador, con un informe de salud compartible al final.",
+    "filterExtras": "Extras"
   },
   "test": {
     "backToAll": "Volver a todas las pruebas",
@@ -339,7 +342,7 @@
     "desktop": "Ordenador",
     "auto": "Automático (detectado: {profile})",
     "label": "Probando en",
-    "notInCheck": "No forma parte de la prueba de {profile}",
+    "notInCheck": "no forma parte de la prueba de {profile}",
     "backToOverview": "Volver a todas las pruebas"
   }
 }

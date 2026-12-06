@@ -229,23 +229,20 @@ watch(theme, () => {
 // V9: the union is the contract — no string→'en' coercion anywhere.
 watch(activeLocale, (v) => setLocale(v))
 
-/* ---------- M1: the meta description follows the active profile ---------- */
+/* ---------- M1: the meta description follows profile AND locale ---------- */
 const { profile: deviceProfile } = useDeviceProfile()
-const META_DESCRIPTION: Record<DeviceProfile, string> = {
-  desktop:
-    'Test every part of your PC in minutes — keyboard, mouse, camera, microphone, speakers, display, controllers and more, right in your browser. Private, no install.',
-  phone:
-    'Test your phone in minutes — screen, touch, camera, microphone, speakers, motion sensors and battery, right in your browser. Private, no install.',
-  tablet:
-    'Test your tablet in minutes — screen, touch, camera, microphone, speakers, motion sensors and battery, right in your browser. Private, no install.',
+const META_KEY: Record<DeviceProfile, 'app.metaDesktop' | 'app.metaPhone' | 'app.metaTablet'> = {
+  desktop: 'app.metaDesktop',
+  phone: 'app.metaPhone',
+  tablet: 'app.metaTablet',
 }
-watch(
-  deviceProfile,
-  (p) => {
-    document.querySelector('meta[name="description"]')?.setAttribute('content', META_DESCRIPTION[p])
-  },
-  { immediate: true },
-)
+function syncMetaDescription(): void {
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute('content', t(META_KEY[deviceProfile.value]))
+}
+// Both inputs, one writer: a locale change must re-translate the description too.
+watch([deviceProfile, activeLocale], syncMetaDescription, { immediate: true })
 
 /* ---------- viewport ---------- */
 const isMobile = ref(window.innerWidth < 960)
