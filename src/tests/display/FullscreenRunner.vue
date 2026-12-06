@@ -224,6 +224,10 @@ function mark(): void {
 
 function exit(): void {
   void exitFullscreen()
+  // D2: the runner owns the overlay, so it must drop it too — the stage class
+  // depends on this, and a parent that keeps the runner mounted would otherwise
+  // leave the stage covering the viewport after ✕.
+  overlayVisible.value = false
   emit('exit')
 }
 
