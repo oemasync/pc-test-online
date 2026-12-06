@@ -199,22 +199,18 @@ ${fontCss}
 ${sheetCss}
 :root { color-scheme: ${opts.theme === 'light' ? 'light' : 'dark'}; }
 body { margin: 0; background: ${opts.background}; color: ${opts.color}; }
-/* The clone keeps the page container's own max-width and padding, so the
-   wrapper must not add a second gutter: the content would start one padding
-   further right than on the live page. The footer repeats the container's
-   max-width and padding so it lines up with the content instead of the page
-   edge. */
-.report-export { max-width: ${opts.maxWidth}; margin: 0 auto; padding: 0; }
-.report-export > .report-page { max-width: ${opts.maxWidth}; margin: 0 auto; }
-.report-export__footer {
-  max-width: ${opts.maxWidth};
-  margin: 0 auto;
-  padding: ${opts.padding};
-}
-.report-export__footer { margin-top: 32px; font-size: 12px; opacity: 0.7; }
+/* The wrapper IS the page container: it carries the live page's max-width and
+   padding, the clone's own container padding is zeroed, and the footer is a
+   plain sibling. Content and footer are then both children of the same padded
+   box, so their left edges line up exactly instead of the footer sitting one
+   padding further left. */
+.report-export { max-width: ${opts.maxWidth}; margin: 0 auto; padding: ${opts.padding}; }
+.report-export > .report-page { max-width: 100%; padding: 0; }
+.report-export__footer { margin: 32px 0 0; padding: 0; font-size: 12px; opacity: 0.7; }
 @media print {
   body { background: #fff; color: #000; }
   .report-export { max-width: none; padding: 0; }
+  .report-export > .report-page { padding: 0; }
 }
 </style>
 </head>

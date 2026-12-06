@@ -88,6 +88,13 @@ test('html download is a snapshot of the live report', async ({ page, context })
   // The score gauge is inline SVG, carried over from the page.
   await expect(exported.locator('.report-page__score svg')).toHaveCount(1)
   await expect(exported.locator('.worker__title', { hasText: 'Keyboard Test' })).toHaveCount(1)
+  // The footer is a sibling of the content inside one padded container, so its
+  // left edge is the title's left edge (it used to sit one padding to the left).
+  const lefts = await exported.evaluate(() => {
+    const x = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().x
+    return { title: x('.report-page__title'), footer: x('.report-export__footer') }
+  })
+  expect(Math.round(lefts.footer)).toBe(Math.round(lefts.title))
   // No interactive chrome survived the clone.
   await expect(exported.locator('button')).toHaveCount(0)
   await expect(exported.locator('input')).toHaveCount(0)

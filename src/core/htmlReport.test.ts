@@ -173,10 +173,11 @@ describe('htmlReport snapshot', () => {
   it('wraps the clone in the page container max-width and padding', () => {
     const root = reportPage()
     const html = snapshotReport(root, document, OPTS)
-    // No second gutter on the wrapper: the clone's own container padding is the
-    // only one, so the content starts at the same x as on the page.
-    expect(html).toContain('.report-export { max-width: 1140px; margin: 0 auto; padding: 0; }')
-    expect(html).toContain('padding: 24px;\n}')
+    // The wrapper is the page container and the clone's own padding is zeroed,
+    // so content and footer share one left edge.
+    expect(html).toContain('.report-export { max-width: 1140px; margin: 0 auto; padding: 24px; }')
+    expect(html).toContain('.report-export > .report-page { max-width: 100%; padding: 0; }')
+    expect(html).toContain('.report-export__footer { margin: 32px 0 0; padding: 0;')
     root.remove()
   })
 
