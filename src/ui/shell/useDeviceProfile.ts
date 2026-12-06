@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { DeviceProfile } from '@/core/types'
 import {
+  PROFILE_QUERY_PARAM,
   detectFromWindow,
   isDeviceProfile,
   readQueryProfile,
@@ -56,10 +57,12 @@ function setProfile(next: DeviceProfile | null): void {
       // The query is the highest precedence: reflect the choice there so the
       // switch and the URL cannot disagree, without a reload.
       const url = new URL(window.location.href)
-      if (next === null) url.searchParams.delete('device')
-      else url.searchParams.set('device', next)
+      if (next === null) url.searchParams.delete(PROFILE_QUERY_PARAM)
+      else url.searchParams.set(PROFILE_QUERY_PARAM, next)
       window.history.replaceState(null, '', url.toString())
-      override.value = next
+      // Audit M1 r1 #7: "auto" must fall back to the STORED override, not jump
+      // straight to detection — otherwise the screen and a reload disagree.
+      override.value = next ?? readStoredProfile()
       return
     }
   } catch {

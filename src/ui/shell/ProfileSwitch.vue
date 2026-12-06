@@ -1,5 +1,5 @@
 <template>
-  <div class="profile-switch" :aria-label="t('profile.label')">
+  <div class="profile-switch">
     <span class="profile-switch__label">{{ t('profile.label') }}:</span>
     <div class="profile-switch__options" role="group" :aria-label="t('profile.label')">
       <button
