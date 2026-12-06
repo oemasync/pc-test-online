@@ -25,7 +25,13 @@ describe('module locale completeness', () => {
     it(`renders no raw i18n keys in ${locale}`, async () => {
       setLocale(locale as 'en' | 'es')
       for (const id of IDS) {
-        const mod = await import(`../${id}/${id[0]!.toUpperCase()}${id.slice(1)}Test.vue`)
+        // The component file is PascalCase of the id; multi-word ids
+        // (camera-front, camera-back) capitalise each dash-separated part.
+        const pascal = id
+          .split('-')
+          .map((part) => part[0]!.toUpperCase() + part.slice(1))
+          .join('')
+        const mod = await import(`../${id}/${pascal}Test.vue`)
         const wrapper = mountWithPlugins(mod.default)
         await new Promise((r) => setTimeout(r, 0))
         // A module only renders its ACTIVE tab, so a key living in another

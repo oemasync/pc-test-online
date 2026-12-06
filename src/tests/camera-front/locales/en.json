@@ -1,0 +1,20 @@
+{
+  "title": "Front camera",
+  "description": "Check the selfie camera: is the image clear and correctly oriented?",
+  "instructions": "Allow the camera, check you can see yourself clearly, then tap the preview to focus.",
+  "allowTitle": "Allow camera access",
+  "allowBody": "The video never leaves your device.",
+  "allowAction": "Allow camera",
+  "reenableBody": "Open your browser's site settings, allow the camera, then try again.",
+  "tryAgain": "Try again",
+  "noDeviceTitle": "No front camera found",
+  "noDeviceBody": "This device has no front camera, or the browser could not open it.",
+  "deviceLabel": "Front camera",
+  "testedHint": "Lenses tried",
+  "promptFront": "Can you see yourself clearly?",
+  "focusHint": "Tap the preview to focus",
+  "focusRequested": "Focus requested.",
+  "snapshotButton": "Take snapshot",
+  "liveBadge": "Live",
+  "frozenBadge": "Frozen"
+}
