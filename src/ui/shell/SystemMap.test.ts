@@ -6,13 +6,13 @@ import { nextTick } from 'vue'
 import SystemMap from '@/ui/shell/SystemMap.vue'
 import { i18n } from '@/i18n'
 import { getTestModules } from '@/core/registry'
-import { flowModules } from '@/core/order'
+import { flowFor } from '@/core/order'
 import { tipShift } from './tipShift'
 import { pass, reset } from '@/core/results'
 
-const modules = getTestModules()
-// U4: the core readout counts the main flow, not the extras.
-const flow = flowModules(modules)
+const modules = getTestModules('desktop')
+// U4/M1: the core readout counts the active profile's flow, not the extras.
+const flow = flowFor('desktop', modules)
 
 async function mountMap(score: number | null = null) {
   const router = createRouter({

@@ -72,6 +72,7 @@ import { useI18n } from 'vue-i18n'
 import { useModuleStates } from './useModuleStates'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { tipShift } from './tipShift'
+import type { TestModule } from '@/core/types'
 
 const props = defineProps<{ score: number | null }>()
 
@@ -79,16 +80,18 @@ const { t } = useI18n()
 // The ring must agree with the "n/N TESTED" core, so it carries the main flow
 // only — the optional extras are not part of the check.
 const { flow: modules, statusOf, isUsable, prog } = useModuleStates()
+
 const { reduced } = useReducedMotion()
 
 const CIRC = 2 * Math.PI * 62
 
 const nodes = computed(() => {
-  const inner = modules.slice(0, 5)
-  const outer = modules.slice(5)
-  const place = (list: typeof modules, radius: number, offset: number, start: number) =>
+  const list = modules.value
+  const inner = list.slice(0, 5)
+  const outer = list.slice(5)
+  const place = (ring: TestModule[], radius: number, offset: number, start: number) =>
     list.map((m, i) => {
-      const angle = offset + (i / list.length) * Math.PI * 2
+      const angle = offset + (i / ring.length) * Math.PI * 2
       return {
         id: m.id,
         index: start + i,
@@ -100,7 +103,7 @@ const nodes = computed(() => {
         y: 200 + Math.sin(angle) * radius,
         // Evenly spaced per ring, and the two rings interleave: node k breathes
         // at k * 2.4s / nodes, so neighbours never dip together.
-        pulse: (start + i) / Math.max(1, modules.length),
+        pulse: (start + i) / Math.max(1, list.length),
       }
     })
   // The outer ring is offset by half a step so the two rings interleave. With

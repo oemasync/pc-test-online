@@ -11,7 +11,7 @@
         <!-- U4: an extra has no place in the flow, so it shows no
              "Test N of N" and no guided step. -->
         <span v-if="idx >= 0" class="tp-head__crumb-current">{{
-          t('test.position', { current: idx + 1, total: flow.length })
+          t('test.position', { current: idx + 1, total: list.length })
         }}</span>
         <span
           v-if="guided.guided.value && idx >= 0"
@@ -21,7 +21,7 @@
           aria-atomic="true"
         >
           <span class="tp-head__guided-dot" />
-          {{ t('guided.step', { current: idx + 1, total: flow.length }) }}
+          {{ t('guided.step', { current: idx + 1, total: list.length }) }}
           <button type="button" class="tp-head__guided-stop" @click="guided.stop()">
             {{ t('guided.stop') }}
           </button>
@@ -49,6 +49,12 @@
             <Timer :size="12" />~{{ module.estimatedSeconds ?? 45 }}s
           </span>
         </div>
+        <!-- M1: a module hidden in the active profile still opens, shown like an
+             extra: no position and no prev/next, with a note and a way back. -->
+        <span v-if="hiddenHere" class="tp-head__hidden-note" data-testid="hidden-module-note">
+          {{ t('profile.notInCheck', { profile: t(profileLabelKey(profile)) }) }}
+          <router-link to="/">{{ t('profile.backToOverview') }}</router-link>
+        </span>
         <!-- U4: an extra is outside the flow, so it has no prev/next. -->
         <nav v-if="idx >= 0" class="tp-head__nav" :aria-label="t('test.navLabel')">
           <KitButton
@@ -156,6 +162,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { handleRouterError } from '@/router'
 import { getTestModule } from '@/core/registry'
+import { isVisible } from '@/core/order'
+import { profileLabelKey } from '@/ui/shell/useDeviceProfile'
 import { enter, getResult, leave, resume, skip } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
@@ -181,14 +189,18 @@ const { t } = useI18n()
 const guided = useGuided()
 // U4: prev/next and "Test N of N" walk the main flow only; an extra is not part
 // of it, so it has no position and no neighbours.
-const { caps, flow, stateOf, isUsable, statusOf, nextUp } = useModuleStates()
+const { caps, flow, profile, stateOf, isUsable, statusOf, nextUp } = useModuleStates()
 
 const module = computed(() => getTestModule(String(route.params.id)))
-const idx = computed(() => flow.findIndex((m) => m.id === module.value?.id))
-const prev = computed(() => (idx.value > 0 ? flow[idx.value - 1] : undefined))
+const list = computed(() => flow.value)
+const idx = computed(() => list.value.findIndex((m) => m.id === module.value?.id))
+const prev = computed(() => (idx.value > 0 ? list.value[idx.value - 1] : undefined))
 const next = computed(() =>
-  idx.value >= 0 && idx.value < flow.length - 1 ? flow[idx.value + 1] : undefined,
+  idx.value >= 0 && idx.value < list.value.length - 1 ? list.value[idx.value + 1] : undefined,
 )
+// M1: a module hidden in the active profile still opens (never a 404) and is
+// shown like an extra: no position, no prev/next, with a note and a way back.
+const hiddenHere = computed(() => !!module.value && !isVisible(module.value, profile.value))
 const state = computed(() => (module.value ? stateOf(module.value) : 'available'))
 const usable = computed(() => (module.value ? isUsable(module.value) : true))
 const status = computed(() => (module.value ? statusOf(module.value.id) : 'pending'))
@@ -325,6 +337,21 @@ function skipModule(): void {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
+}
+.tp-head__hidden-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-3);
+}
+.tp-head__hidden-note a {
+  color: var(--color-accent-text);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+.tp-head__hidden-note a:hover {
+  text-decoration: underline;
 }
 .tp-head__crumbs {
   display: flex;

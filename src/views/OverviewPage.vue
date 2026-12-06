@@ -10,12 +10,14 @@
             {{ t('home.eyebrow') }}
           </span>
           <h1 class="hero__title" tabindex="-1">
-            {{ t('home.titleA') }}
-            <span class="text-gradient">{{ t('home.titleB') }}</span>
+            {{ t(heroTitleA) }}
+            <span class="text-gradient">{{ t(heroTitleB) }}</span>
           </h1>
           <p class="hero__lead">
-            {{ t('home.lead') }}
+            {{ t(heroLead) }}
           </p>
+          <!-- M1: the profile switch re-filters the whole page live. -->
+          <ProfileSwitch class="hero__profile" />
           <div class="hero__ctas">
             <KitButton variant="primary" size="lg" @click="startOrContinue">
               <template #leading>
@@ -333,6 +335,7 @@ import { useGuided } from '@/ui/shell/useGuided'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import BrandMark from '@/ui/shell/BrandMark.vue'
 import SystemMap from '@/ui/shell/SystemMap.vue'
+import ProfileSwitch from '@/ui/shell/ProfileSwitch.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitSegmented from '@/ui/kit/KitSegmented.vue'
@@ -355,7 +358,31 @@ const { t } = useI18n()
 const router = useRouter()
 const guided = useGuided()
 const results = useResults()
-const { modules, flow, stateOf, isUsable, statusOf, counts, nextUp } = useModuleStates()
+const { modules, flow, extras, profile, stateOf, isUsable, statusOf, counts, nextUp } =
+  useModuleStates()
+
+// M1: the hero copy follows the active profile; desktop keeps the original text.
+const heroTitleA = computed(() =>
+  profile.value === 'phone'
+    ? 'home.titlePhoneA'
+    : profile.value === 'tablet'
+      ? 'home.titleTabletA'
+      : 'home.titleA',
+)
+const heroTitleB = computed(() =>
+  profile.value === 'phone'
+    ? 'home.titlePhoneB'
+    : profile.value === 'tablet'
+      ? 'home.titleTabletB'
+      : 'home.titleB',
+)
+const heroLead = computed(() =>
+  profile.value === 'phone'
+    ? 'home.leadPhone'
+    : profile.value === 'tablet'
+      ? 'home.leadTablet'
+      : 'home.lead',
+)
 
 const version = pkg.version
 const env = shallowRef<EnvironmentInfo | null>(null)
@@ -394,7 +421,7 @@ function measureFilter(narrow: boolean): void {
 // U6: the estimate covers the main flow; an extra is optional and not counted.
 const totalMinutes = Math.max(
   1,
-  Math.round(flow.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60),
+  Math.round(flow.value.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60),
 )
 
 // U6: the health score covers the main flow only — gamepad is an optional extra
@@ -402,7 +429,7 @@ const totalMinutes = Math.max(
 const score = computed(() =>
   computeScore(
     results.value,
-    flow.map((m) => m.id),
+    flow.value.map((m) => m.id),
   ),
 )
 const scoreTone = computed(() => {
@@ -420,7 +447,7 @@ const primaryLabel = computed(() =>
 function activeMsOf(id: string): number {
   return results.value[id]?.activeMs ?? 0
 }
-const totalActiveMs = computed(() => modules.reduce((s, m) => s + activeMsOf(m.id), 0))
+const totalActiveMs = computed(() => modules.value.reduce((s, m) => s + activeMsOf(m.id), 0))
 const timeSpent = computed(() => {
   const sec = Math.round(totalActiveMs.value / 1000)
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
@@ -461,14 +488,15 @@ const filterOptions = computed(() => [
   { value: 'display', label: t('categories.display') },
   { value: 'system', label: t('categories.system') },
   { value: 'performance', label: t('categories.performance') },
-  // U4: the extras get their own filter, last.
-  { value: 'extras', label: t('categories.extras') },
 ])
 // U4: the main grid is the core flow; the extras are shown separately below it.
 const mainModules = computed(() =>
-  filter.value === 'all' ? flow : flow.filter((m) => (m.category ?? 'system') === filter.value),
+  filter.value === 'all'
+    ? flow.value
+    : flow.value.filter((m) => (m.category ?? 'system') === filter.value),
 )
-const extraModules = computed(() => modules.filter((m) => (m.category ?? 'system') === 'extras'))
+// M1: the extras are the active profile's optional modules.
+const extraModules = computed(() => extras.value)
 
 /** Neutral for every unavailable state (unsupported included): never red/amber. */
 function capTone(m: TestModule): string {
@@ -541,7 +569,7 @@ function cpuArchitecture(e: EnvironmentInfo): string {
 function startOrContinue(): void {
   guided.start()
   // U4: Start full check walks the main flow; an extra is never the first step.
-  const first = nextUp() ?? flow.find((m) => isUsable(m)) ?? flow[0]
+  const first = nextUp() ?? flow.value.find((m) => isUsable(m)) ?? flow.value[0]
   if (first) {
     void router.push(`/test/${first.id}`).catch((err: unknown) => {
       console.error('start navigation failed', err)
@@ -698,6 +726,9 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
+}
+.hero__profile {
+  margin-top: var(--sp-3);
 }
 .hero__facts {
   display: flex;

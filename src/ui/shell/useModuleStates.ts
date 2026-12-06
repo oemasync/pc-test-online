@@ -3,16 +3,20 @@ import { getTestModules } from '@/core/registry'
 import { getStatus, progress } from '@/core/results'
 import type { CapabilityState, TestModule, TestStatus } from '@/core/types'
 import { useCapabilities } from './useCapabilities'
-import { flowModules, groupModules, orderedModules } from '@/core/order'
+import { extrasFor, flowFor, groupFor, orderedFor } from '@/core/order'
+import { useDeviceProfile } from './useDeviceProfile'
 
 const USABLE: readonly CapabilityState[] = ['available', 'needs-permission', 'not-detected']
 
 /** Shared module-state helpers for the shell (rail, home, test page, report). */
 export function useModuleStates() {
   const caps = useCapabilities()
-  const modules = orderedModules(getTestModules())
-  // U4: the main flow is everything except the optional extras.
-  const flow = flowModules(modules)
+  // M1: everything the shell shows is the ACTIVE profile's view.
+  const { profile } = useDeviceProfile()
+  const modules = computed(() => orderedFor(profile.value, getTestModules(profile.value)))
+  // M1: the check for this profile; the extras are shown but never counted.
+  const flow = computed(() => flowFor(profile.value, getTestModules(profile.value)))
+  const extras = computed(() => extrasFor(profile.value, getTestModules(profile.value)))
 
   /** R3: capability detection is a dynamic import, so `states` is null until it
    *  resolves. Reporting 'available' in that window sent "Start full check" into
@@ -35,7 +39,7 @@ export function useModuleStates() {
   }
 
   const groups = computed(() =>
-    groupModules(modules).map((group) => ({
+    groupFor(profile.value, getTestModules(profile.value)).map((group) => ({
       category: group.category,
       labelKey: `categories.${group.category}`,
       modules: group.modules,
@@ -48,24 +52,31 @@ export function useModuleStates() {
     let passed = 0
     let failed = 0
     let skipped = 0
-    for (const m of flow) {
+    for (const m of flow.value) {
       const s = getStatus(m.id)
       if (s === 'passed') passed += 1
       else if (s === 'failed') failed += 1
       else if (s === 'skipped') skipped += 1
     }
     const done = passed + failed + skipped
-    return { passed, failed, skipped, done, left: flow.length - done, total: flow.length }
+    return {
+      passed,
+      failed,
+      skipped,
+      done,
+      left: flow.value.length - done,
+      total: flow.value.length,
+    }
   })
 
   // U4: the progress (n of N) counts the main flow only, never the extras.
-  const prog = computed(() => progress(flow.map((m) => m.id)))
+  const prog = computed(() => progress(flow.value.map((m) => m.id)))
 
   /** First usable module that has not been concluded yet (for Start/Continue and guided mode).
    *  R3: a module whose capability has not been measured yet is not usable, so it is skipped. */
   function nextUp(excludeId?: string): TestModule | undefined {
     // U4: an extra is never the next step of the flow.
-    return flow.find((m) => {
+    return flow.value.find((m) => {
       if (m.id === excludeId) return false
       const s = getStatus(m.id)
       return s !== 'passed' && s !== 'failed' && s !== 'skipped' && isUsable(m)
@@ -76,15 +87,18 @@ export function useModuleStates() {
    *  A module that cannot run here is skipped, and the last module in the flow
    *  has no successor, which is what sends Pass to the report. */
   function nextAfter(id: string): TestModule | undefined {
-    const i = flow.findIndex((m) => m.id === id)
+    const list = flow.value
+    const i = list.findIndex((m) => m.id === id)
     if (i < 0) return undefined
-    return flow.slice(i + 1).find((m) => isUsable(m))
+    return list.slice(i + 1).find((m) => isUsable(m))
   }
 
   return {
     caps,
+    profile,
     modules,
     flow,
+    extras,
     stateOf,
     isUsable,
     statusOf,

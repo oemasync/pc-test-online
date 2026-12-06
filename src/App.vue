@@ -151,6 +151,8 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import type { DeviceProfile } from '@/core/types'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { setLocale, type AppLocale } from '@/i18n'
@@ -188,7 +190,7 @@ const activeId = computed(() => (isTestRoute.value ? String(route.params.id ?? '
 const testsLink = computed(() => {
   if (isTestRoute.value) return route.path
   // U4: the header's Tests link follows the main flow, never an extra.
-  const next = nextUp() ?? flow[0]
+  const next = nextUp() ?? flow.value[0]
   return next ? `/test/${next.id}` : '/'
 })
 
@@ -226,6 +228,24 @@ watch(theme, () => {
 /* ---------- locale ---------- */
 // V9: the union is the contract — no string→'en' coercion anywhere.
 watch(activeLocale, (v) => setLocale(v))
+
+/* ---------- M1: the meta description follows the active profile ---------- */
+const { profile: deviceProfile } = useDeviceProfile()
+const META_DESCRIPTION: Record<DeviceProfile, string> = {
+  desktop:
+    'Test every part of your PC in minutes — keyboard, mouse, camera, microphone, speakers, display, controllers and more, right in your browser. Private, no install.',
+  phone:
+    'Test your phone in minutes — screen, touch, camera, microphone, speakers, motion sensors and battery, right in your browser. Private, no install.',
+  tablet:
+    'Test your tablet in minutes — screen, touch, camera, microphone, speakers, motion sensors and battery, right in your browser. Private, no install.',
+}
+watch(
+  deviceProfile,
+  (p) => {
+    document.querySelector('meta[name="description"]')?.setAttribute('content', META_DESCRIPTION[p])
+  },
+  { immediate: true },
+)
 
 /* ---------- viewport ---------- */
 const isMobile = ref(window.innerWidth < 960)
