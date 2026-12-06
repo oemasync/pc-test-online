@@ -12,6 +12,7 @@ interface FakeReader {
     ((e: { serialNumber: string; message: { records: { recordType: string }[] } }) => void) | null
   onreadingerror: (() => void) | null
   scan: ReturnType<typeof vi.fn>
+  signal?: AbortSignal
 }
 
 /** Installs a NDEFReader stand-in that records the instance it built. */
@@ -20,7 +21,11 @@ function installNfc(): { readers: FakeReader[] } {
   class FakeNDEFReader implements FakeReader {
     onreading: FakeReader['onreading'] = null
     onreadingerror: FakeReader['onreadingerror'] = null
-    scan = vi.fn(() => Promise.resolve())
+    signal: AbortSignal | undefined
+    scan = vi.fn((opts?: { signal?: AbortSignal }) => {
+      this.signal = opts?.signal
+      return Promise.resolve()
+    })
     constructor() {
       readers.push(this)
     }
@@ -101,10 +106,104 @@ describe('NfcTest', () => {
     readers[0]?.onreadingerror?.()
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="nfc-error"]').exists()).toBe(true)
+    // A read error keeps the "hold it still" advice.
+    expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('Hold it still')
     expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeDefined()
 
     await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
     expect(readers).toHaveLength(2)
+  })
+
+  it('names the blocked permission when scan() rejects with NotAllowedError', async () => {
+    Object.defineProperty(window, 'NDEFReader', {
+      value: class {
+        onreading = null
+        onreadingerror = null
+        scan = vi.fn(() => Promise.reject({ name: 'NotAllowedError' }))
+      },
+      configurable: true,
+      writable: true,
+    })
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    await Promise.resolve()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('permission is blocked')
+  })
+
+  it('names the hardware when the adapter is off with NotReadableError', async () => {
+    Object.defineProperty(window, 'NDEFReader', {
+      value: class {
+        onreading = null
+        onreadingerror = null
+        scan = vi.fn(() => Promise.reject({ name: 'NotReadableError' }))
+      },
+      configurable: true,
+      writable: true,
+    })
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    await Promise.resolve()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('Turn NFC on')
+  })
+
+  it('aborts the previous reader on a new scan and on unmount', async () => {
+    const { readers } = installNfc()
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    const first = readers[0]?.signal
+    expect(first?.aborted).toBe(false)
+
+    // A read lands, then "Scan again": the first reader is aborted before the
+    // second starts, so one tag cannot be counted twice.
+    readers[0]?.onreading?.(reading())
+    await wrapper.vm.$nextTick()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    expect(first?.aborted).toBe(true)
+    expect(readers[1]?.signal?.aborted).toBe(false)
+
+    // Leaving aborts the live one.
+    wrapper.unmount()
+    expect(readers[1]?.signal?.aborted).toBe(true)
+  })
+
+  it('names the blocked permission when scan() rejects with NotAllowedError', async () => {
+    Object.defineProperty(window, 'NDEFReader', {
+      value: class {
+        onreading = null
+        onreadingerror = null
+        scan = vi.fn(() => Promise.reject({ name: 'NotAllowedError' }))
+      },
+      configurable: true,
+      writable: true,
+    })
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    await Promise.resolve()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('permission is blocked')
+  })
+
+  it('names the hardware when the adapter is off with NotReadableError', async () => {
+    Object.defineProperty(window, 'NDEFReader', {
+      value: class {
+        onreading = null
+        onreadingerror = null
+        scan = vi.fn(() => Promise.reject({ name: 'NotReadableError' }))
+      },
+      configurable: true,
+      writable: true,
+    })
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    await Promise.resolve()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('Turn NFC on')
   })
 
   it('shows the error state when scan() rejects', async () => {

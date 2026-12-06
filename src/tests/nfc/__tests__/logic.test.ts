@@ -5,6 +5,7 @@ import {
   initialNfcState,
   isNfcSupported,
   nfcDetails,
+  nfcErrorMessage,
   reduceNfc,
   truncateSerial,
 } from '../logic'
@@ -49,19 +50,35 @@ describe('nfc logic', () => {
     expect(s.tag?.recordTypes).toBe('text')
   })
 
-  it('goes scanning on a scan and keeps the previous tag', () => {
+  it('goes scanning on a scan and keeps the previous tag and pass', () => {
     const s = reduceNfc(read(), { type: 'scan' })
     expect(s.phase).toBe('scanning')
     expect(s.error).toBeNull()
-    expect(canPassNfc(s)).toBe(false)
+    // The pass is earned and stays earned while a new scan runs.
+    expect(canPassNfc(s)).toBe(true)
   })
 
-  it('reports an error state without losing the read count', () => {
-    const s = reduceNfc(read(), { type: 'error', message: 'no tag' })
+  it('reports an error state without losing the read count or the pass', () => {
+    const s = reduceNfc(read(), { type: 'error', message: 'read' })
     expect(s.phase).toBe('error')
-    expect(s.error).toBe('no tag')
+    expect(s.error).toBe('read')
     expect(s.reads).toBe(1)
-    expect(canPassNfc(s)).toBe(false)
+    // A later error must not revoke a pass that was already earned.
+    expect(canPassNfc(s)).toBe(true)
+  })
+
+  it('keeps the pass after Scan again', () => {
+    const s = reduceNfc(read(), { type: 'scan' })
+    expect(s.phase).toBe('scanning')
+    expect(canPassNfc(s)).toBe(true)
+  })
+
+  it('maps a DOMException name to the advice the tester needs', () => {
+    expect(nfcErrorMessage('NotAllowedError')).toBe('permission')
+    expect(nfcErrorMessage('NotReadableError')).toBe('hardware')
+    expect(nfcErrorMessage('NotSupportedError')).toBe('hardware')
+    expect(nfcErrorMessage('AbortError')).toBe('read')
+    expect(nfcErrorMessage(undefined)).toBe('read')
   })
 
   it('goes unsupported and ignores later events', () => {
@@ -94,6 +111,7 @@ describe('nfc logic', () => {
       supported: true,
       reads: 1,
       recordTypes: 'text,url',
+      recordCount: 2,
       serialTail: 'E6F7',
     })
     const serialised = JSON.stringify(d)
