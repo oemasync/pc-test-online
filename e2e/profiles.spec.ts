@@ -243,7 +243,7 @@ test.describe('iPad Pro 11', () => {
     await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Tablet')
   })
 
-  test('the crumb counts 7 and the keyboard is an extra with no position', async ({ page }) => {
+  test('the crumb counts 9 and the keyboard is an extra with no position', async ({ page }) => {
     await openHome(page)
     await page.goto(`${BASE}test/display`)
     await expect(page.locator('.tp-head__crumb-current')).toHaveText(
