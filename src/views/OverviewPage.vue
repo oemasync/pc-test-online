@@ -38,7 +38,7 @@
           <ul class="hero__facts">
             <li><ShieldCheck :size="14" />{{ t('home.trust.device') }}</li>
             <li><WifiOff :size="14" />{{ t('home.trust.offline') }}</li>
-            <li>
+            <li data-testid="hero-time">
               <Timer :size="14" />{{
                 t('home.facts.time', { count: flow.length, minutes: totalMinutes })
               }}
@@ -358,7 +358,7 @@ const { t } = useI18n()
 const router = useRouter()
 const guided = useGuided()
 const results = useResults()
-const { modules, flow, extras, profile, stateOf, isUsable, statusOf, counts, nextUp } =
+const { modules, flow, extras, groups, profile, stateOf, isUsable, statusOf, counts, nextUp } =
   useModuleStates()
 
 // M1: the hero copy follows the active profile; desktop keeps the original text.
@@ -419,9 +419,10 @@ function measureFilter(narrow: boolean): void {
 }
 
 // U6: the estimate covers the main flow; an extra is optional and not counted.
-const totalMinutes = Math.max(
-  1,
-  Math.round(flow.value.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60),
+// M1: a computed, not a const — switching device profile re-filters the flow, so
+// the "~M min" label, the stats line and the timeline budget must all follow.
+const totalMinutes = computed(() =>
+  Math.max(1, Math.round(flow.value.reduce((s, m) => s + (m.estimatedSeconds ?? 45), 0) / 60)),
 )
 
 // U6: the health score covers the main flow only — gamepad is an optional extra
@@ -459,7 +460,7 @@ const timeSpent = computed(() => {
  */
 const timeShare = computed(() => {
   if (totalActiveMs.value <= 0) return null
-  const budgetMs = Math.max(1, totalMinutes * 60_000)
+  const budgetMs = Math.max(1, totalMinutes.value * 60_000)
   return Math.max(2, Math.min(100, Math.round((totalActiveMs.value / budgetMs) * 100)))
 })
 
@@ -481,13 +482,17 @@ function etaText(m: TestModule): string {
   return `${t('capability.state.available')} · ~${secs}s`
 }
 
+// M1: the chips are built from the groups this profile actually has, so a phone
+// never shows an empty "Performance" filter and desktop keeps its Extras chip.
 const filterOptions = computed(() => [
   { value: 'all', label: t('home.filterAll') },
-  { value: 'input', label: t('categories.input') },
-  { value: 'av', label: t('categories.av') },
-  { value: 'display', label: t('categories.display') },
-  { value: 'system', label: t('categories.system') },
-  { value: 'performance', label: t('categories.performance') },
+  ...groups.value.map((g) => ({
+    value: g.category,
+    label:
+      g.category === 'extras'
+        ? t('home.filterExtras')
+        : t(`categories.${g.category}` as 'categories.input'),
+  })),
 ])
 // U4: the main grid is the core flow; the extras are shown separately below it.
 const mainModules = computed(() =>
@@ -612,6 +617,12 @@ function onDialogKeydown(e: KeyboardEvent): void {
     first.focus()
   }
 }
+// M1: a profile switch rebuilds the chip row, so a filter that no longer exists
+// must not survive it (desktop "Extras" → phone has none).
+watch(filterOptions, (opts) => {
+  if (filter.value !== 'all' && !opts.some((o) => o.value === filter.value)) filter.value = 'all'
+})
+
 watch(resetDialogOpen, (open) => {
   if (open) {
     void nextTick(() => dialogRef.value?.querySelector<HTMLElement>('button')?.focus())

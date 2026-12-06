@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { pass, reset, start, fail } from '@/core/results'
 import OverviewPage from './OverviewPage.vue'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 
 /** Stub icon / lazy component: defined once, outside the factory, because
  *  vue/one-component-per-file counts every component in the file. */
@@ -398,5 +399,85 @@ describe('OverviewPage test cards', () => {
     const facts = wrapper.findAll('.hero__facts li').map((li) => li.text())
     expect(facts.some((f) => /2 tests/.test(f))).toBe(true)
     expect(facts.some((f) => /3 tests/.test(f))).toBe(false)
+  })
+})
+
+describe('OverviewPage per-profile estimate and filters', () => {
+  beforeEach(async () => {
+    reset()
+    // the profile is shared module state: a previous test may have left it set
+    useDeviceProfile().setProfile(null)
+    // a phone flow (display, touch) + one phone extra (benchmark)
+    currentModules = [
+      mod({
+        id: 'display',
+        order: 60,
+        category: 'display',
+        profiles: { phone: 'flow', desktop: 'flow' },
+      }),
+      mod({
+        id: 'touch',
+        order: 20,
+        category: 'input',
+        profiles: { phone: 'flow', desktop: 'flow' },
+      }),
+      mod({
+        id: 'benchmark',
+        order: 90,
+        category: 'performance',
+        profiles: { phone: 'extra', desktop: 'flow' },
+      }),
+      // a desktop-only extra, so the desktop chip row has an Extras chip
+      mod({ id: 'gamepad', order: 100, category: 'input', profiles: { desktop: 'extra' } }),
+    ]
+  })
+
+  it('the "~M min" estimate follows a live profile switch', async () => {
+    const wrapper = await mountPage()
+    const read = () => wrapper.find('[data-testid="hero-time"]').text()
+    const desktop = read()
+    await wrapper.find('[data-testid="profile-phone"]').trigger('click')
+    await flushPromises()
+    const phone = read()
+    expect(phone).not.toBe(desktop)
+    await wrapper.find('[data-testid="profile-desktop"]').trigger('click')
+    await flushPromises()
+    expect(read()).toBe(desktop)
+  })
+
+  // Audit M1 r1 #13: chips come from the groups this profile actually has, so a
+  // phone never shows an empty Performance filter, and desktop keeps Extras.
+  it('builds the filter chips from the visible groups', async () => {
+    const wrapper = await mountPage()
+    const labels = () => wrapper.findAll('.kit-segmented__option').map((b) => b.text())
+    const desktop = labels()
+    expect(desktop).toContain('Extras')
+    expect(desktop).toContain('Performance')
+
+    await wrapper.find('[data-testid="profile-phone"]').trigger('click')
+    await flushPromises()
+    const phone = labels()
+    // benchmark is a phone EXTRA, so Performance is gone but Extras stays
+    expect(phone).not.toContain('Performance')
+    expect(phone).toContain('Extras')
+    expect(phone).toContain('Display')
+  })
+
+  it('resets a filter that the new profile does not have', async () => {
+    const wrapper = await mountPage()
+    // Performance exists on desktop (benchmark is a flow test there)…
+    const perf = wrapper.findAll('.kit-segmented__option').find((b) => b.text() === 'Performance')!
+    await perf.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#all-tests').exists()).toBe(true)
+
+    // …but not on a phone, where benchmark is an extra: the chip must go and the
+    // grid must fall back to the whole phone flow instead of filtering to nothing.
+    await wrapper.find('[data-testid="profile-phone"]').trigger('click')
+    await flushPromises()
+    const after = wrapper.findAll('.kit-segmented__option').map((b) => b.text())
+    expect(after).not.toContain('Performance')
+    expect(after[0]).toBe('All')
+    expect(wrapper.find('#all-tests').exists()).toBe(true)
   })
 })
