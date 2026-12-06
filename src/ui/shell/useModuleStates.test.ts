@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
-import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import { getTestModules } from '@/core/registry'
 import { pass, reset, skip, fail } from '@/core/results'
-import type { DeviceProfile, TestModule } from '@/core/types'
+import type { TestModule } from '@/core/types'
 
 const modules = getTestModules('desktop')
 
