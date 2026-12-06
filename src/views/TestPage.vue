@@ -6,7 +6,7 @@
           {{ t('nav.overview') }}
         </router-link>
         <ChevronRight :size="12" aria-hidden="true" />
-        <span>{{ categoryLabel }}</span>
+        <span class="tp-head__crumb-category">{{ categoryLabel }}</span>
         <ChevronRight :size="12" aria-hidden="true" />
         <!-- U4: an extra has no place in the flow, so it shows no
              "Test N of N" and no guided step. -->
@@ -162,7 +162,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { handleRouterError } from '@/router'
 import { getTestModule } from '@/core/registry'
-import { isVisible } from '@/core/order'
+import { isExtra, isVisible } from '@/core/order'
 import { profileLabelKey } from '@/ui/shell/useDeviceProfile'
 import { enter, getResult, leave, resume, skip } from '@/core/results'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
@@ -204,7 +204,16 @@ const hiddenHere = computed(() => !!module.value && !isVisible(module.value, pro
 const state = computed(() => (module.value ? stateOf(module.value) : 'available'))
 const usable = computed(() => (module.value ? isUsable(module.value) : true))
 const status = computed(() => (module.value ? statusOf(module.value.id) : 'pending'))
-const categoryLabel = computed(() => t(`categories.${module.value?.category ?? 'system'}`))
+// M1: placement, not category, decides the breadcrumb — gamepad/system/sensors
+// are Extras on desktop, and a module hidden in this profile reads as one too.
+const categoryLabel = computed(() =>
+  t(
+    module.value &&
+      (isExtra(module.value, profile.value) || !isVisible(module.value, profile.value))
+      ? 'categories.extras'
+      : `categories.${module.value?.category ?? 'system'}`,
+  ),
+)
 
 const locationHost = typeof location !== 'undefined' ? location.host : ''
 const locationPath = typeof location !== 'undefined' ? location.pathname : ''
