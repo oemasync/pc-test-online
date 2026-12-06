@@ -3,7 +3,7 @@ import { Compass } from 'lucide-vue-next'
 
 const module: TestModule = {
   id: 'sensors',
-  order: 40,
+  order: 120,
   icon: Compass,
   titleKey: 'tests.sensors.title',
   descriptionKey: 'tests.sensors.description',
@@ -13,9 +13,17 @@ const module: TestModule = {
     'DeviceMotionEvent' in window ||
     'Accelerometer' in window,
   capability: 'motionSensors',
-  // U4: an optional extra: not in the main flow, Start full check, progress or
-  // health score. It is still shown, measured and reported.
-  category: 'extras',
+  category: 'system',
+  // M1: where this module belongs per device profile. A missing key
+  // means it is not shown in that profile at all.
+  profiles: {
+    desktop: 'extra',
+    phone: 'flow',
+    tablet: 'flow',
+  },
+  profileOrder: {
+    phone: 60,
+  },
   estimatedSeconds: 30,
 }
 

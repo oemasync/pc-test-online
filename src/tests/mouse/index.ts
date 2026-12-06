@@ -10,6 +10,15 @@ const module: TestModule = {
   component: () => import('./MouseTest.vue'),
   isSupported: () => typeof MouseEvent !== 'undefined',
   category: 'input',
+  // M1: where this module belongs per device profile. A missing key
+  // means it is not shown in that profile at all.
+  profiles: {
+    desktop: 'flow',
+    tablet: 'extra',
+  },
+  profileOrder: {
+    tablet: 85,
+  },
   estimatedSeconds: 60,
 }
 

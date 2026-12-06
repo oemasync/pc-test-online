@@ -4,14 +4,14 @@ import { getTestModules, getTestModule, validateModuleEntries } from '@/core/reg
 
 describe('registry', () => {
   it('discovers the keyboard module', () => {
-    const modules = getTestModules()
+    const modules = getTestModules('desktop')
     expect(modules.some((m) => m.id === 'keyboard')).toBe(true)
   })
 
   it('sorts modules by order inside each category', () => {
-    // getTestModules() is grouped by category (U4), so `order` only has to be
-    // monotonic inside a group — the groups themselves follow CATEGORY_ORDER.
-    const modules = getTestModules()
+    // getTestModules() is the profile order, so `order` only has to be monotonic
+    // inside a category — the categories themselves follow CATEGORY_ORDER.
+    const modules = getTestModules('desktop')
     const seen = new Map<string, number>()
     for (const m of modules) {
       const category = m.category ?? 'system'
@@ -32,6 +32,7 @@ describe('registry', () => {
           titleKey: 't',
           descriptionKey: 'd',
           component: async () => ({}),
+          profiles: { desktop: 'flow' as const },
         },
       },
     })
@@ -53,6 +54,7 @@ describe('registry', () => {
           titleKey: 't',
           descriptionKey: 'd',
           component: async () => ({}),
+          profiles: { desktop: 'flow' as const },
         },
       },
     })

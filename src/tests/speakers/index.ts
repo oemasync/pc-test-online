@@ -3,7 +3,7 @@ import { Volume2 } from 'lucide-vue-next'
 
 const module: TestModule = {
   id: 'speakers',
-  order: 20,
+  order: 50,
   icon: Volume2,
   titleKey: 'tests.speakers.title',
   descriptionKey: 'tests.speakers.description',
@@ -11,6 +11,16 @@ const module: TestModule = {
   isSupported: () => typeof window !== 'undefined' && typeof window.AudioContext !== 'undefined',
   capability: 'audioOutput',
   category: 'av',
+  // M1: where this module belongs per device profile. A missing key
+  // means it is not shown in that profile at all.
+  profiles: {
+    desktop: 'flow',
+    phone: 'flow',
+    tablet: 'flow',
+  },
+  profileOrder: {
+    phone: 40,
+  },
   estimatedSeconds: 60,
 }
 
