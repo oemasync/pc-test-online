@@ -90,7 +90,7 @@ const nodes = computed(() => {
   const inner = list.slice(0, 5)
   const outer = list.slice(5)
   const place = (ring: TestModule[], radius: number, offset: number, start: number) =>
-    list.map((m, i) => {
+    ring.map((m, i) => {
       const angle = offset + (i / ring.length) * Math.PI * 2
       return {
         id: m.id,

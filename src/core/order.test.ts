@@ -125,11 +125,14 @@ describe('per-profile flows (M1)', () => {
   })
 
   it('hides a module with no placement for the profile', () => {
+    // the desktop list is the only one that holds every module, so it is the
+    // source for a module a profile hides.
+    const all = getTestModules('desktop')
     for (const profile of ['desktop', 'phone', 'tablet'] as const) {
       for (const id of HIDDEN[profile]) {
         expect(
           isVisible(
-            getTestModules(profile).find((m) => m.id === id)!,
+            all.find((m) => m.id === id)!,
             profile,
           ),
           id,

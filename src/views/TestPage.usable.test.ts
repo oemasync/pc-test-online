@@ -50,6 +50,7 @@ function mod(id: string) {
     descriptionKey: `tests.${id}.description`,
     component: () => Promise.resolve({ default: Probe }),
     isSupported: () => true,
+    profiles: { desktop: 'flow' },
   }
 }
 

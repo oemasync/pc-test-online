@@ -18,6 +18,7 @@ const modules = [
         deferreds.a = { resolve }
       }),
     isSupported: () => true,
+    profiles: { desktop: 'flow' },
   },
   {
     id: 'b',
@@ -29,6 +30,7 @@ const modules = [
         deferreds.b = { resolve }
       }),
     isSupported: () => true,
+    profiles: { desktop: 'flow' },
   },
   {
     id: 'c',
@@ -40,6 +42,7 @@ const modules = [
         deferreds.c = { resolve }
       }),
     isSupported: () => false,
+    profiles: { desktop: 'flow' },
   },
 ]
 

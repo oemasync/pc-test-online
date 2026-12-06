@@ -21,6 +21,7 @@ vi.mock('@/core/registry', () => ({
       icon: StubIcon,
       component: () => Promise.resolve(StubIcon),
       isSupported: () => true,
+      profiles: { desktop: 'flow' },
     },
   ],
   getTestModule: (id: string) =>

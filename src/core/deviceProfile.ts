@@ -99,8 +99,10 @@ export function readStoredProfile(
   }
 }
 
-export function writeStoredProfile(profile: DeviceProfile | null): void {
-  const storage = safeStorage()
+export function writeStoredProfile(
+  profile: DeviceProfile | null,
+  storage: Storage | undefined = safeStorage(),
+): void {
   if (!storage) return
   try {
     if (profile === null) storage.removeItem(PROFILE_STORAGE_KEY)

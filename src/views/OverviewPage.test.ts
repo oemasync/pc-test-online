@@ -22,6 +22,8 @@ function mod(over: Partial<Record<string, unknown>> = {}) {
     icon: StubIcon,
     component: stubComponent,
     estimatedSeconds: 45,
+    // M1: the stub modules are desktop flow modules unless a test says otherwise.
+    profiles: { desktop: 'flow' },
     ...over,
   }
 }
@@ -347,7 +349,8 @@ describe('OverviewPage test cards', () => {
       mod({
         id: 'gamepad',
         order: 3,
-        category: 'extras',
+        category: 'input',
+        profiles: { desktop: 'extra' },
         titleKey: 'tests.gamepad.title',
         descriptionKey: 'tests.gamepad.description',
       }),
@@ -383,7 +386,8 @@ describe('OverviewPage test cards', () => {
       mod({
         id: 'gamepad',
         order: 3,
-        category: 'extras',
+        category: 'input',
+        profiles: { desktop: 'extra' },
         titleKey: 'tests.gamepad.title',
         descriptionKey: 'tests.gamepad.description',
       }),

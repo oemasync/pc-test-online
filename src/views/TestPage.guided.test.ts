@@ -54,6 +54,7 @@ describe('TestPage guided step indicator', () => {
       descriptionKey: 'tests.a.description',
       component: () => Promise.resolve({ default: Probe }),
       isSupported: () => true,
+      profiles: { desktop: 'flow' },
     }
   })
 

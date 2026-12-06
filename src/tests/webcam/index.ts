@@ -20,6 +20,7 @@ const module: TestModule = {
   },
   profileOrder: {
     phone: 50,
+    tablet: 50,
   },
   estimatedSeconds: 45,
 }

@@ -18,6 +18,7 @@ const modules: Array<{
   descriptionKey: string
   component: () => Promise<unknown>
   isSupported: () => boolean
+  profiles: { desktop: string }
 }> = [
   {
     id: 'a',
@@ -27,6 +28,7 @@ const modules: Array<{
     component: () =>
       Promise.reject(new Error('Failed to fetch dynamically imported module: /assets/a.js')),
     isSupported: () => true,
+    profiles: { desktop: 'flow' },
   },
   {
     id: 'b',
@@ -35,6 +37,7 @@ const modules: Array<{
     descriptionKey: 'tests.b.description',
     component: () => Promise.reject(new Error('boom: not a chunk error')),
     isSupported: () => true,
+    profiles: { desktop: 'flow' },
   },
 ]
 
@@ -144,6 +147,7 @@ describe('TestPage chunk-load failure', () => {
           : Promise.resolve({ default: { template: '<div data-testid="mod-b">B</div>' } })
       },
       isSupported: () => true,
+      profiles: { desktop: 'flow' },
     }
     modules[1] = mod
     const router = makeRouter()

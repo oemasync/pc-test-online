@@ -209,10 +209,10 @@ describe('the stored override', () => {
     } as unknown as Storage
 
     expect(readStoredProfile(storage)).toBe(null)
-    writeStoredProfile('tablet')
+    writeStoredProfile('tablet', storage)
     expect(map.get('pc-test-online:device-profile')).toBe('tablet')
     expect(readStoredProfile(storage)).toBe('tablet')
-    writeStoredProfile(null)
+    writeStoredProfile(null, storage)
     expect(readStoredProfile(storage)).toBe(null)
   })
 
@@ -227,6 +227,15 @@ describe('the stored override', () => {
 
   it('does not throw when storage is missing or throws', () => {
     expect(readStoredProfile(undefined)).toBe(null)
+    // a write into a hostile storage must not throw either
+    const hostileWrite = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('quota')
+      },
+      removeItem: () => undefined,
+    } as unknown as Storage
+    expect(() => writeStoredProfile('phone', hostileWrite)).not.toThrow()
     const hostile = {
       getItem: () => {
         throw new Error('blocked')

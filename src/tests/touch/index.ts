@@ -19,6 +19,7 @@ const module: TestModule = {
   },
   profileOrder: {
     phone: 20,
+    tablet: 20,
   },
   estimatedSeconds: 45,
   component: () => import('./TouchTest.vue'),
