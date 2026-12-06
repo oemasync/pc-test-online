@@ -44,8 +44,10 @@ function tiltTo(x: number, y: number, frames = 24): void {
   for (let i = 0; i < frames; i += 1) orientation(y * 30, x * 30)
 }
 
-/** Stub the iOS permission ask. */
+/** Stub the iOS permission ask. The user agent is what marks a browser as
+ *  needing a tap, so it is stubbed alongside the constructors. */
 function stubPermission(result: 'granted' | 'denied' = 'granted'): ReturnType<typeof vi.fn> {
+  vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 })
   const ask = vi.fn(() => Promise.resolve(result))
   vi.stubGlobal('DeviceOrientationEvent', Object.assign(class {}, { requestPermission: ask }))
   vi.stubGlobal('DeviceMotionEvent', Object.assign(class {}, { requestPermission: ask }))
@@ -136,6 +138,7 @@ describe('SensorsTest motion play', () => {
   })
 
   it('offers a retry from the denied state', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 })
     let result: 'denied' | 'granted' = 'denied'
     const ask = vi.fn(() => Promise.resolve(result))
     vi.stubGlobal('DeviceOrientationEvent', Object.assign(class {}, { requestPermission: ask }))
@@ -155,6 +158,7 @@ describe('SensorsTest motion play', () => {
 
   // Item 9: both asks go out from the one tap, not one after the other.
   it('asks both permissions from the same tap', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 })
     const askDO = vi.fn(() => Promise.resolve('granted' as const))
     const askDM = vi.fn(() => Promise.resolve('granted' as const))
     vi.stubGlobal('DeviceOrientationEvent', Object.assign(class {}, { requestPermission: askDO }))

@@ -126,6 +126,19 @@ export function useMotionPlay() {
     return 'tests.sensors.startPrompt'
   })
 
+  /**
+   * Does this browser need a tap before motion events flow? Only iOS does, and
+   * it says so through the constructor's requestPermission. Chromium on
+   * localhost exposes the same method and refuses it, so the user agent decides
+   * rather than the mere presence of the API.
+   */
+  function needsTap(): boolean {
+    const ua = navigator.userAgent
+    const iOS =
+      /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1)
+    return iOS && permissionFn('DeviceOrientationEvent') !== undefined
+  }
+
   function permissionFn(name: string): (() => Promise<string>) | undefined {
     const ctor = (globalThis as Record<string, unknown>)[name] as PermissionCapable | undefined
     return typeof ctor?.requestPermission === 'function'
@@ -296,7 +309,7 @@ export function useMotionPlay() {
   function attach(): void {
     if (attached) return
     attached = true
-    needsPermission.value = permissionFn('DeviceOrientationEvent') !== undefined
+    needsPermission.value = needsTap()
     window.addEventListener('deviceorientation', onOrientation as EventListener)
     window.addEventListener('deviceorientationabsolute', onAbsoluteOrientation as EventListener)
     window.addEventListener('devicemotion', onMotion as EventListener)
