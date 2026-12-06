@@ -1,0 +1,92 @@
+import { computed, ref } from 'vue'
+import type { Ref } from 'vue'
+import type { DeviceProfile } from '@/core/types'
+import {
+  detectFromWindow,
+  isDeviceProfile,
+  readQueryProfile,
+  readStoredProfile,
+  writeStoredProfile,
+} from '@/core/deviceProfile'
+
+/**
+ * M1: the one device profile for the whole app.
+ *
+ * Precedence: `?device=phone|tablet|desktop` (testing and e2e, never persisted),
+ * then a localStorage override, then detection. The state is module-level, so
+ * every component that calls this sees the same value and switching re-filters
+ * everything live, with no reload.
+ */
+const detected: Ref<DeviceProfile> = ref(readDetected())
+const override: Ref<DeviceProfile | null> = ref(readInitialOverride())
+
+function readDetected(): DeviceProfile {
+  try {
+    if (typeof window !== 'undefined') return detectFromWindow(window)
+  } catch {
+    // A hostile or partial window must not break the app.
+  }
+  return 'desktop'
+}
+
+function readInitialOverride(): DeviceProfile | null {
+  try {
+    if (typeof window !== 'undefined') {
+      const fromQuery = readQueryProfile(window.location.search)
+      if (fromQuery) return fromQuery
+    }
+  } catch {
+    // ignore
+  }
+  return readStoredProfile()
+}
+
+/** M1: the active profile. */
+const profile = computed<DeviceProfile>(() => override.value ?? detected.value)
+
+/**
+ * M1: set the profile, or `null` to go back to detection. The query override
+ * wins over everything, so a `?device=` URL stays authoritative until it is
+ * removed; otherwise the choice is stored.
+ */
+function setProfile(next: DeviceProfile | null): void {
+  if (next !== null && !isDeviceProfile(next)) return
+  try {
+    if (typeof window !== 'undefined' && readQueryProfile(window.location.search)) {
+      // The query is the highest precedence: reflect the choice there so the
+      // switch and the URL cannot disagree, without a reload.
+      const url = new URL(window.location.href)
+      if (next === null) url.searchParams.delete('device')
+      else url.searchParams.set('device', next)
+      window.history.replaceState(null, '', url.toString())
+      override.value = next
+      return
+    }
+  } catch {
+    // ignore
+  }
+  override.value = next
+  writeStoredProfile(next)
+}
+
+export function useDeviceProfile(): {
+  profile: Ref<DeviceProfile>
+  detected: Ref<DeviceProfile>
+  /** The raw override: null means "auto" (follow detection). */
+  override: Ref<DeviceProfile | null>
+  setProfile: (next: DeviceProfile | null) => void
+} {
+  return { profile, detected, override, setProfile }
+}
+
+/** M1: the label key for a profile, used by the switch and the report header. */
+export function profileLabelKey(profile: DeviceProfile): string {
+  switch (profile) {
+    case 'phone':
+      return 'profile.phone'
+    case 'tablet':
+      return 'profile.tablet'
+    default:
+      return 'profile.desktop'
+  }
+}

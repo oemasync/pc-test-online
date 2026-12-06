@@ -193,7 +193,8 @@
     "more": "Más",
     "emptyTitle": "Aún no hay resultados",
     "emptyBody": "Ejecuta una revisión para crear tu informe de salud.",
-    "detailsTitle": "Detalles"
+    "detailsTitle": "Detalles",
+    "profileLabel": "Prueba de {profile}"
   },
   "categories": {
     "input": "Entrada",
@@ -268,7 +269,13 @@
     "filterScrollHint": "Desplázate para ver más filtros",
     "extrasTitle": "Extras (opcional)",
     "extrasNote": "Comprobaciones opcionales que no cuentan en la puntuación.",
-    "optional": "Opcional"
+    "optional": "Opcional",
+    "titlePhoneA": "Tu teléfono completo,",
+    "titlePhoneB": "probado en minutos.",
+    "titleTabletA": "Tu tableta completa,",
+    "titleTabletB": "probada en minutos.",
+    "leadPhone": "Pantalla, táctil, cámara, micrófono, altavoces, sensores de movimiento y batería — comprobado en tu navegador, con un informe de salud compartible al final.",
+    "leadTablet": "Pantalla, táctil, cámara, micrófono, altavoces, sensores de movimiento y batería — comprobado en tu navegador, con un informe de salud compartible al final."
   },
   "test": {
     "backToAll": "Volver a todas las pruebas",
@@ -325,5 +332,14 @@
     "markFailed": "Fallar y continuar",
     "yes": "Sí",
     "no": "No"
+  },
+  "profile": {
+    "phone": "Teléfono",
+    "tablet": "Tableta",
+    "desktop": "Ordenador",
+    "auto": "Automático (detectado: {profile})",
+    "label": "Probando en",
+    "notInCheck": "No forma parte de la prueba de {profile}",
+    "backToOverview": "Volver a todas las pruebas"
   }
 }

@@ -193,7 +193,8 @@
     "more": "More",
     "emptyTitle": "No results yet",
     "emptyBody": "Run a check to build your health report.",
-    "detailsTitle": "Details"
+    "detailsTitle": "Details",
+    "profileLabel": "{profile} check"
   },
   "categories": {
     "input": "Input",
@@ -268,7 +269,13 @@
     "filterScrollHint": "Scroll for more filters",
     "extrasTitle": "Extras (optional)",
     "extrasNote": "Optional checks that are not part of the health score.",
-    "optional": "Optional"
+    "optional": "Optional",
+    "titlePhoneA": "Your whole phone,",
+    "titlePhoneB": "tested in minutes.",
+    "titleTabletA": "Your whole tablet,",
+    "titleTabletB": "tested in minutes.",
+    "leadPhone": "Screen, touch, camera, microphone, speakers, motion sensors and battery — checked right in your browser, with a shareable health report at the end.",
+    "leadTablet": "Screen, touch, camera, microphone, speakers, motion sensors and battery — checked right in your browser, with a shareable health report at the end."
   },
   "test": {
     "backToAll": "Back to all tests",
@@ -325,5 +332,14 @@
     "markFailed": "Fail and continue",
     "yes": "Yes",
     "no": "No"
+  },
+  "profile": {
+    "phone": "Phone",
+    "tablet": "Tablet",
+    "desktop": "Computer",
+    "auto": "Auto (detected: {profile})",
+    "label": "Testing on",
+    "notInCheck": "Not part of the {profile} check",
+    "backToOverview": "Back to all tests"
   }
 }
