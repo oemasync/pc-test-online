@@ -1,0 +1,20 @@
+{
+  "title": "Cámara trasera",
+  "description": "Comprueba la cámara principal: apunta al otro lado de la habitación y confirma que la imagen es nítida.",
+  "instructions": "Permite la cámara, apunta a algo al otro lado de la habitación y comprueba que la imagen es nítida.",
+  "allowTitle": "Permite el acceso a la cámara",
+  "allowBody": "El vídeo nunca sale de tu dispositivo.",
+  "allowAction": "Permitir cámara",
+  "reenableBody": "Abre los ajustes del sitio en tu navegador, permite la cámara y vuelve a intentarlo.",
+  "tryAgain": "Reintentar",
+  "noDeviceTitle": "No se encontró cámara trasera",
+  "noDeviceBody": "Este dispositivo no tiene cámara trasera, o el navegador no pudo abrirla.",
+  "deviceLabel": "Cámara trasera",
+  "testedHint": "Lentes probadas",
+  "promptBack": "Apunta a algo al otro lado de la habitación: ¿se ve nítido?",
+  "focusHint": "Toca la vista previa para enfocar",
+  "focusRequested": "Enfoque solicitado.",
+  "snapshotButton": "Tomar instantánea",
+  "liveBadge": "En vivo",
+  "frozenBadge": "Congelada"
+}

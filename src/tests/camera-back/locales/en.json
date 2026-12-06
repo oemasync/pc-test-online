@@ -1,0 +1,20 @@
+{
+  "title": "Back camera",
+  "description": "Check the main camera: point it across the room and confirm the image is sharp.",
+  "instructions": "Allow the camera, point it at something across the room, then check the image is sharp.",
+  "allowTitle": "Allow camera access",
+  "allowBody": "The video never leaves your device.",
+  "allowAction": "Allow camera",
+  "reenableBody": "Open your browser's site settings, allow the camera, then try again.",
+  "tryAgain": "Try again",
+  "noDeviceTitle": "No back camera found",
+  "noDeviceBody": "This device has no back camera, or the browser could not open it.",
+  "deviceLabel": "Back camera",
+  "testedHint": "Lenses tried",
+  "promptBack": "Point at something across the room: is it sharp?",
+  "focusHint": "Tap the preview to focus",
+  "focusRequested": "Focus requested.",
+  "snapshotButton": "Take snapshot",
+  "liveBadge": "Live",
+  "frozenBadge": "Frozen"
+}
