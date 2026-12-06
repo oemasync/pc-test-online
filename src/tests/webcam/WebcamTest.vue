@@ -1,189 +1,290 @@
 <template>
   <TestLayout
-    test-id="webcam"
-    :title="t('tests.webcam.title')"
+    :test-id="testId"
+    :title="titleKey ? t(titleKey) : t('tests.webcam.title')"
     :details="details"
     :can-pass="canPass"
-    :metrics="metrics"
+    :metrics="facing ? [] : metrics"
   >
     <template #instructions>
-      {{ t('tests.webcam.instructions') }}
+      {{ tx('instructions') }}
     </template>
 
     <template #visual>
-      <KitEmptyState
-        v-if="showPermission"
-        :icon="Camera"
-        :title="t('tests.webcam.allowTitle')"
-        :body="t('tests.webcam.allowBody')"
-      >
-        <template #actions>
-          <KitButton variant="primary" data-testid="allow-camera-button" @click="requestAccess">
-            <template #leading>
-              <Camera :size="15" />
-            </template>
-            {{ t('tests.webcam.allowAction') }}
-          </KitButton>
-        </template>
-      </KitEmptyState>
+      <!-- Phone camera modules (camera-front / camera-back): a portrait,
+           one-handed UI. The desktop webcam below is unchanged. -->
+      <template v-if="facing">
+        <KitEmptyState
+          v-if="showPermission"
+          :icon="Camera"
+          :title="tx('allowTitle')"
+          :body="tx('allowBody')"
+        >
+          <template #actions>
+            <KitButton variant="primary" data-testid="allow-camera-button" @click="requestAccess">
+              <template #leading>
+                <Camera :size="15" />
+              </template>
+              {{ tx('allowAction') }}
+            </KitButton>
+          </template>
+        </KitEmptyState>
 
-      <KitEmptyState
-        v-else-if="showNoDevice"
-        :icon="CameraOff"
-        :title="t('tests.webcam.noDeviceTitle')"
-        :body="t('tests.webcam.noDeviceBody')"
-      />
-
-      <div v-else-if="hasStream" ref="frameRef" class="cam" :class="{ 'cam--flash': flashing }">
-        <video
-          ref="videoRef"
-          class="cam__video"
-          :class="{ 'cam__video--mirror': mirror }"
-          autoplay
-          playsinline
-          muted
+        <KitEmptyState
+          v-else-if="showNoFacing"
+          :icon="CameraOff"
+          :title="tx('noDeviceTitle')"
+          :body="tx('noDeviceBody')"
         />
 
-        <div v-if="grid" class="cam__grid">
-          <span class="cam__line cam__line--v1" />
-          <span class="cam__line cam__line--v2" />
-          <span class="cam__line cam__line--h1" />
-          <span class="cam__line cam__line--h2" />
-        </div>
-
-        <div v-for="box in focusBoxes" :key="box.id" class="cam__focus" :style="box.style" />
-
-        <div class="cam__hud">
-          <span class="cam__live" :class="{ 'cam__live--paused': frozen }">
-            <span class="cam__live-dot" aria-hidden="true" />
-            {{ frozen ? t('tests.webcam.frozenBadge') : t('tests.webcam.liveBadge') }}
-          </span>
-          <span class="cam__res">{{ liveBadge }}</span>
-        </div>
-
         <KitCallout
-          v-if="coveredLens"
-          class="cam__callout"
-          tone="warning"
-          :title="t('tests.webcam.coveredLensWarning')"
-        />
-        <KitCallout
-          v-else-if="frozen"
-          class="cam__callout"
+          v-else-if="showError"
           tone="danger"
-          :title="t('tests.webcam.staticWarning')"
+          :title="t('mediaErrors.' + errorKind)"
+          assertive
+        >
+          {{ tx('reenableBody') }}
+          <template #actions>
+            <KitButton
+              size="sm"
+              variant="secondary"
+              data-testid="retry-camera-button"
+              @click="requestAccess"
+            >
+              {{ tx('tryAgain') }}
+            </KitButton>
+          </template>
+        </KitCallout>
+
+        <div v-else-if="hasStream" class="cam cam--phone" :class="{ 'cam--flash': flashing }">
+          <video
+            ref="videoRef"
+            class="cam__video"
+            :class="{ 'cam__video--mirror': mirror }"
+            autoplay
+            playsinline
+            muted
+            @click="onTapFocus"
+          />
+          <div class="cam__hud">
+            <span class="cam__live" :class="{ 'cam__live--paused': frozen }">
+              <span class="cam__live-dot" aria-hidden="true" />
+              {{ frozen ? tx('frozenBadge') : tx('liveBadge') }}
+            </span>
+            <span class="cam__res">{{ liveBadge }}</span>
+          </div>
+          <p class="cam__prompt">{{ phonePrompt }}</p>
+          <p v-if="canTapFocus" class="cam__focus-hint">{{ tx('focusHint') }}</p>
+        </div>
+
+        <canvas ref="canvasRef" class="cam__probe" aria-hidden="true" />
+        <p class="cam__sr" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
+      </template>
+
+      <template v-else>
+        <KitEmptyState
+          v-if="showPermission"
+          :icon="Camera"
+          :title="t('tests.webcam.allowTitle')"
+          :body="t('tests.webcam.allowBody')"
+        >
+          <template #actions>
+            <KitButton variant="primary" data-testid="allow-camera-button" @click="requestAccess">
+              <template #leading>
+                <Camera :size="15" />
+              </template>
+              {{ t('tests.webcam.allowAction') }}
+            </KitButton>
+          </template>
+        </KitEmptyState>
+
+        <KitEmptyState
+          v-else-if="showNoDevice"
+          :icon="CameraOff"
+          :title="t('tests.webcam.noDeviceTitle')"
+          :body="t('tests.webcam.noDeviceBody')"
         />
 
-        <div class="cam__toolbar">
-          <KitButton
-            variant="ghost"
-            size="sm"
-            icon-only
-            :aria-label="t('tests.webcam.mirrorLabel')"
-            :aria-pressed="mirror"
-            data-testid="mirror-toggle"
-            @click="mirror = !mirror"
-          >
-            <template #leading>
-              <FlipHorizontal :size="16" />
-            </template>
-          </KitButton>
-          <KitButton
-            variant="ghost"
-            size="sm"
-            icon-only
-            :aria-label="t('tests.webcam.gridLabel')"
-            :aria-pressed="grid"
-            data-testid="grid-toggle"
-            @click="grid = !grid"
-          >
-            <template #leading>
-              <Grid3x3 :size="16" />
-            </template>
-          </KitButton>
-          <KitButton
-            variant="ghost"
-            size="sm"
-            icon-only
-            :aria-label="t('tests.webcam.peakLabel')"
-            :aria-pressed="focusPeaking"
-            data-testid="peaking-toggle"
-            @click="focusPeaking = !focusPeaking"
-          >
-            <template #leading>
-              <Focus :size="16" />
-            </template>
-          </KitButton>
-          <KitButton
-            variant="ghost"
-            size="sm"
-            icon-only
-            :aria-label="t('tests.webcam.fullscreenLabel')"
-            data-testid="fullscreen-button"
-            @click="toggleFullscreen"
-          >
-            <template #leading>
-              <Maximize :size="16" />
-            </template>
-          </KitButton>
+        <div v-else-if="hasStream" ref="frameRef" class="cam" :class="{ 'cam--flash': flashing }">
+          <video
+            ref="videoRef"
+            class="cam__video"
+            :class="{ 'cam__video--mirror': mirror }"
+            autoplay
+            playsinline
+            muted
+          />
+
+          <div v-if="grid" class="cam__grid">
+            <span class="cam__line cam__line--v1" />
+            <span class="cam__line cam__line--v2" />
+            <span class="cam__line cam__line--h1" />
+            <span class="cam__line cam__line--h2" />
+          </div>
+
+          <div v-for="box in focusBoxes" :key="box.id" class="cam__focus" :style="box.style" />
+
+          <div class="cam__hud">
+            <span class="cam__live" :class="{ 'cam__live--paused': frozen }">
+              <span class="cam__live-dot" aria-hidden="true" />
+              {{ frozen ? t('tests.webcam.frozenBadge') : t('tests.webcam.liveBadge') }}
+            </span>
+            <span class="cam__res">{{ liveBadge }}</span>
+          </div>
+
+          <KitCallout
+            v-if="coveredLens"
+            class="cam__callout"
+            tone="warning"
+            :title="t('tests.webcam.coveredLensWarning')"
+          />
+          <KitCallout
+            v-else-if="frozen"
+            class="cam__callout"
+            tone="danger"
+            :title="t('tests.webcam.staticWarning')"
+          />
+
+          <div class="cam__toolbar">
+            <KitButton
+              variant="ghost"
+              size="sm"
+              icon-only
+              :aria-label="t('tests.webcam.mirrorLabel')"
+              :aria-pressed="mirror"
+              data-testid="mirror-toggle"
+              @click="mirror = !mirror"
+            >
+              <template #leading>
+                <FlipHorizontal :size="16" />
+              </template>
+            </KitButton>
+            <KitButton
+              variant="ghost"
+              size="sm"
+              icon-only
+              :aria-label="t('tests.webcam.gridLabel')"
+              :aria-pressed="grid"
+              data-testid="grid-toggle"
+              @click="grid = !grid"
+            >
+              <template #leading>
+                <Grid3x3 :size="16" />
+              </template>
+            </KitButton>
+            <KitButton
+              variant="ghost"
+              size="sm"
+              icon-only
+              :aria-label="t('tests.webcam.peakLabel')"
+              :aria-pressed="focusPeaking"
+              data-testid="peaking-toggle"
+              @click="focusPeaking = !focusPeaking"
+            >
+              <template #leading>
+                <Focus :size="16" />
+              </template>
+            </KitButton>
+            <KitButton
+              variant="ghost"
+              size="sm"
+              icon-only
+              :aria-label="t('tests.webcam.fullscreenLabel')"
+              data-testid="fullscreen-button"
+              @click="toggleFullscreen"
+            >
+              <template #leading>
+                <Maximize :size="16" />
+              </template>
+            </KitButton>
+          </div>
         </div>
-      </div>
 
-      <KitCallout v-if="showError" tone="danger" :title="t('mediaErrors.' + errorKind)" assertive>
-        {{ t('tests.webcam.reenableBody') }}
-        <template #actions>
-          <KitButton
-            size="sm"
-            variant="secondary"
-            data-testid="retry-camera-button"
-            @click="requestAccess"
-          >
-            {{ t('tests.webcam.tryAgain') }}
-          </KitButton>
-        </template>
-      </KitCallout>
+        <KitCallout v-if="showError" tone="danger" :title="t('mediaErrors.' + errorKind)" assertive>
+          {{ t('tests.webcam.reenableBody') }}
+          <template #actions>
+            <KitButton
+              size="sm"
+              variant="secondary"
+              data-testid="retry-camera-button"
+              @click="requestAccess"
+            >
+              {{ t('tests.webcam.tryAgain') }}
+            </KitButton>
+          </template>
+        </KitCallout>
 
-      <canvas ref="canvasRef" class="cam__probe" aria-hidden="true" />
+        <canvas ref="canvasRef" class="cam__probe" aria-hidden="true" />
 
-      <p class="cam__sr" aria-live="polite" aria-atomic="true">
-        {{ announcement }}
-      </p>
+        <p class="cam__sr" aria-live="polite" aria-atomic="true">
+          {{ announcement }}
+        </p>
+      </template>
     </template>
 
     <template #controls>
-      <!-- W4: the snapshot control is always present; before the stream runs it
+      <!-- Phone: a big snapshot button plus, on the back camera, a list of the
+           physical lenses to try. -->
+      <template v-if="facing">
+        <KitButton
+          variant="secondary"
+          size="sm"
+          :aria-label="snapshotLabel"
+          :disabled="!hasStream"
+          data-testid="snapshot-button"
+          @click="captureSnapshot"
+        >
+          <template #leading>
+            <Camera :size="16" />
+          </template>
+          {{ tx('snapshotButton') }}
+        </KitButton>
+        <KitSelect
+          v-if="devices.devices.value.length > 1"
+          :model-value="selectedDeviceId"
+          :options="deviceOptions"
+          :label="tx('deviceLabel')"
+          :hint="tx('testedHint')"
+          data-testid="camera-select"
+          @update:model-value="onDeviceChange"
+        />
+      </template>
+
+      <template v-else>
+        <!-- W4: the snapshot control is always present; before the stream runs it
            is disabled and its accessible name carries the reason. -->
-      <KitButton
-        variant="secondary"
-        size="sm"
-        :aria-label="snapshotLabel"
-        :disabled="!hasStream"
-        data-testid="snapshot-button"
-        @click="captureSnapshot"
-      >
-        <template #leading>
-          <Camera :size="16" />
-        </template>
-        {{ t('tests.webcam.snapshotButton') }}
-      </KitButton>
-      <KitSelect
-        :model-value="selectedDeviceId"
-        :options="deviceOptions"
-        :label="t('tests.webcam.deviceLabel')"
-        :hint="deviceHint"
-        :disabled="deviceSelectDisabled"
-        data-testid="camera-select"
-        @update:model-value="onDeviceChange"
-      />
-      <KitSegmented
-        :model-value="presetIndex"
-        :options="presetOptions"
-        :label="t('tests.webcam.resolutionRequestLabel')"
-        @update:model-value="onPresetChange"
-      />
+        <KitButton
+          variant="secondary"
+          size="sm"
+          :aria-label="snapshotLabel"
+          :disabled="!hasStream"
+          data-testid="snapshot-button"
+          @click="captureSnapshot"
+        >
+          <template #leading>
+            <Camera :size="16" />
+          </template>
+          {{ t('tests.webcam.snapshotButton') }}
+        </KitButton>
+        <KitSelect
+          :model-value="selectedDeviceId"
+          :options="deviceOptions"
+          :label="t('tests.webcam.deviceLabel')"
+          :hint="deviceHint"
+          :disabled="deviceSelectDisabled"
+          data-testid="camera-select"
+          @update:model-value="onDeviceChange"
+        />
+        <KitSegmented
+          :model-value="presetIndex"
+          :options="presetOptions"
+          :label="t('tests.webcam.resolutionRequestLabel')"
+          @update:model-value="onPresetChange"
+        />
+      </template>
     </template>
 
-    <template #aside>
+    <template v-if="!facing" #aside>
       <section v-if="snapshotUrl" class="surface cam__card">
         <h2 class="cam__card-title">
           {{ t('tests.webcam.snapshotTitle') }}
@@ -303,6 +404,7 @@ import {
   createFreezeState,
   estimateFps,
   evaluateWebcamVerdict,
+  facingModeConstraint,
   formatLiveBadge,
   frameDifference,
   freezeReducer,
@@ -313,10 +415,22 @@ import {
   sharpnessStats,
   snapshotFilename,
 } from './logic'
-import type { FreezeState, LuminanceStats } from './logic'
+import type { FacingMode, FreezeState, LuminanceStats } from './logic'
 
-const id = 'webcam'
+const props = defineProps<{
+  /** The camera side; undefined keeps the desktop webcam behaviour exactly. */
+  facing?: FacingMode
+  /** Results-store id; defaults to the desktop 'webcam'. */
+  testId?: string
+  titleKey?: string
+}>()
+
+const testId = props.testId ?? 'webcam'
+const ns = `tests.${testId}`
 const { t } = useI18n()
+// Locale lookup scoped to this module's namespace, so the same engine serves
+// webcam (tests.webcam.*) and the phone camera modules (tests.camera-front.*).
+const tx = (key: string): string => t(`${ns}.${key}`)
 const devices = useDevices('videoinput')
 const media = useMediaStream()
 
@@ -326,7 +440,9 @@ const frameRef = ref<HTMLElement | null>(null)
 const selectedDeviceId = ref('')
 const errorKind = ref<MediaErrorKind | null>(null)
 const started = ref(false)
-const mirror = ref(false)
+// The front camera mirrors by default (a selfie view); the back camera and the
+// desktop webcam do not.
+const mirror = ref(props.facing === 'user')
 const grid = ref(false)
 const focusPeaking = ref(false)
 const flashing = ref(false)
@@ -334,6 +450,17 @@ const presetIndex = ref('0')
 
 const settings = ref<MediaTrackSettings | null>(null)
 const capabilities = ref<MediaTrackCapabilities | null>(null)
+// Phone camera: the back camera can expose several physical lenses; track
+// which device ids the tester has actually tried.
+const testedDeviceIds = ref<string[]>([])
+// Tap-to-focus: only offered where the track reports a focusMode we can drive.
+const focusModes = computed<string[]>(() => {
+  const fm = (capabilities.value as { focusMode?: unknown } | null)?.focusMode
+  return Array.isArray(fm) ? fm.filter((m): m is string => typeof m === 'string') : []
+})
+const canTapFocus = computed(
+  () => focusModes.value.includes('single-shot') || focusModes.value.includes('manual'),
+)
 const measuredFps = ref(0)
 const brightness = ref(0)
 const sharpness = ref(0)
@@ -401,6 +528,13 @@ const showNoDevice = computed(
 const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-found')
 const hasCapabilities = computed(() => capabilities.value !== null)
 const hasStream = computed(() => !!media.stream.value)
+// Phone: a facing camera that does not exist (or an unsatisfiable facing
+// constraint) is an Unavailable empty state, not an error.
+const showNoFacing = computed(
+  () =>
+    !!props.facing && (errorKind.value === 'not-found' || errorKind.value === 'overconstrained'),
+)
+const phonePrompt = computed(() => (props.facing === 'user' ? tx('promptFront') : tx('promptBack')))
 
 // W4: the snapshot control exists before the camera starts, so its accessible
 // name has to carry the reason it cannot be used yet.
@@ -536,6 +670,7 @@ const details = computed(() => ({
   snapshotCaptured: snapshotUrl.value !== null,
   brightness: Number(brightness.value.toFixed(1)),
   sharpness: Math.round(sharpness.value),
+  testedDevices: testedDeviceIds.value.join(','),
 }))
 
 function rangeMin(
@@ -639,7 +774,7 @@ function onVideoFrame(now: number, metadata?: { presentationTime?: number }): vo
       frozen: frozen.value,
       brightness: brightness.value,
     })
-    if (verdict) {
+    if (verdict && !props.facing) {
       const size = `${settings.value?.width ?? 0}×${settings.value?.height ?? 0}`
       const fps = String(Math.round(measuredFps.value))
       const params: Record<string, string> =
@@ -648,7 +783,7 @@ function onVideoFrame(now: number, metadata?: { presentationTime?: number }): vo
           : verdict.reasonKey === 'tests.webcam.suggest.lowFps'
             ? { fps }
             : {}
-      suggest(id, { verdict: verdict.verdict, reasonKey: verdict.reasonKey, params })
+      suggest(testId, { verdict: verdict.verdict, reasonKey: verdict.reasonKey, params })
     }
     if (now - lastAnnounce > 2000) {
       lastAnnounce = now
@@ -694,6 +829,10 @@ async function attachAndMeasure(): Promise<void> {
   if (currentTrack) {
     settings.value = currentTrack.getSettings()
     capabilities.value = currentTrack.getCapabilities ? currentTrack.getCapabilities() : null
+    const deviceId = settings.value.deviceId
+    if (deviceId && !testedDeviceIds.value.includes(deviceId)) {
+      testedDeviceIds.value = [...testedDeviceIds.value, deviceId]
+    }
   }
 
   timestamps.length = 0
@@ -720,6 +859,7 @@ async function startCamera(deviceId?: string): Promise<void> {
   const ideal = resolutionIdeal(preset)
   const video: MediaTrackConstraints = {
     ...ideal,
+    ...facingModeConstraint(props.facing),
     ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
   }
   const result = await media.start({ video })
@@ -758,6 +898,23 @@ async function requestAccess(): Promise<void> {
 function onDeviceChange(value: string | number): void {
   selectedDeviceId.value = String(value)
   void startCamera(String(value))
+}
+
+/**
+ * Phone tap-to-focus: ask the track to focus once. Best-effort — a track that
+ * cannot focus rejects or ignores the constraint, which is not an error.
+ */
+async function onTapFocus(): Promise<void> {
+  if (!canTapFocus.value) return
+  const track = media.stream.value?.getVideoTracks()[0]
+  if (!track) return
+  try {
+    const focus = { focusMode: 'single-shot' } as unknown as MediaTrackConstraintSet
+    await track.applyConstraints({ advanced: [focus] })
+    announcement.value = tx('focusRequested')
+  } catch (err) {
+    console.debug('camera: tap-to-focus refused', err)
+  }
 }
 
 function onPresetChange(value: string | number): void {
@@ -833,7 +990,7 @@ onBeforeUnmount(() => {
   media.stop()
   if (flashTimer) window.clearTimeout(flashTimer)
   if (snapshotUrl.value) URL.revokeObjectURL(snapshotUrl.value)
-  suggest(id, null)
+  suggest(testId, null)
 })
 </script>
 
@@ -859,6 +1016,36 @@ onBeforeUnmount(() => {
 }
 .cam__video--mirror {
   transform: scaleX(-1);
+}
+.cam--phone {
+  aspect-ratio: 3 / 4;
+  max-width: 480px;
+}
+.cam__prompt {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-4);
+  transform: translateX(-50%);
+  margin: 0;
+  width: 88%;
+  text-align: center;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+  text-shadow: 0 1px 2px var(--color-overlay);
+}
+.cam__focus-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sp-4) + var(--fs-md) + var(--sp-2));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-overlay);
+  color: var(--color-text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
 }
 .cam--flash::after {
   content: '';

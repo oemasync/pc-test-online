@@ -11,16 +11,11 @@ const module: TestModule = {
   isSupported: () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia,
   capability: 'camera',
   category: 'av',
-  // M1: where this module belongs per device profile. A missing key
-  // means it is not shown in that profile at all.
+  // M1/M2: where this module belongs per device profile. A missing key means
+  // it is not shown in that profile. On phones and tablets the front/back
+  // camera modules (camera-front, camera-back) replace the desktop webcam.
   profiles: {
     desktop: 'flow',
-    phone: 'flow',
-    tablet: 'flow',
-  },
-  profileOrder: {
-    phone: 50,
-    tablet: 50,
   },
   estimatedSeconds: 45,
 }
