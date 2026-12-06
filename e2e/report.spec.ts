@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+
 import { test, expect } from '@playwright/test'
 
 test('report score and share link', async ({ page }) => {
@@ -71,6 +73,14 @@ test('html download is a snapshot of the live report', async ({ page, context })
   const path = test.info().outputPath('report-export.html')
   await download.saveAs(path)
   expect(path).toMatch(/\.html$/)
+
+  // A2: the fonts the page renders with travel with the file, so opening it
+  // from disk does not fall back to a system font.
+  const html = await readFile(path, 'utf-8')
+  expect(html).toContain('data:font/woff2')
+  expect(html).not.toMatch(/url\(["']?\/assets\/[^"')]*\.woff2/)
+  // A3: an empty History section is not report content.
+  expect(html).not.toContain('No saved sessions')
 
   const exported = await context.newPage()
   await exported.goto(`file://${path}`)

@@ -301,10 +301,7 @@
       class="report-page__body-pending report-page__body-pending--results"
       aria-hidden="true"
     />
-    <section
-      class="report-page__history"
-      :class="{ 'report-page__history--pending': !historyReady }"
-    >
+    <section v-if="historyEntries.length > 0" class="report-page__history">
       <div class="section-head">
         <h2 class="section-title">
           {{ t('report.history') }}
@@ -342,9 +339,6 @@
             <X :size="14" />
           </button>
         </div>
-        <p v-if="historyEntries.length === 0" class="history-empty">
-          {{ t('report.noHistory') }}
-        </p>
       </div>
     </section>
 
@@ -431,7 +425,6 @@ const historyEntries = ref<HistoryEntry[]>([])
 // F3: the history section is rendered only after the history chunk resolves, so
 // it is marked not-ready until then and holds its final box meanwhile — the
 // section used to insert below the fold and shift the page (CLS 0.1379).
-const historyReady = ref(false)
 // True from the first render until loadFromHash() settles, so the placeholders
 // below only show while the body is genuinely on its way.
 const bodyLoading = ref(true)
@@ -595,7 +588,6 @@ async function loadHistory() {
       current: d.current as number,
     }))
   }
-  historyReady.value = true
 }
 
 async function downloadReport() {
@@ -608,10 +600,11 @@ async function downloadReport() {
   await downloadHtmlReport(root, document, {
     locale: locale.value,
     title: `PC Test — health report — ${formatDate(currentReport.value.createdAt)}`,
-    footer: `Exported from PC Test Online · ${new Date().toLocaleString(locale.value)} · v${APP_VERSION}`,
+    footer: `Exported from PC Test Online · ${formatDate(new Date().toISOString())} · v${APP_VERSION}`,
     background: styles.backgroundColor,
     color: styles.color,
     maxWidth: page.maxWidth === 'none' ? '960px' : page.maxWidth,
+    padding: page.padding,
     theme,
   })
 }
@@ -1268,13 +1261,6 @@ a.chip:hover {
 .table__remove:hover {
   color: var(--color-danger);
 }
-/* F3: while the history chunk is still loading the section keeps the height it
-   will have once the empty state renders, so nothing below it moves. Measured
-   rendered height of .report-page__history (empty state) at both 390px and
-   1280px: 82px. */
-.report-page__history--pending {
-  min-block-size: 82px;
-}
 /* F3: the body is built from an async chunk; hold its two boxes open so the
    history section below does not move when the report lands. Measured rendered
    heights: .report-page__results 287px at both widths; .report-page__score 295px
@@ -1290,13 +1276,6 @@ a.chip:hover {
     min-block-size: 250px;
   }
 }
-.history-empty {
-  color: var(--color-text-3);
-  font-size: var(--fs-sm);
-  margin: 0;
-  padding: var(--sp-3) var(--sp-4);
-}
-
 /* ---------- reset dialog ---------- */
 .reset-dialog-overlay {
   position: fixed;
