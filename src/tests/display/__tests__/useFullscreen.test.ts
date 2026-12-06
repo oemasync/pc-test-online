@@ -47,4 +47,47 @@ describe('useFullscreen', () => {
 
     expect(unavailable.value).toBe(false)
   })
+
+  it('does not report active when the request resolves without entering fullscreen', async () => {
+    // A stubbed or silently-refused request resolves but leaves the document
+    // as it was. Reporting active would raise the fixed full-viewport stage
+    // over the page and hide the tab strip (e2e/display.spec.ts drives a stub
+    // exactly like this).
+    const target = ref<HTMLElement | null>(null)
+    const { active, request } = useFullscreen(target)
+    const element = document.createElement('div')
+    Object.defineProperty(element, 'requestFullscreen', {
+      configurable: true,
+      value: vi.fn().mockResolvedValue(undefined),
+    })
+    target.value = element
+
+    await request()
+
+    expect(active.value).toBe(false)
+  })
+
+  it('reports active when the document really entered fullscreen', async () => {
+    const target = ref<HTMLElement | null>(null)
+    const { active, request } = useFullscreen(target)
+    const element = document.createElement('div')
+    document.body.append(element)
+    Object.defineProperty(element, 'requestFullscreen', {
+      configurable: true,
+      value: vi.fn(() => {
+        Object.defineProperty(document, 'fullscreenElement', {
+          configurable: true,
+          value: element,
+        })
+        return Promise.resolve()
+      }),
+    })
+    target.value = element
+
+    await request()
+
+    expect(active.value).toBe(true)
+    delete (document as { fullscreenElement?: Element }).fullscreenElement
+    element.remove()
+  })
 })

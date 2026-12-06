@@ -42,7 +42,12 @@ export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLEleme
 
     try {
       await requestFn.call(element)
-      active.value = true
+      // "The promise resolved" is not "the document is fullscreen": a stub, a
+      // refused request or a browser that silently ignores it all resolve
+      // without entering fullscreen. Reporting active here would raise the
+      // fixed full-viewport stage over the page and hide the tab strip.
+      const doc = document as FullscreenDocument
+      active.value = Boolean(document.fullscreenElement ?? doc.webkitFullscreenElement)
     } catch {
       unavailable.value = true
     }
