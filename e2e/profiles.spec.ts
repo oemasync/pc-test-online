@@ -35,6 +35,28 @@ const IPAD_PRO_11 = {
 
 const BASE = process.env.E2E_BASE_PATH ?? '/'
 
+// Audit M1 r1 #10: the exact order, not just contains / not-contains. These are
+// flowFor() per profile; a change in either direction must fail here.
+const PHONE_FLOW = ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery']
+const TABLET_FLOW = PHONE_FLOW
+const TABLET_EXTRAS = ['keyboard', 'mouse', 'gamepad', 'system', 'benchmark']
+const PHONE_EXTRAS = ['system', 'benchmark']
+
+/** The signals the detector actually saw, straight from the page. */
+async function detectionSignals(page: Page): Promise<Record<string, unknown>> {
+  return page.evaluate(() => {
+    const nav = navigator as Navigator & { userAgentData?: { mobile?: boolean } }
+    return {
+      ua: navigator.userAgent,
+      maxTouchPoints: navigator.maxTouchPoints,
+      coarsePointer: matchMedia('(pointer: coarse)').matches,
+      hoverNone: matchMedia('(hover: none)').matches,
+      shortSide: Math.min(screen.width, screen.height),
+      uaDataMobile: nav.userAgentData?.mobile ?? null,
+    }
+  })
+}
+
 /** No horizontal scroll at this width — the phone/tablet report is the risk. */
 async function expectNoHorizontalScroll(page: Page): Promise<void> {
   const overflow = await page.evaluate(
@@ -89,14 +111,15 @@ test.describe('desktop (default project)', () => {
 test.describe('iPhone 15', () => {
   test.use(IPHONE_15)
 
-  test('home shows the phone flow, not the desktop one', async ({ page }) => {
+  test('home shows exactly the phone flow, in order', async ({ page }) => {
     await openHome(page)
-    const ids = await homeModuleIds(page)
-    expect(ids).toContain('display')
-    expect(ids).toContain('sensors')
-    expect(ids).not.toContain('keyboard')
-    expect(ids).not.toContain('mouse')
-    expect(ids).not.toContain('gamepad')
+    expect(await homeModuleIds(page)).toEqual(PHONE_FLOW)
+    const extras = await page
+      .locator('#extras .test-card')
+      .evaluateAll((links) =>
+        links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')),
+      )
+    expect(extras).toEqual(PHONE_EXTRAS)
     // 7 flow tests + 2 extras, and the hero count is the flow
     await expect(page.locator('.hero__facts')).toContainText('7 tests')
     await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
@@ -159,12 +182,11 @@ test.describe('iPhone 15', () => {
 test.describe('Pixel 7', () => {
   test.use(PIXEL_7)
 
-  test('home shows the phone flow', async ({ page }) => {
+  test('home shows exactly the phone flow, in order', async ({ page }) => {
     await openHome(page)
-    const ids = await homeModuleIds(page)
-    expect(ids).not.toContain('keyboard')
-    expect(ids).not.toContain('mouse')
-    expect(ids).not.toContain('gamepad')
+    const sig = await detectionSignals(page)
+    expect(sig.ua, 'the Pixel must report a Mobile UA').toContain('Mobile')
+    expect(await homeModuleIds(page)).toEqual(PHONE_FLOW)
     await expect(page.locator('.hero__facts')).toContainText('7 tests')
   })
 })
@@ -172,20 +194,24 @@ test.describe('Pixel 7', () => {
 test.describe('iPad Pro 11', () => {
   test.use(IPAD_PRO_11)
 
-  test('home shows the tablet flow with the keyboard as an extra', async ({ page }) => {
+  test('home shows exactly the tablet flow, in order', async ({ page }) => {
     await openHome(page)
+    // The iPad here is the desktop-mode UA (Macintosh + touch), so this case
+    // only proves the tablet flow if the touch rule actually fired — Playwright's
+    // Chromium touch emulation can report maxTouchPoints = 1, which is exactly
+    // the case the Macintosh rule exists for. Assert the rule, not the outcome.
+    const sig = await detectionSignals(page)
+    expect(sig.ua, 'the iPad must report the iPadOS desktop-mode UA').toContain('Macintosh')
+    expect(sig.maxTouchPoints, 'maxTouchPoints decides the Macintosh rule').toBeGreaterThan(1)
     const ids = await homeModuleIds(page)
-    expect(ids).toContain('display')
-    expect(ids).toContain('sensors')
-    // the keyboard is NOT in the tablet flow…
-    expect(ids).not.toContain('keyboard')
-    // …it is an extra, in its own section below the grid
+    expect(ids).toEqual(TABLET_FLOW)
+    // …the keyboard is an extra, in its own section below the grid
     const extras = await page
       .locator('#extras .test-card')
       .evaluateAll((links) =>
         links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')),
       )
-    expect(extras).toContain('keyboard')
+    expect(extras).toEqual(TABLET_EXTRAS)
     await expect(page.locator('.hero__facts')).toContainText('7 tests')
     await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
@@ -226,6 +252,15 @@ test.describe('the ?device= override', () => {
     expect(await homeModuleIds(page)).not.toContain('keyboard')
     await page.locator('[data-testid="profile-desktop"]').click()
     await expect(page.locator('.hero__facts')).toContainText('9 tests')
+    // Audit M1 r1 #3: the "~M min" estimate follows the flow, so switching
+    // profile must change it (a plain const computed once would not).
+    const desktopTime = await page.locator('[data-testid="hero-time"]').innerText()
+    await page.locator('[data-testid="profile-phone"]').click()
+    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    const phoneTime = await page.locator('[data-testid="hero-time"]').innerText()
+    expect(phoneTime, `desktop(${desktopTime}) vs phone(${phoneTime})`).not.toBe(desktopTime)
+    await page.locator('[data-testid="profile-desktop"]').click()
+    await expect(page.locator('[data-testid="hero-time"]')).toHaveText(desktopTime)
     // still the same document: no navigation happened
     expect(await page.evaluate(() => performance.getEntriesByType('navigation').length)).toBe(
       before,
