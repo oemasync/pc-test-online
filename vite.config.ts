@@ -152,7 +152,10 @@ export default defineConfig({
         // src/tests/<id> measured (stmts / branch / funcs / lines).
         'src/tests/battery/**': { statements: 90, branches: 81, functions: 91, lines: 91 },
         'src/tests/benchmark/**': { statements: 72, branches: 70, functions: 80, lines: 74 },
+        'src/tests/camera-back/**': { statements: 46, branches: 40, functions: 40, lines: 46 },
+        'src/tests/camera-front/**': { statements: 70, branches: 70, functions: 45, lines: 70 },
         'src/tests/display/**': { statements: 84, branches: 77, functions: 85, lines: 85 },
+        'src/tests/flashlight/**': { statements: 82, branches: 72, functions: 78, lines: 83 },
         'src/tests/gamepad/**': { statements: 74, branches: 67, functions: 80, lines: 77 },
         'src/tests/keyboard/**': { statements: 82, branches: 69, functions: 87, lines: 83 },
         'src/tests/microphone/**': { statements: 82, branches: 66, functions: 80, lines: 85 },
