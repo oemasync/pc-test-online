@@ -33,7 +33,8 @@
   "a11yAnnounceDone": "Coverage complete, {total} cells covered.",
   "verdict": {
     "pass": "Touchscreen responds everywhere",
-    "deadZones": "{count} dead zones left uncovered"
+    "deadZones": "{count} dead zones left uncovered",
+    "passPhone": "Touchscreen responds across {coverage}% of the surface"
   },
   "metrics": {
     "coverage": "Coverage",

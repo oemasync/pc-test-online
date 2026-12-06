@@ -386,8 +386,10 @@ export function evaluatePhoneVerdict(input: VerdictInput): Verdict | null {
   if (input.maxTouches >= 2) {
     return {
       verdict: 'pass',
-      reasonKey: 'tests.touch.verdict.pass',
-      params: { coverage: Math.round(ratio * 100) },
+      // Not "responds everywhere": at 98% a cell may still be dead, and the
+      // sentence has to say what was actually measured.
+      reasonKey: 'tests.touch.verdict.passPhone',
+      params: { coverage: Math.floor(ratio * 100) },
     }
   }
   return null

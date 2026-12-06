@@ -33,7 +33,8 @@
   "a11yAnnounceDone": "Cobertura completa, {total} celdas cubiertas.",
   "verdict": {
     "pass": "La pantalla táctil responde en todas partes",
-    "deadZones": "{count} zonas muertas sin cubrir"
+    "deadZones": "{count} zonas muertas sin cubrir",
+    "passPhone": "La pantalla táctil responde en el {coverage}% de la superficie"
   },
   "metrics": {
     "coverage": "Cobertura",
