@@ -27,7 +27,7 @@ function installMedia(
       facingMode: 'environment',
       deviceId: 'cam-back-1',
     }),
-    getCapabilities: () => (options.torch === false ? {} : { torch: {} }),
+    getCapabilities: () => (options.torch === false ? {} : { torch: true }),
     applyConstraints: vi.fn<(constraints: MediaTrackConstraints) => Promise<void>>(
       options.applyRejects
         ? () => Promise.reject(Object.assign(new Error('no'), { name: 'OverconstrainedError' }))
@@ -93,6 +93,49 @@ describe('FlashlightTest', () => {
     expect(wrapper.find('[data-testid="torch-toggle"]').exists()).toBe(false)
     // Unavailable, not an error: the pass control is not blocked by a failure.
     expect(getAllResults().flashlight?.status).not.toBe('failed')
+    wrapper.unmount()
+  })
+
+  // Item 1: a missing back camera (not-found) is Unavailable, never a blank
+  // stage or an error.
+  it('shows Unavailable (not an error) when no back camera exists', async () => {
+    installMedia({ error: Object.assign(new Error('no camera'), { name: 'NotFoundError' }) })
+    const wrapper = mountWithPlugins(FlashlightTest)
+    await open(wrapper)
+    expect(wrapper.text()).toContain("This browser can't control the flashlight")
+    expect(wrapper.find('[data-testid="torch-toggle"]').exists()).toBe(false)
+    expect(wrapper.find('.kit-callout--danger').exists()).toBe(false)
+    expect(getAllResults().flashlight?.status).not.toBe('failed')
+    wrapper.unmount()
+  })
+
+  // Item 6/13: leaving mid-blink turns the torch off and stops the track.
+  it('turns the torch off and stops the track when leaving mid-blink', async () => {
+    const { track } = installMedia()
+    const wrapper = mountWithPlugins(FlashlightTest)
+    await open(wrapper)
+    await wrapper.get('[data-testid="torch-blink"]').trigger('click')
+    // Unmount partway through the blink pattern.
+    await new Promise((r) => setTimeout(r, 250))
+    wrapper.unmount()
+    await flushPromises()
+    // The torch was switched off and the track stopped on leave.
+    const calls = track.applyConstraints.mock.calls.map(
+      (c) => (c[0] as { advanced: { torch: boolean }[] }).advanced[0]!.torch,
+    )
+    expect(calls).toContain(false)
+    expect(track.stop).toHaveBeenCalled()
+  })
+
+  // Item 6: a refused on-phase during blink must not unlock Pass.
+  it('does not unlock Pass when the blink on-phase is refused', async () => {
+    installMedia({ applyRejects: true })
+    const wrapper = mountWithPlugins(FlashlightTest)
+    await open(wrapper)
+    await wrapper.get('[data-testid="torch-blink"]').trigger('click')
+    await new Promise((r) => setTimeout(r, 1000))
+    await flushPromises()
+    expect(getAllResults().flashlight?.status).not.toBe('passed')
     wrapper.unmount()
   })
 

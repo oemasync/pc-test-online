@@ -1,5 +1,6 @@
 import type { TestModule } from '@/core/types'
 import { Flashlight } from 'lucide-vue-next'
+import { TORCH_FACING, isTorchSupported } from './logic'
 
 const module: TestModule = {
   id: 'flashlight',
@@ -11,7 +12,7 @@ const module: TestModule = {
   // A torch needs a video track, so the browser must expose getUserMedia. The
   // runtime torch capability is a separate, per-track question handled inside
   // the component (Unavailable, never an error).
-  isSupported: () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia,
+  isSupported: isTorchSupported,
   capability: 'camera',
   category: 'av',
   // M2: the flashlight is part of the phone and tablet check; no desktop key.

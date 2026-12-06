@@ -27,6 +27,13 @@
       </KitEmptyState>
 
       <KitEmptyState
+        v-else-if="showUnavailable"
+        :icon="FlashlightOff"
+        :title="t('tests.flashlight.noTorchTitle')"
+        :body="t('tests.flashlight.noTorchBody')"
+      />
+
+      <KitEmptyState
         v-else-if="showNoTorch"
         :icon="FlashlightOff"
         :title="t('tests.flashlight.noTorchTitle')"
@@ -57,6 +64,7 @@
           variant="primary"
           size="lg"
           data-testid="torch-toggle"
+          :disabled="blinking"
           :aria-pressed="on"
           @click="toggle"
         >
@@ -92,7 +100,7 @@ import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import { useMediaStream } from '@/lib/media'
 import type { MediaErrorKind } from '@/lib/media'
-import { BLINK_PATTERN_MS, readTorchCapability, torchConstraint } from './logic'
+import { BLINK_PATTERN_MS, TORCH_FACING, readTorchCapability, torchConstraint } from './logic'
 
 const { t } = useI18n()
 const media = useMediaStream()
@@ -109,8 +117,14 @@ let disposed = false
 let blinkTimer = 0
 
 const showPermission = computed(() => !started.value && !errorKind.value)
+// A missing back camera (tablet, laptop with ?device=phone) or an
+// unsatisfiable facing constraint is Unavailable, never an error.
+const unavailableKind = computed(
+  () => errorKind.value === 'not-found' || errorKind.value === 'overconstrained',
+)
+const showUnavailable = computed(() => started.value && unavailableKind.value)
 const showNoTorch = computed(() => started.value && !errorKind.value && !torchAvailable.value)
-const showError = computed(() => !!errorKind.value && errorKind.value !== 'not-found')
+const showError = computed(() => !!errorKind.value && !unavailableKind.value)
 const ready = computed(() => started.value && !errorKind.value && torchAvailable.value)
 const canPass = computed(() => torchAvailable.value && everOn.value)
 
@@ -118,7 +132,7 @@ const details = computed(() => ({
   torchAvailable: torchAvailable.value,
   torchOn: on.value,
   everOn: everOn.value,
-  facingMode: 'environment',
+  facingMode: TORCH_FACING,
 }))
 
 function track(): MediaStreamTrack | undefined {
@@ -128,7 +142,7 @@ function track(): MediaStreamTrack | undefined {
 async function startCamera(): Promise<void> {
   errorKind.value = null
   const result = await media.start({
-    video: { facingMode: { ideal: 'environment' } },
+    video: { facingMode: { ideal: TORCH_FACING } },
   })
   if (disposed) {
     media.stop()
@@ -182,8 +196,10 @@ async function blink(): Promise<void> {
   blinking.value = true
   for (const phase of BLINK_PATTERN_MS) {
     if (disposed) break
-    await applyTorch(phase.on)
-    if (phase.on) everOn.value = true
+    const applied = await applyTorch(phase.on)
+    // Only a successful on-phase proves the torch lit; never unlock Pass on a
+    // refused applyConstraints.
+    if (phase.on && applied) everOn.value = true
     await new Promise((resolve) => {
       blinkTimer = window.setTimeout(resolve, phase.ms)
     })
