@@ -10,8 +10,11 @@ import ReportPage from './ReportPage.vue'
 
 /* F3 (S3): /report measured CLS 0.1379 on mobile because the history section is
    rendered only after `await import('@/core/history')` resolves, so it inserts
-   below the fold and pushes the page. The section now renders with a
-   `--pending` class that reserves its final height until the chunk lands. */
+   below the fold and pushes the page.
+
+   The section is now rendered only when it has entries, so an empty history adds
+   no box at all and there is nothing to reserve. The async report body above it
+   still holds its boxes open (see the third test). */
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -20,8 +23,6 @@ const router = createRouter({
     { path: '/report', component: ReportPage },
   ],
 })
-
-const section = (wrapper: ReturnType<typeof mount>) => wrapper.get('.report-page__history')
 
 describe('ReportPage history section reservation', () => {
   beforeEach(async () => {
@@ -37,34 +38,32 @@ describe('ReportPage history section reservation', () => {
     document.body.innerHTML = ''
   })
 
-  it('marks the section pending until the history chunk resolves', async () => {
+  it('renders no history section at all when there is nothing saved', async () => {
     const wrapper = mount(ReportPage, {
       attachTo: document.body,
       global: { plugins: [i18n, router] },
     })
     await flushPromises()
 
-    // The pending class is set from setup, so it is present on the first render
-    // and only cleared once loadHistory() has the entries.
-    expect(section(wrapper).classes()).toContain('report-page__history--pending')
-
-    for (
-      let i = 0;
-      i < 60 && section(wrapper).classes().includes('report-page__history--pending');
-      i++
-    ) {
-      await flushPromises()
-      await new Promise((r) => setTimeout(r, 10))
-    }
-    expect(section(wrapper).classes()).not.toContain('report-page__history--pending')
+    // No entries: the section is absent rather than an empty box, so the page
+    // keeps the height it will have once the report lands.
+    expect(wrapper.find('.report-page__history').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('No saved sessions')
     wrapper.unmount()
   })
 
-  it('reserves a min-block-size while pending so the box does not move', () => {
-    const source = readSource()
-    const body = /\.report-page__history--pending\s*\{([^}]*)\}/.exec(source)
-    expect(body).not.toBeNull()
-    expect(body![1]).toMatch(/min-block-size:\s*\d+px/)
+  it('renders the history section once an entry exists', async () => {
+    const { saveToHistory } = await import('@/core/history')
+    const { buildReportV2 } = await import('@/core/report')
+    saveToHistory(await buildReportV2())
+    const wrapper = mount(ReportPage, {
+      attachTo: document.body,
+      global: { plugins: [i18n, router] },
+    })
+    await flushPromises()
+
+    expect(wrapper.find('.report-page__history').exists()).toBe(true)
+    wrapper.unmount()
   })
   it('holds the async report body boxes open while currentReport is null', () => {
     const source = readSource()
