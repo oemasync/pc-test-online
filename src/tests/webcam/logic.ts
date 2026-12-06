@@ -295,3 +295,33 @@ export function snapshotFilename(date: Date = new Date()): string {
   const iso = date.toISOString().replace(/[:.]/g, '-')
   return `pc-test-webcam-${iso}.png`
 }
+
+/**
+ * The side of the phone a camera faces. `undefined` is the desktop webcam
+ * behaviour: no facing constraint is added, so the browser picks the default
+ * camera exactly as it did before the phone camera modules existed.
+ */
+export type FacingMode = 'user' | 'environment'
+
+/**
+ * Build the `facingMode` constraint for a camera request.
+ *
+ * `undefined` returns an empty object so the caller can spread it without
+ * changing the desktop request. A set facing mode is requested as an *ideal*
+ * (not `exact`) so a device with a single camera still resolves instead of
+ * throwing OverconstrainedError.
+ */
+export function facingModeConstraint(facing: FacingMode | undefined): {
+  facingMode?: { ideal: FacingMode }
+} {
+  if (facing === undefined) return {}
+  return { facingMode: { ideal: facing } }
+}
+
+/**
+ * The label a facing mode maps to for the "no camera found" empty state.
+ * Kept as a pure key builder so the component and tests agree on the wording.
+ */
+export function facingNoDeviceKey(facing: FacingMode): string {
+  return facing === 'user' ? 'tests.cameraFront.noDeviceTitle' : 'tests.cameraBack.noDeviceTitle'
+}

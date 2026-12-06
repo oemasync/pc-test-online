@@ -9,6 +9,8 @@ import {
   createFreezeState,
   estimateFps,
   evaluateWebcamVerdict,
+  facingModeConstraint,
+  facingNoDeviceKey,
   formatLiveBadge,
   frameDifference,
   freezeReducer,
@@ -313,5 +315,29 @@ describe('evaluateWebcamVerdict', () => {
     expect(evaluateWebcamVerdict({ ...base, brightness: 5 })?.reasonKey).toBe(
       'tests.webcam.suggest.tooDark',
     )
+  })
+})
+
+describe('facingModeConstraint', () => {
+  it('adds no constraint when facing is undefined (desktop webcam)', () => {
+    expect(facingModeConstraint(undefined)).toEqual({})
+  })
+
+  it('requests the user camera as an ideal constraint', () => {
+    expect(facingModeConstraint('user')).toEqual({ facingMode: { ideal: 'user' } })
+  })
+
+  it('requests the environment camera as an ideal constraint', () => {
+    expect(facingModeConstraint('environment')).toEqual({ facingMode: { ideal: 'environment' } })
+  })
+})
+
+describe('facingNoDeviceKey', () => {
+  it('names the front-camera empty state for user', () => {
+    expect(facingNoDeviceKey('user')).toBe('tests.cameraFront.noDeviceTitle')
+  })
+
+  it('names the back-camera empty state for environment', () => {
+    expect(facingNoDeviceKey('environment')).toBe('tests.cameraBack.noDeviceTitle')
   })
 })
