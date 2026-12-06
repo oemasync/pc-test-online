@@ -162,6 +162,10 @@ export default defineConfig({
         'src/tests/system/**': { statements: 86, branches: 79, functions: 84, lines: 87 },
         'src/tests/touch/**': { statements: 76, branches: 71, functions: 87, lines: 78 },
         'src/tests/webcam/**': { statements: 87, branches: 83, functions: 88, lines: 89 },
+        // M2 additions, measured the same way (stmts / branch / funcs / lines).
+        'src/tests/vibration/**': { statements: 85, branches: 80, functions: 85, lines: 86 },
+        'src/tests/location/**': { statements: 85, branches: 78, functions: 85, lines: 86 },
+        'src/tests/nfc/**': { statements: 85, branches: 78, functions: 85, lines: 86 },
       },
     },
   },

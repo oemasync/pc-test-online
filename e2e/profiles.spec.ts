@@ -39,9 +39,11 @@ const BASE = process.env.E2E_BASE_PATH ?? '/'
 // flowFor() per profile; a change in either direction must fail here.
 // M2-NEWMODS added vibration (60), location (70) and nfc (80) to the phone and
 // tablet flow, so the sequence is 10 long and the counts below moved with it.
-// Two pairs tie on profileOrder (sensors/vibration at 60, battery/location at
-// 70); the tie is broken by registration order, so this list is the exact
-// sequence and not a set. The battery lane moves battery to 90.
+// The comment that stood here was wrong: two pairs tie on profileOrder (sensors
+// and vibration at 60, battery and location at 70) and registry.ts breaks a tie
+// with the module's `order`, never with import order — import order is not
+// guaranteed. This list is the exact sequence, not a set.
+// The battery lane moves battery to 90.
 const PHONE_FLOW = [
   'display',
   'touch',

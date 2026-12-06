@@ -141,7 +141,11 @@ export function formatAccuracy(accuracy: number | null, locale = 'en'): string {
 /** The "still looking" line: how long the fix has been hunted, of the deadline. */
 export function searchingText(elapsedMs: number, locale = 'en'): string {
   const s = Math.max(0, Math.round(elapsedMs / 1000))
-  return `${s}s / ${FIX_DEADLINE_MS / 1000}s`
+  const total = FIX_DEADLINE_MS / 1000
+  // A formatted string, not a hard-coded English one: the component asks for it
+  // with its own locale key, so the separator follows the language.
+  const sep = locale.startsWith('es') ? ' de ' : ' / '
+  return `${s}s${sep}${total}s`
 }
 
 /** Seconds to first fix, one decimal below 10 s. */

@@ -8,7 +8,6 @@ import {
   formatAccuracy,
   formatFirstFix,
   initialLocationState,
-  isLocationSupported,
   LIVE_VIEW_MS,
   locationDetails,
   locationProgress,
@@ -139,10 +138,13 @@ describe('location logic', () => {
     expect(LIVE_VIEW_MS).toBe(20_000)
   })
 
-  it('describes the wait as elapsed of the deadline', () => {
+  it('describes the wait as elapsed of the deadline, in both locales', () => {
     expect(searchingText(0, 'en')).toBe('0s / 60s')
     expect(searchingText(30_000, 'en')).toBe('30s / 60s')
     expect(searchingText(61_000, 'en')).toBe('61s / 60s')
+    // es is its own wording, not the English string.
+    expect(searchingText(30_000, 'es')).not.toBe(searchingText(30_000, 'en'))
+    expect(searchingText(30_000, 'es')).toContain('30')
   })
 
   it('records accuracy, first fix and high accuracy only — never coordinates', () => {
