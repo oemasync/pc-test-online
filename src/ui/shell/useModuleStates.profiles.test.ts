@@ -45,16 +45,15 @@ const FLOW: Record<DeviceProfile, string[]> = {
   ],
   // M2: on phone/tablet the webcam is hidden and the front/back cameras plus
   // the flashlight take its place. Order is by profileOrder: display(10),
-  // touch(15), camera-front(30), microphone(40), camera-back(35)... the sort
-  // is by profileOrder then insertion, giving: display, touch, camera-front,
-  // microphone, camera-back, flashlight, speakers, sensors, battery = 9.
+  // touch(20), camera-front(30), camera-back(35), flashlight(37),
+  // microphone(40), speakers(45), sensors(50), battery(90) = 9 tests.
   phone: [
     'display',
     'touch',
     'camera-front',
-    'microphone',
     'camera-back',
     'flashlight',
+    'microphone',
     'speakers',
     'sensors',
     'battery',
@@ -63,9 +62,9 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'display',
     'touch',
     'camera-front',
-    'microphone',
     'camera-back',
     'flashlight',
+    'microphone',
     'speakers',
     'sensors',
     'battery',
@@ -129,10 +128,10 @@ describe('useModuleStates under a profile', () => {
     const WALK: Array<[string, string | undefined]> = [
       ['display', 'touch'],
       ['touch', 'camera-front'],
-      ['camera-front', 'microphone'],
-      ['microphone', 'camera-back'],
+      ['camera-front', 'camera-back'],
       ['camera-back', 'flashlight'],
-      ['flashlight', 'speakers'],
+      ['flashlight', 'microphone'],
+      ['microphone', 'speakers'],
       ['speakers', 'sensors'],
       ['sensors', 'battery'],
       // battery is the last phone flow test, so it advances to the report

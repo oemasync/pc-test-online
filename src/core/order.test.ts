@@ -127,14 +127,16 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'benchmark',
   ],
   // M2: phone/tablet hide webcam; camera-front, camera-back and flashlight
-  // join the flow. Order is by profileOrder then insertion.
+  // join the flow. Order is by profileOrder: display(10), touch(20),
+  // camera-front(30), camera-back(35), flashlight(37), microphone(40),
+  // speakers(45), sensors(50), battery(90).
   phone: [
     'display',
     'touch',
     'camera-front',
-    'microphone',
     'camera-back',
     'flashlight',
+    'microphone',
     'speakers',
     'sensors',
     'battery',
@@ -143,9 +145,9 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'display',
     'touch',
     'camera-front',
-    'microphone',
     'camera-back',
     'flashlight',
+    'microphone',
     'speakers',
     'sensors',
     'battery',

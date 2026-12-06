@@ -19,8 +19,8 @@ const module: TestModule = {
     tablet: 'flow',
   },
   profileOrder: {
-    phone: 40,
-    tablet: 40,
+    phone: 45,
+    tablet: 45,
   },
   estimatedSeconds: 60,
 }
