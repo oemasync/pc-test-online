@@ -53,3 +53,35 @@ test('html download', async ({ page }) => {
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/\.html$/)
 })
+
+test('html download is a snapshot of the live report', async ({ page, context }) => {
+  await page.goto('/test/keyboard')
+  await expect(page.locator('[data-testid="keyboard-surface"]')).toHaveAttribute(
+    'data-ready',
+    'true',
+  )
+  await page.keyboard.press('KeyA')
+  await page.getByRole('button', { name: 'Pass' }).click()
+  await page.goto('/report')
+  await expect(page.getByTestId('report-download')).toBeEnabled()
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByTestId('report-download').click()
+  const download = await downloadPromise
+  const path = test.info().outputPath('report-export.html')
+  await download.saveAs(path)
+  expect(path).toMatch(/\.html$/)
+
+  const exported = await context.newPage()
+  await exported.goto(`file://${path}`)
+  await expect(exported.locator('body')).toContainText('Your PC health report')
+  // The score gauge is inline SVG, carried over from the page.
+  await expect(exported.locator('.report-page__score svg')).toHaveCount(1)
+  await expect(exported.locator('.worker__title', { hasText: 'Keyboard Test' })).toHaveCount(1)
+  // No interactive chrome survived the clone.
+  await expect(exported.locator('button')).toHaveCount(0)
+  await expect(exported.locator('input')).toHaveCount(0)
+  await expect(exported.locator('script')).toHaveCount(0)
+  await expect(exported.getByTestId('report-download')).toHaveCount(0)
+  await exported.close()
+})
