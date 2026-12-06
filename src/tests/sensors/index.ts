@@ -21,9 +21,11 @@ const module: TestModule = {
     phone: 'flow',
     tablet: 'flow',
   },
+  // M2: the phone/tablet flow order. 50 puts motion right after the
+  // microphone (40) and speakers (45), before vibration (60).
   profileOrder: {
-    phone: 60,
-    tablet: 60,
+    phone: 50,
+    tablet: 50,
   },
   estimatedSeconds: 30,
 }
