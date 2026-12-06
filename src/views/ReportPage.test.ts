@@ -255,7 +255,9 @@ describe('ReportPage', () => {
   it('R5: Clear history is hidden with no history entries', async () => {
     const wrapper = await mountLoaded()
     expect(wrapper.text()).not.toContain('Clear history')
-    expect(wrapper.get('.history-empty').text()).toBe('No saved sessions.')
+    // No entries: the section is absent rather than an empty box.
+    expect(wrapper.find('.report-page__history').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('No saved sessions')
   })
 
   it('R5: Clear history appears once an entry is saved', async () => {
