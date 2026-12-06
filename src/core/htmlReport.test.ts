@@ -27,6 +27,8 @@ const OPTS = {
 function reportPage(): HTMLElement {
   const root = document.createElement('div')
   root.className = 'report-page'
+  // Real Vue output carries the scope id the scoped styles key on.
+  root.setAttribute('data-v-ad4d479e', '')
   root.innerHTML = `
     <header class="report-page__header">
       <h1 class="report-page__title">Your PC health report</h1>
@@ -170,14 +172,17 @@ describe('htmlReport snapshot', () => {
     b.remove()
   })
 
-  it('wraps the clone in the page container max-width and padding', () => {
+  it('adds no wrapper box so the clone and footer share one left edge', () => {
     const root = reportPage()
     const html = snapshotReport(root, document, OPTS)
-    // The wrapper is the page container and the clone's own padding is zeroed,
-    // so content and footer share one left edge.
-    expect(html).toContain('.report-export { max-width: 1140px; margin: 0 auto; padding: 24px; }')
-    expect(html).toContain('.report-export > .report-page { max-width: 100%; padding: 0; }')
-    expect(html).toContain('.report-export__footer { margin: 32px 0 0; padding: 0;')
+    // The wrapper adds no box: the clone keeps the page container's own
+    // max-width/padding and the footer reuses that class, so both share one
+    // left edge at any viewport.
+    expect(html).toContain('.report-export { max-width: none; margin: 0; padding: 0; }')
+    // The footer carries the clone's data-v-* scope id, otherwise the scoped
+    // `.report-page` rule never matches it and it loses the container padding.
+    expect(html).toMatch(/class="report-page report-export__footer" data-v-[^>]*>/)
+    expect(html).toContain('.report-export__footer { margin-top: 32px;')
     root.remove()
   })
 

@@ -181,6 +181,12 @@ export function snapshotReport(root: HTMLElement, doc: Document, opts: SnapshotO
   replaceCanvases(clone, root)
 
   const themeAttr = opts.theme ? ` data-theme="${escapeHtml(opts.theme)}"` : ''
+  // The page styles are scoped: a rule like `.report-page` only matches an
+  // element carrying the clone's data-v-* id, so the footer reuses it.
+  const scopeAttr = Array.from(clone.attributes)
+    .map((a) => a.name)
+    .find((n) => n.startsWith('data-v-'))
+  const scope = scopeAttr ? ` ${scopeAttr}=""` : ''
   const fontCss = opts.fontCss ?? ''
   const sheetCss = stripFontFaces(
     collectCssSheets(doc)
@@ -199,25 +205,22 @@ ${fontCss}
 ${sheetCss}
 :root { color-scheme: ${opts.theme === 'light' ? 'light' : 'dark'}; }
 body { margin: 0; background: ${opts.background}; color: ${opts.color}; }
-/* The wrapper IS the page container: it carries the live page's max-width and
-   padding, the clone's own container padding is zeroed, and the footer is a
-   plain sibling. Content and footer are then both children of the same padded
-   box, so their left edges line up exactly instead of the footer sitting one
-   padding further left. */
-.report-export { max-width: ${opts.maxWidth}; margin: 0 auto; padding: ${opts.padding}; }
-.report-export > .report-page { max-width: 100%; padding: 0; }
-.report-export__footer { margin: 32px 0 0; padding: 0; font-size: 12px; opacity: 0.7; }
+/* The wrapper adds no box of its own: the clone keeps the page container's own
+   max-width, padding and responsive rules, and the footer reuses that same
+   container class. Content and footer therefore share one left edge at every
+   viewport, and nothing is baked to the width the export happened at. */
+.report-export { max-width: none; margin: 0; padding: 0; }
+.report-export__footer { margin-top: 32px; font-size: 12px; opacity: 0.7; }
 @media print {
   body { background: #fff; color: #000; }
   .report-export { max-width: none; padding: 0; }
-  .report-export > .report-page { padding: 0; }
 }
 </style>
 </head>
 <body>
 <div class="report-export">
 ${clone.outerHTML}
-<p class="report-export__footer">${escapeHtml(opts.footer)}</p>
+<div class="report-page report-export__footer"${scope}><p>${escapeHtml(opts.footer)}</p></div>
 </div>
 </body>
 </html>`

@@ -90,9 +90,11 @@ test('html download is a snapshot of the live report', async ({ page, context })
   await expect(exported.locator('.worker__title', { hasText: 'Keyboard Test' })).toHaveCount(1)
   // The footer is a sibling of the content inside one padded container, so its
   // left edge is the title's left edge (it used to sit one padding to the left).
+  // The footer reuses the page container, so its text (not just its box) starts
+  // where the title starts.
   const lefts = await exported.evaluate(() => {
     const x = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().x
-    return { title: x('.report-page__title'), footer: x('.report-export__footer') }
+    return { title: x('.report-page__title'), footer: x('.report-export__footer p') }
   })
   expect(Math.round(lefts.footer)).toBe(Math.round(lefts.title))
   // No interactive chrome survived the clone.
