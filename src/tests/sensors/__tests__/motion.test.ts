@@ -12,15 +12,18 @@ import {
   targetsHit,
   allTargetsHit,
   SPIN_TARGET_DEG,
+  SPIN_DEAD_BAND,
+  SPIN_MAX_DT_MS,
+  isFlat,
   accumulateSpin,
   spinProgress,
   spinDone,
   normaliseHeading,
-  headingFromAlpha,
+  headingFromAbsolute,
   headingFromWebkit,
   headingDelta,
   headingMoved,
-  screenOrientationChanged,
+  rotationStepDone,
   motionPassRule,
 } from '../logic'
 
@@ -45,6 +48,38 @@ describe('tiltToPosition', () => {
 
   it('is proportional inside the range', () => {
     expect(tiltToPosition(0, TILT_RANGE_DEG / 2).x).toBeCloseTo(0.5, 5)
+  })
+
+  // Item 13: the angle the phone is held at when the game starts is zero.
+  it('subtracts the starting angle so a held tilt reads as centred', () => {
+    const p = tiltToPosition(24, 18, { beta: 24, gamma: 18 })
+    expect(p).toEqual({ x: 0, y: 0 })
+  })
+
+  it('measures the tilt relative to the captured offset', () => {
+    const p = tiltToPosition(24, TILT_RANGE_DEG + 18, { beta: 24, gamma: 18 })
+    expect(p.x).toBe(1)
+    expect(p.y).toBe(0)
+  })
+
+  // Item 13: in landscape the device axes are rotated, so the pair turns back.
+  // A 90° clockwise turn makes a forward beta tilt read as a right-hand roll.
+  it('rotates the axes for a 90 degree landscape', () => {
+    const p = tiltToPosition(TILT_RANGE_DEG, 0, { beta: 0, gamma: 0 }, 90)
+    expect(p.x).toBe(0)
+    expect(p.y).toBe(1)
+  })
+
+  it('inverts both axes for a 180 degree turn', () => {
+    const p = tiltToPosition(TILT_RANGE_DEG, TILT_RANGE_DEG, { beta: 0, gamma: 0 }, 180)
+    expect(p.x).toBe(-1)
+    expect(p.y).toBe(-1)
+  })
+
+  it('leaves the axes alone at angle 0', () => {
+    const plain = tiltToPosition(10, 20)
+    const turned = tiltToPosition(10, 20, { beta: 0, gamma: 0 }, 0)
+    expect(turned).toEqual(plain)
   })
 })
 
@@ -119,8 +154,6 @@ describe('trayReducer', () => {
     expect(allTargetsHit(s)).toBe(false)
   })
 
-  // The ball starts on the centre, so the centre target must be earned by
-  // leaving it and coming back — it never lights for free.
   it('does not award the centre target to a ball that never left it', () => {
     const s = trayReducer(initialTrayState(), { x: 0, y: 0 })
     expect(targetsHit(s)).toBe(0)
@@ -138,7 +171,6 @@ describe('trayReducer', () => {
     const left = trayReducer(initialTrayState(), { x: corner.x, y: corner.y })
     const back = trayReducer(left, { x: 0, y: 0 })
     expect(back.hit[4]).toBe(true)
-    // The bottom-right corner and then the centre.
     expect(targetsHit(back)).toBe(2)
   })
 
@@ -173,32 +205,76 @@ describe('gyroscope spin', () => {
     expect(SPIN_TARGET_DEG).toBe(360)
   })
 
-  it('accumulates absolute rotation over time', () => {
-    // 90°/s for 1000 ms is 90°.
-    expect(accumulateSpin(0, 90, 1000)).toBe(90)
-  })
-
-  it('accumulates in the other direction too', () => {
-    expect(accumulateSpin(0, -90, 1000)).toBe(90)
+  it('accumulates a real turn over time', () => {
+    // 90°/s for 1000 ms is 90°, but dt is capped at 100 ms per sample.
+    expect(accumulateSpin(0, 90, 100)).toBe(9)
   })
 
   it('adds to what was already accumulated', () => {
-    expect(accumulateSpin(90, 90, 1000)).toBe(180)
+    expect(accumulateSpin(90, 90, 100)).toBe(99)
   })
 
-  it('reports progress as a 0..1 fraction', () => {
+  // Item 2: a wobble changes sign, so it must cancel instead of filling.
+  it('cancels a back-and-forth wobble instead of completing', () => {
+    let deg = 0
+    for (let i = 0; i < 200; i += 1) {
+      deg = accumulateSpin(deg, i % 2 === 0 ? 200 : -200, 100)
+    }
+    expect(Math.abs(deg)).toBe(0)
+    expect(spinDone(deg)).toBe(false)
+  })
+
+  it('completes a real turn held in one direction', () => {
+    let deg = 0
+    for (let i = 0; i < 40; i += 1) deg = accumulateSpin(deg, 90, 100)
+    expect(spinDone(deg)).toBe(true)
+  })
+
+  // Item 2: the noise floor.
+  it('ignores a rate below the dead band', () => {
+    expect(accumulateSpin(0, SPIN_DEAD_BAND - 1, 100)).toBe(0)
+    expect(accumulateSpin(120, 0, 100)).toBe(120)
+  })
+
+  // Item 2: a backgrounded tab must not bank a turn on one sample.
+  it('caps a single sample at the maximum dt', () => {
+    expect(accumulateSpin(0, 360, SPIN_MAX_DT_MS)).toBeCloseTo(36, 5)
+    // Ten minutes in one sample is still one capped step.
+    expect(accumulateSpin(0, 360, 600_000)).toBeCloseTo(36, 5)
+  })
+
+  it('reports progress as a 0..1 fraction of the absolute turn', () => {
     expect(spinProgress(0)).toBe(0)
     expect(spinProgress(180)).toBe(0.5)
     expect(spinProgress(360)).toBe(1)
+    expect(spinProgress(-360)).toBe(1)
   })
 
   it('clamps progress past a full turn', () => {
     expect(spinProgress(900)).toBe(1)
   })
 
-  it('is done at exactly one turn', () => {
+  it('is done at exactly one turn, either way round', () => {
     expect(spinDone(359)).toBe(false)
     expect(spinDone(360)).toBe(true)
+    expect(spinDone(-360)).toBe(true)
+  })
+})
+
+describe('isFlat', () => {
+  it('accepts a phone lying flat', () => {
+    expect(isFlat(0, 0)).toBe(true)
+    expect(isFlat(12, -18)).toBe(true)
+  })
+
+  it('rejects a phone held upright for the tilt game', () => {
+    expect(isFlat(60, 0)).toBe(false)
+    expect(isFlat(0, 45)).toBe(false)
+  })
+
+  it('accepts a custom limit', () => {
+    expect(isFlat(30, 0, 40)).toBe(true)
+    expect(isFlat(30, 0, 10)).toBe(false)
   })
 })
 
@@ -213,10 +289,9 @@ describe('compass heading', () => {
     expect(normaliseHeading(Number.NaN)).toBe(0)
   })
 
-  it('complements alpha into a clockwise heading', () => {
-    // alpha grows counter-clockwise: alpha 90 is west, heading 270.
-    expect(headingFromAlpha(90)).toBe(270)
-    expect(headingFromAlpha(0)).toBe(0)
+  it('uses an absolute event reading directly', () => {
+    expect(headingFromAbsolute(42)).toBe(42)
+    expect(headingFromAbsolute(-10)).toBe(350)
   })
 
   it('uses webkitCompassHeading directly', () => {
@@ -254,18 +329,24 @@ describe('compass heading', () => {
   })
 })
 
-describe('screenOrientationChanged', () => {
-  it('detects a rotation', () => {
-    expect(screenOrientationChanged('landscape-primary', 'portrait-primary')).toBe(true)
+// Item 8: the rotation step needs landscape AND back, and never blocks.
+describe('rotationStepDone', () => {
+  it('is false until the tester has rotated', () => {
+    expect(rotationStepDone(['portrait-primary'])).toBe(false)
   })
 
-  it('is false when the type is unchanged', () => {
-    expect(screenOrientationChanged('portrait-primary', 'portrait-primary')).toBe(false)
+  it('is false after only one rotation', () => {
+    expect(rotationStepDone(['portrait-primary', 'landscape-primary'])).toBe(false)
   })
 
-  it('is false until both readings exist', () => {
-    expect(screenOrientationChanged('', 'portrait-primary')).toBe(false)
-    expect(screenOrientationChanged('portrait-primary', '')).toBe(false)
+  it('is true after landscape and back to portrait', () => {
+    expect(rotationStepDone(['portrait-primary', 'landscape-primary', 'portrait-primary'])).toBe(
+      true,
+    )
+  })
+
+  it('is false with nothing seen', () => {
+    expect(rotationStepDone([])).toBe(false)
   })
 })
 

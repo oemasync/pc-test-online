@@ -770,12 +770,6 @@ defineExpose({ note, failing, confirmFail, cancelFail, status })
   .tl__suggestion {
     align-items: flex-start;
   }
-  /* M2-MOTION: the dock is sticky at the bottom, so the last row of content
-     (a Readings row on a phone) must clear it. 96px is the dock's height at
-     this width plus its 16px offset. */
-  .tl {
-    padding-bottom: calc(var(--sp-6) * 4);
-  }
   .tl__suggestion-text {
     overflow: visible;
     text-overflow: clip;

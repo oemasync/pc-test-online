@@ -5,6 +5,7 @@
     :details="details"
     :can-pass="canPass"
     :metrics="metrics"
+    :live="started && !noSensors"
   >
     <template #instructions>
       {{ t('tests.sensors.instructions') }}
@@ -12,8 +13,8 @@
 
     <template #visual>
       <div class="play">
-        <!-- S1: the first screen is one big ask. Nothing is requested on load. -->
-        <div v-if="!started" class="gate" data-testid="motion-gate">
+        <!-- S1: the ask, only where the browser requires one (iOS). -->
+        <div v-if="!started && needsPermission" class="gate" data-testid="motion-gate">
           <span class="gate__icon" aria-hidden="true"><Move3d :size="34" /></span>
           <p class="gate__body">{{ t('tests.sensors.gateBody') }}</p>
           <KitButton variant="primary" size="lg" block data-testid="allow-motion" @click="onAllow">
@@ -45,66 +46,102 @@
             {{ t(promptKey) }}
           </p>
 
-          <!-- S2: the tray. The ball rolls with the tilt; five targets light. -->
-          <div
-            v-if="tiltAvailable"
-            class="tray"
-            data-testid="tilt-tray"
-            role="img"
-            :aria-label="trayAria"
+          <!-- Item 3: no readings at all is a stated outcome, not a wait. -->
+          <KitCallout
+            v-if="noSensors"
+            tone="neutral"
+            :title="t('tests.sensors.noSensors')"
+            data-testid="no-sensors"
           >
-            <span
-              v-for="(target, i) in targets"
-              :key="target.key"
-              class="tray__target"
-              :class="{ 'tray__target--lit': tray.hit[i] }"
-              :style="{ left: pct(target.x), top: pct(target.y) }"
-              :data-testid="`target-${target.key}`"
-            />
-            <span
-              class="tray__ball"
-              data-testid="tray-ball"
-              :style="{ left: pct(tray.position.x), top: pct(tray.position.y) }"
-            />
-          </div>
+            {{ t('tests.sensors.noSensorsBody') }}
+            <template #actions>
+              <KitButton variant="secondary" size="sm" data-testid="skip-sensors" @click="onSkip">
+                {{ t('tests.sensors.skipThisTest') }}
+              </KitButton>
+            </template>
+          </KitCallout>
 
-          <!-- S2: the gyroscope spin. -->
-          <div v-if="spinAvailable" class="spin">
-            <KitRing :progress="spinFraction" :size="112" :label="t('tests.sensors.spinLabel')">
-              <span class="spin__value">{{ Math.round(spinFraction * 100) }}%</span>
-            </KitRing>
-            <span class="spin__caption">{{ t('tests.sensors.spinLabel') }}</span>
-          </div>
-
-          <!-- S3: the compass. -->
-          <div v-if="compassAvailable" class="compass">
-            <span class="compass__face" role="img" :aria-label="compassAria">
-              <span class="compass__needle" :style="{ transform: `rotate(${heading ?? 0}deg)` }" />
-            </span>
-            <span class="compass__value" data-testid="compass-heading">
-              {{ heading === null ? '—' : `${Math.round(heading)}°` }}
-            </span>
-          </div>
-
-          <!-- S3: screen orientation. A tablet that locks rotation is skipped. -->
-          <p v-if="screenType" class="readout" data-testid="screen-orientation">
-            {{ t('tests.sensors.screenOrientation') }}: {{ screenType }}
-            <span v-if="orientationChanged" class="readout__ok">{{
-              t('tests.sensors.orientationSeen')
-            }}</span>
-          </p>
-
-          <!-- S3: optional readouts. Hidden when the API is absent, never failed. -->
-          <dl v-if="hasOptionalReadouts" class="readouts">
-            <div v-if="magnetometer !== null" class="readouts__row">
-              <dt>{{ t('tests.sensors.magnetometer') }}</dt>
-              <dd data-testid="magnetometer-value">{{ magnetometer.toFixed(1) }} µT</dd>
+          <template v-else>
+            <div class="play__row">
+              <p v-if="tiltAvailable" class="play__hint">{{ t('tests.sensors.tiltHint') }}</p>
+              <KitButton
+                v-if="tiltAvailable"
+                variant="ghost"
+                size="sm"
+                data-testid="recentre"
+                @click="recentre"
+              >
+                {{ t('tests.sensors.recentre') }}
+              </KitButton>
             </div>
-            <div v-if="ambientLux !== null" class="readouts__row">
-              <dt>{{ t('tests.sensors.ambientLight') }}</dt>
-              <dd data-testid="ambient-light-value">{{ Math.round(ambientLux) }} lx</dd>
+
+            <!-- S2: the tray. The ball rolls with the tilt; five targets light. -->
+            <div
+              v-if="tiltAvailable"
+              class="tray"
+              data-testid="tilt-tray"
+              role="img"
+              :aria-label="trayAria"
+            >
+              <span
+                v-for="(target, i) in targets"
+                :key="target.key"
+                class="tray__target"
+                :class="{ 'tray__target--lit': tray.hit[i] }"
+                :style="{ left: pct(target.x), top: pct(target.y) }"
+                :data-testid="`target-${target.key}`"
+              />
+              <span
+                class="tray__ball"
+                data-testid="tray-ball"
+                :style="{ left: pct(tray.position.x), top: pct(tray.position.y) }"
+              />
             </div>
-          </dl>
+
+            <!-- S2: the gyroscope spin. -->
+            <div v-if="spinAvailable" class="spin">
+              <KitRing :progress="spinFraction" :size="112" :label="t('tests.sensors.spinLabel')">
+                <span class="spin__value">{{ Math.round(spinFraction * 100) }}%</span>
+              </KitRing>
+              <span class="spin__caption">{{ t('tests.sensors.spinLabel') }}</span>
+            </div>
+
+            <!-- S3: the compass, only from an absolute source. -->
+            <div v-if="compassAvailable" class="compass">
+              <span class="compass__face" role="img" :aria-label="compassAria">
+                <span
+                  class="compass__needle"
+                  :style="{ transform: `rotate(${heading ?? 0}deg)` }"
+                />
+              </span>
+              <span class="compass__value" data-testid="compass-heading">
+                {{ heading === null ? '—' : `${Math.round(heading)}°` }}
+              </span>
+              <span v-if="compassMoved" class="readout__ok" data-testid="compass-moved">
+                {{ t('tests.sensors.compassMoved') }}
+              </span>
+            </div>
+
+            <!-- S3: the rotation step. Optional: it never blocks the pass. -->
+            <p v-if="screenType" class="readout" data-testid="screen-orientation">
+              {{ t('tests.sensors.screenOrientation') }}: {{ screenType }}
+              <span v-if="rotationDone" class="readout__ok" data-testid="rotation-done">{{
+                t('tests.sensors.rotationDone')
+              }}</span>
+            </p>
+
+            <!-- S3: optional readouts. Hidden when the API is absent, never failed. -->
+            <dl v-if="hasOptionalReadouts" class="readouts">
+              <div v-if="magnetometer !== null" class="readouts__row">
+                <dt>{{ t('tests.sensors.magnetometer') }}</dt>
+                <dd data-testid="magnetometer-value">{{ magnetometer.toFixed(1) }} µT</dd>
+              </div>
+              <div v-if="ambientLux !== null" class="readouts__row">
+                <dt>{{ t('tests.sensors.ambientLight') }}</dt>
+                <dd data-testid="ambient-light-value">{{ Math.round(ambientLux) }} lx</dd>
+              </div>
+            </dl>
+          </template>
         </template>
       </div>
     </template>
@@ -119,7 +156,7 @@ import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
 import KitRing from '@/ui/kit/KitRing.vue'
 import { Move3d, ShieldQuestion } from 'lucide-vue-next'
-import { suggest } from '@/core/results'
+import { suggest, skip } from '@/core/results'
 import { TRAY_TARGETS } from './logic'
 import { useMotionPlay } from './useMotionPlay'
 import type { Metric } from '@/core/types'
@@ -128,10 +165,12 @@ const { t } = useI18n()
 
 const {
   permission,
+  needsPermission,
   started,
   requestPermission,
   start: begin,
   attach,
+  recentre,
   tray,
   tiltAvailable,
   tiltDone,
@@ -141,10 +180,12 @@ const {
   spinComplete,
   heading,
   compassAvailable,
+  compassMoved,
+  noSensors,
   magnetometer,
   ambientLux,
   screenType,
-  orientationChanged,
+  rotationDone,
   canPass,
   promptKey,
 } = useMotionPlay()
@@ -176,11 +217,13 @@ const details = computed<Record<string, string | number | boolean>>(() => ({
   spinDeg: Math.round(spinFraction.value * 100),
   spinDone: spinComplete.value,
   compass: compassAvailable.value,
+  compassMoved: compassMoved.value,
   heading: heading.value === null ? -1 : Math.round(heading.value),
   magnetometer: magnetometer.value ?? -1,
   ambientLux: ambientLux.value ?? -1,
   screenOrientation: screenType.value,
-  orientationChanged: orientationChanged.value,
+  rotationDone: rotationDone.value,
+  noSensors: noSensors.value,
   permission: permission.value,
 }))
 
@@ -214,12 +257,17 @@ async function onAllow(): Promise<void> {
   begin()
 }
 
+/** A device with no sensors is recorded as skipped, never as a failure. */
+function onSkip(): void {
+  skip('sensors')
+}
+
 // A verdict exists only when the play proves something. A device that can do
 // neither offers nothing and is skipped instead.
 watch(
-  [started, permission, canPass],
+  [started, permission, canPass, noSensors],
   () => {
-    if (!started.value || permission.value === 'denied' || !canPass.value) {
+    if (!started.value || permission.value === 'denied' || noSensors.value || !canPass.value) {
       suggest('sensors', null)
       return
     }
@@ -229,8 +277,11 @@ watch(
 )
 
 onMounted(() => {
-  // Nothing is requested on load: the gate's button is the only entry point.
+  // Nothing is requested on load. Where the browser needs a permission the
+  // gate is the only entry point; everywhere else the play starts at once, so
+  // an Android or desktop user is never left waiting on a tap.
   attach()
+  if (!needsPermission.value) begin()
 })
 </script>
 
@@ -276,6 +327,21 @@ onMounted(() => {
   color: var(--color-text);
   text-align: center;
   text-wrap: balance;
+}
+
+.play__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  width: 100%;
+}
+.play__hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-2);
+  text-align: center;
 }
 
 /* ---------- S2: the tray ---------- */

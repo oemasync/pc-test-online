@@ -2,11 +2,13 @@ import { computed, onUnmounted, ref } from 'vue'
 import {
   accumulateSpin,
   allTargetsHit,
-  headingFromAlpha,
+  headingFromAbsolute,
   headingFromWebkit,
+  headingMoved,
   initialTrayState,
+  isFlat,
   motionPassRule,
-  screenOrientationChanged,
+  rotationStepDone,
   smoothPoint,
   spinDone,
   spinProgress,
@@ -14,10 +16,16 @@ import {
   tiltToPosition,
   trayReducer,
 } from './logic'
-import type { Point } from './logic'
+import type { HeadingSource, Point, TiltOffset } from './logic'
 
 /** Smoothing factor for the ball: low enough to read, high enough to follow. */
 const BALL_SMOOTHING = 0.35
+
+/** No reading for this long means the device has no motion sensors (ms). */
+const NO_SENSOR_WINDOW_MS = 2000
+
+/** The heading must move by this much to tick "compass responds" (degrees). */
+const COMPASS_MIN_DELTA = 15
 
 /** iOS 13+ exposes requestPermission on the event constructors. */
 interface PermissionCapable {
@@ -26,12 +34,25 @@ interface PermissionCapable {
 
 type PermissionState = 'not-required' | 'granted' | 'denied'
 
+interface SensorLike {
+  start(): void
+  stop(): void
+  addEventListener(type: string, cb: (e: Event) => void): void
+  removeEventListener(type: string, cb: (e: Event) => void): void
+  x?: number | null
+  y?: number | null
+  z?: number | null
+  illuminance?: number | null
+}
+
 /**
  * M2-MOTION: the phone motion play.
  *
  * One composable owns the whole flow: the iOS permission ask (which must be
- * made from a tap), the tilt tray, the gyroscope spin and the compass. Every
- * reading is optional — a device that only has an accelerometer still plays.
+ * made from a tap), the tilt tray, the gyroscope spin, the compass and the
+ * optional rotation step. Every reading is optional — a device that only has
+ * an accelerometer still plays, and a device with no sensors at all is told so
+ * instead of waiting forever.
  */
 export function useMotionPlay() {
   /* ---------- permission ---------- */
@@ -43,6 +64,8 @@ export function useMotionPlay() {
   /* ---------- tilt tray ---------- */
   const tray = ref(initialTrayState())
   const tiltAvailable = ref(false)
+  const offset = ref<TiltOffset>({ beta: 0, gamma: 0 })
+  let offsetCaptured = false
 
   /* ---------- gyroscope spin ---------- */
   const spinDeg = ref(0)
@@ -53,7 +76,15 @@ export function useMotionPlay() {
   /* ---------- compass ---------- */
   const heading = ref<number | null>(null)
   const compassAvailable = ref(false)
+  const headingSource = ref<HeadingSource>('none')
+  const compassMoved = ref(false)
   const headingSamples: number[] = []
+  let absoluteAttached = false
+
+  /* ---------- no sensors at all ---------- */
+  const noSensors = ref(false)
+  let sawReading = false
+  let noSensorTimer: ReturnType<typeof setTimeout> | null = null
 
   /* ---------- magnetometer / ambient light (readouts only) ---------- */
   const magnetometer = ref<number | null>(null)
@@ -62,21 +93,11 @@ export function useMotionPlay() {
   /* ---------- screen orientation ---------- */
   const screenType = ref('')
   const screenAngle = ref<number | null>(null)
-  const orientationStart = ref('')
-  const orientationChanged = ref(false)
-  const orientationLockable = ref(false)
+  const seenTypes: string[] = []
+  const rotationDone = ref(false)
+  let orientationReading = false
 
   /* ---------- generic sensors ---------- */
-  interface SensorLike {
-    start(): void
-    stop(): void
-    addEventListener(type: string, cb: (e: Event) => void): void
-    removeEventListener(type: string, cb: (e: Event) => void): void
-    x?: number | null
-    y?: number | null
-    z?: number | null
-    illuminance?: number | null
-  }
   const generic: SensorLike[] = []
   const genericHandlers: Array<{ sensor: SensorLike; type: string; fn: (e: Event) => void }> = []
 
@@ -84,7 +105,6 @@ export function useMotionPlay() {
   const tiltDone = computed(() => allTargetsHit(tray.value))
   const spinFraction = computed(() => spinProgress(spinDeg.value))
   const spinComplete = computed(() => spinDone(spinDeg.value))
-  const compassMoved = computed(() => headingSamples.length > 1)
 
   /** The pass rule: prove what the device can prove. */
   const canPass = computed(() =>
@@ -99,6 +119,7 @@ export function useMotionPlay() {
   /** The one line that tells the tester what to do next. */
   const promptKey = computed(() => {
     if (permission.value === 'denied') return 'tests.sensors.deniedTitle'
+    if (noSensors.value) return 'tests.sensors.noSensors'
     if (!started.value) return 'tests.sensors.startPrompt'
     if (tiltAvailable.value && !tiltDone.value) return 'tests.sensors.tiltPrompt'
     if (spinAvailable.value && !spinComplete.value) return 'tests.sensors.spinPrompt'
@@ -123,68 +144,114 @@ export function useMotionPlay() {
   }
 
   /* ---------- event handlers ---------- */
+
+  /**
+   * A reading from any source. Ignored until `start()` runs, so nothing counts
+   * while the iOS gate is still showing (item 1), and it clears the
+   * no-sensors state the moment the device proves it can talk.
+   */
+  function markReading(): void {
+    sawReading = true
+    if (noSensors.value) noSensors.value = false
+    if (noSensorTimer !== null) {
+      clearTimeout(noSensorTimer)
+      noSensorTimer = null
+    }
+  }
+
   function onOrientation(event: DeviceOrientationEvent): void {
+    if (!started.value) return
     const raw = event as unknown as {
       alpha?: number | null
       beta?: number | null
       gamma?: number | null
+      absolute?: boolean | null
       webkitCompassHeading?: number | null
     }
     const beta = raw.beta
     const gamma = raw.gamma
     if (typeof beta === 'number' && typeof gamma === 'number') {
+      markReading()
+      // The first tilt after the tap is the angle the phone is held at: zero
+      // the tray there so a natural reading angle does not pin the ball.
+      if (!offsetCaptured) {
+        offset.value = { beta, gamma }
+        offsetCaptured = true
+      }
       tiltAvailable.value = true
-      const sample: Point = tiltToPosition(beta, gamma)
+      const sample: Point = tiltToPosition(beta, gamma, offset.value, screenAngle.value ?? 0)
       tray.value = trayReducer(tray.value, smoothPoint(tray.value.position, sample, BALL_SMOOTHING))
     }
-    // iOS reports a clockwise heading directly; everywhere else alpha is
-    // counter-clockwise and has to be complemented.
+    // Absolute sources only: iOS reports a clockwise heading directly, and an
+    // absolute event is already clockwise from north. A plain relative alpha
+    // is an arbitrary zero on Chrome Android, so it is not a heading.
     if (typeof raw.webkitCompassHeading === 'number') {
-      heading.value = headingFromWebkit(raw.webkitCompassHeading)
-      compassAvailable.value = true
-      pushHeading(heading.value)
-    } else if (typeof raw.alpha === 'number') {
-      heading.value = headingFromAlpha(raw.alpha)
-      compassAvailable.value = true
-      pushHeading(heading.value)
+      setHeading(headingFromWebkit(raw.webkitCompassHeading), 'webkit')
+    } else if (raw.absolute === true && typeof raw.alpha === 'number') {
+      setHeading(headingFromAbsolute(raw.alpha), 'absolute')
     }
   }
 
-  function pushHeading(value: number): void {
+  /** The AbsoluteOrientationSensor path, where the generic API exists. */
+  function onAbsoluteOrientation(event: Event): void {
+    if (!started.value) return
+    const raw = event as unknown as { alpha?: number | null }
+    if (typeof raw.alpha === 'number') setHeading(headingFromAbsolute(raw.alpha), 'sensor')
+  }
+
+  function setHeading(value: number, source: HeadingSource): void {
+    heading.value = value
+    headingSource.value = source
+    compassAvailable.value = true
     headingSamples.push(value)
     if (headingSamples.length > 120) headingSamples.shift()
+    if (!compassMoved.value && headingMoved(headingSamples, COMPASS_MIN_DELTA)) {
+      compassMoved.value = true
+    }
   }
 
   function onMotion(event: DeviceMotionEvent): void {
-    const raw = event as unknown as { rotationRate?: { alpha?: number | null } | null }
+    if (!started.value) return
+    const raw = event as unknown as {
+      rotationRate?: { alpha?: number | null } | null
+      beta?: number | null
+      gamma?: number | null
+    }
     const rate = raw.rotationRate?.alpha
     const now = performance.now()
     if (typeof rate === 'number') {
+      markReading()
       spinAvailable.value = true
+      // Only a phone held roughly flat can be spun on the table; the wrist
+      // motion of the tilt game must not fill the ring.
+      const flat = isFlat(raw.beta ?? 0, raw.gamma ?? 0)
       const dt = lastMotionMs === null ? 0 : now - lastMotionMs
-      spinDeg.value = accumulateSpin(spinDeg.value, rate, dt)
+      if (flat) spinDeg.value = accumulateSpin(spinDeg.value, rate, dt)
     }
     lastMotionMs = now
   }
 
+  /** A backgrounded tab must not bank a turn on its first sample back. */
+  function onVisibility(): void {
+    lastMotionMs = null
+  }
+
   function readScreenOrientation(): void {
     const so = (screen as { orientation?: { type?: string; angle?: number } }).orientation
-    if (!so) {
-      orientationLockable.value = true
-      return
-    }
+    if (!so) return
+    orientationReading = true
     screenType.value = so.type ?? ''
     screenAngle.value = typeof so.angle === 'number' ? so.angle : null
-    if (orientationStart.value === '') orientationStart.value = screenType.value
-    if (screenOrientationChanged(orientationStart.value, screenType.value)) {
-      orientationChanged.value = true
-    }
+    const type = screenType.value
+    if (type !== '' && seenTypes[seenTypes.length - 1] !== type) seenTypes.push(type)
+    if (!rotationDone.value && rotationStepDone(seenTypes)) rotationDone.value = true
   }
 
   function startGeneric(): void {
-    const map: Array<[string, 'magnetometer' | 'light']> = [
+    const map: Array<[string, 'magnetometer' | 'light' | 'absolute']> = [
       ['Magnetometer', 'magnetometer'],
       ['AmbientLightSensor', 'light'],
+      ['AbsoluteOrientationSensor', 'absolute'],
     ]
     for (const [ctorName, kind] of map) {
       const Ctor = genericCtor(ctorName)
@@ -193,7 +260,14 @@ export function useMotionPlay() {
         const sensor = new Ctor({ frequency: 10 })
         const fn = (): void => {
           if (kind === 'magnetometer') magnetometer.value = sensor.x ?? null
-          else ambientLux.value = sensor.illuminance ?? null
+          else if (kind === 'light') ambientLux.value = sensor.illuminance ?? null
+          else {
+            // The sensor's own alpha lives on the instance, not the event.
+            const raw = sensor as unknown as { alpha?: number | null }
+            if (typeof raw.alpha === 'number') {
+              setHeading(headingFromAbsolute(raw.alpha), 'sensor')
+            }
+          }
         }
         sensor.addEventListener('reading', fn)
         genericHandlers.push({ sensor, type: 'reading', fn })
@@ -207,60 +281,89 @@ export function useMotionPlay() {
     }
   }
 
-  /** Called from the "Allow motion sensors" tap, as iOS requires. */
-  async function requestPermission(): Promise<void> {
-    permissionError.value = null
-    try {
-      const askDO = permissionFn('DeviceOrientationEvent')
-      if (askDO) {
-        const r = await askDO()
-        if (r !== 'granted') {
-          permission.value = 'denied'
-          return
-        }
-      }
-      const askDM = permissionFn('DeviceMotionEvent')
-      if (askDM) {
-        const r = await askDM()
-        if (r !== 'granted') {
-          permission.value = 'denied'
-          return
-        }
-      }
-      permission.value = 'granted'
-    } catch (err) {
-      permission.value = 'denied'
-      permissionError.value = err instanceof Error ? err.name : 'Error'
-    }
+  function armNoSensorTimer(): void {
+    if (noSensorTimer !== null) clearTimeout(noSensorTimer)
+    noSensorTimer = setTimeout(() => {
+      noSensorTimer = null
+      if (!sawReading) noSensors.value = true
+    }, NO_SENSOR_WINDOW_MS)
   }
 
   /**
    * Attach the listeners without asking anything. Safe to call more than once.
-   * The readings stay inert until `begin()` on iOS, because the browser will
-   * not deliver motion events before the permission tap.
+   * The readings stay inert until `start()`, because the browser will not
+   * deliver motion events before the iOS permission tap.
    */
   function attach(): void {
     if (attached) return
     attached = true
     needsPermission.value = permissionFn('DeviceOrientationEvent') !== undefined
     window.addEventListener('deviceorientation', onOrientation as EventListener)
+    window.addEventListener('deviceorientationabsolute', onAbsoluteOrientation as EventListener)
     window.addEventListener('devicemotion', onMotion as EventListener)
-    screen.orientation?.addEventListener?.('change', readScreenOrientation)
-    readScreenOrientation()
+    document.addEventListener('visibilitychange', onVisibility)
+    if (orientationReading || screen.orientation) {
+      screen.orientation?.addEventListener?.('change', readScreenOrientation)
+      readScreenOrientation()
+    }
     startGeneric()
   }
 
-  /** Begin the play. Called from the permission tap (or immediately where no
-   *  permission is needed). */
+  /** Reset the play's progress so a tap starts from a clean slate. */
+  function resetProgress(): void {
+    tray.value = initialTrayState()
+    spinDeg.value = 0
+    lastMotionMs = null
+    offsetCaptured = false
+    offset.value = { beta: 0, gamma: 0 }
+  }
+
+  /**
+   * Begin the play. Called from the permission tap, or immediately where no
+   * permission is needed (Android/desktop), so those users are never gated.
+   */
   function start(): void {
     attach()
+    resetProgress()
     started.value = true
+    armNoSensorTimer()
+  }
+
+  /** Zero the tray at the angle the phone is held at now. */
+  function recentre(): void {
+    offsetCaptured = false
+    tray.value = initialTrayState()
+  }
+
+  /**
+   * Ask both permissions from the one tap. Awaiting them one after the other
+   * can outlive the user activation on iOS and report a false "denied".
+   */
+  async function requestPermission(): Promise<void> {
+    permissionError.value = null
+    const asks = [permissionFn('DeviceOrientationEvent'), permissionFn('DeviceMotionEvent')].filter(
+      (fn): fn is () => Promise<string> => fn !== undefined,
+    )
+    if (asks.length === 0) {
+      permission.value = 'granted'
+      return
+    }
+    try {
+      const results = await Promise.all(asks.map((ask) => ask()))
+      permission.value = results.every((r) => r === 'granted') ? 'granted' : 'denied'
+    } catch (err) {
+      permission.value = 'denied'
+      permissionError.value = err instanceof Error ? err.name : 'Error'
+    }
   }
 
   onUnmounted(() => {
     window.removeEventListener('deviceorientation', onOrientation as EventListener)
+    window.removeEventListener('deviceorientationabsolute', onAbsoluteOrientation as EventListener)
     window.removeEventListener('devicemotion', onMotion as EventListener)
+    document.removeEventListener('visibilitychange', onVisibility)
     screen.orientation?.removeEventListener?.('change', readScreenOrientation)
+    if (noSensorTimer !== null) clearTimeout(noSensorTimer)
     for (const { sensor, type, fn } of genericHandlers) sensor.removeEventListener(type, fn)
     for (const sensor of generic) sensor.stop()
     generic.length = 0
@@ -275,6 +378,7 @@ export function useMotionPlay() {
     requestPermission,
     start,
     attach,
+    recentre,
     tray,
     tiltAvailable,
     tiltDone,
@@ -284,14 +388,15 @@ export function useMotionPlay() {
     spinFraction,
     spinComplete,
     heading,
+    headingSource,
     compassAvailable,
     compassMoved,
+    noSensors,
     magnetometer,
     ambientLux,
     screenType,
     screenAngle,
-    orientationChanged,
-    orientationLockable,
+    rotationDone,
     canPass,
     promptKey,
   }

@@ -21,8 +21,11 @@ const module: TestModule = {
     phone: 'flow',
     tablet: 'flow',
   },
-  // M2: the phone/tablet flow order. 50 puts motion right after the
-  // microphone (40) and speakers (45), before vibration (60).
+  // M2: the phone/tablet flow order. The target order is display 10,
+  // touch 20, camera-front 30, camera-back 35, flashlight 37,
+  // microphone 40, speakers 45, sensors 50, vibration 60, location 70,
+  // nfc 80, battery 90 — the cameras lane sets the rest, so 50 puts
+  // motion right after speakers with no real tie once both land.
   profileOrder: {
     phone: 50,
     tablet: 50,
