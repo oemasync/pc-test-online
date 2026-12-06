@@ -196,13 +196,17 @@ test.describe('iPad Pro 11', () => {
 
   test('home shows exactly the tablet flow, in order', async ({ page }) => {
     await openHome(page)
-    // The iPad here is the desktop-mode UA (Macintosh + touch), so this case
-    // only proves the tablet flow if the touch rule actually fired — Playwright's
-    // Chromium touch emulation can report maxTouchPoints = 1, which is exactly
-    // the case the Macintosh rule exists for. Assert the rule, not the outcome.
+    // Audit M1 r1 #10: Playwright's Chromium touch emulation reports
+    // maxTouchPoints = 1, so this descriptor reaches tablet through the
+    // coarse-pointer + short-side fallback, NOT the iPadOS Macintosh rule.
+    // Assert the rule that actually fired rather than assuming which one it is.
     const sig = await detectionSignals(page)
     expect(sig.ua, 'the iPad must report the iPadOS desktop-mode UA').toContain('Macintosh')
-    expect(sig.maxTouchPoints, 'maxTouchPoints decides the Macintosh rule').toBeGreaterThan(1)
+    expect(sig.maxTouchPoints, 'Chromium touch emulation reports a single touch point').toBe(1)
+    expect(sig.coarsePointer, 'so the coarse-pointer fallback is what fires').toBe(true)
+    expect(sig.shortSide, 'and the short side is above the phone cutoff').toBeGreaterThanOrEqual(
+      600,
+    )
     const ids = await homeModuleIds(page)
     expect(ids).toEqual(TABLET_FLOW)
     // …the keyboard is an extra, in its own section below the grid
@@ -226,6 +230,27 @@ test.describe('iPad Pro 11', () => {
     await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 1 of 7/)
     await page.goto(`${BASE}test/keyboard`)
     await expect(page.locator('.tp-head__crumb-current')).toHaveCount(0)
+  })
+})
+
+test.describe('iPadOS desktop-mode UA with real touch points', () => {
+  test.use(IPAD_PRO_11)
+
+  // The rule the descriptor above cannot reach: iPadOS 13+ reports a desktop
+  // Macintosh UA, so only maxTouchPoints > 1 identifies it as a tablet.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 })
+    })
+  })
+
+  test('the Macintosh rule fires on maxTouchPoints > 1', async ({ page }) => {
+    await openHome(page)
+    const sig = await detectionSignals(page)
+    expect(sig.ua).toContain('Macintosh')
+    expect(sig.maxTouchPoints).toBeGreaterThan(1)
+    expect(await homeModuleIds(page)).toEqual(TABLET_FLOW)
+    await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Tablet')
   })
 })
 
