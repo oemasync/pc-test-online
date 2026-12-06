@@ -87,7 +87,9 @@ export function readQueryProfile(search: string): DeviceProfile | null {
 }
 
 /** M1: the stored override. A blocked or full localStorage is not an error. */
-export function readStoredProfile(storage: Storage | undefined = safeStorage()): DeviceProfile | null {
+export function readStoredProfile(
+  storage: Storage | undefined = safeStorage(),
+): DeviceProfile | null {
   if (!storage) return null
   try {
     const raw = storage.getItem(PROFILE_STORAGE_KEY)
