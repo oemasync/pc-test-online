@@ -12,96 +12,58 @@
     </template>
 
     <template #visual>
-      <div class="stage">
-        <div class="stage__glow" aria-hidden="true" />
-        <div class="stage__preview">
-          <div class="preview" role="img" :aria-label="previewLabel">
-            <!-- Refresh rate: the live moving-bar motion test, so the tile is
-                 never an empty box. Under reduced motion it becomes a note. -->
-            <div v-if="tab === 'refresh'" class="preview__motion" data-testid="preview-motion">
-              <div v-if="!reduced" class="preview__track">
-                <span class="preview__bar" />
-              </div>
-              <p v-else class="preview__note" data-testid="preview-motion-hidden">
-                {{ t('tests.display.refresh.motionHidden') }}
-              </p>
-            </div>
-            <!-- Uniformity: black / dark grey / mid grey zones -->
-            <div v-else-if="tab === 'uniformity'" class="preview__zones">
-              <span class="preview__zone preview__zone--black" />
-              <span class="preview__zone preview__zone--dark" />
-              <span class="preview__zone preview__zone--mid" />
-            </div>
-            <!-- Gradients: greyscale ramp beside the 32-band step -->
-            <div v-else-if="tab === 'gradients'" class="preview__ramps">
-              <span class="preview__ramp" />
-              <span class="preview__ramp preview__ramp--step" />
-            </div>
-            <!-- Sharpness: 1px checkerboard -->
-            <div v-else-if="tab === 'sharpness'" class="preview__checker" />
-            <!-- Colour & HDR: P3 red beside sRGB red -->
-            <div v-else-if="tab === 'colour'" class="preview__swatches">
-              <span class="preview__swatch preview__swatch--srgb" />
-              <span class="preview__swatch preview__swatch--p3" />
-            </div>
-            <!-- Dead pixels: the solid colour under test -->
-            <div v-else class="preview__solid" :style="{ background: activeColorValue }" />
-          </div>
-          <span class="stage__chip">{{ activeName }}</span>
+      <!-- D7: the idle preview stage is gone. Everything it showed (resolution,
+           refresh rate, defects) is already in the Readings aside, and D8 makes
+           the sub-tests themselves the main stage. -->
+      <div class="display">
+        <div v-if="!acknowledged" class="display__warning" data-testid="photosensitivity-warning">
+          <KitCallout tone="warning" :title="t('tests.display.warningTitle')">
+            {{ t('tests.display.warning') }}
+            <template #actions>
+              <KitButton
+                variant="secondary"
+                size="sm"
+                data-testid="ack-warning"
+                @click="acknowledge"
+              >
+                {{ t('tests.display.ackWarning') }}
+              </KitButton>
+            </template>
+          </KitCallout>
         </div>
-        <div class="stage__readout">
-          <span class="stage__chip stage__chip--muted">{{ resolution }}</span>
-          <span class="stage__chip stage__chip--muted" data-testid="display-refresh-chip">{{
-            refreshChip
-          }}</span>
-          <span class="stage__chip" :class="defectChipClass">{{ defectChip }}</span>
+
+        <div class="tabwrap">
+          <KitTabs v-model="tab" :tabs="tabs" :label="t('tests.display.subtabsLabel')">
+            <template #panel="{ active }">
+              <DeadPixelsPanel
+                v-if="active === 'dead'"
+                @start="ranDead = true"
+                @update:defects="deadDefects = $event"
+              />
+              <UniformityPanel
+                v-else-if="active === 'uniformity'"
+                @start="ranUniformity = true"
+                @update:defects="uniformityDefects = $event"
+              />
+              <GradientPanel
+                v-else-if="active === 'gradients'"
+                @start="ranGradients = true"
+                @update:banding="banding = $event"
+              />
+              <SharpnessPanel
+                v-else-if="active === 'sharpness'"
+                @update:defect="sharpnessDefect = $event"
+              />
+              <RefreshRatePanel
+                v-else-if="active === 'refresh'"
+                @update:refresh="onRefresh"
+                @update:jitter="jitter = $event"
+                @update:dropped="dropped = $event"
+              />
+              <CapabilityPanel v-else @update:capability="capability = $event" />
+            </template>
+          </KitTabs>
         </div>
-      </div>
-    </template>
-
-    <template #controls>
-      <div v-if="!acknowledged" class="display__warning" data-testid="photosensitivity-warning">
-        <KitCallout tone="warning" :title="t('tests.display.warningTitle')">
-          {{ t('tests.display.warning') }}
-          <template #actions>
-            <KitButton variant="secondary" size="sm" data-testid="ack-warning" @click="acknowledge">
-              {{ t('tests.display.ackWarning') }}
-            </KitButton>
-          </template>
-        </KitCallout>
-      </div>
-
-      <div class="tabwrap">
-        <KitTabs v-model="tab" :tabs="tabs" :label="t('tests.display.subtabsLabel')">
-          <template #panel="{ active }">
-            <DeadPixelsPanel
-              v-if="active === 'dead'"
-              @start="ranDead = true"
-              @update:defects="deadDefects = $event"
-            />
-            <UniformityPanel
-              v-else-if="active === 'uniformity'"
-              @start="ranUniformity = true"
-              @update:defects="uniformityDefects = $event"
-            />
-            <GradientPanel
-              v-else-if="active === 'gradients'"
-              @start="ranGradients = true"
-              @update:banding="banding = $event"
-            />
-            <SharpnessPanel
-              v-else-if="active === 'sharpness'"
-              @update:defect="sharpnessDefect = $event"
-            />
-            <RefreshRatePanel
-              v-else-if="active === 'refresh'"
-              @update:refresh="onRefresh"
-              @update:jitter="jitter = $event"
-              @update:dropped="dropped = $event"
-            />
-            <CapabilityPanel v-else @update:capability="capability = $event" />
-          </template>
-        </KitTabs>
       </div>
     </template>
 
@@ -129,12 +91,10 @@ import SharpnessPanel from './SharpnessPanel.vue'
 import RefreshRatePanel from './RefreshRatePanel.vue'
 import CapabilityPanel from './CapabilityPanel.vue'
 import { useDisplayWarning } from './useDisplayWarning'
-import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
   buildDisplayDetails,
   colorAt,
   displayCapabilityFromMediaQueries,
-  formatRefresh,
   normalizeDevicePixelRatio,
 } from './logic'
 import type { DisplayCapability, DisplayColor, RefreshRateEstimate } from './logic'
@@ -144,7 +104,6 @@ import { suggest } from '@/core/results'
 type TabKey = 'dead' | 'uniformity' | 'gradients' | 'sharpness' | 'refresh' | 'colour'
 
 const { t, acknowledged, acknowledge } = useDisplayWarning()
-const { reduced } = useReducedMotion()
 const tab = ref<TabKey>('dead')
 
 const tabs = computed(() => [
@@ -158,26 +117,9 @@ const tabs = computed(() => [
 
 /* ---------------- previews ---------------- */
 
-const activeIndex = ref(0)
-const activeColor = computed<DisplayColor>(() => colorAt(activeIndex.value))
-const activeColorValue = computed(() => activeColor.value.value)
-const activeName = computed(() => {
-  switch (tab.value) {
-    case 'dead':
-      return t(`tests.display.deadPixels.${activeColor.value.name}`)
-    case 'uniformity':
-      return t('tests.display.uniformity.black')
-    case 'gradients':
-      return t('tests.display.gradient.grayscale')
-    case 'sharpness':
-      return t('tests.display.sharpness.checkerboard')
-    case 'refresh':
-      return t('tests.display.refresh.title')
-    default:
-      return t('tests.display.colour.title')
-  }
-})
-const previewLabel = computed(() => `${t('tests.display.previewLabel')}: ${activeName.value}`)
+// D7: the idle preview tile is gone; the colour under test is still tracked so
+// a marked dead-pixel defect can be named in the result details.
+const activeColor = computed<DisplayColor>(() => colorAt(0))
 
 /* ---------------- results ---------------- */
 
@@ -197,11 +139,6 @@ const resolution = computed(
   () => `${screenSize.value.width}×${screenSize.value.height} @${dpr.value}x`,
 )
 
-const refreshChip = computed(() =>
-  refresh.value
-    ? `${formatRefresh(refresh.value.estimatedHz)} Hz · ${refresh.value.nearestStandardHz} Hz`
-    : t('tests.display.refresh.notMeasured'),
-)
 const totalDefects = computed(
   () =>
     deadDefects.value +
@@ -209,30 +146,12 @@ const totalDefects = computed(
     (banding.value ? 1 : 0) +
     (sharpnessDefect.value ? 1 : 0),
 )
-// D1: a defect count is only a result once a sub-test has actually run. Until
-// then the chip says "Not tested" and the readings stay dashes.
-const defectChip = computed(() => {
-  if (!anyTestRun.value) return t('tests.display.notTested')
-  return totalDefects.value === 0
-    ? t('tests.display.noDefects')
-    : t('tests.display.defectCount', { count: totalDefects.value })
-})
-const defectChipClass = computed(() => {
-  if (!anyTestRun.value) return 'stage__chip--muted'
-  return totalDefects.value === 0 ? 'stage__chip--ok' : 'stage__chip--bad'
-})
-
-// D1: a clean count is only evidence once the three visual sub-tests have
-// actually run in the fullscreen runner, so Pass stays locked until then.
-const canPass = computed(
-  () =>
-    totalDefects.value === 0 &&
-    refresh.value !== null &&
-    capability.value !== null &&
-    ranDead.value &&
-    ranUniformity.value &&
-    ranGradients.value,
-)
+// D1: Pass is available from the moment the test loads, with no action at all
+// — no fullscreen run, no refresh measurement, no capability read and no
+// photosensitivity acknowledgement. The only thing that disables it is a
+// marked defect: then Fail is the honest verdict. The sub-tests, refresh rate
+// and capability readout stay as optional evidence in the details/metrics.
+const canPass = computed(() => totalDefects.value === 0)
 
 // D1: a defect count is a result only once that sub-test's fullscreen pass has
 // actually run. Opening a tab is not running it, so the evidence gate is `ran*`
@@ -240,7 +159,6 @@ const canPass = computed(
 const ranDead = ref(false)
 const ranUniformity = ref(false)
 const ranGradients = ref(false)
-const anyTestRun = computed(() => ranDead.value || ranUniformity.value || ranGradients.value)
 
 function onRefresh(value: RefreshRateEstimate): void {
   refresh.value = value
@@ -390,239 +308,28 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.stage {
-  position: relative;
+/* D8: the sub-tests are the main stage now, so the module fills the stage body
+   and each panel gets the full width. Text columns stay readable. */
+.display {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-1);
-  overflow: hidden;
+  gap: var(--sp-4);
+  min-width: 0;
+  /* the sticky verdict dock must never cover panel content at the end of a
+     scroll, at 1440x900 or 390x844 */
+  padding-bottom: var(--sp-6);
+  scroll-margin-bottom: calc(var(--sp-6) * 4);
 }
 
-.stage__glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 40%, var(--color-accent-soft) 0%, transparent 62%);
-  pointer-events: none;
-}
-
-.stage__preview {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-2);
-  width: 100%;
-}
-
-.preview {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  width: min(100%, 26rem);
-  height: 9rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.preview__solid {
-  flex: 1 1 auto;
-}
-
-.preview__zones {
-  display: flex;
-  flex: 1 1 auto;
-}
-
-.preview__zone--black {
-  background: #000000;
-}
-
-.preview__zone--dark {
-  background: #1a1a1a;
-}
-
-.preview__zone--mid {
-  background: #808080;
-}
-
-.preview__ramps {
-  display: flex;
-  flex: 1 1 auto;
-}
-
-.preview__ramp {
-  flex: 1 1 50%;
-  background: linear-gradient(90deg, #000000 0%, #ffffff 100%);
-}
-
-.preview__ramp--step {
-  background: repeating-linear-gradient(90deg, #000000 0 3.125%, #ffffff 3.125% 6.25%);
-}
-
-.preview__checker {
-  flex: 1 1 auto;
-  background-image:
-    repeating-linear-gradient(90deg, #ffffff 0 1px, #000000 1px 2px),
-    repeating-linear-gradient(0deg, #ffffff 0 1px, #000000 1px 2px);
-  background-blend-mode: difference;
-}
-
-.preview__swatches {
-  display: flex;
-  flex: 1 1 auto;
-}
-
-.preview__swatch {
-  flex: 1 1 50%;
-}
-
-.preview__swatch--srgb {
-  background: rgb(255 0 0);
-}
-
-.preview__swatch--p3 {
-  background: color(display-p3 1 0 0);
-}
-
-.preview__motion {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  padding: var(--sp-2);
-}
-
-.preview__track {
-  position: relative;
-  width: 100%;
-  height: 1.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
-  overflow: hidden;
-}
-
-.preview__bar {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: 22%;
-  border-radius: var(--radius-xs);
-  background: var(--color-accent);
-  animation: preview-slide 2s linear infinite;
-}
-
-.preview__note {
-  font-size: var(--fs-2xs);
-  color: var(--color-text-2);
-  text-align: center;
-}
-
-@keyframes preview-slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(460%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .preview__bar {
-    animation: none;
-  }
-}
-
-.stage__chip {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 var(--sp-2);
-  border: 1px solid var(--color-accent-line);
-  border-radius: var(--radius-xs);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.stage__chip--muted {
-  border-color: var(--color-border);
-  background: var(--color-surface-2);
-  color: var(--color-text-3);
-}
-
-.stage__chip--ok {
-  border-color: var(--color-success-line);
-  background: var(--color-success-soft);
-  color: var(--color-success);
-}
-
-.stage__chip--bad {
-  border-color: var(--color-danger-line);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-
-.stage__readout {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-2);
-}
-
-.aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-.aside__head {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--color-text);
-}
-
-.aside__row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  font-size: var(--fs-xs);
-  color: var(--color-text-3);
-}
-
-.aside__value {
-  font-family: var(--font-mono);
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* KitTabs sizes its list to fit-content and does not shrink as a flex item, so
-   the module owns the wrapper that lets the tab strip scroll inside the
-   toolbar instead of pushing the page wide. D5: the wrapper fills the toolbar
-   row so the strip and the warning above it end on the same right edge. */
 .tabwrap {
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 100%;
+  width: 100%;
 }
 
-/* D5: the callout is wrapped so the testid lands on a real element; the wrapper
-   has to span the toolbar like the tab strip does, or its right edge is ragged. */
 .display__warning {
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 100%;
 }
 
 .tabwrap :deep(.kit-tabs) {
@@ -635,8 +342,31 @@ onMounted(() => {
   width: 100%;
 }
 
-.aside__note {
-  font-size: var(--fs-xs);
-  color: var(--color-text-3);
+/* D8: the runner box is a proper 16:9 preview at the full stage width. */
+.tabwrap :deep(.runner__stage) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  max-height: 60vh;
+}
+
+.tabwrap :deep(.runner__grid--static) {
+  height: 100%;
+}
+
+/* D8: the start button is the primary action and must stay visible above the
+   sticky dock, never hidden behind it. */
+.tabwrap :deep(.runner__gate) {
+  scroll-margin-top: calc(var(--topbar-h) + var(--sp-4));
+}
+
+/* D8: the other panels use the extra width without stretching text lines. */
+.tabwrap :deep(.panel) {
+  min-width: 0;
+  max-width: 80ch;
+}
+
+.tabwrap :deep(.panel__hint) {
+  max-width: 80ch;
 }
 </style>
