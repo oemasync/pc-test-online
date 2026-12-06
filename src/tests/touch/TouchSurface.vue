@@ -1,5 +1,9 @@
 <template>
-  <div ref="wrapEl" class="ts" :class="{ 'ts--full': isFullscreen, 'ts--fallback': fallback }">
+  <div
+    ref="wrapEl"
+    class="ts"
+    :class="{ 'ts--full': isFullscreen, 'ts--fallback': fallback, 'ts--touch': touchMode }"
+  >
     <div class="ts__bar">
       <KitTabs
         :model-value="tab"
@@ -182,17 +186,15 @@ const twist = ref(0)
 
 const pointers = new Map<number, PointerState>()
 
-// D3: on a phone the sweep is the grid, the multi-touch count and — only when
-// a pen has actually been seen — the pen readout. The 3x3 precision targets are
-// a desktop pointing test, so they are not offered on a phone.
+// D3: the pen tab appears only once a pen has actually been seen. The other
+// tabs are the same on every profile — the precision targets are how a phone
+// proves its digitiser is accurate, so they stay.
 const tabs = computed(() => {
   const list = [
     { value: 'coverage', label: t('tests.touch.tabCoverage') },
     { value: 'multi', label: t('tests.touch.tabMulti') },
+    { value: 'precision', label: t('tests.touch.tabPrecision') },
   ]
-  if (!touchMode.value) {
-    list.push({ value: 'precision', label: t('tests.touch.tabPrecision') })
-  }
   if (penActive.value) list.push({ value: 'pen', label: t('tests.touch.tabPen') })
   return list
 })
@@ -563,6 +565,12 @@ onUnmounted(() => {
   gap: var(--sp-3);
   width: 100%;
 }
+/* D3: the verdict dock covers the bottom of a phone viewport, so the grid is
+   shortened until every cell — including the last row — clears it. */
+.ts--touch .ts__surface {
+  height: min(56vh, 640px);
+}
+
 .ts--full {
   background: var(--color-bg);
   padding: var(--sp-4);
@@ -595,6 +603,9 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   height: min(70vh, 640px);
+  /* D3: on a phone the verdict dock covers the bottom of the viewport, so the
+     grid is shortened until every cell — including the last row — clears it. */
+  margin-bottom: var(--sp-4);
   min-height: 260px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
@@ -643,7 +654,14 @@ onUnmounted(() => {
   background: color-mix(in srgb, var(--color-danger) 22%, transparent);
 }
 
+/* D3: the readout must sit above the canvas and the cell grid, which are both
+   absolutely positioned over the whole surface — in flow it was painted under
+   them and never appeared. */
 .ts__coverage {
+  position: absolute;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 2;
   display: inline-flex;
   align-items: baseline;
   gap: var(--sp-1);
@@ -651,6 +669,7 @@ onUnmounted(() => {
   border-radius: var(--radius-pill);
   background: var(--color-surface-1);
   color: var(--color-text);
+  pointer-events: none;
 }
 
 .ts__coverage-value {

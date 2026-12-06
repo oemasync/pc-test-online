@@ -354,8 +354,8 @@ describe('TouchTest component', () => {
   })
 
   // D3: the phone/tablet touchscreen check — a big live coverage readout, the
-  // never-touched cells called out after Done, no desktop precision tab, and the
-  // 98% + two-finger pass rule.
+  // never-touched cells called out after Done, and the 98% + two-finger pass
+  // rule.
 })
 
 describe('TouchTest on a phone', () => {
@@ -380,12 +380,11 @@ describe('TouchTest on a phone', () => {
     wrapper.unmount()
   })
 
-  it('does not offer the desktop precision tab', async () => {
+  it('still offers the precision tab, which is how a phone proves accuracy', async () => {
     const wrapper = mountPhone()
     await flushPromises()
-    // The Readings list still has a precision metric; the *tab* is what goes.
     const tablist = wrapper.find('[role="tablist"]')
-    expect(tablist.text()).not.toContain('Precision')
+    expect(tablist.text()).toContain('Precision')
     expect(tablist.text()).toContain('Coverage')
     wrapper.unmount()
   })
