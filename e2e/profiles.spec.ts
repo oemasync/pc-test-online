@@ -37,10 +37,25 @@ const BASE = process.env.E2E_BASE_PATH ?? '/'
 
 // Audit M1 r1 #10: the exact order, not just contains / not-contains. These are
 // flowFor() per profile; a change in either direction must fail here.
-const PHONE_FLOW = ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery']
+// M2: webcam is desktop-only; camera-front (30), camera-back (35) and
+// flashlight (37) join the phone/tablet flow, so it is 9 tests, not 7.
+const PHONE_FLOW = [
+  'display',
+  'touch',
+  'camera-front',
+  'camera-back',
+  'flashlight',
+  'microphone',
+  'speakers',
+  'sensors',
+  'battery',
+]
 const TABLET_FLOW = PHONE_FLOW
 const TABLET_EXTRAS = ['keyboard', 'mouse', 'gamepad', 'system', 'benchmark']
 const PHONE_EXTRAS = ['system', 'benchmark']
+// The last phone/tablet flow test, derived from the list so the two never drift.
+const PHONE_LAST = PHONE_FLOW[PHONE_FLOW.length - 1]!
+const PHONE_COUNT = PHONE_FLOW.length
 
 /** The signals the detector actually saw, straight from the page. */
 async function detectionSignals(page: Page): Promise<Record<string, unknown>> {
@@ -120,8 +135,8 @@ test.describe('iPhone 15', () => {
         links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')),
       )
     expect(extras).toEqual(PHONE_EXTRAS)
-    // 7 flow tests + 2 extras, and the hero count is the flow
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    // 9 flow tests + 2 extras, and the hero count is the flow
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -129,10 +144,12 @@ test.describe('iPhone 15', () => {
     await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Phone')
   })
 
-  test('the crumb counts 7 on the first phone test', async ({ page }) => {
+  test('the crumb counts the flow on the first phone test', async ({ page }) => {
     await openHome(page)
     await page.goto(`${BASE}test/display`)
-    await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 1 of 7/)
+    await expect(page.locator('.tp-head__crumb-current')).toHaveText(
+      new RegExp(`Test 1 of ${PHONE_COUNT}`),
+    )
   })
 
   test('the rail has no Keyboard, Mouse or Gamepad row', async ({ page }) => {
@@ -151,8 +168,10 @@ test.describe('iPhone 15', () => {
 
   test('Pass on the last phone flow test goes to the report', async ({ page }) => {
     await openHome(page)
-    await page.goto(`${BASE}test/battery`)
-    await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 7 of 7/)
+    await page.goto(`${BASE}test/${PHONE_LAST}`)
+    await expect(page.locator('.tp-head__crumb-current')).toHaveText(
+      new RegExp(`Test ${PHONE_COUNT} of ${PHONE_COUNT}`),
+    )
     const pass = page.locator('[data-testid="pass-button"]').first()
     await pass.click()
     await expect(page).toHaveURL(/\/report$/)
@@ -187,7 +206,7 @@ test.describe('Pixel 7', () => {
     const sig = await detectionSignals(page)
     expect(sig.ua, 'the Pixel must report a Mobile UA').toContain('Mobile')
     expect(await homeModuleIds(page)).toEqual(PHONE_FLOW)
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
   })
 })
 
@@ -216,7 +235,7 @@ test.describe('iPad Pro 11', () => {
         links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')),
       )
     expect(extras).toEqual(TABLET_EXTRAS)
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -227,7 +246,9 @@ test.describe('iPad Pro 11', () => {
   test('the crumb counts 7 and the keyboard is an extra with no position', async ({ page }) => {
     await openHome(page)
     await page.goto(`${BASE}test/display`)
-    await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 1 of 7/)
+    await expect(page.locator('.tp-head__crumb-current')).toHaveText(
+      new RegExp(`Test 1 of ${PHONE_COUNT}`),
+    )
     await page.goto(`${BASE}test/keyboard`)
     await expect(page.locator('.tp-head__crumb-current')).toHaveCount(0)
   })
@@ -259,7 +280,7 @@ test.describe('the ?device= override', () => {
     await openHome(page, '?device=phone')
     const ids = await homeModuleIds(page)
     expect(ids).not.toContain('keyboard')
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     await expect(page.locator('[data-testid="profile-phone"]')).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -273,7 +294,7 @@ test.describe('the ?device= override', () => {
     await openHome(page)
     const before = await page.evaluate(() => performance.getEntriesByType('navigation').length)
     await page.locator('[data-testid="profile-phone"]').click()
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     expect(await homeModuleIds(page)).not.toContain('keyboard')
     await page.locator('[data-testid="profile-desktop"]').click()
     await expect(page.locator('.hero__facts')).toContainText('9 tests')
@@ -281,7 +302,7 @@ test.describe('the ?device= override', () => {
     // profile must change it (a plain const computed once would not).
     const desktopTime = await page.locator('[data-testid="hero-time"]').innerText()
     await page.locator('[data-testid="profile-phone"]').click()
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     const phoneTime = await page.locator('[data-testid="hero-time"]').innerText()
     expect(phoneTime, `desktop(${desktopTime}) vs phone(${phoneTime})`).not.toBe(desktopTime)
     await page.locator('[data-testid="profile-desktop"]').click()
@@ -294,7 +315,7 @@ test.describe('the ?device= override', () => {
 
   test('the Auto option follows detection again', async ({ page }) => {
     await openHome(page, '?device=phone')
-    await expect(page.locator('.hero__facts')).toContainText('7 tests')
+    await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     await page.locator('[data-testid="profile-auto"]').click()
     // a desktop browser detects desktop
     await expect(page.locator('.hero__facts')).toContainText('9 tests')
