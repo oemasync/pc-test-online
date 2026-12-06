@@ -35,10 +35,8 @@ test('camera-front shows a live preview and enables Pass', async ({ page }) => {
   // Pass enables once frames are measured.
   await expect(page.getByTestId('pass-button')).toBeEnabled({ timeout: 20000 })
   await page.getByTestId('pass-button').click()
-  await expect(page.locator('[data-testid="status-light-camera-front"]')).toHaveAttribute(
-    'data-status',
-    /passed|failed/,
-  )
+  // The verdict advances to the next test in the phone flow.
+  await expect(page).toHaveURL(/\/test\/microphone/)
   expect(consoleErrors).toEqual([])
 })
 
