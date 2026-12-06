@@ -7,7 +7,9 @@
         </h1>
         <p v-if="currentReport" class="report-page__date">
           {{ formatDate(currentReport.createdAt) }}
-          <span class="report-page__profile">{{ t(profileLabelKey(reportProfile)) }} check</span>
+          <span class="report-page__profile">{{
+            t('report.profileLabel', { profile: t(profileLabelKey(reportProfile)) })
+          }}</span>
         </p>
       </div>
       <div class="report-page__actions">
@@ -324,7 +326,14 @@
       </div>
       <div class="surface table">
         <div v-for="e in historyEntries" :key="e.id" class="table__row table__row--history">
-          <span class="table__label">{{ formatDate(e.savedAt) }}</span>
+          <span class="table__label"
+            >{{ formatDate(e.savedAt) }}
+            <!-- M1: the profile is stored on the entry, so the row says which
+                 check produced the score. -->
+            <span class="table__profile">{{
+              e.profile ? t('report.profileLabel', { profile: t(profileLabelKey(e.profile)) }) : ''
+            }}</span>
+          </span>
           <span class="table__value">{{ scoreLabel(e.score.score) }}</span>
           <span class="table__meta"
             >{{ e.environment?.browser.name }} · {{ e.environment?.os.name }}</span
@@ -627,8 +636,11 @@ async function copyShareUrl() {
 }
 
 async function exportJson() {
+  // Audit M1 r1 #2: the JSON is the report on screen, not a fresh desktop one.
+  const r = currentReport.value
+  if (!r) return
   const { exportJson } = await import('@/core/report')
-  await exportJson()
+  await exportJson(r)
 }
 
 function printReport() {
@@ -1239,6 +1251,9 @@ a.chip:hover {
   font-family: var(--font-mono);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
+}
+.table__profile {
+  color: var(--color-text-3);
 }
 .table__meta {
   color: var(--color-text-3);

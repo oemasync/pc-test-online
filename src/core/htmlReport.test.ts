@@ -16,7 +16,7 @@ describe('htmlReport', () => {
   it('renderHtmlReport produces standalone doc', async () => {
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const t = (k: string) => k
     const html = renderHtmlReport(report, t, 'en')
     expect(html).toContain('<!doctype html>')
@@ -29,7 +29,7 @@ describe('htmlReport', () => {
   it('renderHtmlReport null env no metrics', async () => {
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     report.environment = null
     report.results[0]!.metrics = undefined
     const t = (k: string) => k
@@ -38,7 +38,7 @@ describe('htmlReport', () => {
   })
 
   it('renderHtmlReport no-data branch', async () => {
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     report.score = {
       score: null,
       grade: null,
@@ -56,7 +56,7 @@ describe('htmlReport', () => {
   it('renderHtmlReport tones and metrics', async () => {
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     report.createdAt = 'not-a-date'
     report.results[0]!.metrics = [
       { key: 'a', labelKey: 'tests.keyboard.metrics.a', value: 1, tone: 'success' },
@@ -77,7 +77,7 @@ describe('htmlReport', () => {
   it('renders details as a labelled key/value list', async () => {
     start('keyboard')
     pass('keyboard', { keysTested: 12, coveragePct: 11.5, physical: true, preset: 'ansi' })
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const t = (k: string) => (k === 'report.detailsTitle' ? 'Details' : k)
     const html = renderHtmlReport(report, t, 'en')
     expect(html).toContain('Details')
@@ -93,7 +93,7 @@ describe('htmlReport', () => {
   it('escapes detail labels and values', async () => {
     start('keyboard')
     pass('keyboard', { note: '<script>alert(1)</script>' })
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const html = renderHtmlReport(report, (k) => k, 'en')
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
     expect(html).not.toContain('<script>alert(1)</script>')
@@ -104,7 +104,7 @@ describe('htmlReport', () => {
     const details: Record<string, string | number> = {}
     for (let i = 0; i < 12; i++) details[`key${i}`] = i
     pass('keyboard', details)
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const html = renderHtmlReport(report, (k) => k, 'en')
     expect(html.match(/<tr><td>/g)?.length).toBe(8)
   })
@@ -112,7 +112,7 @@ describe('htmlReport', () => {
   it('omits the details table when there are no details', async () => {
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const t = (k: string) => (k === 'report.detailsTitle' ? 'Details' : k)
     const html = renderHtmlReport(report, t, 'en')
     // the CSS block always carries the rule; the body must not carry the table
@@ -141,7 +141,7 @@ describe('htmlReport', () => {
   it('downloadHtmlReport triggers download', async () => {
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const t = (k: string) => k
     const click = vi.fn()
     const anchor = { href: '', download: '', click } as unknown as HTMLAnchorElement
@@ -166,7 +166,7 @@ describe('htmlReport extra2', () => {
     const { renderHtmlReport } = await import('@/core/htmlReport')
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const r = report.results[0] as { activeMs?: number; durationMs?: number }
     delete r.activeMs
     delete r.durationMs

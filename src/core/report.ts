@@ -20,7 +20,7 @@ export interface ReportV2 {
   results: Array<TestResult & { titleKey: string }>
 }
 
-export async function buildReportV2(profile: DeviceProfile = 'desktop'): Promise<ReportV2> {
+export async function buildReportV2(profile: DeviceProfile): Promise<ReportV2> {
   let environment: EnvironmentInfo | null
   try {
     environment = await getEnvironment()
@@ -51,8 +51,7 @@ export async function buildReportV2(profile: DeviceProfile = 'desktop'): Promise
   }
 }
 
-export async function exportJson(filename?: string): Promise<void> {
-  const report = await buildReportV2()
+export async function exportJson(report: ReportV2, filename?: string): Promise<void> {
   const date = new Date().toISOString().slice(0, 10)
   const name = filename ?? `pc-test-report-${date}.json`
   const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })

@@ -280,7 +280,9 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
     // M1: a shared report may come from any profile, so every registered id is
     // known — the profile decides what the report shows, not the decoder.
     const knownIds = new Set(
-      (['desktop', 'phone', 'tablet'] as const).flatMap((p) => getTestModules(p).map((m) => m.id)),
+      (['desktop', 'phone', 'tablet'] as const).flatMap((profile) =>
+        getTestModules(profile).map((m) => m.id),
+      ),
     )
     const results: Array<TestResult & { titleKey: string }> = []
     for (const item of p.results) {
