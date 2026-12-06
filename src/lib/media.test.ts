@@ -162,4 +162,44 @@ describe('useMediaStream start', () => {
     await new Promise((r) => setTimeout(r, 0))
     unmount()
   })
+
+  // Item 5: two quick lens switches start two getUserMedia calls; the stream
+  // that resolves after a newer request must be stopped and never assigned, so
+  // the camera light does not stay on.
+  it('stops a stream that resolves after a newer request and keeps the newest', async () => {
+    const firstTrack = { stop: vi.fn() }
+    const secondTrack = { stop: vi.fn() }
+    const firstStream = { getTracks: () => [firstTrack] } as unknown as MediaStream
+    const secondStream = { getTracks: () => [secondTrack] } as unknown as MediaStream
+
+    let resolveFirst: (s: MediaStream) => void = () => {}
+    let resolveSecond: (s: MediaStream) => void = () => {}
+    const first = new Promise<MediaStream>((r) => {
+      resolveFirst = r
+    })
+    const second = new Promise<MediaStream>((r) => {
+      resolveSecond = r
+    })
+    const getUserMedia = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second)
+    // @ts-expect-error test override
+    navigator.mediaDevices = { getUserMedia }
+
+    const { result, unmount } = withSetup(() => useMediaStream())
+    const firstCall = result.start({ video: true })
+    const secondCall = result.start({ video: true })
+
+    // Resolve the newer request first, then the stale one.
+    resolveSecond(secondStream)
+    await secondCall
+    expect(result.stream.value).toEqual(secondStream)
+
+    resolveFirst(firstStream)
+    const firstResult = await firstCall
+    // The stale stream was dropped (null) and its track stopped.
+    expect(firstResult.stream).toBeNull()
+    expect(firstTrack.stop).toHaveBeenCalled()
+    expect(secondTrack.stop).not.toHaveBeenCalled()
+    expect(result.stream.value).toEqual(secondStream)
+    unmount()
+  })
 })

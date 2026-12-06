@@ -84,8 +84,14 @@ export function useDevices(kind: MediaDeviceKind) {
 
 export function useMediaStream() {
   const stream = ref<MediaStream | null>(null)
+  // A monotonically increasing request id. Two quick lens switches start two
+  // getUserMedia calls; only the newest may assign its stream, and any stream
+  // that resolves after a newer request is stopped immediately so the camera
+  // light does not stay on.
+  let requestId = 0
 
   function stop(): void {
+    requestId += 1
     stream.value?.getTracks().forEach((t) => t.stop())
     stream.value = null
   }
@@ -94,7 +100,14 @@ export function useMediaStream() {
     constraints: MediaStreamConstraints,
   ): Promise<{ stream: MediaStream | null; error: MediaErrorKind | null }> {
     stop()
+    const thisRequest = requestId
     const result = await requestMediaStream(constraints)
+    // A newer start()/stop() happened while this request was in flight: drop
+    // this stream (stopping it) and do not clobber the newer state.
+    if (thisRequest !== requestId) {
+      result.stream?.getTracks().forEach((t) => t.stop())
+      return { stream: null, error: result.error }
+    }
     stream.value = result.stream
     return result
   }
