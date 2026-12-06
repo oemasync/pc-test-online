@@ -9,7 +9,7 @@
         class="profile-switch__option"
         :class="{ 'profile-switch__option--on': opt.value === active }"
         :aria-pressed="opt.value === active"
-        :data-testid="`profile-${opt.value}`"
+        :data-testid="`profile-${opt.key}`"
         @click="setProfile(opt.value)"
       >
         {{ opt.label }}
