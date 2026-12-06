@@ -16,5 +16,8 @@
   "focusRequested": "Focus requested.",
   "snapshotButton": "Take snapshot",
   "liveBadge": "Live",
-  "frozenBadge": "Frozen"
+  "frozenBadge": "Frozen",
+  "snapshotAlt": "Snapshot preview",
+  "downloadLabel": "Download",
+  "discardLabel": "Discard"
 }

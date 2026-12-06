@@ -240,14 +240,40 @@
           {{ tx('snapshotButton') }}
         </KitButton>
         <KitSelect
-          v-if="devices.devices.value.length > 1"
+          v-if="showLensPicker"
           :model-value="selectedDeviceId"
-          :options="deviceOptions"
+          :options="lensOptions"
           :label="tx('deviceLabel')"
           :hint="tx('testedHint')"
           data-testid="camera-select"
           @update:model-value="onDeviceChange"
         />
+        <!-- Phone snapshot preview: the aside is desktop-only, so the phone
+             gets a compact preview with Download and Discard here. -->
+        <section v-if="snapshotUrl" class="surface cam__card cam__card--phone">
+          <img class="cam__thumb" :src="snapshotUrl" :alt="tx('snapshotAlt')" />
+          <div class="cam__card-actions">
+            <KitButton
+              variant="secondary"
+              size="sm"
+              data-testid="snapshot-download"
+              @click="downloadSnapshot"
+            >
+              <template #leading>
+                <Download :size="14" />
+              </template>
+              {{ tx('downloadLabel') }}
+            </KitButton>
+            <KitButton
+              variant="ghost"
+              size="sm"
+              data-testid="snapshot-discard"
+              @click="discardSnapshot"
+            >
+              {{ tx('discardLabel') }}
+            </KitButton>
+          </div>
+        </section>
       </template>
 
       <template v-else>
@@ -402,8 +428,10 @@ import {
   RESOLUTION_PRESETS,
   brightnessPercent,
   createFreezeState,
+  deviceFacing,
   estimateFps,
   evaluateWebcamVerdict,
+  facingMismatch,
   facingModeConstraint,
   formatLiveBadge,
   frameDifference,
@@ -415,7 +443,7 @@ import {
   sharpnessStats,
   snapshotFilename,
 } from './logic'
-import type { FacingMode, FreezeState, LuminanceStats } from './logic'
+import type { ExtendedConstraintSet, FacingMode, FreezeState, LuminanceStats } from './logic'
 
 const props = defineProps<{
   /** The camera side; undefined keeps the desktop webcam behaviour exactly. */
@@ -458,9 +486,10 @@ const focusModes = computed<string[]>(() => {
   const fm = (capabilities.value as { focusMode?: unknown } | null)?.focusMode
   return Array.isArray(fm) ? fm.filter((m): m is string => typeof m === 'string') : []
 })
-const canTapFocus = computed(
-  () => focusModes.value.includes('single-shot') || focusModes.value.includes('manual'),
-)
+// Tap-to-focus sends a single-shot focus command, so only a track that
+// advertises 'single-shot' can honour a tap; 'manual' alone is silently
+// rejected by the browser, so it must not enable the hint.
+const canTapFocus = computed(() => focusModes.value.includes('single-shot'))
 const measuredFps = ref(0)
 const brightness = ref(0)
 const sharpness = ref(0)
@@ -486,6 +515,24 @@ let lastAnalysis = 0
 let lastAnnounce = 0
 let flashTimer = 0
 let boxSeed = 0
+
+// Phone lens picker (camera-back only): filter enumerated video inputs to the
+// back lenses, and mark each tried lens in its label. The front module never
+// shows a picker, so camera-front cannot switch to a back lens.
+const backLenses = computed(() => devices.devices.value.filter((d) => deviceFacing(d) !== 'user'))
+const showLensPicker = computed(
+  () => !!props.facing && props.facing !== 'user' && backLenses.value.length >= 2,
+)
+const lensOptions = computed(() =>
+  backLenses.value.map((device, index) => {
+    const tried = testedDeviceIds.value.includes(device.deviceId)
+    const base = device.label || `${tx('deviceLabel')} ${index + 1}`
+    return {
+      value: device.deviceId,
+      label: tried ? `✓ ${base}` : base,
+    }
+  }),
+)
 
 const deviceOptions = computed(() => {
   const list = devices.devices.value
@@ -535,6 +582,9 @@ const showNoFacing = computed(
     !!props.facing && (errorKind.value === 'not-found' || errorKind.value === 'overconstrained'),
 )
 const phonePrompt = computed(() => (props.facing === 'user' ? tx('promptFront') : tx('promptBack')))
+// The preview mirror is a display-only selfie affordance; it must never bake
+// into the saved snapshot. Only the desktop mirror toggle does that.
+const mirrorSnapshot = computed(() => !props.facing && mirror.value)
 
 // W4: the snapshot control exists before the camera starts, so its accessible
 // name has to carry the reason it cannot be used yet.
@@ -670,7 +720,9 @@ const details = computed(() => ({
   snapshotCaptured: snapshotUrl.value !== null,
   brightness: Number(brightness.value.toFixed(1)),
   sharpness: Math.round(sharpness.value),
-  testedDevices: testedDeviceIds.value.join(','),
+  // testedDevices is a phone-camera concept; include it only for the facing
+  // modules so the desktop webcam's details are byte-for-byte unchanged.
+  ...(props.facing ? { testedDevices: testedDeviceIds.value.join(',') } : {}),
 }))
 
 function rangeMin(
@@ -882,6 +934,19 @@ async function startCamera(deviceId?: string): Promise<void> {
     stopMeasurement()
     return
   }
+  // Item 2: if the browser opened a different facing than requested (a
+  // front-only device inside camera-back, or vice-versa), stop the stream and
+  // show the Unavailable empty state — never let the wrong camera pass.
+  if (props.facing) {
+    const actual = (settings.value?.facingMode as FacingMode | undefined) ?? undefined
+    const known = devices.devices.value.map((d) => deviceFacing(d))
+    if (facingMismatch(props.facing, actual, known)) {
+      media.stop()
+      stopMeasurement()
+      errorKind.value = 'not-found'
+      return
+    }
+  }
   await devices.refresh()
   if (disposed) return
   const currentDeviceId = settings.value?.deviceId
@@ -909,7 +974,7 @@ async function onTapFocus(): Promise<void> {
   const track = media.stream.value?.getVideoTracks()[0]
   if (!track) return
   try {
-    const focus = { focusMode: 'single-shot' } as unknown as MediaTrackConstraintSet
+    const focus: ExtendedConstraintSet = { focusMode: 'single-shot' }
     await track.applyConstraints({ advanced: [focus] })
     announcement.value = tx('focusRequested')
   } catch (err) {
@@ -930,7 +995,7 @@ function captureSnapshot(): void {
   canvas.height = video.videoHeight
   const context = canvas.getContext('2d')
   if (!context) return
-  if (mirror.value) {
+  if (mirrorSnapshot.value) {
     context.save()
     context.translate(canvas.width, 0)
     context.scale(-1, 1)
@@ -1028,11 +1093,17 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
   margin: 0;
   width: 88%;
+  /* The prompt sits over live video, so it needs its own dark scrim with fixed
+     light text; var(--color-text) would turn dark-on-dark in the light theme. */
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  backdrop-filter: blur(10px);
   text-align: center;
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
-  color: var(--color-text);
-  text-shadow: 0 1px 2px var(--color-overlay);
+  color: var(--color-on-accent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 .cam__focus-hint {
   position: absolute;

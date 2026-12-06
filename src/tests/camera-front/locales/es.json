@@ -16,5 +16,8 @@
   "focusRequested": "Enfoque solicitado.",
   "snapshotButton": "Tomar instantánea",
   "liveBadge": "En vivo",
-  "frozenBadge": "Congelada"
+  "frozenBadge": "Congelada",
+  "snapshotAlt": "Vista previa de la instantánea",
+  "downloadLabel": "Descargar",
+  "discardLabel": "Descartar"
 }
