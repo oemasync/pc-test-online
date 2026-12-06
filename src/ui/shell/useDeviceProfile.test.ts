@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { i18n } from '@/i18n'
-import type { useDeviceProfile as UseDeviceProfile } from './useDeviceProfile'
-
 // M1: the composable is module-level state, so each test needs a fresh copy of
 // the module. `vi.resetModules()` plus a dynamic import is the only way to get
 // one, and it also re-runs detection against the window the test set up. The
@@ -14,9 +12,6 @@ async function fresh() {
   const ProfileSwitch = (await import('./ProfileSwitch.vue')).default
   return { ...mod, ProfileSwitch }
 }
-
-type Fresh = Awaited<ReturnType<typeof fresh>>
-type ProfileModule = Pick<Fresh, keyof typeof import('./useDeviceProfile')>
 
 function setQuery(search: string): void {
   window.history.replaceState(null, '', `/pc-test-online/${search}`)
