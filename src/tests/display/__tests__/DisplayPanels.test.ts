@@ -1,4 +1,5 @@
 import { flushPromises } from '@vue/test-utils'
+import { ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
 import DeadPixelsPanel from '../DeadPixelsPanel.vue'
@@ -6,6 +7,8 @@ import UniformityPanel from '../UniformityPanel.vue'
 import GradientPanel from '../GradientPanel.vue'
 import RefreshRatePanel from '../RefreshRatePanel.vue'
 import FullscreenRunner from '../FullscreenRunner.vue'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
+import { useFullscreen } from '../useFullscreen'
 
 // The refresh-rate spec drives a real 5 s rAF window; on a loaded host the
 // default 5 s test timeout expires first. No assertion is relaxed by this.
@@ -158,7 +161,9 @@ describe('FullscreenRunner', () => {
     wrapper.unmount()
   })
 
-  it('switches to fullscreen when started and reports when it is unavailable', async () => {
+  it('falls back to the overlay when the browser refuses fullscreen', async () => {
+    // D2: a refusal is not a dead end — the fixed overlay takes over and the
+    // runner says how to hide the browser bars.
     const element = document.createElement('div')
     Object.defineProperty(element, 'requestFullscreen', {
       configurable: true,
@@ -171,8 +176,19 @@ describe('FullscreenRunner', () => {
     const runner = wrapper.vm as unknown as { start: () => Promise<void> }
     await runner.start()
     await flushPromises()
-    expect(wrapper.find('[data-testid="runner-unavailable"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="runner-bars"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="runner-unavailable"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it('reports unavailable when there is no element to promote', async () => {
+    // The composable is the unit that decides: no target means no fullscreen
+    // and no overlay, so the caller shows its unavailable note.
+    const target = ref<HTMLElement | null>(null)
+    const { unavailable, fallback, request } = useFullscreen(target)
+    await request()
+    expect(unavailable.value).toBe(true)
+    expect(fallback.value).toBe(false)
   })
 })
 
@@ -279,5 +295,83 @@ describe('RefreshRatePanel', () => {
     } finally {
       window.matchMedia = original
     }
+  })
+
+  // D2: the phone/tablet runner is driven by touch — tap steps, swipe moves, a
+  // long press or the big Mark button marks, the ✕ exits, and there are no keys.
+})
+
+describe('FullscreenRunner on a phone', () => {
+  const screens = [
+    { name: 'black', value: '#000000' },
+    { name: 'white', value: '#ffffff' },
+    { name: 'red', value: '#ff0000' },
+  ]
+
+  function mountPhone() {
+    useDeviceProfile().setProfile('phone')
+    return mountWithPlugins(FullscreenRunner, { props: { screens } })
+  }
+
+  it('hides the keyboard hints and shows the touch hint', async () => {
+    const wrapper = mountPhone()
+    expect(wrapper.find('.runner__keys').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="runner-hud"]').text()).toContain('Tap to step')
+    wrapper.unmount()
+  })
+
+  it('advances on a tap', async () => {
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    await wrapper.find('[data-testid="runner-stage"]').trigger('click')
+    expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 3')
+    wrapper.unmount()
+  })
+
+  it('advances on a swipe left and goes back on a swipe right', async () => {
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    const stage = wrapper.find('[data-testid="runner-stage"]')
+    await stage.trigger('pointerdown', { clientX: 300, clientY: 400 })
+    await stage.trigger('pointerup', { clientX: 100, clientY: 400 })
+    expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 3')
+    await stage.trigger('pointerdown', { clientX: 100, clientY: 400 })
+    await stage.trigger('pointerup', { clientX: 300, clientY: 400 })
+    expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 3')
+    wrapper.unmount()
+  })
+
+  it('marks a defect on a long press without also stepping', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    const stage = wrapper.find('[data-testid="runner-stage"]')
+    await stage.trigger('pointerdown', { clientX: 200, clientY: 400 })
+    await vi.advanceTimersByTimeAsync(600)
+    await stage.trigger('pointerup', { clientX: 200, clientY: 400 })
+    const text = wrapper.find('[data-testid="runner-hud"]').text()
+    expect(text).toContain('Defects marked: 1')
+    // the long press must not also have stepped
+    expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 3')
+    vi.useRealTimers()
+    wrapper.unmount()
+  })
+
+  it('shows a big Mark button and a ✕ exit', async () => {
+    const wrapper = mountPhone()
+    expect(wrapper.find('.runner__mark--big').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="runner-exit"] .runner__exit-glyph').text()).toBe('✕')
+    wrapper.unmount()
+  })
+
+  it('keeps the keyboard shortcuts on desktop', async () => {
+    useDeviceProfile().setProfile('desktop')
+    const wrapper = mountWithPlugins(FullscreenRunner, { props: { screens } })
+    expect(wrapper.find('.runner__keys').exists()).toBe(true)
+    expect(wrapper.find('.runner__mark--big').exists()).toBe(false)
+    wrapper.unmount()
   })
 })

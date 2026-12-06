@@ -1,5 +1,5 @@
 <template>
-  <div class="runner">
+  <div class="runner" :class="{ 'runner--touch': touchMode }">
     <!-- P1: the gate is a normal-flow sibling ABOVE the stage, so the HUD —
          which is absolutely positioned over the stage — can never clip the
          start button. It used to live inside the stage, where the HUD's
@@ -12,12 +12,19 @@
       </KitButton>
     </div>
 
+    <!-- D2: on a phone the whole viewport is the stage. iPhone Safari has no
+         element fullscreen, so useFullscreen reports a fallback and this class
+         pins the stage over the page instead. -->
     <div
       ref="stageRef"
       class="runner__stage"
+      :class="{ 'runner__stage--full': overlayVisible && (touchMode || fallback) }"
       :style="{ background: screenValue }"
       data-testid="runner-stage"
       @click="onClickStage"
+      @pointerdown="onPointerDown"
+      @pointerup="onPointerUp"
+      @pointercancel="cancelPointer"
       @pointermove="onPointerMove"
     >
       <div
@@ -28,6 +35,12 @@
       >
         <span v-for="n in 9" :key="n" class="runner__zone" />
       </div>
+
+      <!-- D2: the browser bars cannot be removed on iPhone Safari; say so, and
+           say how to get rid of them, once, at the top. -->
+      <p v-if="overlayVisible && fallback" class="runner__bars" data-testid="runner-bars">
+        {{ t('tests.display.runner.hideBars') }}
+      </p>
 
       <div
         class="runner__hud"
@@ -47,7 +60,8 @@
             }}
             · {{ screenName }}</span
           >
-          <span class="runner__keys">
+          <!-- D2: the key hints are a desktop affordance; a phone has no keys. -->
+          <span v-if="!touchMode" class="runner__keys">
             <KitKbd>←</KitKbd>
             <KitKbd>→</KitKbd>
             <span class="runner__keys-label">{{ t('tests.display.runner.step') }}</span>
@@ -56,18 +70,36 @@
             <KitKbd>Esc</KitKbd>
             <span class="runner__keys-label">{{ t('tests.display.runner.exit') }}</span>
           </span>
+          <span v-else class="runner__touchhint">{{ t('tests.display.runner.touchHint') }}</span>
         </div>
         <div class="runner__bottom">
           <span class="runner__count">
             {{ t('tests.display.runner.defectsMarked', { count: defects.length }) }}
           </span>
-          <KitButton variant="secondary" size="sm" data-testid="runner-mark" @click="mark">
+          <KitButton
+            variant="secondary"
+            size="sm"
+            data-testid="runner-mark"
+            :class="{ 'runner__mark--big': touchMode }"
+            @click="mark"
+          >
             {{ t('tests.display.runner.markAction') }}
-            <span class="runner__count">{{ t('tests.display.runner.markKey') }}</span>
+            <span v-if="!touchMode" class="runner__count">{{
+              t('tests.display.runner.markKey')
+            }}</span>
           </KitButton>
-          <KitButton variant="ghost" size="sm" data-testid="runner-exit" @click="exit">
-            {{ t('tests.display.runner.exitAction') }}
-            <span class="runner__count">{{ t('tests.display.runner.exitKey') }}</span>
+          <KitButton
+            variant="ghost"
+            size="sm"
+            data-testid="runner-exit"
+            :aria-label="t('tests.display.runner.exitAction')"
+            @click="exit"
+          >
+            <span v-if="touchMode" class="runner__exit-glyph" aria-hidden="true">✕</span>
+            <template v-else>{{ t('tests.display.runner.exitAction') }}</template>
+            <span v-if="!touchMode" class="runner__count">{{
+              t('tests.display.runner.exitKey')
+            }}</span>
           </KitButton>
         </div>
       </div>
@@ -81,7 +113,7 @@
       </div>
     </div>
 
-    <p v-if="unavailable" class="runner__note" data-testid="runner-unavailable">
+    <p v-if="unavailable && !fallback" class="runner__note" data-testid="runner-unavailable">
       {{ t('tests.display.runner.unavailable') }}
     </p>
   </div>
@@ -91,6 +123,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { KitButton, KitKbd } from '@/ui/kit'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import { useFullscreen } from './useFullscreen'
 import type { DisplayColor } from './logic'
 
@@ -117,12 +150,17 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const stageRef = ref<HTMLElement | null>(null)
-const { unavailable, active, request, exit: exitFullscreen } = useFullscreen(stageRef)
+const { unavailable, active, fallback, request, exit: exitFullscreen } = useFullscreen(stageRef)
 const index = ref(props.startIndex)
 const defects = ref<string[]>([])
 const showGrid = ref(props.grid)
 const hudVisible = ref(true)
 const overlayVisible = ref(false)
+
+// D2: a phone or tablet drives the runner by touch. The profile is the app's
+// one source of truth — never UA-sniff in here.
+const { profile } = useDeviceProfile()
+const touchMode = computed(() => profile.value !== 'desktop')
 
 const screens = computed(() => props.screens)
 const current = computed(() => screens.value[index.value])
@@ -139,10 +177,12 @@ const hudHidden = computed(() => !hudVisible.value)
 // The runner owns window keydown only while its overlay is up. Binding it for
 // the whole lifetime made 'd' on the dead-pixel tab mark a defect in whatever
 // control the user was typing in, and the arrows stole focus navigation.
+// D2: a phone has no keyboard, so the shortcuts are desktop-only.
 watch(
-  overlayVisible,
-  (overlay) => {
-    if (overlay) window.addEventListener('keydown', onKeydown)
+  [overlayVisible, touchMode],
+  ([overlay, touch]) => {
+    const on = overlay && !touch
+    if (on) window.addEventListener('keydown', onKeydown)
     else window.removeEventListener('keydown', onKeydown)
   },
   { immediate: true },
@@ -151,7 +191,10 @@ watch(
 let hideTimer: ReturnType<typeof setTimeout> | null = null
 
 function scheduleHide(): void {
+  // D2: there is no hover on a phone, so an auto-hiding HUD would strand the
+  // exit button. The HUD stays put while the runner is up in touch mode.
   hudVisible.value = true
+  if (touchMode.value) return
   if (hideTimer) clearTimeout(hideTimer)
   hideTimer = setTimeout(() => {
     hudVisible.value = false
@@ -211,9 +254,60 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+/* ---------------- D2: touch driving ---------------- */
+
+// A swipe is a horizontal travel past this many CSS px; anything shorter is a
+// tap. A long press past LONG_PRESS_MS marks a defect instead of stepping.
+const SWIPE_THRESHOLD = 40
+const LONG_PRESS_MS = 500
+
+let downX = 0
+let downY = 0
+let longPressTimer: ReturnType<typeof setTimeout> | null = null
+let longPressFired = false
+
+function cancelPointer(): void {
+  if (longPressTimer) clearTimeout(longPressTimer)
+  longPressTimer = null
+}
+
+function onPointerDown(event: PointerEvent): void {
+  if (!touchMode.value || !overlayVisible.value) return
+  const target = event.target as HTMLElement | null
+  if (target && target.closest('.runner__hud')) return
+  downX = event.clientX
+  downY = event.clientY
+  longPressFired = false
+  if (longPressTimer) clearTimeout(longPressTimer)
+  longPressTimer = setTimeout(() => {
+    longPressFired = true
+    mark()
+  }, LONG_PRESS_MS)
+}
+
+function onPointerUp(event: PointerEvent): void {
+  if (!touchMode.value || !overlayVisible.value) return
+  const target = event.target as HTMLElement | null
+  if (target && target.closest('.runner__hud')) return
+  cancelPointer()
+  if (longPressFired) return
+  const dx = event.clientX - downX
+  const dy = event.clientY - downY
+  if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+    step(dx < 0 ? 1 : -1)
+  }
+}
+
 function onClickStage(event: MouseEvent): void {
   const target = event.target as HTMLElement | null
   if (target && target.closest('.runner__hud')) return
+  // D2: a long press already marked; a swipe already stepped. Only a plain tap
+  // advances, and only in touch mode — desktop keeps the click-to-step too.
+  if (longPressFired) {
+    longPressFired = false
+    return
+  }
+  if (touchMode.value && !overlayVisible.value) return
   step(1)
 }
 
@@ -228,6 +322,7 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
   if (hideTimer) clearTimeout(hideTimer)
   hideTimer = null
+  cancelPointer()
 })
 
 defineExpose({ start, stageRef, defects, index, mark, step })
@@ -270,6 +365,35 @@ defineExpose({ start, stageRef, defects, index, mark, step })
        keeps the rounded corners clean in both themes. */
   isolation: isolate;
   background: var(--color-surface-1);
+  /* D2: a finger must not scroll or zoom the page while painting the screen. */
+  touch-action: manipulation;
+}
+
+/* D2: the phone/tablet stage covers the viewport — element fullscreen where the
+   browser has it, a fixed overlay where it does not (iPhone Safari). */
+.runner__stage--full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  min-height: 100vh;
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+.runner__bars {
+  position: absolute;
+  top: var(--sp-2);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  max-width: 22rem;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font-size: var(--fs-2xs);
+  text-align: center;
 }
 
 .runner__grid {
@@ -320,6 +444,7 @@ defineExpose({ start, stageRef, defects, index, mark, step })
 
 .runner__hud--preview .runner__keys,
 .runner__hud--preview .runner__keys-label,
+.runner__hud--preview .runner__touchhint,
 .runner__hud--preview .runner__count {
   color: var(--color-text-2);
 }
@@ -371,10 +496,27 @@ defineExpose({ start, stageRef, defects, index, mark, step })
   margin-right: var(--sp-1);
 }
 
+.runner__touchhint {
+  font-size: var(--fs-2xs);
+  color: var(--color-text-2);
+}
+
 .runner__count {
   font-size: var(--fs-xs);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* D2: the mark target is the one control a thumb must hit reliably. */
+.runner__mark--big {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--sp-3);
+}
+
+.runner__exit-glyph {
+  font-size: var(--fs-lg);
+  line-height: 1;
 }
 
 .runner__note {

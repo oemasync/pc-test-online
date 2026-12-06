@@ -16,6 +16,12 @@ interface FullscreenDocument extends Document {
 export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLElement | null)) {
   const unavailable = ref(false)
   const active = ref(false)
+  /**
+   * D2: true when the element has no fullscreen API at all (iPhone Safari) and
+   * the caller is covering the viewport with a fixed overlay instead. The
+   * overlay is not a browser fullscreen, so the UI says how to hide the bars.
+   */
+  const fallback = ref(false)
 
   function resolveTarget(): HTMLElement | null {
     return typeof target === 'function' ? target() : target.value
@@ -24,14 +30,23 @@ export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLEleme
   async function request(): Promise<void> {
     const element = resolveTarget() as FullscreenElement | null
     if (!element) {
+      // D2: nothing to promote, so the caller must say so rather than leaving
+      // the gate looking startable. (This is the only path that leaves
+      // `fallback` false, so the runner's unavailable note stays reachable.)
+      unavailable.value = true
+      fallback.value = false
       return
     }
 
     unavailable.value = false
+    fallback.value = false
 
     const requestFn = element.requestFullscreen ?? element.webkitRequestFullscreen
     if (typeof requestFn !== 'function') {
+      // D2: no element fullscreen (iPhone Safari) — the fixed overlay takes over.
       unavailable.value = true
+      fallback.value = true
+      active.value = true
       return
     }
 
@@ -40,6 +55,8 @@ export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLEleme
       active.value = true
     } catch {
       unavailable.value = true
+      fallback.value = true
+      active.value = true
     }
   }
 
@@ -54,6 +71,7 @@ export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLEleme
       }
     }
     active.value = false
+    fallback.value = false
   }
 
   function sync(): void {
@@ -66,5 +84,5 @@ export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLEleme
     document.removeEventListener('fullscreenchange', sync)
   })
 
-  return { unavailable, active, request, exit }
+  return { unavailable, active, fallback, request, exit }
 }
