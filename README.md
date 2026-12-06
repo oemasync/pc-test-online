@@ -1,10 +1,13 @@
 # pc-test-online
 
-A browser-based hardware test suite. The main check runs 9 interactive tests — keyboard, mouse,
-touch, microphone, speakers, webcam, display, battery and a CPU/GPU benchmark — plus 3 optional
-extras (gamepad, system info, motion sensors) that never block the flow. It then turns the results
-into a health score and a shareable report. It is one static Vue app: no backend, no account, no
-install, and nothing you test ever leaves the device.
+A browser-based hardware test suite. On a computer the main check runs 9 interactive tests —
+keyboard, mouse, touch, microphone, speakers, webcam, display, battery and a CPU/GPU benchmark —
+plus 3 optional extras (gamepad, system info, motion sensors) that never block the flow. On a phone
+the check is the 7 that make sense there — screen, touch, microphone, speakers, camera, motion
+sensors and battery — with keyboard, mouse and gamepad absent entirely; a tablet gets the phone flow
+with the keyboard, mouse and gamepad as extras. It then turns the results into a health score and a
+shareable report. It is one static Vue app: no backend, no account, no install, and nothing you test
+ever leaves the device.
 
 [![CI](https://github.com/oemasync/pc-test-online/actions/workflows/ci.yml/badge.svg)](https://github.com/oemasync/pc-test-online/actions/workflows/ci.yml)
 
@@ -25,6 +28,10 @@ install, and nothing you test ever leaves the device.
 | Motion sensors    | Extras        | Device orientation and motion, Generic Sensors, screen orientation, vibration                                                                                                                          |
 | CPU/GPU benchmark | Performance   | Single- and multi-thread CPU, memory bandwidth, GPU fill rate — all in workers, with checksum verification                                                                                             |
 
+The **Category** column is a grouping for the rail and the home page, not a statement about the
+flow: whether a module is part of the check, an optional extra, or absent is declared per device
+profile (see below).
+
 Around the modules:
 
 - **Guided full check** — one button walks every module in order and advances after each Pass, Fail
@@ -34,6 +41,12 @@ Around the modules:
   counter all read that same sequence (`src/core/order.ts`), so they cannot disagree. The extras are
   optional: they are shown, measured and reported, but they are not part of the flow, the progress
   count or the health score.
+- **Device profiles** — the same app runs a different check on a phone or a tablet. Each module
+  declares which profiles it belongs to and whether it is part of the check or an extra
+  (`src/core/SPEC-profiles.md`); the profile is detected from the user agent, the pointer and the
+  screen, and can be overridden with `?device=phone|tablet|desktop` or the switch next to the hero.
+  A module that does not exist in the active profile still opens from its own URL, marked as not
+  part of that check.
 - **Health score** — 0–100 plus an A–F grade, computed from passed vs. failed (skipped and untested
   are excluded from the denominator).
 - **Report** — per-module metrics, a downloadable self-contained HTML report, JSON export, print,

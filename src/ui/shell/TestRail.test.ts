@@ -5,12 +5,12 @@ import { nextTick } from 'vue'
 import TestRail from '@/ui/shell/TestRail.vue'
 import { i18n } from '@/i18n'
 import { getTestModules } from '@/core/registry'
-import { flowModules } from '@/core/order'
+import { flowFor } from '@/core/order'
 import { pass, reset } from '@/core/results'
 
-const modules = getTestModules()
-// U4: the rail's progress copy counts the main flow, not the extras.
-const flow = flowModules(modules)
+const modules = getTestModules('desktop')
+// U4/M1: the rail's progress copy counts the active profile's flow, not the extras.
+const flow = flowFor('desktop', modules)
 
 async function mountRail(activeId = 'keyboard') {
   const router = createRouter({

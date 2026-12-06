@@ -1,6 +1,6 @@
 import type { EnvironmentInfo } from './environment'
 import type { HealthScore } from './score'
-import type { TestResult } from './types'
+import type { DeviceProfile, TestResult } from './types'
 import type { MetricValue } from './types'
 import type { ReportV2 } from './report'
 
@@ -10,6 +10,8 @@ const MAX_ENTRIES = 10
 export interface HistoryEntry {
   id: string
   savedAt: string
+  /** M1: the profile this entry was recorded under. */
+  profile?: DeviceProfile
   score: HealthScore
   environment: Pick<EnvironmentInfo, 'browser' | 'os'> | null
   results: Array<Pick<TestResult, 'id' | 'status' | 'activeMs' | 'metrics'>>
@@ -102,6 +104,8 @@ export function saveToHistory(report: ReportV2): HistoryEntry {
   const entry: HistoryEntry = {
     id: newId(),
     savedAt: new Date().toISOString(),
+    // M1: an entry keeps its own profile; the report reads it back.
+    ...(report.profile ? { profile: report.profile } : {}),
     score: report.score,
     environment: report.environment
       ? { browser: report.environment.browser, os: report.environment.os }

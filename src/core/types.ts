@@ -66,10 +66,16 @@ export interface TestResult {
   suggestion?: Suggestion
 }
 
-// U4: 'extras' are optional modules (gamepad). They are shown in the rail and
-// the home grid but are never part of the main flow, the progress count, the
-// health score or the report totals.
-export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance' | 'extras'
+// M1: a device profile is the shape of the check. Every module declares where
+// it belongs per profile; the flow, the progress, the score and the report all
+// read the active profile.
+export type DeviceProfile = 'desktop' | 'phone' | 'tablet'
+
+// M1: 'flow' modules are the check (scored, counted, in prev/next); 'extra'
+// modules are shown and measured but never block, score or appear in the report.
+export type Placement = 'flow' | 'extra'
+
+export type ModuleCategory = 'input' | 'av' | 'display' | 'system' | 'performance'
 
 export interface TestModule {
   id: string
@@ -83,4 +89,10 @@ export interface TestModule {
   capability?: CapabilityId
   category?: ModuleCategory
   estimatedSeconds?: number
+  // M1: where this module belongs in each profile. A missing key means the
+  // module is not shown at all in that profile (a direct URL still opens it).
+  profiles: Partial<Record<DeviceProfile, Placement>>
+  // M1: optional per-profile order. Falls back to `order` (the desktop order),
+  // so desktop needs no entries.
+  profileOrder?: Partial<Record<DeviceProfile, number>>
 }

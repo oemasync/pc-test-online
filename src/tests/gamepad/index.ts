@@ -3,17 +3,23 @@ import { Gamepad2 } from 'lucide-vue-next'
 
 const module: TestModule = {
   id: 'gamepad',
-  order: 20,
+  order: 100,
   icon: Gamepad2,
   titleKey: 'tests.gamepad.title',
   descriptionKey: 'tests.gamepad.description',
   component: () => import('./GamepadTest.vue'),
   isSupported: () => 'getGamepads' in navigator,
   capability: 'gamepad',
-  // U4: an optional extra. It is not part of the main flow: not in Start full
-  // check / guided order, not in prev/next or "Test N of N", and not counted in
-  // the progress, the health score or the report totals.
-  category: 'extras',
+  category: 'input',
+  // M1: where this module belongs per device profile. A missing key
+  // means it is not shown in that profile at all.
+  profiles: {
+    desktop: 'extra',
+    tablet: 'extra',
+  },
+  profileOrder: {
+    tablet: 90,
+  },
   estimatedSeconds: 60,
 }
 

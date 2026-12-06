@@ -1,3 +1,6 @@
+import { isDeviceProfile } from './deviceProfile'
+import type { DeviceProfile } from './types'
+
 const STATUS_TO_LETTER: Record<string, string> = {
   pending: 'p',
   running: 'r',
@@ -239,6 +242,8 @@ export async function encodeShare(report: ReportV2): Promise<string> {
     schema: report.schema,
     appVersion: report.appVersion,
     createdAt: report.createdAt,
+    // M1: the link carries the profile, so it renders with the same check.
+    ...(report.profile ? { profile: report.profile } : {}),
     environment: stripEnv(report.environment),
     score: report.score,
     results: report.results.map((r) => {
@@ -265,12 +270,20 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
     if (p.schema !== 2) return null
     if (typeof p.appVersion !== 'string') return null
     if (typeof p.createdAt !== 'string') return null
+    // M1: an old link without a profile reads as desktop.
+    const profile: DeviceProfile = isDeviceProfile(p.profile) ? p.profile : 'desktop'
     const environment = validateEnvironment(p.environment)
     const score = validateScore(p.score)
     if (!Array.isArray(p.results)) return null
     // Only registered module ids and known statuses survive: a hand-crafted or
     // corrupted payload must not conjure cards for tests that do not exist.
-    const knownIds = new Set(getTestModules().map((m) => m.id))
+    // M1: a shared report may come from any profile, so every registered id is
+    // known — the profile decides what the report shows, not the decoder.
+    const knownIds = new Set(
+      (['desktop', 'phone', 'tablet'] as const).flatMap((profile) =>
+        getTestModules(profile).map((m) => m.id),
+      ),
+    )
     const results: Array<TestResult & { titleKey: string }> = []
     for (const item of p.results) {
       if (typeof item !== 'object' || item === null || Array.isArray(item))
@@ -308,6 +321,7 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
     }
     return {
       schema: 2,
+      profile,
       appVersion: p.appVersion,
       createdAt: p.createdAt,
       environment,

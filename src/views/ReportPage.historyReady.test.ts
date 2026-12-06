@@ -55,7 +55,7 @@ describe('ReportPage history section reservation', () => {
   it('renders the history section once an entry exists', async () => {
     const { saveToHistory } = await import('@/core/history')
     const { buildReportV2 } = await import('@/core/report')
-    saveToHistory(await buildReportV2())
+    saveToHistory(await buildReportV2('desktop'))
     const wrapper = mount(ReportPage, {
       attachTo: document.body,
       global: { plugins: [i18n, router] },

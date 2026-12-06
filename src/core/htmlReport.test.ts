@@ -186,6 +186,18 @@ describe('htmlReport snapshot', () => {
     root.remove()
   })
 
+  it('keeps the profile line the page header renders', () => {
+    const root = reportPage()
+    const profile = document.createElement('span')
+    profile.className = 'report-page__profile'
+    profile.textContent = 'Phone check'
+    root.querySelector('.report-page__date')!.appendChild(profile)
+    const html = snapshotReport(root, document, OPTS)
+    expect(html).toContain('report-page__profile')
+    expect(html).toContain('Phone check')
+    root.remove()
+  })
+
   it('collectCss skips a sheet it cannot read', () => {
     // A cross-origin sheet throws on cssRules; the exporter must skip it
     // rather than produce a broken file. A stand-in document keeps the real

@@ -7,6 +7,9 @@
         </h1>
         <p v-if="currentReport" class="report-page__date">
           {{ formatDate(currentReport.createdAt) }}
+          <span class="report-page__profile">{{
+            t('report.profileLabel', { profile: t(profileLabelKey(reportProfile)) })
+          }}</span>
         </p>
       </div>
       <div class="report-page__actions" data-export="omit">
@@ -321,7 +324,14 @@
       </div>
       <div class="surface table">
         <div v-for="e in historyEntries" :key="e.id" class="table__row table__row--history">
-          <span class="table__label">{{ formatDate(e.savedAt) }}</span>
+          <span class="table__label"
+            >{{ formatDate(e.savedAt) }}
+            <!-- M1: the profile is stored on the entry, so the row says which
+                 check produced the score. -->
+            <span class="table__profile">{{
+              e.profile ? t('report.profileLabel', { profile: t(profileLabelKey(e.profile)) }) : ''
+            }}</span>
+          </span>
           <span class="table__value">{{ scoreLabel(e.score.score) }}</span>
           <span class="table__meta"
             >{{ e.environment?.browser.name }} · {{ e.environment?.os.name }}</span
@@ -382,10 +392,11 @@ import pkg from '../../package.json'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
-import { flowModules } from '@/core/order'
+import { flowFor } from '@/core/order'
+import { profileLabelKey, useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import type { ReportV2 } from '@/core/report'
 import type { HistoryEntry } from '@/core/history'
-import type { Metric, TestResult } from '@/core/types'
+import type { DeviceProfile, Metric, TestResult } from '@/core/types'
 // The details cap lives in its own module so the page does not statically
 // import htmlReport (that would defeat the dynamic import below and pull the
 // whole exporter into the main chunk).
@@ -413,9 +424,12 @@ import {
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-// U4: the report renders the main flow only — an optional extra never appears
+// M1: the report is built for the active profile.
+const { profile } = useDeviceProfile()
+// M1: the report renders the report's own profile flow — an extra never appears
 // here, in the totals or in the score.
-const modules = flowModules(getTestModules())
+const reportProfile = computed<DeviceProfile>(() => currentReport.value?.profile ?? 'desktop')
+const modules = computed(() => flowFor(reportProfile.value, getTestModules(reportProfile.value)))
 
 const report = ref<ReportV2 | null>(null)
 const sharedReport = ref<ReportV2 | null>(null)
@@ -542,10 +556,10 @@ function metricText(m: Metric): string {
 }
 
 function moduleIcon(id: string): Component | null {
-  return modules.find((m) => m.id === id)?.icon ?? null
+  return modules.value.find((m) => m.id === id)?.icon ?? null
 }
 function moduleTitle(id: string) {
-  const m = modules.find((m) => m.id === id)
+  const m = modules.value.find((m) => m.id === id)
   return m ? t(m.titleKey) : id
 }
 function metricLabel(id: string, key: string): string {
@@ -638,8 +652,11 @@ async function copyShareUrl() {
 }
 
 async function exportJson() {
+  // Audit M1 r1 #2: the JSON is the report on screen, not a fresh desktop one.
+  const r = currentReport.value
+  if (!r) return
   const { exportJson } = await import('@/core/report')
-  await exportJson()
+  await exportJson(r)
 }
 
 function printReport() {
@@ -734,7 +751,7 @@ async function loadFromHashInner(hash: string) {
     // bodyLoading is cleared in the finally of loadFromHash.
     try {
       const { buildReportV2 } = await import('@/core/report')
-      report.value = await buildReportV2()
+      report.value = await buildReportV2(profile.value)
     } catch (err) {
       console.error('report build failed', err)
     }
@@ -835,6 +852,17 @@ onUnmounted(() => {
   font-size: var(--fs-3xl);
   font-weight: var(--fw-bold);
   line-height: var(--lh-tight);
+}
+.report-page__profile {
+  margin-left: var(--sp-1-5);
+  padding: 1px var(--sp-1-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-text-3);
 }
 .report-page__date {
   color: var(--color-text-3);
@@ -1239,6 +1267,9 @@ a.chip:hover {
   font-family: var(--font-mono);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
+}
+.table__profile {
+  color: var(--color-text-3);
 }
 .table__meta {
   color: var(--color-text-3);

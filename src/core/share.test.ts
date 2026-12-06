@@ -19,7 +19,7 @@ describe('share', () => {
       { key: 'peak', labelKey: 'tests.keyboard.metrics.peak', value: 5, unit: 'Hz' },
     ])
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const payload = await encodeShare(report)
     const decoded = await decodeShare(payload)
     expect(decoded).not.toBeNull()
@@ -32,7 +32,7 @@ describe('share', () => {
   it('tampered returns null', async () => {
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const payload = await encodeShare(report)
     expect(await decodeShare(payload + 'x')).toBeNull()
     expect(await decodeShare('garbage!!!')).toBeNull()
@@ -42,7 +42,7 @@ describe('share', () => {
   it('notes never appear', async () => {
     start('keyboard')
     fail('keyboard', undefined, 'secret-note')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const payload = await encodeShare(report)
     let json: string
     if (payload.startsWith('u.')) {
@@ -81,7 +81,7 @@ describe('share', () => {
       setMetrics(id, [{ key: 'm', labelKey: `tests.${id}.metrics.m`, value: 42 }])
       pass(id)
     }
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const payload = await encodeShare(report)
     expect(payload.length).toBeLessThan(2000)
   })
@@ -91,7 +91,7 @@ describe('share', () => {
     vi.stubGlobal('DecompressionStream', undefined)
     start('keyboard')
     pass('keyboard')
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const payload = await encodeShare(report)
     expect(payload.startsWith('u.')).toBe(true)
     const decoded = await decodeShare(payload)
@@ -340,7 +340,7 @@ describe('share', () => {
       physical: true,
       preset: 'ansi',
     })
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const decoded = await decodeShare(await encodeShare(report))
     expect(decoded).not.toBeNull()
     const r = decoded!.results.find((x) => x.id === 'keyboard')!
@@ -355,7 +355,7 @@ describe('share', () => {
   it('V1: a result with no details decodes to an empty object', async () => {
     start('keyboard')
     pass('keyboard')
-    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const decoded = await decodeShare(await encodeShare(await buildReportV2('desktop')))
     const r = decoded!.results.find((x) => x.id === 'keyboard')!
     expect(r.details).toEqual({})
   })
@@ -363,7 +363,7 @@ describe('share', () => {
   it('V1: drops non-whitelisted keys on encode', async () => {
     start('keyboard')
     pass('keyboard', { ok: 1, 'bad key!': 2, 'also bad': 3 })
-    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const decoded = await decodeShare(await encodeShare(await buildReportV2('desktop')))
     const r = decoded!.results.find((x) => x.id === 'keyboard')!
     expect(Object.keys(r.details)).toEqual(['ok'])
   })
@@ -394,7 +394,7 @@ describe('share', () => {
       long: 'x'.repeat(200),
       fine: 'short',
     })
-    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const decoded = await decodeShare(await encodeShare(await buildReportV2('desktop')))
     const r = decoded!.results.find((x) => x.id === 'keyboard')!
     expect(Object.keys(r.details)).toEqual(['fine'])
   })
@@ -404,7 +404,7 @@ describe('share', () => {
     const many: Record<string, string | number> = {}
     for (let i = 0; i < 40; i++) many[`key${i}`] = i
     pass('keyboard', many)
-    const decoded = await decodeShare(await encodeShare(await buildReportV2()))
+    const decoded = await decodeShare(await encodeShare(await buildReportV2('desktop')))
     const r = decoded!.results.find((x) => x.id === 'keyboard')!
     expect(Object.keys(r.details).length).toBe(24)
   })
@@ -482,7 +482,7 @@ describe('share', () => {
   it('V6: drops results whose id is not a registered module', async () => {
     start('keyboard')
     pass('keyboard', { keysTested: 1 })
-    const report = await buildReportV2()
+    const report = await buildReportV2('desktop')
     const payload = await encodeShare(report)
     const json = await gunzipForTest(payload)
     const parsed = JSON.parse(json)
@@ -672,5 +672,34 @@ describe('share', () => {
         }),
       ),
     ).toBeNull()
+  })
+})
+
+describe('share profile', () => {
+  // Audit M1 r1 #8: the profile survives the round trip.
+  it('round trips the profile', async () => {
+    reset()
+    start('display')
+    pass('display')
+    for (const profile of ['phone', 'tablet', 'desktop'] as const) {
+      const payload = await encodeShare(await buildReportV2(profile))
+      const decoded = await decodeShare(payload)
+      expect(decoded!.profile, profile).toBe(profile)
+    }
+  })
+
+  // Audit M1 r1 #8: a link shared before profiles existed has no profile and
+  // must read as desktop (share.ts keeps old links working).
+  it('decodes a legacy payload without a profile as desktop', async () => {
+    reset()
+    start('keyboard')
+    pass('keyboard')
+    const report = await buildReportV2('desktop')
+    const { profile: _drop, ...legacy } = report
+    void _drop
+    const payload = await encodeShare(legacy as typeof report)
+    const decoded = await decodeShare(payload)
+    expect(decoded).not.toBeNull()
+    expect(decoded!.profile ?? 'desktop').toBe('desktop')
   })
 })

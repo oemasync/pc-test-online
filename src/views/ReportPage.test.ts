@@ -7,7 +7,8 @@ import { fail, pass, reset, setMetrics, start } from '@/core/results'
 import { clearHistory } from '@/core/history'
 import ReportPage from './ReportPage.vue'
 
-const t = (k: string) => i18n.global.t(k)
+const t = (k: string, named?: Record<string, unknown>) =>
+  named ? i18n.global.t(k, named) : i18n.global.t(k)
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -354,11 +355,70 @@ describe('ReportPage', () => {
     pass('keyboard', { keysTested: 3 })
     const { buildReportV2 } = await import('@/core/report')
     const { encodeShare } = await import('@/core/share')
-    const payload = await encodeShare(await buildReportV2())
+    const payload = await encodeShare(await buildReportV2('desktop'))
     await router.push(`/report#r=${payload}`)
     const wrapper = await mountLoaded()
 
     expect(wrapper.text()).toContain('You are viewing a shared report')
     expect(wrapper.get('.worker').text()).toContain('Keys Tested')
+  })
+
+  // Audit M1 r1 #5: the profile line is a translated sentence, not
+  // "{{ translated noun }} check" — that produced "Teléfono check" in Spanish.
+})
+
+describe('ReportPage profile label', () => {
+  beforeEach(async () => {
+    reset()
+    clearHistory()
+    sessionStorage.clear()
+    await router.push('/report')
+    await router.isReady()
+  })
+
+  it('renders the translated sentence for the report profile', async () => {
+    const wrapper = await mountLoaded()
+    const label = () => wrapper.find('.report-page__profile').text()
+    expect(label()).toBe(t('report.profileLabel', { profile: t('profile.desktop') }))
+    // the whole point: not the English word "check" glued to a Spanish noun
+    expect(label()).not.toMatch(/Teléfono check|Ordenador check/)
+  })
+
+  it('follows the profile when it is switched', async () => {
+    const wrapper = await mountLoaded()
+    await i18n.global.locale.value
+    i18n.global.locale.value = 'es'
+    await flushPromises()
+    const es = wrapper.find('.report-page__profile').text()
+    expect(es).toBe('Prueba de Ordenador')
+    i18n.global.locale.value = 'en'
+  })
+})
+
+// Audit M1 r1 #11: the history row says which check produced the score.
+describe('ReportPage history rows carry the profile', () => {
+  beforeEach(async () => {
+    reset()
+    clearHistory()
+    sessionStorage.clear()
+    await router.push('/report')
+    await router.isReady()
+  })
+
+  it('shows the profile on a saved row', async () => {
+    start('keyboard')
+    pass('keyboard')
+    const wrapper = await mountLoaded()
+    // the save action lives in the report's overflow menu
+    await wrapper.find('[data-testid="report-more"]').trigger('click')
+    await flushPromises()
+    const save = wrapper.findAll('button').find((b) => b.text() === t('report.saveHistory'))!
+    await save.trigger('click')
+    await flushPromises()
+    const row = wrapper.find('.table__row--history')
+    expect(row.exists()).toBe(true)
+    expect(row.find('.table__profile').text()).toBe(
+      t('report.profileLabel', { profile: t('profile.desktop') }),
+    )
   })
 })

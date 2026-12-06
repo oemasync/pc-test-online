@@ -1,5 +1,8 @@
 {
   "app": {
+    "metaDesktop": "Free browser PC hardware test: CPU, GPU, memory, storage, display, battery and more. No downloads, private by design.",
+    "metaPhone": "Free browser phone test: screen, touch, camera, sensors and battery. Nothing to install, nothing leaves your device.",
+    "metaTablet": "Free browser tablet test: screen, touch, camera, sensors and battery. Nothing to install, nothing leaves your device.",
     "title": "PC Test Online"
   },
   "nav": {
@@ -193,7 +196,8 @@
     "more": "More",
     "emptyTitle": "No results yet",
     "emptyBody": "Run a check to build your health report.",
-    "detailsTitle": "Details"
+    "detailsTitle": "Details",
+    "profileLabel": "{profile} check"
   },
   "categories": {
     "input": "Input",
@@ -268,7 +272,14 @@
     "filterScrollHint": "Scroll for more filters",
     "extrasTitle": "Extras (optional)",
     "extrasNote": "Optional checks that are not part of the health score.",
-    "optional": "Optional"
+    "optional": "Optional",
+    "titlePhoneA": "Your whole phone,",
+    "titlePhoneB": "tested in minutes.",
+    "titleTabletA": "Your whole tablet,",
+    "titleTabletB": "tested in minutes.",
+    "leadPhone": "Screen, touch, camera, microphone, speakers, motion sensors and battery — checked right in your browser, with a shareable health report at the end.",
+    "leadTablet": "Screen, touch, camera, microphone, speakers, motion sensors and battery — checked right in your browser, with a shareable health report at the end.",
+    "filterExtras": "Extras"
   },
   "test": {
     "backToAll": "Back to all tests",
@@ -325,5 +336,16 @@
     "markFailed": "Fail and continue",
     "yes": "Yes",
     "no": "No"
+  },
+  "profile": {
+    "phone": "Phone",
+    "tablet": "Tablet",
+    "desktop": "Computer",
+    "auto": "Auto (detected: {profile})",
+    "label": "Testing on",
+    "backToOverview": "Back to all tests",
+    "notInCheckPhone": "Not part of the phone check",
+    "notInCheckTablet": "Not part of the tablet check",
+    "notInCheckDesktop": "Not part of the computer check"
   }
 }

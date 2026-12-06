@@ -10,7 +10,7 @@ import ReportPage from './ReportPage.vue'
 
 /* Audit round 1, finding 1: the F3 placeholders are gated on bodyLoading, not
    just !currentReport. A shared link that fails to decode sets sharedError and
-   never builds a report, and a buildReportV2() rejection leaves report null, so
+   never builds a report, and a buildReportV2('desktop') rejection leaves report null, so
    a !currentReport gate left ~540px of empty boxes on screen permanently. */
 
 const router = createRouter({

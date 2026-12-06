@@ -1,6 +1,6 @@
-import type { TestModule } from './types'
+import type { DeviceProfile, TestModule } from './types'
 import { moduleIdFromPath } from './paths'
-import { orderedModules } from './order'
+import { orderedFor } from './order'
 
 type ModuleEntry = { default: TestModule }
 
@@ -41,11 +41,12 @@ const entries: ModuleEntryRecord[] = Object.entries(modules).map(([path, mod]) =
 const validated: readonly TestModule[] = Object.freeze(validateModuleEntries(entries))
 
 /**
- * Every module in shell order (grouped by category, `order` inside a group).
- * The single sequence behind the rail, the home grid, prev/next and "Test N of N".
+ * Every module in shell order for `profile` (grouped by category, rank inside a
+ * group). The single sequence behind the rail, the home grid, prev/next and
+ * "Test N of N".
  */
-export function getTestModules(): TestModule[] {
-  return orderedModules(validated)
+export function getTestModules(profile: DeviceProfile): TestModule[] {
+  return orderedFor(profile, validated)
 }
 
 export function getTestModule(id: string): TestModule | undefined {
