@@ -48,5 +48,7 @@
   "no": "No",
   "pxUnit": "px",
   "hideBars": "Desplázate un poco hacia abajo para ocultar las barras del navegador.",
-  "exitStage": "Salir del barrido a pantalla completa"
+  "exitStage": "Salir del barrido a pantalla completa",
+  "tabPenOptional": "Lápiz (opcional)",
+  "penOptionalHint": "Dibuja con un lápiz óptico si tienes uno. Omitirlo no cambia el resultado."
 }

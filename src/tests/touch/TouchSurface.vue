@@ -109,7 +109,7 @@
         {{ t('tests.touch.hideBars') }}
       </p>
 
-      <div v-if="penActive" class="ts__pen">
+      <div v-if="penActive" class="ts__pen" data-testid="touch-pen">
         <span class="ts__pen-row">
           <span class="ts__pen-label">{{ t('tests.touch.penPressureLabel') }}</span>
           <KitMeter
@@ -230,7 +230,15 @@ const tabs = computed(() => {
     { value: 'multi', label: t('tests.touch.tabMulti') },
     { value: 'precision', label: t('tests.touch.tabPrecision') },
   ]
-  if (penActive.value) list.push({ value: 'pen', label: t('tests.touch.tabPen') })
+  // D3: a tablet is offered an optional pen step whether or not a pen has been
+  // seen yet — the prompt is the invitation. A desktop keeps the old rule, where
+  // the tab appears only once a pen pointer actually arrives.
+  if (touchMode.value || penActive.value) {
+    list.push({
+      value: 'pen',
+      label: touchMode.value ? t('tests.touch.tabPenOptional') : t('tests.touch.tabPen'),
+    })
+  }
   return list
 })
 
@@ -241,7 +249,8 @@ const hint = computed(() => {
     case 'precision':
       return t('tests.touch.precisionHint')
     case 'pen':
-      return t('tests.touch.penHint')
+      // The optional step has its own invitation; it never affects the verdict.
+      return touchMode.value ? t('tests.touch.penOptionalHint') : t('tests.touch.penHint')
     default:
       return t('tests.touch.coverageHint')
   }
