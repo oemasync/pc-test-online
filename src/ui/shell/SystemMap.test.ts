@@ -7,6 +7,7 @@ import SystemMap from '@/ui/shell/SystemMap.vue'
 import { i18n } from '@/i18n'
 import { getTestModules } from '@/core/registry'
 import { flowModules } from '@/core/order'
+import { tipShift } from './tipShift'
 import { pass, reset } from '@/core/results'
 
 const modules = getTestModules()
@@ -32,11 +33,36 @@ describe('SystemMap', () => {
     reset()
   })
 
-  it('renders one node per module, each linking to its test', async () => {
+  it('renders one node per main-flow module, each linking to its test', async () => {
     const wrapper = await mountMap()
-    expect(wrapper.findAll('.system-map__node').length).toBe(modules.length)
+    // The ring must agree with the "n/N TESTED" core, so the optional extras
+    // are not on it.
+    expect(wrapper.findAll('.system-map__node').length).toBe(flow.length)
+    expect(wrapper.findAll('.system-map__node').length).toBe(modules.length - 3)
     const hrefs = wrapper.findAll('.system-map__node').map((n) => n.attributes('href'))
-    for (const m of modules) expect(hrefs).toContain(`/test/${m.id}`)
+    for (const m of flow) expect(hrefs).toContain(`/test/${m.id}`)
+    for (const id of ['gamepad', 'system', 'sensors']) {
+      expect(hrefs).not.toContain(`/test/${id}`)
+    }
+  })
+
+  // The ring geometry must work for any n: the phone profile will have 7, and a
+  // list of five or fewer has no outer ring at all.
+  it('places every node at a finite point for any module count', async () => {
+    const wrapper = await mountMap()
+    const points = wrapper.findAll('.system-map__node').map((n) => {
+      const style = (n.element as HTMLElement).style
+      return [style.left, style.top]
+    })
+    expect(points.length).toBe(flow.length)
+    for (const [left, top] of points) {
+      // style.left/top are `string | undefined` in the DOM lib, but this
+      // component always sets both; the assertions below prove they are numbers.
+      expect(left).not.toContain('NaN')
+      expect(top).not.toContain('NaN')
+      expect(parseFloat(left ?? '')).toBeGreaterThan(0)
+      expect(parseFloat(top ?? '')).toBeGreaterThan(0)
+    }
   })
 
   it('node labels name the module and its status', async () => {
@@ -101,20 +127,22 @@ describe('SystemMap', () => {
     expect(rule![1]).toMatch(/--tip-shift/)
     // the shift is computed per node from its viewBox x
     expect(source).toMatch(/'--tip-shift':\s*tipShift\(n\.x\)/)
-    const fn = /function tipShift\(x: number\): string \{([\s\S]*?)\n\}/.exec(source)
-    expect(fn).not.toBeNull()
-    expect(fn![1]).toMatch(/x < EDGE/)
-    expect(fn![1]).toMatch(/400 - EDGE/)
-    // the shift is clamped, so a node on the edge cannot push the tooltip
-    // out of the other side
-    expect(fn![1]).toMatch(/Math\.max\(-MAX, Math\.min\(MAX/)
+    // The rule itself is pure and lives in ./tipShift, so both branches are
+    // tested directly there (src/ui/shell/tipShift.test.ts). Here we only check
+    // the component still wires it per node.
+    expect(source).toMatch(/import \{ tipShift \} from '\.\/tipShift'/)
 
     const wrapper = await mountMap()
-    const shifts = wrapper
-      .findAll('.system-map__node')
-      .map((n) => (n.element as HTMLElement).style.getPropertyValue('--tip-shift'))
-    // at least one node sits near an edge and gets a non-zero shift
-    expect(shifts.some((v) => v !== '' && v !== '0px')).toBe(true)
+    const nodes = wrapper.findAll('.system-map__node')
+    const shifts = nodes.map((n) =>
+      (n.element as HTMLElement).style.getPropertyValue('--tip-shift'),
+    )
+    expect(shifts.length).toBe(flow.length)
+    // every node carries a shift, and it is the one the rule gives its own x
+    nodes.forEach((n, i) => {
+      const left = parseFloat((n.element as HTMLElement).style.left)
+      expect(shifts[i]).toBe(tipShift((left / 100) * 400))
+    })
   })
 
   it('blocked modules get the blocked modifier', async () => {

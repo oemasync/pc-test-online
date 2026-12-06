@@ -126,6 +126,41 @@ test.describe('one order everywhere (U4)', () => {
     // Gamepad is an optional extra and sits under its own heading at the end.
     expect(titles.slice(0, 3)).toEqual(['Keyboard Test', 'Mouse Test', 'Touch Test'])
   })
+
+  // U4: System and Sensors joined Gamepad in the optional extras, so the home
+  // page lists all three under "Extras (optional)", in rail order, after the
+  // main grid — and none of them is part of the flow.
+  test('the home page lists Gamepad, System and Sensors under Extras (optional)', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(page.locator('.topbar')).toBeVisible()
+
+    const extras = page.locator('#extras .overview__title')
+    await expect(extras).toHaveCount(3)
+    expect((await extras.allInnerTexts()).map((t) => t.trim())).toEqual([
+      'Gamepad Test',
+      'System Test',
+      'Sensors Test',
+    ])
+
+    // the extras section comes after the main grid, and the main grid no longer
+    // holds System or Sensors (both sections use .tests__grid, so scope to the
+    // main one)
+    const grid = page.locator('section.tests:not(#extras) .tests__grid .overview__title')
+    const gridTitles = (await grid.allInnerTexts()).map((t) => t.trim())
+    expect(gridTitles).not.toContain('System Test')
+    expect(gridTitles).not.toContain('Sensors Test')
+    expect(gridTitles).toHaveLength(9)
+  })
+
+  test('an extra page has no "Test X of N" crumb and no prev/next', async ({ page }) => {
+    for (const id of ['system', 'sensors']) {
+      await page.goto(`/test/${id}`)
+      await expect(page.locator('.tp-head__crumb-current')).toHaveCount(0)
+      await expect(page.locator('.tp-head__nav')).toHaveCount(0)
+    }
+  })
 })
 
 test.describe('390px top-bar targets (U7)', () => {

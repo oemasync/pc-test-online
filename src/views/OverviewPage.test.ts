@@ -364,6 +364,10 @@ describe('OverviewPage test cards', () => {
     expect(extras.get('.chip--optional').text()).toMatch(/Optional/i)
     // ...and the gamepad card is not in the main grid.
     expect(sections[0]!.findAll('.test-card')).toHaveLength(2)
+    // The "Tests completed n/N" card's segmented bar has one segment per
+    // main-flow test, so it agrees with the 0/2 above it (not 0/3).
+    expect(wrapper.get('.stat__num').text()).toContain('/2')
+    expect(wrapper.findAll('.stat__bar')).toHaveLength(2)
   })
 
   /* ---------- U6: an optional extra is never scored ---------- */

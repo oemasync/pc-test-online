@@ -292,7 +292,8 @@ describe('ReportPage', () => {
   it('V1: skips empty strings and caps the list at eight rows', async () => {
     const details: Record<string, string | number> = { blank: '', keep: 'yes' }
     for (let i = 0; i < 12; i++) details[`key${i}`] = i
-    pass('system', details)
+    // U4: system is an extra now, so the report (flow only) needs a flow module
+    pass('keyboard', details)
     const wrapper = await mountLoaded()
 
     const rows = wrapper.get('.worker').get('.worker__body--details').findAll('.readings__row')
