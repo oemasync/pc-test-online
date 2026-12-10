@@ -134,7 +134,7 @@ describe('Recorder', () => {
     const sourceDisconnect = vi.fn()
     const analyserDisconnect = vi.fn()
     class TrackingContext extends FakeAudioContext {
-      createAnalyser() {
+      override createAnalyser() {
         return {
           fftSize: 1024,
           connect: vi.fn(),
@@ -144,7 +144,7 @@ describe('Recorder', () => {
           },
         }
       }
-      createMediaStreamSource() {
+      override createMediaStreamSource() {
         return { connect: vi.fn(), disconnect: sourceDisconnect }
       }
     }
