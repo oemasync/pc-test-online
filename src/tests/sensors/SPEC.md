@@ -69,5 +69,5 @@ Geolocation is intentionally NOT used.
 
 ## Placement
 
-`profiles: { desktop: 'extra', phone: 'flow', tablet: 'flow' }`, `profileOrder` 50 on phone and
-tablet — after the microphone (40) and speakers (45), before vibration (60).
+`profiles: { desktop: 'extra', phone: 'flow', tablet: 'flow' }`, `profileOrder` 55 on phone and
+tablet — after the webcam (50) and before vibration (60).
