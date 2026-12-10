@@ -15,6 +15,7 @@ import {
   SPIN_DEAD_BAND,
   SPIN_MAX_DT_MS,
   isFlat,
+  gravityTilt,
   accumulateSpin,
   spinProgress,
   spinDone,
@@ -63,11 +64,26 @@ describe('tiltToPosition', () => {
   })
 
   // Item 13: in landscape the device axes are rotated, so the pair turns back.
-  // A 90° clockwise turn makes a forward beta tilt read as a right-hand roll.
-  it('rotates the axes for a 90 degree landscape', () => {
+  // The mapping must stay a proper rotation: turning the phone a quarter turn
+  // moves a tilt drawn one way to the same tilt drawn the other way. Asymmetric
+  // inputs are used on purpose: with equal beta and gamma a reflection and a
+  // rotation agree, so only an asymmetric pair can tell them apart.
+  it('rotates the axes for a 90 degree turn without reflecting them', () => {
     const p = tiltToPosition(TILT_RANGE_DEG, 0, { beta: 0, gamma: 0 }, 90)
-    expect(p.x).toBe(0)
-    expect(p.y).toBe(1)
+    expect(p.x).toBeCloseTo(-1, 5)
+    expect(p.y).toBeCloseTo(0, 5)
+    const q = tiltToPosition(0, TILT_RANGE_DEG, { beta: 0, gamma: 0 }, 90)
+    expect(q.x).toBeCloseTo(0, 5)
+    expect(q.y).toBeCloseTo(1, 5)
+  })
+
+  it('rotates the axes back after a 270 degree turn', () => {
+    const p = tiltToPosition(TILT_RANGE_DEG, 0, { beta: 0, gamma: 0 }, 270)
+    expect(p.x).toBeCloseTo(1, 5)
+    expect(p.y).toBeCloseTo(0, 5)
+    const q = tiltToPosition(0, TILT_RANGE_DEG, { beta: 0, gamma: 0 }, 270)
+    expect(q.x).toBeCloseTo(0, 5)
+    expect(q.y).toBeCloseTo(-1, 5)
   })
 
   it('inverts both axes for a 180 degree turn', () => {
@@ -275,6 +291,29 @@ describe('isFlat', () => {
   it('accepts a custom limit', () => {
     expect(isFlat(30, 0, 40)).toBe(true)
     expect(isFlat(30, 0, 10)).toBe(false)
+  })
+})
+
+describe('gravityTilt', () => {
+  it('reads a phone flat on the table as level on both axes', () => {
+    expect(gravityTilt(0, 0, 9.81)).toEqual({ beta: 0, gamma: 0 })
+  })
+
+  it('reads a phone held upright as tipped fully forward', () => {
+    const t = gravityTilt(0, 9.81, 0)
+    expect(Math.abs(t.beta)).toBeCloseTo(90, 5)
+    expect(t.gamma).toBeCloseTo(0, 5)
+  })
+
+  it('reads a phone on its side as rolled fully right', () => {
+    const t = gravityTilt(9.81, 0, 0)
+    expect(t.beta).toBeCloseTo(0, 5)
+    expect(Math.abs(t.gamma)).toBeCloseTo(90, 5)
+  })
+
+  it('returns null when the vector has no usable direction', () => {
+    expect(gravityTilt(0, 0, 0)).toBeNull()
+    expect(gravityTilt(Number.NaN, 0, 9.81)).toBeNull()
   })
 })
 

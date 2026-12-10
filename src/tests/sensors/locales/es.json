@@ -19,7 +19,6 @@
   "compassAriaEmpty": "El rumbo de la brújula aún no está disponible",
   "compassMoved": "el rumbo cambió",
   "screenOrientation": "Orientación de pantalla",
-  "rotationPrompt": "Gira a horizontal y vuelve a vertical",
   "rotationDone": "rotación detectada",
   "magnetometer": "Campo magnético",
   "ambientLight": "Luz ambiental",

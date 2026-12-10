@@ -14,10 +14,21 @@
     <template #visual>
       <div class="play">
         <!-- S1: the ask, only where the browser requires one (iOS). -->
-        <div v-if="!started && needsPermission" class="gate" data-testid="motion-gate">
+        <div
+          v-if="!started && permission !== 'denied' && needsPermission"
+          class="gate"
+          data-testid="motion-gate"
+        >
           <span class="gate__icon" aria-hidden="true"><Move3d :size="34" /></span>
           <p class="gate__body">{{ t('tests.sensors.gateBody') }}</p>
-          <KitButton variant="primary" size="lg" block data-testid="allow-motion" @click="onAllow">
+          <KitButton
+            variant="primary"
+            size="lg"
+            block
+            data-testid="allow-motion"
+            :disabled="asking"
+            @click="onAllow"
+          >
             <template #leading>
               <ShieldQuestion :size="18" />
             </template>
@@ -165,6 +176,7 @@ const { t } = useI18n()
 
 const {
   permission,
+  asking,
   needsPermission,
   started,
   requestPermission,
@@ -184,6 +196,7 @@ const {
   noSensors,
   magnetometer,
   ambientLux,
+  permissionAsked,
   screenType,
   rotationDone,
   canPass,
@@ -252,8 +265,9 @@ const metrics = computed<Metric[]>(() => [
 
 async function onAllow(): Promise<void> {
   await requestPermission()
-  // Listening is attached on mount; the tap is what unlocks the readings on
-  // iOS, and on every other browser it simply begins the play.
+  // A refusal (or a thrown ask) leaves the gate up with its instructions; the
+  // play only begins on a grant, so a denied tap never arms the live state.
+  if (permission.value === 'denied') return
   begin()
 }
 
@@ -265,9 +279,14 @@ function onSkip(): void {
 // A verdict exists only when the play proves something. A device that can do
 // neither offers nothing and is skipped instead.
 watch(
-  [started, permission, canPass, noSensors],
+  [started, permission, canPass, needsPermission, permissionAsked],
   () => {
-    if (!started.value || permission.value === 'denied' || noSensors.value || !canPass.value) {
+    if (
+      !started.value ||
+      permission.value === 'denied' ||
+      (needsPermission.value && !permissionAsked.value) ||
+      !canPass.value
+    ) {
       suggest('sensors', null)
       return
     }
@@ -281,6 +300,7 @@ onMounted(() => {
   // gate is the only entry point; everywhere else the play starts at once, so
   // an Android or desktop user is never left waiting on a tap.
   attach()
+  // A gate browser waits for its tap; a non-gate browser begins at once.
   if (!needsPermission.value) begin()
 })
 </script>

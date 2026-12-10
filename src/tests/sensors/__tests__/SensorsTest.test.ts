@@ -19,11 +19,17 @@ function orientation(beta: number, gamma: number, extra?: Record<string, unknown
   window.dispatchEvent(e as unknown as Event)
 }
 
-function motion(alphaRate: number, beta = 0, gamma = 0): void {
+function motion(alphaRate: number): void {
   const e = new Event('devicemotion') as unknown as Record<string, unknown>
   e.rotationRate = { alpha: alphaRate, beta: 0, gamma: 0 }
-  e.beta = beta
-  e.gamma = gamma
+  window.dispatchEvent(e as unknown as Event)
+}
+
+/** A devicemotion event carrying only gravity, as some Android browsers send. */
+function motionGravity(x: number, y: number, z: number, rotationRate = 90): void {
+  const e = new Event('devicemotion') as unknown as Record<string, unknown>
+  e.rotationRate = { alpha: rotationRate, beta: 0, gamma: 0 }
+  e.accelerationIncludingGravity = { x, y, z }
   window.dispatchEvent(e as unknown as Event)
 }
 
@@ -123,19 +129,90 @@ describe('SensorsTest motion play', () => {
     expect(getResult('sensors')?.suggestion).toBeUndefined()
   })
 
-  // S1: a denial is a state with instructions, not a silent stage.
+  // A denial is a state with instructions, not a silent stage — and the play
+  // never starts behind it, so no live state leaks into the stage area.
   it('shows the denied state when permission is refused', async () => {
     stubPermission('denied')
 
     const wrapper = mount()
     await wrapper.vm.$nextTick()
     await wrapper.get('[data-testid="allow-motion"]').trigger('click')
+    await flushPromises()
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-testid="motion-denied"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Motion access is blocked')
     expect(getResult('sensors')?.suggestion).toBeUndefined()
     expect(wrapper.find('[data-testid="tilt-tray"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="live-badge"]').exists()).toBe(false)
+  })
+
+  // Item 1: while the ask is in flight, the play has not begun. A second tap
+  // must not fire the ask again or count readings early.
+  it('ignores a second tap while the permission ask is in flight', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 })
+    let resolveAsk: (v: 'granted') => void = () => undefined
+    const resolvers: Array<(v: 'granted') => void> = []
+    const ask = vi.fn(
+      () =>
+        new Promise<'granted'>((resolve) => {
+          resolvers.push(resolve)
+        }),
+    )
+    vi.stubGlobal('DeviceOrientationEvent', Object.assign(class {}, { requestPermission: ask }))
+    vi.stubGlobal('DeviceMotionEvent', Object.assign(class {}, { requestPermission: ask }))
+
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+    await wrapper.get('[data-testid="allow-motion"]').trigger('click')
+    expect(ask).toHaveBeenCalledTimes(2)
+
+    await wrapper.get('[data-testid="allow-motion"]').trigger('click')
+    expect(ask).toHaveBeenCalledTimes(2)
+
+    tiltTo(0, 0)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="tilt-tray"]').exists()).toBe(false)
+
+    for (const resolve of resolvers) resolve('granted')
+    await flushPromises()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="motion-gate"]').exists()).toBe(false)
+  })
+
+  // Item 1: the gate must apply to every stream. Generic-sensor readings that
+  // arrive before the tap are ignored, like the event streams.
+  it('ignores generic sensor readings that arrive before the allow tap', async () => {
+    stubPermission()
+    const handlers: Array<() => void> = []
+    class FakeSensor {
+      x = 51.2
+      illuminance = 340
+      start = vi.fn()
+      stop = vi.fn()
+      addEventListener = (_type: string, fn: () => void) => {
+        handlers.push(fn)
+      }
+      removeEventListener = vi.fn()
+    }
+    vi.stubGlobal('Magnetometer', FakeSensor)
+    vi.stubGlobal('AmbientLightSensor', FakeSensor)
+
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+    for (const fn of handlers) fn()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-testid="magnetometer-value"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="ambient-light-value"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="allow-motion"]').trigger('click')
+    await flushPromises()
+    for (const fn of handlers) fn()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.get('[data-testid="magnetometer-value"]').text()).toContain('51.2')
+    expect(wrapper.get('[data-testid="ambient-light-value"]').text()).toContain('340')
   })
 
   it('offers a retry from the denied state', async () => {
@@ -153,6 +230,7 @@ describe('SensorsTest motion play', () => {
 
     result = 'granted'
     await wrapper.get('[data-testid="denied-retry"]').trigger('click')
+    await flushPromises()
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-testid="motion-denied"]').exists()).toBe(false)
   })
@@ -168,6 +246,7 @@ describe('SensorsTest motion play', () => {
     const wrapper = mount()
     await wrapper.vm.$nextTick()
     await wrapper.get('[data-testid="allow-motion"]').trigger('click')
+    await flushPromises()
 
     expect(askDO).toHaveBeenCalledTimes(1)
     expect(askDM).toHaveBeenCalledTimes(1)
@@ -232,20 +311,30 @@ describe('SensorsTest motion play', () => {
     // Recentre at a new angle, then hold it: still centred.
     orientation(40, 10)
     await wrapper.get('[data-testid="recentre"]').trigger('click')
-    orientation(40, 10)
+    for (let i = 0; i < 24; i += 1) orientation(40, 10)
     await wrapper.vm.$nextTick()
-    expect(wrapper.get('[data-testid="tray-ball"]').attributes('style')).toContain('50%')
+    const centred = wrapper.get('[data-testid="tray-ball"]').attributes('style') ?? ''
+    const [leftPct, topPct] = centred
+      .split(';')
+      .map((part) => parseFloat(part.split(':')[1] ?? ''))
+      .filter((n) => Number.isFinite(n))
+    expect(Math.abs((leftPct ?? -1) - 50)).toBeLessThan(0.1)
+    expect(Math.abs((topPct ?? -1) - 50)).toBeLessThan(0.1)
   })
 
   // S2: the gyroscope spin ring fills as the phone turns.
   it('fills the spin ring as rotation arrives', async () => {
     const wrapper = mount()
     await wrapper.vm.$nextTick()
+    orientation(0, 0)
 
     const now = vi.spyOn(performance, 'now')
     let t = 1000
     now.mockImplementation(() => (t += 100))
-    for (let i = 0; i < 10; i += 1) motion(90)
+    for (let i = 0; i < 10; i += 1) {
+      orientation(0, 0)
+      motion(90)
+    }
     await wrapper.vm.$nextTick()
 
     const ring = wrapper.get('.kit-ring')
@@ -257,11 +346,15 @@ describe('SensorsTest motion play', () => {
   it('does not complete the spin from a back-and-forth wobble', async () => {
     const wrapper = mount()
     await wrapper.vm.$nextTick()
+    orientation(0, 0)
 
     const now = vi.spyOn(performance, 'now')
     let t = 1000
     now.mockImplementation(() => (t += 100))
-    for (let i = 0; i < 200; i += 1) motion(i % 2 === 0 ? 300 : -300)
+    for (let i = 0; i < 200; i += 1) {
+      orientation(0, 0)
+      motion(i % 2 === 0 ? 300 : -300)
+    }
     await wrapper.vm.$nextTick()
 
     // The wobble cancels instead of banking a turn: the ring never fills.
@@ -270,6 +363,8 @@ describe('SensorsTest motion play', () => {
   })
 
   // Item 2: the tilt game's wrist motion is not flat, so it must not count.
+  // The flatness must come from the orientation stream, which is the only
+  // place beta/gamma exist; a devicemotion event carries neither.
   it('ignores rotation while the phone is held upright', async () => {
     const wrapper = mount()
     await wrapper.vm.$nextTick()
@@ -277,10 +372,74 @@ describe('SensorsTest motion play', () => {
     const now = vi.spyOn(performance, 'now')
     let t = 1000
     now.mockImplementation(() => (t += 100))
-    for (let i = 0; i < 40; i += 1) motion(90, 60, 0)
+    for (let i = 0; i < 40; i += 1) {
+      orientation(60, 0)
+      motion(90)
+    }
     await wrapper.vm.$nextTick()
 
     expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBe(0)
+  })
+
+  it('counts rotation only once the phone is flat', async () => {
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+
+    const now = vi.spyOn(performance, 'now')
+    let t = 1000
+    now.mockImplementation(() => (t += 100))
+
+    // Upright first: the wrist motion alone must not bank a turn. The ring
+    // renders once a rate has arrived, but it must still read zero.
+    for (let i = 0; i < 20; i += 1) {
+      orientation(60, 0)
+      motion(90)
+    }
+    await wrapper.vm.$nextTick()
+    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBe(0)
+
+    // Flat on the table: the same rate now counts.
+    for (let i = 0; i < 10; i += 1) {
+      orientation(0, 0)
+      motion(90)
+    }
+    await wrapper.vm.$nextTick()
+    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBeGreaterThan(0)
+  })
+
+  it('derives flatness from gravity when no orientation stream arrives', async () => {
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+
+    const now = vi.spyOn(performance, 'now')
+    let t = 1000
+    now.mockImplementation(() => (t += 100))
+
+    // Gravity straight down the z axis: the phone is flat.
+    for (let i = 0; i < 10; i += 1) motionGravity(0, 0, 9.81)
+    await wrapper.vm.$nextTick()
+    const flat = Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))
+    expect(flat).toBeGreaterThan(0)
+
+    // Gravity along y: the phone is upright, so rotation stops counting.
+    for (let i = 0; i < 10; i += 1) motionGravity(0, 9.81, 0)
+    await wrapper.vm.$nextTick()
+    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBe(flat)
+  })
+
+  // Item 12: Recentre re-zeroes the tray; it must not clear the targets the
+  // player already reached.
+  it('recentres the ball without clearing targets already reached', async () => {
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+    tiltTo(0, 0)
+    tiltTo(-0.75, -0.75)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="target-top-left"]').classes()).toContain('tray__target--lit')
+
+    await wrapper.get('[data-testid="recentre"]').trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="target-top-left"]').classes()).toContain('tray__target--lit')
   })
 
   // Item 4: only absolute sources produce a heading; a relative alpha does not.
@@ -297,6 +456,43 @@ describe('SensorsTest motion play', () => {
     expect(wrapper.get('[data-testid="compass-heading"]').text()).toContain('90')
   })
 
+  // Item 4: compass support is only true once an absolute source has actually
+  // produced a heading, never just because a stream is attached. A pass is
+  // earned on the tray alone, so an incomplete tray honestly records that no
+  // compass was ever available.
+  it('keeps compass support false until an absolute heading arrives', async () => {
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+    orientation(0, 0, { alpha: 90 })
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-testid="compass-heading"]').exists()).toBe(false)
+
+    tiltTo(0, 0)
+    for (const [x, y] of TARGETS) tiltTo(x, y)
+    await wrapper.vm.$nextTick()
+    await wrapper.get('[data-testid="pass-button"]').trigger('click')
+
+    expect(getResult('sensors')?.details).toMatchObject({
+      tiltDone: true,
+      compass: false,
+      heading: -1,
+    })
+  })
+
+  // Item 2: spin support is only true once a rotation rate has actually
+  // arrived, so a rates-less stream cannot hold the pass hostage.
+  it('keeps spin support false when no rotation rate ever arrives', async () => {
+    const wrapper = mount()
+    await wrapper.vm.$nextTick()
+    tiltTo(0, 0)
+    for (const [x, y] of TARGETS) tiltTo(x, y)
+    await wrapper.vm.$nextTick()
+    await wrapper.get('[data-testid="pass-button"]').trigger('click')
+
+    expect(getResult('sensors')?.details).toMatchObject({ tiltDone: true, spin: false })
+  })
+
   it('hides the compass for a relative alpha with no absolute flag', async () => {
     const wrapper = mount()
     await wrapper.vm.$nextTick()
@@ -305,6 +501,7 @@ describe('SensorsTest motion play', () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-testid="compass-heading"]').exists()).toBe(false)
+    // One reading earns no verdict: the tray is nowhere near finished.
     expect(getResult('sensors')?.suggestion).toBeUndefined()
   })
 
@@ -334,9 +531,10 @@ describe('SensorsTest motion play', () => {
 
       expect(wrapper.find('[data-testid="no-sensors"]').exists()).toBe(true)
       expect(wrapper.text()).toContain('No motion sensors detected')
-      // A stated outcome is skippable, and offers no verdict.
+      // A stated outcome is skippable, and the play has proved nothing, so
+      // no pass is offered behind it.
       expect(wrapper.find('[data-testid="skip-sensors"]').exists()).toBe(true)
-      expect(getResult('sensors')?.suggestion).toBeUndefined()
+      expect(wrapper.find('[data-testid="tilt-tray"]').exists()).toBe(false)
 
       wrapper.get('[data-testid="skip-sensors"]').trigger('click')
       expect(getResult('sensors')?.status).toBe('skipped')

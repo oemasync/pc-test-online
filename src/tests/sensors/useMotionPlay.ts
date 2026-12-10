@@ -4,6 +4,7 @@ import {
   allTargetsHit,
   headingFromAbsolute,
   headingFromWebkit,
+  gravityTilt,
   headingMoved,
   initialTrayState,
   isFlat,
@@ -59,6 +60,10 @@ export function useMotionPlay() {
   const needsPermission = ref(false)
   const permission = ref<PermissionState>('not-required')
   const permissionError = ref<string | null>(null)
+  /** True once a permission ask has resolved (grant or refusal). */
+  const permissionAsked = ref(false)
+  /** True while a permission ask is in flight (also disables the gate button). */
+  const asking = ref(false)
   const started = ref(false)
 
   /* ---------- tilt tray ---------- */
@@ -66,6 +71,10 @@ export function useMotionPlay() {
   const tiltAvailable = ref(false)
   const offset = ref<TiltOffset>({ beta: 0, gamma: 0 })
   let offsetCaptured = false
+  /** The last beta/gamma the orientation stream reported: the flatness truth. */
+  let lastOrientation: TiltOffset | null = null
+  /** Set on unmount so a late permission answer cannot touch dead state. */
+  let disposed = false
 
   /* ---------- gyroscope spin ---------- */
   const spinDeg = ref(0)
@@ -183,6 +192,7 @@ export function useMotionPlay() {
     const beta = raw.beta
     const gamma = raw.gamma
     if (typeof beta === 'number' && typeof gamma === 'number') {
+      lastOrientation = { beta, gamma }
       markReading()
       // The first tilt after the tap is the angle the phone is held at: zero
       // the tray there so a natural reading angle does not pin the ball.
@@ -226,8 +236,11 @@ export function useMotionPlay() {
     if (!started.value) return
     const raw = event as unknown as {
       rotationRate?: { alpha?: number | null } | null
-      beta?: number | null
-      gamma?: number | null
+      accelerationIncludingGravity?: {
+        x?: number | null
+        y?: number | null
+        z?: number | null
+      } | null
     }
     const rate = raw.rotationRate?.alpha
     const now = performance.now()
@@ -235,8 +248,17 @@ export function useMotionPlay() {
       markReading()
       spinAvailable.value = true
       // Only a phone held roughly flat can be spun on the table; the wrist
-      // motion of the tilt game must not fill the ring.
-      const flat = isFlat(raw.beta ?? 0, raw.gamma ?? 0)
+      // motion of the tilt game must not fill the ring. A devicemotion event
+      // carries no beta/gamma, so flatness comes from the orientation stream,
+      // falling back to the gravity vector when that stream is silent.
+      const tilt =
+        lastOrientation ??
+        gravityTilt(
+          raw.accelerationIncludingGravity?.x ?? Number.NaN,
+          raw.accelerationIncludingGravity?.y ?? Number.NaN,
+          raw.accelerationIncludingGravity?.z ?? Number.NaN,
+        )
+      const flat = tilt !== null && isFlat(tilt.beta, tilt.gamma)
       const dt = lastMotionMs === null ? 0 : now - lastMotionMs
       if (flat) spinDeg.value = accumulateSpin(spinDeg.value, rate, dt)
     }
@@ -271,6 +293,8 @@ export function useMotionPlay() {
       try {
         const sensor = new Ctor({ frequency: 10 })
         const fn = (): void => {
+          // Same gate as the event streams: nothing counts before the tap.
+          if (!started.value) return
           if (kind === 'magnetometer') magnetometer.value = sensor.x ?? null
           else if (kind === 'light') ambientLux.value = sensor.illuminance ?? null
           else {
@@ -341,10 +365,15 @@ export function useMotionPlay() {
     armNoSensorTimer()
   }
 
-  /** Zero the tray at the angle the phone is held at now. */
+  /**
+   * Zero the tray at the angle the phone is held at now. Targets already
+   * reached stay reached: recentring re-zeros the ball, it does not un-earn
+   * progress the player has made.
+   */
   function recentre(): void {
     offsetCaptured = false
-    tray.value = initialTrayState()
+    // The ball is left where it is; the next reading re-zeros it at the
+    // angle the phone is held at now.
   }
 
   /**
@@ -352,24 +381,36 @@ export function useMotionPlay() {
    * can outlive the user activation on iOS and report a false "denied".
    */
   async function requestPermission(): Promise<void> {
+    // One ask per tap: a second tap while the first is in flight must not
+    // re-fire it or move the play on early.
+    if (asking.value) return
+    asking.value = true
     permissionError.value = null
     const asks = [permissionFn('DeviceOrientationEvent'), permissionFn('DeviceMotionEvent')].filter(
       (fn): fn is () => Promise<string> => fn !== undefined,
     )
     if (asks.length === 0) {
       permission.value = 'granted'
+      permissionAsked.value = true
       return
     }
     try {
       const results = await Promise.all(asks.map((ask) => ask()))
+      if (disposed) return
       permission.value = results.every((r) => r === 'granted') ? 'granted' : 'denied'
+      permissionAsked.value = true
     } catch (err) {
+      if (disposed) return
       permission.value = 'denied'
+      permissionAsked.value = true
       permissionError.value = err instanceof Error ? err.name : 'Error'
+    } finally {
+      asking.value = false
     }
   }
 
   onUnmounted(() => {
+    disposed = true
     window.removeEventListener('deviceorientation', onOrientation as EventListener)
     window.removeEventListener('deviceorientationabsolute', onAbsoluteOrientation as EventListener)
     window.removeEventListener('devicemotion', onMotion as EventListener)
@@ -384,7 +425,9 @@ export function useMotionPlay() {
 
   return {
     permission,
+    permissionAsked,
     permissionError,
+    asking,
     needsPermission,
     started,
     requestPermission,

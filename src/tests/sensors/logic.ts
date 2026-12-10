@@ -47,19 +47,25 @@ export function tiltToPosition(
   const b = beta - offset.beta
   const g = gamma - offset.gamma
   // Quarter turns only, as a matrix, so no trigonometry creeps in: a rotated
-  // axis must read as exactly zero, not 1e-17.
+  // axis must read as exactly zero, not 1e-17. The pair is turned by the
+  // rotation, which preserves handedness: at 90° the old x becomes -y and the
+  // old y becomes x (a reflection would flip the ball's behaviour instead).
   const turns = (((Math.round(angle / 90) * 90) % 360) + 360) % 360
   let y = b
   let x = g
+  // The pair is turned by +angle: (x, y) -> (x cos - y sin, x sin + y cos),
+  // which at a quarter turn is (x, y) -> (-y, x). A proper rotation keeps
+  // handedness; the previous mapping reflected one axis, so a 90-degree
+  // turn flipped the ball's behaviour on one axis instead of turning it.
   if (turns === 90) {
-    x = -g
-    y = b
+    x = -b
+    y = g
   } else if (turns === 180) {
     x = -g
     y = -b
   } else if (turns === 270) {
-    x = g
-    y = -b
+    x = b
+    y = -g
   }
   return {
     x: clamp(x / TILT_RANGE_DEG, -1, 1),
@@ -173,6 +179,21 @@ export function isFlat(beta: number, gamma: number, limit = SPIN_FLAT_LIMIT_DEG)
 }
 
 /**
+ * The beta/gamma a gravity vector implies, for browsers whose devicemotion
+ * event carries `accelerationIncludingGravity` but no orientation partner.
+ * A reading on the z axis is flat; a reading on y is held upright; a reading
+ * on x is on its side.
+ */
+export function gravityTilt(x: number, y: number, z: number): TiltOffset | null {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null
+  if (Math.hypot(x, y, z) === 0) return null
+  const toDeg = 180 / Math.PI
+  const beta = Math.atan2(y, z) * toDeg
+  const gamma = Math.atan2(-x, Math.hypot(y, z)) * toDeg
+  return { beta: beta === 0 ? 0 : beta, gamma: gamma === 0 ? 0 : gamma }
+}
+
+/**
  * Accumulate signed rotation (degrees) from a rotationRate.alpha sample.
  *
  * The rate is signed, so turning back and forth cancels out instead of adding
@@ -224,14 +245,6 @@ export function headingFromWebkit(webkitCompassHeading: number): number {
 /** An absolute event is already a clockwise heading from north. */
 export function headingFromAbsolute(deg: number): number {
   return normaliseHeading(deg)
-}
-
-/**
- * `deviceorientation.alpha` grows counter-clockwise from north, so a relative
- * reading is only usable as a "did it move" signal, never as a heading.
- */
-export function headingFromAlpha(alpha: number): number {
-  return normaliseHeading(360 - alpha)
 }
 
 /** Smallest absolute difference between two headings, in degrees (0..180). */

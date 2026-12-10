@@ -19,7 +19,6 @@
   "compassAriaEmpty": "Compass heading not available yet",
   "compassMoved": "heading changed",
   "screenOrientation": "Screen orientation",
-  "rotationPrompt": "Rotate to landscape, then back to portrait",
   "rotationDone": "rotation seen",
   "magnetometer": "Magnetic field",
   "ambientLight": "Ambient light",
