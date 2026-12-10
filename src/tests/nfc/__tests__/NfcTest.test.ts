@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
+import { i18n } from '@/i18n'
 
 const mountTest = async () => {
   const NfcTest = (await import('../NfcTest.vue')).default
@@ -112,6 +113,25 @@ describe('NfcTest', () => {
 
     await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
     expect(readers).toHaveLength(2)
+  })
+
+  it('re-localizes a read error when the language changes', async () => {
+    const { readers } = installNfc()
+    const wrapper = await mountTest()
+    await wrapper.get('[data-testid="nfc-scan"]').trigger('click')
+    readers[0]?.onreadingerror?.()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('Hold it still')
+
+    // The error is stored as a key, not as the words it was shown with, so
+    // switching language re-renders it instead of leaving English behind.
+    i18n.global.locale.value = 'es'
+    try {
+      await wrapper.vm.$nextTick()
+      expect(wrapper.get('[data-testid="nfc-error"]').text()).toContain('Mantenla quieta')
+    } finally {
+      i18n.global.locale.value = 'en'
+    }
   })
 
   it('names the blocked permission when scan() rejects with NotAllowedError', async () => {

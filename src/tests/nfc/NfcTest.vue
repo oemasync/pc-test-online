@@ -177,7 +177,11 @@ async function scan(): Promise<void> {
     }
     reader.onreadingerror = () => {
       if (signal.aborted) return
-      dispatch({ type: 'error', message: t('tests.nfc.errorBody') })
+      // Store the same key the scan() rejection path stores for a generic
+      // failure, never the translated sentence: errorText decides the words
+      // from the key, so the message re-localizes with the UI language (and
+      // the state can never hold a sentence in one language under another).
+      dispatch({ type: 'error', message: nfcErrorMessage('read') })
     }
     await reader.scan({ signal })
   } catch (err) {

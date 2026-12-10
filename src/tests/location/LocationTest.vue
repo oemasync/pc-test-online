@@ -168,7 +168,7 @@ import {
 } from './logic'
 import type { Metric } from '@/core/types'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const isSupported = isLocationSupported()
 
@@ -180,8 +180,10 @@ let liveTimer: number | null = null
 
 const canPass = computed(() => canPassLocation(state))
 const coords = computed(() => displayCoordinates(state.fix))
-const accuracyText = computed(() => formatAccuracy(state.fix?.accuracy ?? null))
-const firstFixText = computed(() => formatFirstFix(state.firstFixMs))
+// The formatters default to English, so pass the active locale: a Spanish UI
+// must not show an English decimal separator ("1.2 s").
+const accuracyText = computed(() => formatAccuracy(state.fix?.accuracy ?? null, locale.value))
+const firstFixText = computed(() => formatFirstFix(state.firstFixMs, locale.value))
 
 const speed = computed(() => state.fix?.speed ?? null)
 const heading = computed(() => state.fix?.heading ?? null)

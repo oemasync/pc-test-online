@@ -102,12 +102,14 @@ describe('location logic', () => {
     expect(displayCoordinates(fix())).toEqual({ lat: 51.507, lon: -0.128 })
   })
 
-  it('formats accuracy and time to first fix', () => {
+  it('formats accuracy and time to first fix in the active locale', () => {
     expect(formatAccuracy(12.4, 'en')).toBe('12 m')
-    expect(formatAccuracy(null, 'en')).toBe('—')
+    expect(formatFirstFix(null, 'en')).toBe('—')
     expect(formatFirstFix(1_234, 'en')).toBe('1.2 s')
     expect(formatFirstFix(12_000, 'en')).toBe('12 s')
-    expect(formatFirstFix(null, 'en')).toBe('—')
+    // Spanish uses a comma decimal separator, so "1,2 s" proves the locale
+    // actually reaches the formatter instead of always formatting as English.
+    expect(formatFirstFix(1_234, 'es')).toBe('1,2 s')
   })
 
   it('reports 0..1 progress across the deadline', () => {

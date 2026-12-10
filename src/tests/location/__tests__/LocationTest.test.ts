@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountWithPlugins } from '@/test-utils/mount'
 import { getResult, reset } from '@/core/results'
+import { i18n } from '@/i18n'
 
 const mountTest = async () => {
   const LocationTest = (await import('../LocationTest.vue')).default
@@ -282,5 +283,32 @@ describe('LocationTest', () => {
       highAccuracy: true,
     })
     expect(JSON.stringify(stored)).not.toMatch(/51\.5|-0\.12|latitude|longitude/i)
+  })
+
+  it('formats the first-fix readout in the active locale', async () => {
+    vi.useFakeTimers()
+    try {
+      const geo = installGeo()
+      const wrapper = await mountTest()
+      await wrapper.get('[data-testid="location-allow"]').trigger('click')
+      // The fix lands 1.234 s after the tap, so the readout carries a decimal:
+      // "1.2 s" in English, "1,2 s" in Spanish.
+      await vi.advanceTimersByTimeAsync(1_234)
+      call(geo, 0).onOk(position(9))
+      await wrapper.vm.$nextTick()
+      expect(wrapper.get('[data-testid="location-readout"]').text()).toContain('1.2 s')
+
+      // Switching language re-formats the readout; an English decimal point in
+      // a Spanish UI would mean the formatter never received the locale.
+      i18n.global.locale.value = 'es'
+      try {
+        await wrapper.vm.$nextTick()
+        expect(wrapper.get('[data-testid="location-readout"]').text()).toContain('1,2 s')
+      } finally {
+        i18n.global.locale.value = 'en'
+      }
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
