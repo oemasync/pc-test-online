@@ -3,6 +3,7 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import MicrophoneTest from '../MicrophoneTest.vue'
 import { i18n } from '@/i18n'
 import { getAllResults } from '@/core/results'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 
 // These tests drive the component's real requestAnimationFrame loop and real
 // timers. On a loaded host the default 5 s wall clock expires before the loop
@@ -109,6 +110,9 @@ function installMedia(
 describe('MicrophoneTest', () => {
   beforeEach(() => {
     closeSpy.mockClear()
+    // M2-audio: the profile is module-level state; every case starts from
+    // detection (desktop in happy-dom) unless it sets a profile itself.
+    useDeviceProfile().setProfile(null)
     i18n.global.locale.value = 'en'
     vi.stubGlobal(
       'requestAnimationFrame',
@@ -324,6 +328,60 @@ describe('MicrophoneTest', () => {
     const level = metrics.find((m) => m.key === 'level')
     expect(level?.unit).toBe('dBFS')
     expect(typeof level?.value === 'number' || level?.value === null).toBe(true)
+    wrapper.unmount()
+  })
+
+  // M2-audio (phone): the permission copy names the tap, the record→play-back
+  // flow is the touch column, and the visualisation picker is absent. The
+  // desktop cases above prove the same component without the profile.
+  it('phone profile: gesture-first permission copy, touch recorder, no view picker', async () => {
+    useDeviceProfile().setProfile('phone')
+    installMedia()
+    const wrapper = mountWithPlugins(MicrophoneTest)
+    await new Promise((r) => setTimeout(r, 20))
+
+    const empty = wrapper.get('.kit-empty')
+    // The prompt comes from the button tap (iOS gesture requirement), and the
+    // phone copy says so instead of the desktop sentence.
+    expect(empty.text()).toContain('will ask for microphone access when you tap')
+    // The touch recorder is in the controls slot already; its hint is the
+    // record step the phone flow leads with once access is granted.
+    expect(wrapper.find('.recorder__touch-hint').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="allow-mic-button"]').trigger('click')
+    await new Promise((r) => setTimeout(r, 300))
+
+    expect(wrapper.find('.mic__controls--touch').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="record-button"]')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="record-button"]').classes()).toContain('kit-button--lg')
+    expect(wrapper.get('.recorder__touch-hint').text()).toContain('Tap Record')
+    // The picker is hidden on a phone, so there is nothing to switch to.
+    expect(wrapper.find('.mic__scope .kit-segmented').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('phone profile: Spanish copy for the new strings', async () => {
+    useDeviceProfile().setProfile('phone')
+    i18n.global.locale.value = 'es'
+    installMedia()
+    const wrapper = mountWithPlugins(MicrophoneTest)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(wrapper.get('.kit-empty').text()).toContain('cuando toques el botón')
+    await wrapper.get('[data-testid="allow-mic-button"]').trigger('click')
+    await new Promise((r) => setTimeout(r, 300))
+    expect(wrapper.get('.recorder__touch-hint').text()).toContain('Toca Grabar')
+    wrapper.unmount()
+  })
+
+  it('desktop profile is unchanged: no touch wrapper, picker present', async () => {
+    installMedia()
+    const wrapper = mountWithPlugins(MicrophoneTest)
+    await new Promise((r) => setTimeout(r, 20))
+    await wrapper.get('[data-testid="allow-mic-button"]').trigger('click')
+    await new Promise((r) => setTimeout(r, 300))
+    expect(wrapper.find('.mic__controls--touch').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="record-button"]').classes()).toContain('kit-button--sm')
+    expect(wrapper.text()).not.toContain('Tap Record, speak')
     wrapper.unmount()
   })
 })
