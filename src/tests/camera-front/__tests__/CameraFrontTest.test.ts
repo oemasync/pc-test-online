@@ -188,9 +188,33 @@ describe('CameraFrontTest (phone camera engine)', () => {
   })
 
   // Item 4/13: the front preview is mirrored, but the saved snapshot must not
-  // be — the mirror is a display-only affordance.
+  // be — the mirror is a display-only affordance. The capture must take the
+  // plain branch: no translate/scale on the snapshot context at all.
   it('does not mirror the snapshot even though the preview is mirrored', async () => {
     installMedia()
+    const contexts: Array<{
+      translate: ReturnType<typeof vi.fn>
+      scale: ReturnType<typeof vi.fn>
+      save: ReturnType<typeof vi.fn>
+      restore: ReturnType<typeof vi.fn>
+    }> = []
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      configurable: true,
+      value: vi.fn(() => {
+        const ctx = {
+          drawImage: vi.fn(),
+          save: vi.fn(),
+          restore: vi.fn(),
+          translate: vi.fn(),
+          scale: vi.fn(),
+          getImageData: vi.fn(() => ({
+            data: new Uint8ClampedArray(160 * 90 * 4).fill(90),
+          })),
+        }
+        contexts.push(ctx)
+        return ctx
+      }),
+    })
     const wrapper = mountWithPlugins(CameraFrontTest)
     await openCamera(wrapper)
     expect(wrapper.get('video').classes()).toContain('cam__video--mirror')
@@ -199,6 +223,12 @@ describe('CameraFrontTest (phone camera engine)', () => {
     // The phone snapshot preview is shown with Download/Discard.
     expect(wrapper.find('[data-testid="snapshot-download"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="snapshot-discard"]').exists()).toBe(true)
+    // No context ever received the mirror transform.
+    for (const ctx of contexts) {
+      expect(ctx.translate).not.toHaveBeenCalled()
+      expect(ctx.scale).not.toHaveBeenCalled()
+      expect(ctx.save).not.toHaveBeenCalled()
+    }
     wrapper.unmount()
   })
 
