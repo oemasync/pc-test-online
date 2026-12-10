@@ -12,7 +12,7 @@
     </template>
 
     <template #visual>
-      <div class="stage-wrap">
+      <div class="stage-wrap" :class="{ 'stage-wrap--touch': isHandheld }">
         <KitCallout
           v-if="!dismissed"
           tone="warning"
@@ -119,9 +119,19 @@
           <template #panel="{ active }">
             <div v-if="active === 'channels'" class="panel">
               <p class="panel__hint">
-                {{ t('tests.speakers.channelsHint') }}
+                {{
+                  isHandheld
+                    ? t('tests.speakers.channelsHintPhone')
+                    : t('tests.speakers.channelsHint')
+                }}
               </p>
-              <div class="panel__row">
+              <KitCallout
+                v-if="isPhone"
+                tone="warning"
+                :title="t('tests.speakers.stereoWeakPhone')"
+                data-testid="phone-stereo-note"
+              />
+              <div class="panel__row" :class="{ 'panel__row--touch': isHandheld }">
                 <KitButton
                   v-for="ch in channelButtons"
                   :key="ch.value"
@@ -419,6 +429,7 @@ import TestLayout from '@/ui/TestLayout.vue'
 import { KitButton, KitCallout, KitMeter, KitSegmented, KitSelect, KitTabs } from '@/ui/kit'
 import { useDevices } from '@/lib/media'
 import { getAudioContext, resumeAudioContext } from '@/lib/audio'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import { suggest } from '@/core/results'
 import { useVolumeNotice } from './useGate'
 import {
@@ -457,6 +468,14 @@ type Heard = boolean | null
 
 const { t } = useI18n()
 const { devices } = useDevices('audiooutput')
+
+// M2-audio: profile via the existing API, never a user-agent check. Phones
+// and tablets get the one-column, big-target play layout; the phone copy
+// also warns that left/right separation may be weak (one loudspeaker or an
+// earpiece on many phones). Desktop rendering is unchanged.
+const { profile } = useDeviceProfile()
+const isPhone = computed(() => profile.value === 'phone')
+const isHandheld = computed(() => profile.value === 'phone' || profile.value === 'tablet')
 
 const tab = ref<TabKey>('channels')
 const { dismissed, dismiss } = useVolumeNotice()
@@ -1171,6 +1190,28 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+}
+
+/* M2-audio: phone/tablet — one column, the stage and meter stay full width. */
+.stage-wrap--touch .stage__svg {
+  width: 100%;
+}
+.stage-wrap--touch .stage {
+  padding: var(--sp-3);
+}
+.panel__row--touch {
+  flex-direction: column;
+  align-items: stretch;
+}
+.panel__row--touch :deep(.kit-button) {
+  width: 100%;
+  min-height: 3.25rem;
+  justify-content: center;
+}
+.panel__row--touch .check {
+  width: 100%;
+  min-height: 3rem;
+  height: auto;
 }
 
 .stage {
