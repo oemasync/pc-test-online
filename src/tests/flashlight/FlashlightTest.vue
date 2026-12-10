@@ -115,6 +115,7 @@ const hint = ref('')
 
 let disposed = false
 let blinkTimer = 0
+let blinkResolve: (() => void) | null = null
 
 const showPermission = computed(() => !started.value && !errorKind.value)
 // A missing back camera (tablet, laptop with ?device=phone) or an
@@ -200,8 +201,13 @@ async function blink(): Promise<void> {
     // Only a successful on-phase proves the torch lit; never unlock Pass on a
     // refused applyConstraints.
     if (phase.on && applied) everOn.value = true
-    await new Promise((resolve) => {
-      blinkTimer = window.setTimeout(resolve, phase.ms)
+    await new Promise<void>((resolve) => {
+      blinkResolve = resolve
+      blinkTimer = window.setTimeout(() => {
+        blinkResolve = null
+        blinkTimer = 0
+        resolve()
+      }, phase.ms)
     })
   }
   if (!disposed) {
@@ -215,6 +221,11 @@ async function blink(): Promise<void> {
 onBeforeUnmount(() => {
   disposed = true
   if (blinkTimer) window.clearTimeout(blinkTimer)
+  blinkTimer = 0
+  // Settle a blink mid-wait so its loop wakes, sees `disposed`, and exits —
+  // leaving the promise pending would leak the closure after unmount.
+  blinkResolve?.()
+  blinkResolve = null
   // useMediaStream stops the track on unmount; stop eagerly too so the torch
   // is off the moment the tester leaves.
   media.stop()

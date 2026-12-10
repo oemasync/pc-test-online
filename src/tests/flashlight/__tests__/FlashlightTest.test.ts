@@ -109,7 +109,9 @@ describe('FlashlightTest', () => {
     wrapper.unmount()
   })
 
-  // Item 6/13: leaving mid-blink turns the torch off and stops the track.
+  // Item 6/13: leaving mid-blink turns the torch off and stops the track, and
+  // the blink loop settles instead of leaking a pending promise: after
+  // unmount + a full pattern's worth of time, no further torch calls arrive.
   it('turns the torch off and stops the track when leaving mid-blink', async () => {
     const { track } = installMedia()
     const wrapper = mountWithPlugins(FlashlightTest)
@@ -125,6 +127,9 @@ describe('FlashlightTest', () => {
     )
     expect(calls).toContain(false)
     expect(track.stop).toHaveBeenCalled()
+    const countAtUnmount = track.applyConstraints.mock.calls.length
+    await new Promise((r) => setTimeout(r, 900))
+    expect(track.applyConstraints.mock.calls.length).toBe(countAtUnmount)
   })
 
   // Item 6: a refused on-phase during blink must not unlock Pass.
