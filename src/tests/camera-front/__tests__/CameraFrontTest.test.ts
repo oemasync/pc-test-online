@@ -179,6 +179,19 @@ describe('CameraFrontTest (phone camera engine)', () => {
     wrapper.unmount()
   })
 
+  // The disabled snapshot button names the reason in THIS module's locale —
+  // before the camera runs, and without leaking the desktop webcam copy.
+  it('names the disabled snapshot reason with the module copy', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    installMedia()
+    const wrapper = mountWithPlugins(CameraFrontTest)
+    const button = wrapper.get('[data-testid="snapshot-button"]')
+    expect(button.attributes('disabled')).toBeDefined()
+    expect(button.attributes('aria-label')).toContain('available once the camera is running')
+    expect(button.attributes('aria-label')).not.toBe('tests.camera-front.snapshotDisabled')
+    wrapper.unmount()
+  })
+
   it('mirrors the preview by default for the front camera', async () => {
     installMedia()
     const wrapper = mountWithPlugins(CameraFrontTest)
