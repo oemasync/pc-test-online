@@ -305,4 +305,71 @@ describe('CameraBackTest (phone camera engine)', () => {
     await flushPromises()
     expect(track.stop).toHaveBeenCalled()
   })
+
+  // Regression: after a good lens measures frames, switching to a lens the
+  // browser resolves as the FRONT camera must not leave Pass enabled, and the
+  // rejected lens must not be recorded as tested.
+  it('disables Pass and excludes the lens when its facing does not match', async () => {
+    const { track, md } = installMedia({
+      devices: [
+        { deviceId: 'cam-back-1', label: 'Back Camera', facing: 'environment' },
+        { deviceId: 'cam-back-2', label: 'Ultra Wide', facing: 'environment' },
+      ],
+    })
+    const wrapper = mountWithPlugins(CameraBackTest)
+    await openCamera(wrapper)
+    expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeUndefined()
+
+    // The second lens resolves as a front-facing track.
+    Object.defineProperty(track, 'getSettings', {
+      configurable: true,
+      value: () => ({
+        width: 1280,
+        height: 720,
+        frameRate: 30,
+        facingMode: 'user',
+        deviceId: 'cam-back-2',
+        groupId: 'group-1',
+      }),
+    })
+    await wrapper.get('[data-testid="camera-select"] select').setValue('cam-back-2')
+    await flushPromises()
+    await new Promise((r) => setTimeout(r, 250))
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('No back camera found')
+    expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeDefined()
+    // The rejected lens must not be marked as tried in the picker.
+    const optionTexts = wrapper.findAll('option').map((o) => o.text())
+    expect(optionTexts.some((text) => text.includes('✓ Ultra Wide'))).toBe(false)
+    expect(md.getUserMedia).toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  // Regression: a denied re-request after a live, passing stream must revoke
+  // Pass — the stale frames of the previous camera must not unlock it.
+  it('disables Pass when a re-request after a live stream is denied', async () => {
+    const { md } = installMedia({
+      devices: [
+        { deviceId: 'cam-back-1', label: 'Back Camera', facing: 'environment' },
+        { deviceId: 'cam-back-2', label: 'Ultra Wide', facing: 'environment' },
+      ],
+    })
+    const wrapper = mountWithPlugins(CameraBackTest)
+    await openCamera(wrapper)
+    expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeUndefined()
+
+    // The NEXT request (the lens switch) is denied — queue it only now, after
+    // the first, successful open.
+    md.getUserMedia.mockImplementationOnce(() =>
+      Promise.reject(Object.assign(new Error('denied'), { name: 'NotAllowedError' })),
+    )
+    await wrapper.get('[data-testid="camera-select"] select').setValue('cam-back-2')
+    await flushPromises()
+    await new Promise((r) => setTimeout(r, 250))
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="pass-button"]').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
 })

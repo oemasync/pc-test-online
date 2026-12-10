@@ -609,7 +609,12 @@ const brightnessZones = [
 ]
 
 const canPass = computed(
-  () => measuredFps.value > 0 && (settings.value?.width ?? 0) > 0 && !frozen.value,
+  () =>
+    hasStream.value &&
+    !errorKind.value &&
+    measuredFps.value > 0 &&
+    (settings.value?.width ?? 0) > 0 &&
+    !frozen.value,
 )
 
 const metrics = computed<Metric[]>(() => {
@@ -881,10 +886,6 @@ async function attachAndMeasure(): Promise<void> {
   if (currentTrack) {
     settings.value = currentTrack.getSettings()
     capabilities.value = currentTrack.getCapabilities ? currentTrack.getCapabilities() : null
-    const deviceId = settings.value.deviceId
-    if (deviceId && !testedDeviceIds.value.includes(deviceId)) {
-      testedDeviceIds.value = [...testedDeviceIds.value, deviceId]
-    }
   }
 
   timestamps.length = 0
@@ -923,6 +924,12 @@ async function startCamera(deviceId?: string): Promise<void> {
   if (result.error || !result.stream) {
     errorKind.value = result.error ?? 'unknown'
     started.value = true
+    // A failed request owns no frames: clear the previous camera's readings so
+    // nothing stale can keep Pass (or a detail) alive behind the error.
+    settings.value = null
+    capabilities.value = null
+    measuredFps.value = 0
+    frozen.value = false
     return
   }
   started.value = true
@@ -944,8 +951,19 @@ async function startCamera(deviceId?: string): Promise<void> {
       media.stop()
       stopMeasurement()
       errorKind.value = 'not-found'
+      // The rejected camera's readings must not survive behind the empty state.
+      settings.value = null
+      capabilities.value = null
+      measuredFps.value = 0
+      frozen.value = false
       return
     }
+  }
+  // Only a camera that passed the facing check counts as tested — recording
+  // before the check would mark a rejected wrong-facing lens as tried.
+  const testedId = settings.value?.deviceId
+  if (testedId && !testedDeviceIds.value.includes(testedId)) {
+    testedDeviceIds.value = [...testedDeviceIds.value, testedId]
   }
   await devices.refresh()
   if (disposed) return
