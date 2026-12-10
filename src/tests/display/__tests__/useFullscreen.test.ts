@@ -54,7 +54,7 @@ describe('useFullscreen', () => {
     // over the page and hide the tab strip (e2e/display.spec.ts drives a stub
     // exactly like this).
     const target = ref<HTMLElement | null>(null)
-    const { active, request } = useFullscreen(target)
+    const { active, unavailable, request } = useFullscreen(target)
     const element = document.createElement('div')
     Object.defineProperty(element, 'requestFullscreen', {
       configurable: true,
@@ -65,6 +65,11 @@ describe('useFullscreen', () => {
     await request()
 
     expect(active.value).toBe(false)
+    // Desktop's caller (FullscreenRunner) shows its unavailable note only from
+    // this flag; a resolve-without-fullscreen that leaves it false made the
+    // desktop refusal silent — no fullscreen, no note. It must read as a
+    // refusal; the touch profile's overlay depends on the same flag.
+    expect(unavailable.value).toBe(true)
   })
 
   it('reports active when the document really entered fullscreen', async () => {

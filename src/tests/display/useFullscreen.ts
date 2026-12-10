@@ -46,8 +46,12 @@ export function useFullscreen(target: Ref<HTMLElement | null> | (() => HTMLEleme
       // refused request or a browser that silently ignores it all resolve
       // without entering fullscreen. Reporting active here would raise the
       // fixed full-viewport stage over the page and hide the tab strip.
+      // Equally, a resolve without fullscreen must read as unavailable: the
+      // runner's desktop note and the touch overlay both key off this flag,
+      // and leaving it false made a desktop refusal silent (no stage, no note).
       const doc = document as FullscreenDocument
       active.value = Boolean(document.fullscreenElement ?? doc.webkitFullscreenElement)
+      if (!active.value) unavailable.value = true
     } catch {
       unavailable.value = true
     }

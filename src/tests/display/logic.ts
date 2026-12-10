@@ -259,15 +259,15 @@ export function normalizeDevicePixelRatio(value: number): number {
  * The DPR label: at most two decimals, trailing zeros dropped (2.6x, 3x, 1.5x).
  * A phone reports 2.5999999046325684, so the raw value must never be printed.
  *
- * There is exactly ONE formatter, in `src/core/environment.ts`; this is a
- * re-export under the module's own name so the display code reads the same
- * number as the shell and the system test.
+ * This module is framework-free (no src/core imports — see the file header), so
+ * the formatter lives here and `src/core/environment.ts` re-exports it as the
+ * shell's one `formatDpr`. Both surfaces read the same function.
  */
-import { formatDpr } from '@/core/environment'
-
-export { formatDpr as formatDprLabel }
-
-const formatDprLabel = formatDpr
+export function formatDprLabel(dpr: number): string {
+  const ratio = normalizeDevicePixelRatio(dpr)
+  const rounded = Math.round(ratio * 100) / 100
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}x`
+}
 
 /** Human label such as "2560×1440 @1.5x". */
 export function formatResolution(width: number, height: number, dpr: number): string {
