@@ -43,8 +43,30 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'battery',
     'benchmark',
   ],
-  phone: ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery'],
-  tablet: ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery'],
+  phone: [
+    'display',
+    'touch',
+    'microphone',
+    'speakers',
+    'webcam',
+    'vibration',
+    'sensors',
+    'location',
+    'battery',
+    'nfc',
+  ],
+  tablet: [
+    'display',
+    'touch',
+    'microphone',
+    'speakers',
+    'webcam',
+    'vibration',
+    'sensors',
+    'location',
+    'battery',
+    'nfc',
+  ],
 }
 
 const EXTRAS: Record<DeviceProfile, string[]> = {
@@ -140,13 +162,13 @@ describe('useModuleStates under a profile', () => {
     pass('display')
     const { counts, prog } = useModuleStates()
     await nextTick()
-    expect(counts.value.total).toBe(7)
-    expect(prog.value.total).toBe(7)
+    expect(counts.value.total).toBe(10)
+    expect(prog.value.total).toBe(10)
     expect(prog.value.done).toBe(1)
     // a desktop-only module passing does not count towards the phone check
     pass('keyboard')
     await nextTick()
-    expect(counts.value.total).toBe(7)
+    expect(counts.value.total).toBe(10)
     expect(counts.value.done).toBe(1)
   })
 
@@ -157,7 +179,7 @@ describe('useModuleStates under a profile', () => {
     expect(states.flow.value).toHaveLength(9)
     useDeviceProfile().setProfile('phone')
     await nextTick()
-    expect(states.flow.value).toHaveLength(7)
+    expect(states.flow.value).toHaveLength(10)
     expect(states.modules.value.map((m) => m.id)).not.toContain('keyboard')
     useDeviceProfile().setProfile(null)
     await nextTick()

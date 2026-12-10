@@ -35,6 +35,9 @@ export type CapabilityId =
   | 'touch'
   | 'fullscreen'
   | 'vibration'
+  // M2-NEWMODS: phone/tablet modules. Appended in one block.
+  | 'location'
+  | 'nfc'
   | 'wakeLock'
   | 'webgl'
   | 'webgl2'

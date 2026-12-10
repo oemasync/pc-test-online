@@ -149,6 +149,10 @@ jobs:
           printf '%s\n' "$headers"
           printf '%s\n' "$headers" | grep -qi '^content-security-policy:'
           printf '%s\n' "$headers" | grep -qi '^x-content-type-options:'
+          # geolocation must be granted to this origin, or the location module is
+          # blocked by policy in the deployed image. Vibration and Web NFC have no
+          # Permissions-Policy feature, so nothing else is asserted here.
+          printf '%s\n' "$headers" | grep -qi '^permissions-policy:.*geolocation=(self)'
 
       - name: Container logs
         if: failure()
