@@ -1,5 +1,5 @@
 <template>
-  <div class="report-page">
+  <div ref="reportRoot" class="report-page">
     <header class="report-page__header">
       <div class="report-page__head-text">
         <h1 tabindex="-1" class="report-page__title">
@@ -12,7 +12,7 @@
           }}</span>
         </p>
       </div>
-      <div class="report-page__actions">
+      <div class="report-page__actions" data-export="omit">
         <KitButton
           variant="primary"
           data-testid="report-download"
@@ -96,7 +96,7 @@
           </div>
         </div>
       </div>
-      <div v-if="shareUrlValue" class="report-page__share-url">
+      <div v-if="shareUrlValue" class="report-page__share-url" data-export="omit">
         <input type="text" readonly :value="shareUrlValue" />
         <KitButton size="sm" @click="copyShareUrl">
           {{ t('buttons.copy') }}
@@ -104,7 +104,7 @@
       </div>
     </header>
 
-    <KitCallout v-if="sharedMode" tone="info">
+    <KitCallout v-if="sharedMode" tone="info" data-export="omit">
       {{ t('report.sharedBanner') }}
       <template #actions>
         <KitButton variant="primary" to="/">
@@ -112,7 +112,7 @@
         </KitButton>
       </template>
     </KitCallout>
-    <KitCallout v-if="sharedError" tone="danger">
+    <KitCallout v-if="sharedError" tone="danger" data-export="omit">
       {{ t('report.sharedInvalid') }}
     </KitCallout>
 
@@ -215,7 +215,7 @@
         :body="t('report.emptyBody')"
       >
         <template #actions>
-          <KitButton variant="primary" to="/">
+          <KitButton variant="primary" to="/" data-export="omit">
             {{ t('home.startFull') }}
           </KitButton>
         </template>
@@ -266,7 +266,7 @@
               {{ r.note }}
             </KitCallout>
           </div>
-          <footer class="worker__foot">
+          <footer class="worker__foot" data-export="omit">
             <router-link :to="`/test/${r.id}`" class="worker__open">
               {{ t('report.openTest') }} →
             </router-link>
@@ -304,10 +304,7 @@
       class="report-page__body-pending report-page__body-pending--results"
       aria-hidden="true"
     />
-    <section
-      class="report-page__history"
-      :class="{ 'report-page__history--pending': !historyReady }"
-    >
+    <section v-if="historyEntries.length > 0" class="report-page__history">
       <div class="section-head">
         <h2 class="section-title">
           {{ t('report.history') }}
@@ -319,6 +316,7 @@
           variant="ghost"
           size="sm"
           class="section-head__action"
+          data-export="omit"
           @click="clearHistory"
         >
           {{ t('report.clearHistory') }}
@@ -344,22 +342,26 @@
           <button
             type="button"
             class="table__remove"
+            data-export="omit"
             :aria-label="t('report.removeHistory')"
             @click="removeHistory(e.id)"
           >
             <X :size="14" />
           </button>
         </div>
-        <p v-if="historyEntries.length === 0" class="history-empty">
-          {{ t('report.noHistory') }}
-        </p>
       </div>
     </section>
 
-    <div v-if="resetDialogOpen" class="reset-dialog-overlay" @click="closeResetDialog" />
+    <div
+      v-if="resetDialogOpen"
+      class="reset-dialog-overlay"
+      data-export="omit"
+      @click="closeResetDialog"
+    />
     <div
       v-if="resetDialogOpen"
       ref="resetDialogRef"
+      data-export="omit"
       class="reset-dialog surface"
       role="dialog"
       aria-modal="true"
@@ -386,6 +388,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import pkg from '../../package.json'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
@@ -436,7 +439,6 @@ const historyEntries = ref<HistoryEntry[]>([])
 // F3: the history section is rendered only after the history chunk resolves, so
 // it is marked not-ready until then and holds its final box meanwhile — the
 // section used to insert below the fold and shift the page (CLS 0.1379).
-const historyReady = ref(false)
 // True from the first render until loadFromHash() settles, so the placeholders
 // below only show while the body is genuinely on its way.
 const bodyLoading = ref(true)
@@ -448,6 +450,9 @@ const resetDialogRef = ref<HTMLElement | null>(null)
 const resetTrigger = ref<HTMLElement | null>(null)
 const moreOpen = ref(false)
 const moreRef = ref<HTMLElement | null>(null)
+const APP_VERSION = pkg.version
+// R2: the exporter clones this element, so the download is the real page.
+const reportRoot = ref<HTMLElement | null>(null)
 const moreTrigger = ref<HTMLElement | null>(null)
 
 // The dialog is modal: focus moves in on open, is trapped while it is open and
@@ -597,14 +602,25 @@ async function loadHistory() {
       current: d.current as number,
     }))
   }
-  historyReady.value = true
 }
 
 async function downloadReport() {
-  const r = currentReport.value
-  if (!r) return
+  const root = reportRoot.value
+  if (!root || !currentReport.value) return
   const { downloadHtmlReport } = await import('@/core/htmlReport')
-  downloadHtmlReport(r, (k, p) => t(k, p ?? {}), locale.value)
+  const styles = getComputedStyle(document.body)
+  const page = getComputedStyle(root)
+  const theme = document.documentElement.getAttribute('data-theme')
+  await downloadHtmlReport(root, document, {
+    locale: locale.value,
+    title: `PC Test — health report — ${formatDate(currentReport.value.createdAt)}`,
+    footer: `Exported from PC Test Online · ${formatDate(new Date().toISOString())} · v${APP_VERSION}`,
+    background: styles.backgroundColor,
+    color: styles.color,
+    maxWidth: page.maxWidth === 'none' ? '960px' : page.maxWidth,
+    padding: page.padding,
+    theme,
+  })
 }
 
 async function shareLink() {
@@ -1276,13 +1292,6 @@ a.chip:hover {
 .table__remove:hover {
   color: var(--color-danger);
 }
-/* F3: while the history chunk is still loading the section keeps the height it
-   will have once the empty state renders, so nothing below it moves. Measured
-   rendered height of .report-page__history (empty state) at both 390px and
-   1280px: 82px. */
-.report-page__history--pending {
-  min-block-size: 82px;
-}
 /* F3: the body is built from an async chunk; hold its two boxes open so the
    history section below does not move when the report lands. Measured rendered
    heights: .report-page__results 287px at both widths; .report-page__score 295px
@@ -1298,13 +1307,6 @@ a.chip:hover {
     min-block-size: 250px;
   }
 }
-.history-empty {
-  color: var(--color-text-3);
-  font-size: var(--fs-sm);
-  margin: 0;
-  padding: var(--sp-3) var(--sp-4);
-}
-
 /* ---------- reset dialog ---------- */
 .reset-dialog-overlay {
   position: fixed;

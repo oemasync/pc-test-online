@@ -256,19 +256,25 @@ fields: result notes and environment.languages. `shareUrl` returns `${origin}/re
 
 ```ts
 export function escapeHtml(value: unknown): string
-export function renderHtmlReport(
-  report: ReportV2,
-  t: (key: string, params?: Record<string, unknown>) => string,
-  locale: string,
-): string
+export function collectCss(doc: Document): string
+export function inlineFonts(
+  css: string,
+  fetcher: (url: string) => Promise<string | null>,
+): Promise<string>
+export function snapshotReport(root: HTMLElement, doc: Document, opts: SnapshotOptions): string
 export function downloadHtmlReport(
-  report: ReportV2,
-  t: (key: string, params?: Record<string, unknown>) => string,
-  locale: string,
-): void
+  root: HTMLElement,
+  doc: Document,
+  opts: Omit<SnapshotOptions, 'fontCss'>,
+): Promise<void>
 ```
 
-Self-contained document, no scripts, no external http references.
+The export is a snapshot of the live report page: `ReportPage` passes its root element, the clone
+keeps the `data-v-*` attributes so the scoped styles apply, every same-origin stylesheet is inlined,
+the `@font-face` files become data URLs, canvases become `<img>` with a png data URL, and
+`[data-export="omit"]` subtrees plus scripts, inputs, buttons and `on*` attributes are stripped. The
+current `data-theme` and `color-scheme` are carried over. Self-contained document, no scripts, no
+external http references.
 
 ### History (`src/core/history.ts`)
 
