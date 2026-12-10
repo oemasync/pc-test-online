@@ -507,4 +507,18 @@ describe('TouchTest on a phone', () => {
     expect(getResult('touch')?.suggestion?.verdict).toBe('pass')
     wrapper.unmount()
   })
+
+  it('suppresses the context menu and text selection while a finger is held', async () => {
+    // Round-1 item 4: a long press during a drag must not open the browser
+    // context menu or select text. The surface owns preventDefault on
+    // contextmenu (touch AND desktop: the canvas must never show a menu
+    // mid-sweep), and CSS opts the painted area out of selection/callout.
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    const menu = new MouseEvent('contextmenu', { cancelable: true, bubbles: true })
+    surface.element.dispatchEvent(menu)
+    expect(menu.defaultPrevented).toBe(true)
+    wrapper.unmount()
+  })
 })

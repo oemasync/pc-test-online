@@ -66,6 +66,7 @@
       @pointerup="onUp"
       @pointercancel="onUp"
       @pointerleave="onUp"
+      @contextmenu="onContextMenu"
     >
       <canvas ref="canvasEl" class="ts__canvas" role="img" :aria-label="ariaLabel" />
 
@@ -395,6 +396,14 @@ function onUp(event: PointerEvent): void {
   dirty = true
 }
 
+function onContextMenu(event: MouseEvent): void {
+  // Round-1 item 4: a long press during a drag must not open the browser
+  // context menu (Android Chrome, iOS Safari) over the surface mid-sweep.
+  // The display runner already does this on its stage; the touch surface
+  // paints with held fingers, so it needs the same guard on every profile.
+  event.preventDefault()
+}
+
 // D3: iPhone Safari has no element fullscreen, so the surface covers the
 // viewport with a fixed overlay instead and says how to hide the browser bars.
 const fallback = ref(false)
@@ -708,6 +717,11 @@ onUnmounted(() => {
   overflow: hidden;
   /* Only this surface opts out of browser gesture handling. */
   touch-action: none;
+  /* Round-1 item 4: a held finger during a drag must not start a text
+     selection or the iOS long-press callout over the painted area. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: crosshair;
 }
 .ts__surface--pen {
