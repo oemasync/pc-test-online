@@ -109,3 +109,34 @@ export function profileLabelKey(profile: DeviceProfile): string {
       return 'profile.desktop'
   }
 }
+
+/**
+ * M3: the health report title for a profile. The desktop key keeps the
+ * historic wording ("Your PC health report"); a phone or tablet report
+ * names the device it actually checked.
+ */
+export function reportTitleKey(profile: DeviceProfile): string {
+  switch (profile) {
+    case 'phone':
+      return 'report.titlePhone'
+    case 'tablet':
+      return 'report.titleTablet'
+    default:
+      return 'report.title'
+  }
+}
+
+/**
+ * M3: the exported document title for a profile — the same device wording
+ * as `reportTitleKey`, in the `<title>` form the download has always used.
+ */
+export function reportExportTitleKey(profile: DeviceProfile): string {
+  switch (profile) {
+    case 'phone':
+      return 'report.exportTitlePhone'
+    case 'tablet':
+      return 'report.exportTitleTablet'
+    default:
+      return 'report.exportTitle'
+  }
+}

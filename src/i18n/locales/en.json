@@ -175,6 +175,11 @@
   },
   "report": {
     "title": "Your PC health report",
+    "titlePhone": "Your phone health report",
+    "titleTablet": "Your tablet health report",
+    "exportTitle": "PC Test — health report",
+    "exportTitlePhone": "PC Test — phone health report",
+    "exportTitleTablet": "PC Test — tablet health report",
     "viewReport": "View report",
     "download": "Download report",
     "share": "Share link",
