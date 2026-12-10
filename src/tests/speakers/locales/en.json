@@ -17,6 +17,8 @@
   "tabPolarity": "Polarity",
   "tabDevice": "Output device",
   "channelsHint": "Play each speaker, then tick the ones you actually heard.",
+  "channelsHintPhone": "Phones describe this as left and right, but separation may be weak. Play each side, then tick the ones you actually heard.",
+  "stereoWeakPhone": "Stereo separation may be weak on phones: many have a single loudspeaker or an earpiece, so left and right may sound the same.",
   "playLeft": "Play left",
   "playRight": "Play right",
   "playBoth": "Play both",
