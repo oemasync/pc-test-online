@@ -351,6 +351,20 @@ describe('deviceFacing', () => {
     } as unknown as MediaDeviceInfo
     expect(deviceFacing(device)).toBeUndefined()
   })
+
+  it('reads the facing from the array form the spec exposes', () => {
+    const device = {
+      getCapabilities: () => ({ facingMode: ['environment'] }),
+    } as unknown as MediaDeviceInfo
+    expect(deviceFacing(device)).toBe('environment')
+  })
+
+  it('returns undefined when the array advertises several facings', () => {
+    const device = {
+      getCapabilities: () => ({ facingMode: ['user', 'environment'] }),
+    } as unknown as MediaDeviceInfo
+    expect(deviceFacing(device)).toBeUndefined()
+  })
 })
 
 describe('facingMismatch', () => {

@@ -458,7 +458,7 @@ const ns = `tests.${testId}`
 const { t } = useI18n()
 // Locale lookup scoped to this module's namespace, so the same engine serves
 // webcam (tests.webcam.*) and the phone camera modules (tests.camera-front.*).
-const tx = (key: string): string => t(`${ns}.${key}`)
+const tx = (key: string, params?: Record<string, unknown>): string => t(`${ns}.${key}`, params)
 const devices = useDevices('videoinput')
 const media = useMediaStream()
 
@@ -587,9 +587,10 @@ const phonePrompt = computed(() => (props.facing === 'user' ? tx('promptFront') 
 const mirrorSnapshot = computed(() => !props.facing && mirror.value)
 
 // W4: the snapshot control exists before the camera starts, so its accessible
-// name has to carry the reason it cannot be used yet.
+// name has to carry the reason it cannot be used yet. Scoped to the module's
+// own namespace so the phone modules read their localized copy too.
 const snapshotLabel = computed(() =>
-  hasStream.value ? t('tests.webcam.snapshotButton') : t('tests.webcam.snapshotDisabled'),
+  hasStream.value ? tx('snapshotButton') : tx('snapshotDisabled'),
 )
 
 const grantedText = computed(() => {
@@ -845,9 +846,9 @@ function onVideoFrame(now: number, metadata?: { presentationTime?: number }): vo
     if (now - lastAnnounce > 2000) {
       lastAnnounce = now
       announcement.value = frozen.value
-        ? t('tests.webcam.announceFrozen')
-        : t('tests.webcam.announceLive', { size: liveBadge.value })
-    }
+        ? tx('announceFrozen')
+        : tx('announceLive', { size: liveBadge.value })
+    } // (i18n interpolation stays in the caller's namespace via tx)
   }
 
   const video = videoRef.value

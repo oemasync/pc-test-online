@@ -19,5 +19,8 @@
   "frozenBadge": "Frozen",
   "snapshotAlt": "Snapshot preview",
   "downloadLabel": "Download",
-  "discardLabel": "Discard"
+  "discardLabel": "Discard",
+  "snapshotDisabled": "Take snapshot — available once the camera is running",
+  "announceLive": "Live camera, {size}.",
+  "announceFrozen": "The camera image is frozen."
 }

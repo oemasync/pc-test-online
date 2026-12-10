@@ -339,7 +339,12 @@ export function deviceFacing(device: MediaDeviceInfo): FacingMode | undefined {
     device as MediaDeviceInfo & { getCapabilities?: () => MediaTrackCapabilities }
   ).getCapabilities?.()
   const facing = (caps as { facingMode?: unknown } | undefined)?.facingMode
-  return facing === 'user' || facing === 'environment' ? facing : undefined
+  // The spec exposes facingMode as an array ('user' | 'environment' listed
+  // once each); some engines have shipped a bare string. Accept both, and
+  // treat a multi-entry list as unknown rather than guessing.
+  const candidates = Array.isArray(facing) ? facing : [facing]
+  const known = candidates.filter((f): f is FacingMode => f === 'user' || f === 'environment')
+  return known.length === 1 ? known[0] : undefined
 }
 
 /**

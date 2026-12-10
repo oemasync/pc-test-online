@@ -19,5 +19,8 @@
   "frozenBadge": "Congelada",
   "snapshotAlt": "Vista previa de la instantánea",
   "downloadLabel": "Descargar",
-  "discardLabel": "Descartar"
+  "discardLabel": "Descartar",
+  "snapshotDisabled": "Tomar instantánea: disponible cuando la cámara esté en marcha",
+  "announceLive": "Cámara en vivo, {size}.",
+  "announceFrozen": "La imagen de la cámara está congelada."
 }
