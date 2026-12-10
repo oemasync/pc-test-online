@@ -100,6 +100,21 @@ async function crumbFor(id: string, query = ''): Promise<string | undefined> {
   return crumb.exists() ? crumb.text() : undefined
 }
 
+// M3: the chevron between the category and the position crumb belongs to the
+// position, so a page with no position (extra / hidden module) must not show
+// it — it dangled with nothing after it.
+async function chevronsFor(id: string): Promise<number> {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/test/:id', component: TestPage }],
+  })
+  await router.push(`/test/${id}`)
+  await router.isReady()
+  const wrapper = mount(TestPage, { global: { plugins: [i18n, router] } })
+  await flushPromises()
+  return wrapper.findAll('.tp-head__crumbs > .tp-head__crumb-sep').length
+}
+
 describe('TestPage breadcrumb', () => {
   it('reads Extras for a desktop extra (gamepad is category input)', async () => {
     expect(await crumbFor('gamepad')).toBe('Extras')
@@ -119,6 +134,20 @@ describe('TestPage breadcrumb', () => {
 
   it('reads Extras for gamepad on a tablet, where it is an extra', async () => {
     expect(await crumbFor('gamepad', '?device=tablet')).toBe('Extras')
+  })
+
+  it('M3: shows no dangling chevron after the category on an extra page', async () => {
+    // gamepad has no position crumb on desktop (idx < 0), so only the
+    // Overview > category separator remains.
+    expect(await chevronsFor('gamepad')).toBe(1)
+  })
+
+  it('M3: shows no dangling chevron after the category on a hidden page', async () => {
+    expect(await chevronsFor('nfc')).toBe(1)
+  })
+
+  it('M3: keeps both chevrons on a flow page that has a position crumb', async () => {
+    expect(await chevronsFor('display')).toBe(2)
   })
 
   // Audit round 2 item 2: the note is a full sentence per profile, not the
