@@ -33,19 +33,29 @@ describe('useFullscreen', () => {
     expect(unavailable.value).toBe(true)
   })
 
-  it('stays available when requestFullscreen resolves', async () => {
+  it('stays available when requestFullscreen resolves into real fullscreen', async () => {
     const target = ref<HTMLElement | null>(null)
-    const { unavailable, request } = useFullscreen(target)
+    const { active, unavailable, request } = useFullscreen(target)
     const element = document.createElement('div')
+    document.body.append(element)
     Object.defineProperty(element, 'requestFullscreen', {
       configurable: true,
-      value: vi.fn().mockResolvedValue(undefined),
+      value: vi.fn(() => {
+        Object.defineProperty(document, 'fullscreenElement', {
+          configurable: true,
+          value: element,
+        })
+        return Promise.resolve()
+      }),
     })
     target.value = element
 
     await request()
 
     expect(unavailable.value).toBe(false)
+    expect(active.value).toBe(true)
+    delete (document as { fullscreenElement?: Element }).fullscreenElement
+    element.remove()
   })
 
   it('does not report active when the request resolves without entering fullscreen', async () => {
