@@ -290,6 +290,9 @@ let downX = 0
 let downY = 0
 let longPressTimer: ReturnType<typeof setTimeout> | null = null
 let longPressFired = false
+// A swipe already stepped on pointerup; the click that follows the same
+// gesture must be swallowed or every swipe advances two screens.
+let swipeStepped = false
 
 function onContextMenu(event: MouseEvent): void {
   // A long press on a phone opens the browser's own menu; it must not.
@@ -305,9 +308,11 @@ function onPointerDown(event: PointerEvent): void {
   if (!touchMode.value || !overlayVisible.value) return
   const target = event.target as HTMLElement | null
   if (target && target.closest('.runner__hud')) return
+  if (!event.isPrimary) return
   downX = event.clientX
   downY = event.clientY
   longPressFired = false
+  swipeStepped = false
   if (longPressTimer) clearTimeout(longPressTimer)
   longPressTimer = setTimeout(() => {
     longPressFired = true
@@ -319,12 +324,14 @@ function onPointerUp(event: PointerEvent): void {
   if (!touchMode.value || !overlayVisible.value) return
   const target = event.target as HTMLElement | null
   if (target && target.closest('.runner__hud')) return
+  if (!event.isPrimary) return
   cancelPointer()
   if (longPressFired) return
   const dx = event.clientX - downX
   const dy = event.clientY - downY
   if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
     step(dx < 0 ? 1 : -1)
+    swipeStepped = true
   }
 }
 
@@ -335,6 +342,10 @@ function onClickStage(event: MouseEvent): void {
   // advances, and only in touch mode — desktop keeps the click-to-step too.
   if (longPressFired) {
     longPressFired = false
+    return
+  }
+  if (swipeStepped) {
+    swipeStepped = false
     return
   }
   if (touchMode.value && !overlayVisible.value) return

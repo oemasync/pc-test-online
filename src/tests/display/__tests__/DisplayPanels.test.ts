@@ -360,11 +360,11 @@ describe('FullscreenRunner on a phone', () => {
     await wrapper.find('[data-testid="runner-start"]').trigger('click')
     await flushPromises()
     const stage = wrapper.find('[data-testid="runner-stage"]')
-    await stage.trigger('pointerdown', { clientX: 300, clientY: 400 })
-    await stage.trigger('pointerup', { clientX: 100, clientY: 400 })
+    await stage.trigger('pointerdown', { clientX: 300, clientY: 400, isPrimary: true })
+    await stage.trigger('pointerup', { clientX: 100, clientY: 400, isPrimary: true })
     expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 3')
-    await stage.trigger('pointerdown', { clientX: 100, clientY: 400 })
-    await stage.trigger('pointerup', { clientX: 300, clientY: 400 })
+    await stage.trigger('pointerdown', { clientX: 100, clientY: 400, isPrimary: true })
+    await stage.trigger('pointerup', { clientX: 300, clientY: 400, isPrimary: true })
     expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 1 of 3')
     wrapper.unmount()
   })
@@ -375,9 +375,9 @@ describe('FullscreenRunner on a phone', () => {
     await wrapper.find('[data-testid="runner-start"]').trigger('click')
     await flushPromises()
     const stage = wrapper.find('[data-testid="runner-stage"]')
-    await stage.trigger('pointerdown', { clientX: 200, clientY: 400 })
+    await stage.trigger('pointerdown', { clientX: 200, clientY: 400, isPrimary: true })
     await vi.advanceTimersByTimeAsync(600)
-    await stage.trigger('pointerup', { clientX: 200, clientY: 400 })
+    await stage.trigger('pointerup', { clientX: 200, clientY: 400, isPrimary: true })
     const text = wrapper.find('[data-testid="runner-hud"]').text()
     expect(text).toContain('Defects marked: 1')
     // the long press must not also have stepped
@@ -428,11 +428,11 @@ describe('FullscreenRunner on a phone', () => {
     await wrapper.find('[data-testid="runner-start"]').trigger('click')
     await flushPromises()
     const stage = wrapper.find('[data-testid="runner-stage"]')
-    await stage.trigger('pointerdown', { clientX: 200, clientY: 400 })
+    await stage.trigger('pointerdown', { clientX: 200, clientY: 400, isPrimary: true })
     // a slow swipe: the finger travels before the hold threshold
-    await stage.trigger('pointermove', { clientX: 260, clientY: 400 })
+    await stage.trigger('pointermove', { clientX: 260, clientY: 400, isPrimary: true })
     await vi.advanceTimersByTimeAsync(700)
-    await stage.trigger('pointerup', { clientX: 120, clientY: 400 })
+    await stage.trigger('pointerup', { clientX: 120, clientY: 400, isPrimary: true })
     const text = wrapper.find('[data-testid="runner-hud"]').text()
     expect(text).toContain('Defects marked: 0')
     expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 3')
@@ -445,6 +445,63 @@ describe('FullscreenRunner on a phone', () => {
     const event = new MouseEvent('contextmenu', { cancelable: true })
     wrapper.find('[data-testid="runner-stage"]').element.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('steps exactly once for a swipe: the trailing click must not step again', async () => {
+    // A real swipe fires pointerdown → pointermove → pointerup → click. The
+    // pointerup already stepped; the click that follows must be swallowed, or
+    // every swipe advances two screens.
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    const stage = wrapper.find('[data-testid="runner-stage"]')
+    await stage.trigger('pointerdown', { clientX: 300, clientY: 400, isPrimary: true })
+    await stage.trigger('pointerup', { clientX: 100, clientY: 400, isPrimary: true })
+    await stage.trigger('click')
+    expect(wrapper.find('[data-testid="runner-progress"]').text()).toContain('Screen 2 of 3')
+    wrapper.unmount()
+  })
+
+  it('a second finger does not become a long press on a screen it never held', async () => {
+    // Two fingers down: the second pointerdown must not arm a mark timer keyed
+    // to the first finger's position, or lifting fingers marks defects on
+    // screens nobody held. The primary finger is still held when the second
+    // lifts, so the long press legitimately fires for it — what must not
+    // happen is the second finger's own gesture arming or re-arming the timer.
+    vi.useFakeTimers()
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    const stage = wrapper.find('[data-testid="runner-stage"]')
+    await stage.trigger('pointerdown', {
+      clientX: 200,
+      clientY: 400,
+      pointerId: 11,
+      isPrimary: true,
+    })
+    await stage.trigger('pointerdown', { clientX: 300, clientY: 400, pointerId: 12 })
+    await stage.trigger('pointerup', { clientX: 300, clientY: 400 })
+    await vi.advanceTimersByTimeAsync(700)
+    // The primary finger held still past LONG_PRESS_MS: exactly one mark.
+    expect(wrapper.find('[data-testid="runner-hud"]').text()).toContain('Defects marked: 1')
+    await stage.trigger('pointerup', { clientX: 200, clientY: 400, pointerId: 11, isPrimary: true })
+    vi.useRealTimers()
+    wrapper.unmount()
+  })
+
+  it('a second finger alone never arms the long-press mark', async () => {
+    // No primary pointer ever went down on the stage (only a secondary finger
+    // was dispatched): no hold can be recognised, so nothing marks.
+    vi.useFakeTimers()
+    const wrapper = mountPhone()
+    await wrapper.find('[data-testid="runner-start"]').trigger('click')
+    await flushPromises()
+    const stage = wrapper.find('[data-testid="runner-stage"]')
+    await stage.trigger('pointerdown', { clientX: 300, clientY: 400, pointerId: 12 })
+    await vi.advanceTimersByTimeAsync(700)
+    expect(wrapper.find('[data-testid="runner-hud"]').text()).toContain('Defects marked: 0')
+    vi.useRealTimers()
     wrapper.unmount()
   })
 })
