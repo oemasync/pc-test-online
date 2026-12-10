@@ -301,14 +301,16 @@ describe('gravityTilt', () => {
 
   it('reads a phone held upright as tipped fully forward', () => {
     const t = gravityTilt(0, 9.81, 0)
-    expect(Math.abs(t.beta)).toBeCloseTo(90, 5)
-    expect(t.gamma).toBeCloseTo(0, 5)
+    expect(t).not.toBeNull()
+    expect(Math.abs(t!.beta)).toBeCloseTo(90, 5)
+    expect(t!.gamma).toBeCloseTo(0, 5)
   })
 
   it('reads a phone on its side as rolled fully right', () => {
     const t = gravityTilt(9.81, 0, 0)
-    expect(t.beta).toBeCloseTo(0, 5)
-    expect(Math.abs(t.gamma)).toBeCloseTo(90, 5)
+    expect(t).not.toBeNull()
+    expect(t!.beta).toBeCloseTo(0, 5)
+    expect(Math.abs(t!.gamma)).toBeCloseTo(90, 5)
   })
 
   it('returns null when the vector has no usable direction', () => {

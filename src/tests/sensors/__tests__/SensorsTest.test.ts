@@ -151,7 +151,6 @@ describe('SensorsTest motion play', () => {
   // must not fire the ask again or count readings early.
   it('ignores a second tap while the permission ask is in flight', async () => {
     vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 })
-    let resolveAsk: (v: 'granted') => void = () => undefined
     const resolvers: Array<(v: 'granted') => void> = []
     const ask = vi.fn(
       () =>
