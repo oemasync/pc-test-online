@@ -3,7 +3,8 @@
     <header class="report-page__header">
       <div class="report-page__head-text">
         <h1 tabindex="-1" class="report-page__title">
-          {{ t('report.title') }}
+          <!-- M3: the title names the device the report actually checked -->
+          {{ t(reportTitleKey(reportProfile)) }}
         </h1>
         <p v-if="currentReport" class="report-page__date">
           {{ formatDate(currentReport.createdAt) }}
@@ -393,7 +394,12 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { getTestModules } from '@/core/registry'
 import { flowFor } from '@/core/order'
-import { profileLabelKey, useDeviceProfile } from '@/ui/shell/useDeviceProfile'
+import {
+  profileLabelKey,
+  reportExportTitleKey,
+  reportTitleKey,
+  useDeviceProfile,
+} from '@/ui/shell/useDeviceProfile'
 import type { ReportV2 } from '@/core/report'
 import type { HistoryEntry } from '@/core/history'
 import type { DeviceProfile, Metric, TestResult } from '@/core/types'
@@ -613,7 +619,8 @@ async function downloadReport() {
   const theme = document.documentElement.getAttribute('data-theme')
   await downloadHtmlReport(root, document, {
     locale: locale.value,
-    title: `PC Test — health report — ${formatDate(currentReport.value.createdAt)}`,
+    // M3: the exported <title> follows the report's profile, like the heading.
+    title: `${t(reportExportTitleKey(reportProfile.value))} — ${formatDate(currentReport.value.createdAt)}`,
     footer: `Exported from PC Test Online · ${formatDate(new Date().toISOString())} · v${APP_VERSION}`,
     background: styles.backgroundColor,
     color: styles.color,

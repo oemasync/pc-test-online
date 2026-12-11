@@ -49,6 +49,18 @@ output-device routing.
    sounds centred and full; inverted sounds diffuse with weak bass.
 8. Pass/Fail/Skip via TestLayout with recorded details.
 
+## Phone profile (M2-audio)
+
+- Profile comes from `useDeviceProfile()` (`src/ui/shell/useDeviceProfile.ts`); no user-agent check
+  in this module. `phone` and `tablet` get the one-column, big-target play layout; desktop is
+  unchanged.
+- Left/right/both stay offered with the existing scales (left do-re-mi-fa, right so-la-si-do, both
+  the full scale, pitched centre) and the advisory "lower your volume" notice is kept first and
+  ungating. The phone hint and the warning callout say stereo separation may be weak: many phones
+  have a single loudspeaker or an earpiece, so left and right may sound the same.
+- The phone warnings are additional copy only — no gating is added, so a user who cannot tell the
+  sides apart can still confirm what they heard.
+
 ## Pass/Fail meaning
 
 - Pass: user confirms left, right and both channels audible and sweep range recorded.

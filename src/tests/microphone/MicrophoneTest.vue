@@ -15,12 +15,17 @@
         v-if="showPermission"
         :icon="Mic"
         :title="t('tests.microphone.allowTitle')"
-        :body="t('tests.microphone.allowBody')"
+        :body="isPhone ? t('tests.microphone.allowBodyPhone') : t('tests.microphone.allowBody')"
       >
         <template #actions>
-          <KitButton variant="primary" data-testid="allow-mic-button" @click="requestAccess">
+          <KitButton
+            variant="primary"
+            :size="isPhone ? 'lg' : 'md'"
+            data-testid="allow-mic-button"
+            @click="requestAccess"
+          >
             <template #leading>
-              <Mic :size="15" />
+              <Mic :size="isPhone ? 18 : 15" />
             </template>
             {{ t('tests.microphone.allowAction') }}
           </KitButton>
@@ -44,6 +49,7 @@
 
         <div class="mic__scope">
           <KitSegmented
+            v-if="!isPhone"
             :model-value="mode"
             :options="modeOptions"
             :label="t('tests.microphone.viewLabel')"
@@ -78,30 +84,37 @@
     </template>
 
     <template #controls>
-      <KitSelect
-        :model-value="selectedDeviceId"
-        :options="deviceOptions"
-        :label="t('tests.microphone.deviceLabel')"
-        @update:model-value="onDeviceChange"
-      />
-      <div class="mic__switches">
-        <KitSwitch
-          :model-value="echoCancellation"
-          :label="t('tests.microphone.echoCancellation')"
-          @update:model-value="onConstraintChange('echo', $event)"
+      <div class="mic__controls" :class="{ 'mic__controls--touch': isPhone }">
+        <KitSelect
+          :model-value="selectedDeviceId"
+          :options="deviceOptions"
+          :label="t('tests.microphone.deviceLabel')"
+          @update:model-value="onDeviceChange"
         />
-        <KitSwitch
-          :model-value="noiseSuppression"
-          :label="t('tests.microphone.noiseSuppression')"
-          @update:model-value="onConstraintChange('noise', $event)"
-        />
-        <KitSwitch
-          :model-value="autoGainControl"
-          :label="t('tests.microphone.autoGainControl')"
-          @update:model-value="onConstraintChange('agc', $event)"
+        <div class="mic__switches">
+          <KitSwitch
+            :model-value="echoCancellation"
+            :label="t('tests.microphone.echoCancellation')"
+            @update:model-value="onConstraintChange('echo', $event)"
+          />
+          <KitSwitch
+            :model-value="noiseSuppression"
+            :label="t('tests.microphone.noiseSuppression')"
+            @update:model-value="onConstraintChange('noise', $event)"
+          />
+          <KitSwitch
+            :model-value="autoGainControl"
+            :label="t('tests.microphone.autoGainControl')"
+            @update:model-value="onConstraintChange('agc', $event)"
+          />
+        </div>
+        <Recorder
+          ref="recorderRef"
+          :stream="stream"
+          :touch-first="isPhone"
+          @recorded="onRecorded"
         />
       </div>
-      <Recorder ref="recorderRef" :stream="stream" @recorded="onRecorded" />
     </template>
 
     <template #aside>
@@ -144,10 +157,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Mic, MicOff } from 'lucide-vue-next'
 import TestLayout from '@/ui/TestLayout.vue'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import KitBadge from '@/ui/kit/KitBadge.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
@@ -182,6 +196,12 @@ import type { ClipState, NoiseFloorSample, PeakHoldState, RmsWindow } from './lo
 
 const id = 'microphone'
 const { t } = useI18n()
+
+// M2-audio: profile via the existing API (detection + overrides), never a
+// user-agent check in the module. `phone` is the narrow, touch-first layout;
+// tablet keeps the desktop control set at phone width.
+const { profile } = useDeviceProfile()
+const isPhone = computed(() => profile.value === 'phone')
 
 const devices = useDevices('audioinput')
 const media = useMediaStream()
@@ -468,6 +488,13 @@ function onDeviceChange(value: string | number): void {
   void startStream()
 }
 
+// M2-audio: the profile can switch live (?device= / the shell switch). On a
+// phone the visualisation picker is hidden, so pin the mode back to the
+// default the phone shows; leaving the phone never changes the mode.
+watch(isPhone, (phone) => {
+  if (phone) mode.value = 'spectrogram'
+})
+
 function onConstraintChange(which: 'echo' | 'noise' | 'agc', value: boolean): void {
   if (which === 'echo') echoCancellation.value = value
   else if (which === 'noise') noiseSuppression.value = value
@@ -605,6 +632,29 @@ onBeforeUnmount(() => {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-2);
+}
+/* M2-audio: one column at phone width; desktop keeps the toolbar row. */
+.mic__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
+}
+.mic__controls--touch {
+  max-width: 30rem;
+}
+.mic__controls--touch :deep(.kit-select),
+.mic__controls--touch :deep(select) {
+  width: 100%;
+  min-height: 3rem;
+}
+.mic__controls--touch .mic__switches {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+.mic__controls--touch .mic__switches :deep(.kit-switch) {
+  min-height: 3rem;
 }
 
 /* M5: three switches side by side wrap one-per-line at 390px, which reads as a
