@@ -77,5 +77,6 @@
     "wakeLock": "Wake Lock",
     "clipboard": "Portapapeles",
     "share": "Compartir"
-  }
+  },
+  "devicePixelRatioLabel": "Densidad de píxeles"
 }

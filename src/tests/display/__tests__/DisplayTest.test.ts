@@ -221,4 +221,21 @@ describe('DisplayTest', () => {
     expect(result?.suggestion?.reasonKey).toBe('tests.display.suggestClean')
     wrapper.unmount()
   })
+
+  // D1: the Readings row printed the raw devicePixelRatio, so a phone showed
+  // "Resolution 412×915 @2.5999999046325684x".
+  it('formats the resolution reading with a short DPR', async () => {
+    reset()
+    Object.defineProperty(window, 'devicePixelRatio', {
+      value: 2.5999999046325684,
+      configurable: true,
+    })
+    const wrapper = mountWithPlugins(DisplayTest)
+    await flushPromises()
+
+    const text = wrapper.text()
+    expect(text).toContain('@2.6x')
+    expect(text).not.toContain('2.5999999046325684')
+    wrapper.unmount()
+  })
 })

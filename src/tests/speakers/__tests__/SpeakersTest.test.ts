@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { mountWithPlugins } from '@/test-utils/mount'
 import { ref } from 'vue'
 import SpeakersTest from '../SpeakersTest.vue'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 
 // These specs mount a component with a real AudioContext and timers; on a
 // loaded host the default 5 s wall clock expires first (TestTimeoutError, not a
@@ -104,6 +105,9 @@ async function dismissNotice(wrapper: ReturnType<typeof mountWithPlugins>): Prom
 describe('SpeakersTest', () => {
   beforeEach(() => {
     fakeCtx = makeCtx()
+    // M2-audio: the profile is module-level state; every case starts from
+    // detection (desktop in happy-dom) unless it sets a profile itself.
+    useDeviceProfile().setProfile(null)
     globalThis.localStorage.clear()
     globalThis.sessionStorage.clear()
   })
@@ -525,5 +529,71 @@ describe('speakers U5 playback', () => {
     expect(vm.activeSide).toBe('left')
     vm.stopChannels()
     expect(vm.activeSide).toBe('')
+  })
+})
+
+// M2-audio (phone/tablet): the channels panel is one column of big targets,
+// the phone copy warns that stereo separation may be weak, and the advisory
+// volume notice is still the first thing on the page. Left/right/both stay
+// offered with the same scales; desktop keeps the previous copy and layout.
+describe('SpeakersTest phone/tablet profile', () => {
+  beforeEach(() => {
+    useDeviceProfile().setProfile(null)
+  })
+
+  async function mountSpeakers() {
+    const wrapper = mountWithPlugins(SpeakersTest)
+    await flushPromises()
+    return wrapper
+  }
+
+  it('phone: stereo-weak callout, phone hint, touch row, volume notice kept', async () => {
+    useDeviceProfile().setProfile('phone')
+    const wrapper = await mountSpeakers()
+    expect(wrapper.get('[data-testid="phone-stereo-note"]').text()).toContain(
+      'Stereo separation may be weak on phones',
+    )
+    expect(wrapper.text()).toContain('separation may be weak. Play each side')
+    expect(wrapper.find('.panel__row--touch').exists()).toBe(true)
+    expect(
+      wrapper.findAll(
+        '[data-testid="play-left"], [data-testid="play-right"], [data-testid="play-both"]',
+      ),
+    ).toHaveLength(3)
+    // The advisory volume notice is unchanged and still first.
+    expect(wrapper.get('[data-testid="lower-volume"]').text()).toContain('Lower your volume')
+    wrapper.unmount()
+  })
+
+  it('phone: Spanish copy for the new strings', async () => {
+    useDeviceProfile().setProfile('phone')
+    const wrapper = await mountSpeakers()
+    // mountWithPlugins installs the app i18n; switch to Spanish and remount.
+    wrapper.unmount()
+    const { i18n } = await import('@/i18n')
+    i18n.global.locale.value = 'es'
+    const es = await mountSpeakers()
+    expect(es.get('[data-testid="phone-stereo-note"]').text()).toContain(
+      'separación estéreo puede ser débil',
+    )
+    i18n.global.locale.value = 'en'
+    es.unmount()
+  })
+
+  it('tablet: touch row and phone hint, but no phone-only stereo callout', async () => {
+    useDeviceProfile().setProfile('tablet')
+    const wrapper = await mountSpeakers()
+    expect(wrapper.find('.panel__row--touch').exists()).toBe(true)
+    expect(wrapper.text()).toContain('separation may be weak. Play each side')
+    expect(wrapper.find('[data-testid="phone-stereo-note"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('desktop is unchanged: no touch row, no stereo note, original hint', async () => {
+    const wrapper = await mountSpeakers()
+    expect(wrapper.find('.panel__row--touch').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="phone-stereo-note"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Play each speaker, then tick the ones you actually heard.')
+    wrapper.unmount()
   })
 })

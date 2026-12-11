@@ -93,7 +93,9 @@
     "defectsMarked": "Defectos marcados: {count}",
     "unavailable": "La pantalla completa no está disponible en este navegador; la vista previa de abajo sigue funcionando.",
     "start": "Iniciar prueba de pantalla completa",
-    "screenOf": "Pantalla {current} de {total}"
+    "screenOf": "Pantalla {current} de {total}",
+    "hideBars": "Desplázate un poco hacia abajo para ocultar las barras del navegador.",
+    "touchHint": "Toca para avanzar · desliza para moverte · mantén para marcar"
   },
   "suggestDefects": "{count} defectos marcados en el panel",
   "suggestClean": "Sin defectos a {hz} Hz",

@@ -27,6 +27,7 @@
         :hit-targets="hitTargets"
         :active-count="activeCount"
         :reset-token="resetToken"
+        :finished="doneMarked"
         @update:tab="setTab"
         @point="onPoint"
         @done="markDone"
@@ -70,6 +71,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Hand } from 'lucide-vue-next'
 import TestLayout from '@/ui/TestLayout.vue'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import KitSection from '@/ui/kit/KitSection.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import TouchSurface from './TouchSurface.vue'
@@ -82,6 +84,8 @@ import {
   coverageSummary,
   createCoverageState,
   createPointerTracker,
+  evaluatePhoneVerdict,
+  PHONE_COVERAGE_THRESHOLD,
   evaluateVerdict,
   hasPen,
   pointerTrackerReducer,
@@ -107,6 +111,11 @@ const { t } = useI18n()
 const maxTouchPoints = typeof navigator === 'undefined' ? 0 : navigator.maxTouchPoints || 0
 const supported = maxTouchPoints > 0
 
+// D3: a phone or tablet runs the tailored sweep and its own pass rule; desktop
+// keeps the strict every-cell rule and the 3x3 precision targets.
+const { profile } = useDeviceProfile()
+const touchMode = computed(() => profile.value !== 'desktop')
+
 const tab = ref('coverage')
 const state = ref(createCoverageState(GRID_ROWS, GRID_COLUMNS))
 const tracker = ref(createPointerTracker())
@@ -131,14 +140,16 @@ const penReported = computed(() => pointerTypes.value.includes('pen'))
 
 /* Done on a fully painted surface with only one finger produced no verdict at
  * all, which read as a dead button. Point at the multi-touch check instead. */
-const controlNote = computed(() =>
-  doneMarked.value &&
-  summary.value.total > 0 &&
-  summary.value.covered >= summary.value.total &&
-  maxSeen.value < 2
+const controlNote = computed(() => {
+  // The phone rule passes at 98% with two fingers, so the "add a second finger"
+  // nudge belongs from that threshold — waiting for 100% left a phone that was
+  // already passing one short of the verdict with no hint.
+  const ratio = summary.value.total === 0 ? 0 : summary.value.covered / summary.value.total
+  const reached = touchMode.value ? ratio >= PHONE_COVERAGE_THRESHOLD : ratio >= 1
+  return doneMarked.value && reached && maxSeen.value < 2
     ? t('tests.touch.multiTouchHint')
-    : t('tests.touch.surfaceHint'),
-)
+    : t('tests.touch.surfaceHint')
+})
 
 const hitTargets = computed(() => {
   const hit = new Set<number>()
@@ -173,6 +184,15 @@ type MetricTone = Tone
 
 const coverageTone = computed<MetricTone>(() => {
   if (summary.value.covered === 0) return 'neutral'
+  // A phone passes at 98% with two fingers; colouring that reading 'warning'
+  // after the verdict said Pass contradicted the dock.
+  if (touchMode.value) {
+    const phonePass =
+      summary.value.total > 0 &&
+      summary.value.ratio >= PHONE_COVERAGE_THRESHOLD &&
+      maxSeen.value >= 2
+    if (phonePass) return 'success'
+  }
   if (summary.value.deadZones === 0) return 'success'
   if (summary.value.ratio >= 0.8) return 'warning'
   return 'neutral'
@@ -338,12 +358,13 @@ function reset(): void {
 
 function syncSuggestion(): void {
   setMetrics(id, metrics.value)
-  const verdict = evaluateVerdict({
+  const input = {
     covered: summary.value.covered,
     total: summary.value.total,
     maxTouches: maxSeen.value,
     finished: doneMarked.value,
-  })
+  }
+  const verdict = touchMode.value ? evaluatePhoneVerdict(input) : evaluateVerdict(input)
   if (!verdict) {
     suggest(id, null)
     return

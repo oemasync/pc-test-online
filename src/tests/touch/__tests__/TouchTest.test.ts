@@ -4,6 +4,7 @@ import { mountWithPlugins } from '@/test-utils/mount'
 import TouchTest from '../TouchTest.vue'
 import { GRID_CELLS, GRID_COLUMNS, GRID_ROWS } from '../logic'
 import { getResult } from '@/core/results'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 
 function setMaxTouchPoints(value: number): void {
   Object.defineProperty(navigator, 'maxTouchPoints', {
@@ -350,5 +351,174 @@ describe('TouchTest component', () => {
 
     addSpy.mockRestore()
     removeSpy.mockRestore()
+  })
+
+  // D3: the phone/tablet touchscreen check — a big live coverage readout, the
+  // never-touched cells called out after Done, and the 98% + two-finger pass
+  // rule.
+})
+
+describe('TouchTest on a phone', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    useDeviceProfile().setProfile(null)
+  })
+
+  function mountPhone() {
+    setMaxTouchPoints(5)
+    stubSurfaceBox()
+    useDeviceProfile().setProfile('phone')
+    return mountWithPlugins(TouchTest)
+  }
+
+  it('drops a finger from the live count when it lifts', async () => {
+    // The counter is live pointers, not a total: a tap must return it to 0.
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    const counter = wrapper.find('[data-testid="touch-counter"] .ts__counter-value')
+    pointerEvent(surface.element, 'pointerdown', 7, 40, 40)
+    await flushPromises()
+    expect(counter.text()).toBe('1')
+    pointerEvent(surface.element, 'pointerup', 7, 40, 40)
+    await flushPromises()
+    expect(counter.text()).toBe('0')
+    wrapper.unmount()
+  })
+
+  it('shows a big live coverage readout', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const coverage = wrapper.find('[data-testid="touch-coverage"]')
+    expect(coverage.exists()).toBe(true)
+    expect(coverage.text()).toContain('%')
+    wrapper.unmount()
+  })
+
+  it('still offers the precision tab, which is how a phone proves accuracy', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const tablist = wrapper.find('[role="tablist"]')
+    expect(tablist.text()).toContain('Precision')
+    expect(tablist.text()).toContain('Coverage')
+    wrapper.unmount()
+  })
+
+  /** The Done button by its visible label (find() takes one argument here). */
+  function doneButton(wrapper: ReturnType<typeof mountPhone>) {
+    const button = wrapper.findAll('button').find((b) => b.text() === 'Done')
+    if (!button) throw new Error('no Done button')
+    return button
+  }
+
+  it('highlights never-touched cells after Done', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    // paint one cell only
+    pointerEvent(surface.element, 'pointerdown', 1, 10, 10)
+    pointerEvent(surface.element, 'pointerup', 1, 10, 10)
+    await flushPromises()
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    const dead = wrapper.findAll('.ts__cell--dead')
+    expect(dead.length).toBeGreaterThan(0)
+    // 96 cells, 1 painted
+    expect(dead.length).toBe(GRID_CELLS - 1)
+    wrapper.unmount()
+  })
+
+  /** Two fingers down together, then up: the multi-touch count. */
+  function twoFingers(surface: Element) {
+    pointerEvent(surface, 'pointerdown', 1, 10, 10)
+    pointerEvent(surface, 'pointerdown', 2, 20, 20)
+    pointerEvent(surface, 'pointerup', 1, 10, 10)
+    pointerEvent(surface, 'pointerup', 2, 20, 20)
+  }
+
+  /** Tap every cell centre, in row-major order. */
+  function paintCells(surface: Element, count: number) {
+    for (let index = 0; index < count; index += 1) {
+      const row = Math.floor(index / GRID_COLUMNS)
+      const col = index % GRID_COLUMNS
+      const x = ((col + 0.5) / GRID_COLUMNS) * 1000
+      const y = ((row + 0.5) / GRID_ROWS) * 1000
+      pointerEvent(surface, 'pointerdown', 3, x, y)
+      pointerEvent(surface, 'pointerup', 3, x, y)
+    }
+  }
+
+  it('passes at 95/96 with two fingers', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, 95)
+    await flushPromises()
+    // The readout floors: 95/96 must not claim 99%.
+    expect(wrapper.find('[data-testid="touch-coverage"]').text()).toContain('98%')
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    expect(getResult('touch')?.suggestion?.verdict).toBe('pass')
+    expect(getResult('touch')?.suggestion?.reasonKey).toBe('tests.touch.verdict.passPhone')
+    wrapper.unmount()
+  })
+
+  it('fails at 94/96 with two fingers', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, 94)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="touch-coverage"]').text()).toContain('97%')
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    expect(getResult('touch')?.suggestion?.verdict).toBe('fail')
+    wrapper.unmount()
+  })
+
+  it('colours the coverage success once the phone rule passes', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, 95)
+    await flushPromises()
+    const tile = wrapper
+      .findAll('.tl__reading')
+      .find((r) => r.find('.tl__reading-label').text() === 'Coverage')
+    expect(tile?.find('.tl__reading-value').attributes('style')).toContain('--color-success')
+    wrapper.unmount()
+  })
+
+  it('offers the optional pen step and passes without a pen', async () => {
+    const wrapper = mountPhone()
+    await flushPromises()
+    const tablist = wrapper.find('[role="tablist"]')
+    expect(tablist.text()).toContain('Pen (optional)')
+    // the prompt invites a stylus but never requires one
+    const surface = wrapper.find('.ts__surface')
+    twoFingers(surface.element)
+    paintCells(surface.element, GRID_CELLS)
+    await flushPromises()
+    await doneButton(wrapper).trigger('click')
+    await flushPromises()
+    expect(getResult('touch')?.suggestion?.verdict).toBe('pass')
+    wrapper.unmount()
+  })
+
+  it('suppresses the context menu and text selection while a finger is held', async () => {
+    // Round-1 item 4: a long press during a drag must not open the browser
+    // context menu or select text. The surface owns preventDefault on
+    // contextmenu (touch AND desktop: the canvas must never show a menu
+    // mid-sweep), and CSS opts the painted area out of selection/callout.
+    const wrapper = mountPhone()
+    await flushPromises()
+    const surface = wrapper.find('.ts__surface')
+    const menu = new MouseEvent('contextmenu', { cancelable: true, bubbles: true })
+    surface.element.dispatchEvent(menu)
+    expect(menu.defaultPrevented).toBe(true)
+    wrapper.unmount()
   })
 })

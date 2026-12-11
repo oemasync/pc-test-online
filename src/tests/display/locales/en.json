@@ -93,7 +93,9 @@
     "defectsMarked": "Defects marked: {count}",
     "unavailable": "Fullscreen is unavailable in this browser; the preview below still works.",
     "start": "Start fullscreen test",
-    "screenOf": "Screen {current} of {total}"
+    "screenOf": "Screen {current} of {total}",
+    "hideBars": "Scroll down a little to hide the browser bars.",
+    "touchHint": "Tap to step · swipe to move · hold to mark"
   },
   "suggestDefects": "{count} defects marked on the panel",
   "suggestClean": "No defects found at {hz} Hz",

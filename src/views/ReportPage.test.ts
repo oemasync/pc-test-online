@@ -5,6 +5,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { i18n } from '@/i18n'
 import { fail, pass, reset, setMetrics, start } from '@/core/results'
 import { clearHistory } from '@/core/history'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import ReportPage from './ReportPage.vue'
 
 const t = (k: string, named?: Record<string, unknown>) =>
@@ -392,6 +393,81 @@ describe('ReportPage profile label', () => {
     const es = wrapper.find('.report-page__profile').text()
     expect(es).toBe('Prueba de Ordenador')
     i18n.global.locale.value = 'en'
+  })
+})
+
+// M3: the heading names the device profile the report was built for.
+describe('ReportPage title follows the device profile', () => {
+  beforeEach(async () => {
+    reset()
+    clearHistory()
+    sessionStorage.clear()
+    await router.push('/report')
+    await router.isReady()
+  })
+
+  afterEach(() => {
+    useDeviceProfile().setProfile(null)
+    // loadFromHash reads window.location.hash on mount, so a payload set by
+    // the shared-link test would leak into the next describe's local report.
+    window.location.hash = ''
+    i18n.global.locale.value = 'en'
+    document.body.innerHTML = ''
+  })
+
+  const title = (wrapper: ReturnType<typeof mountPage>) => wrapper.get('.report-page__title').text()
+
+  it('says PC on desktop', async () => {
+    const wrapper = await mountLoaded()
+    expect(title(wrapper)).toBe('Your PC health report')
+  })
+
+  it('says phone on a phone report', async () => {
+    useDeviceProfile().setProfile('phone')
+    const wrapper = await mountLoaded()
+    expect(title(wrapper)).toBe('Your phone health report')
+  })
+
+  it('says tablet on a tablet report', async () => {
+    useDeviceProfile().setProfile('tablet')
+    const wrapper = await mountLoaded()
+    expect(title(wrapper)).toBe('Your tablet health report')
+  })
+
+  it('says teléfono in Spanish on a phone report', async () => {
+    useDeviceProfile().setProfile('phone')
+    i18n.global.locale.value = 'es'
+    const wrapper = await mountLoaded()
+    expect(title(wrapper)).toBe('Informe de salud de tu teléfono')
+  })
+
+  it('says tableta in Spanish on a tablet report', async () => {
+    useDeviceProfile().setProfile('tablet')
+    i18n.global.locale.value = 'es'
+    const wrapper = await mountLoaded()
+    expect(title(wrapper)).toBe('Informe de salud de tu tableta')
+  })
+
+  // M3: a shared link renders in the profile the report carries, not the
+  // viewer's — the heading and the exported title both follow it.
+  it('a shared phone report keeps the phone title on a desktop viewer', async () => {
+    pass('display')
+    const { buildReportV2 } = await import('@/core/report')
+    const { encodeShare } = await import('@/core/share')
+    const report = await buildReportV2('phone')
+    expect(report.profile).toBe('phone')
+    const payload = await encodeShare(report)
+    // loadFromHash reads window.location.hash, which the memory-history
+    // router never sets — set it directly, as a real navigation would.
+    window.location.hash = `#r=${payload}`
+    await router.push('/report')
+    const wrapper = await mountLoaded()
+    for (let i = 0; i < 60 && !wrapper.text().includes('You are viewing a shared report'); i++) {
+      await flushPromises()
+      await new Promise((r) => setTimeout(r, 10))
+    }
+    expect(wrapper.text()).toContain('You are viewing a shared report')
+    expect(title(wrapper)).toBe('Your phone health report')
   })
 })
 

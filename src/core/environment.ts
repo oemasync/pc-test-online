@@ -105,6 +105,16 @@ export function formatDeviceMemory(
   return gb >= 8 ? cappedKey : `${gb} GB`
 }
 
+/**
+ * The ONE device-pixel-ratio formatter, re-exported from the neutral shared
+ * helper in `src/lib/dpr`: a phone reports 2.5999999046325684, not 2.6, so
+ * the raw value must never be printed. The home "Your device" card and the
+ * system test's Display section read it from here; the display module reads
+ * the same implementation from `src/lib`, so the surfaces can never disagree.
+ * Core must not depend on a test module's (lazily loaded) logic to get it.
+ */
+export { formatDpr } from '@/lib/dpr'
+
 export async function getEnvironment(): Promise<EnvironmentInfo> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
   const uaData =

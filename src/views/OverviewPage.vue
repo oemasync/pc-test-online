@@ -328,7 +328,7 @@ import { useI18n } from 'vue-i18n'
 import { reset, useResults } from '@/core/results'
 import { computeScore } from '@/core/score'
 import type { EnvironmentInfo } from '@/core/environment'
-import { formatDeviceMemory } from '@/core/environment'
+import { formatDeviceMemory, formatDpr } from '@/core/environment'
 import type { TestModule, TestStatus } from '@/core/types'
 import { useModuleStates } from '@/ui/shell/useModuleStates'
 import { useGuided } from '@/ui/shell/useGuided'
@@ -537,7 +537,7 @@ const deviceRows = computed(() => {
     },
     {
       label: t('home.device.screen'),
-      value: `${e.screen.width}×${e.screen.height} @${e.screen.dpr}x · ${e.screen.colorDepth}-bit`,
+      value: `${e.screen.width}×${e.screen.height} @${formatDpr(e.screen.dpr)} · ${e.screen.colorDepth}-bit`,
     },
     { label: t('home.device.touch'), value: String(e.touchPoints) },
     {

@@ -1,5 +1,13 @@
 <template>
-  <div ref="wrapEl" class="ts" :class="{ 'ts--full': isFullscreen }">
+  <div
+    ref="wrapEl"
+    class="ts"
+    :class="{
+      'ts--full': isFullscreen,
+      'ts--fallback': fallback,
+      'ts--touch': touchMode && stageOpen,
+    }"
+  >
     <div class="ts__bar">
       <KitTabs
         :model-value="tab"
@@ -8,14 +16,40 @@
         size="sm"
         @update:model-value="setTab"
       />
+      <!-- D3: in touch mode the live chips sit in this bar, never over a cell. -->
+      <div v-if="touchMode && stageOpen" class="ts__chips">
+        <span class="ts__coverage" data-testid="touch-coverage">
+          <span class="ts__coverage-value">{{ coverageText }}</span>
+          <span class="ts__coverage-label">{{ t('tests.touch.metrics.coverage') }}</span>
+        </span>
+        <span class="ts__counter" data-testid="touch-counter">
+          <span class="ts__counter-value">{{ activeCount }}</span>
+          <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
+        </span>
+      </div>
       <div class="ts__actions">
-        <KitButton v-if="tab === 'coverage'" size="sm" variant="secondary" @click="emit('done')">
+        <KitButton
+          v-if="tab === 'coverage' && (!touchMode || stageOpen)"
+          size="sm"
+          variant="secondary"
+          @click="emit('done')"
+        >
           {{ t('tests.touch.done') }}
         </KitButton>
         <KitButton size="sm" variant="ghost" @click="emit('reset')">
           {{ t('tests.touch.reset') }}
         </KitButton>
-        <KitButton size="sm" variant="ghost" @click="toggleFullscreen">
+        <KitButton
+          v-if="touchMode"
+          size="sm"
+          variant="ghost"
+          :aria-label="t('tests.touch.exitStage')"
+          data-testid="touch-stage-exit"
+          @click="stageOpen = false"
+        >
+          <span aria-hidden="true">✕</span>
+        </KitButton>
+        <KitButton v-else size="sm" variant="ghost" @click="toggleFullscreen">
           {{ isFullscreen ? t('tests.touch.exitFullscreen') : t('tests.touch.fullscreen') }}
         </KitButton>
       </div>
@@ -32,6 +66,7 @@
       @pointerup="onUp"
       @pointercancel="onUp"
       @pointerleave="onUp"
+      @contextmenu="onContextMenu"
     >
       <canvas ref="canvasEl" class="ts__canvas" role="img" :aria-label="ariaLabel" />
 
@@ -42,7 +77,7 @@
           v-for="(painted, index) in covered"
           :key="index"
           class="ts__cell"
-          :class="{ 'ts__cell--painted': painted }"
+          :class="{ 'ts__cell--painted': painted, 'ts__cell--dead': finished && !painted }"
         />
       </div>
 
@@ -56,12 +91,26 @@
         />
       </div>
 
-      <span class="ts__counter">
-        <span class="ts__counter-value">{{ activeCount }}</span>
-        <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
-      </span>
+      <!-- Desktop keeps the chips over the surface; touch mode lifts them into
+           the bar so they can never cover a cell. -->
+      <template v-if="!touchMode">
+        <span class="ts__coverage" data-testid="touch-coverage">
+          <span class="ts__coverage-value">{{ coverageText }}</span>
+          <span class="ts__coverage-label">{{ t('tests.touch.metrics.coverage') }}</span>
+        </span>
 
-      <div v-if="penActive" class="ts__pen">
+        <span class="ts__counter" data-testid="touch-counter">
+          <span class="ts__counter-value">{{ activeCount }}</span>
+          <span class="ts__counter-label">{{ t('tests.touch.tabMulti') }}</span>
+        </span>
+      </template>
+
+      <!-- D3: the browser bars cannot be removed on iPhone Safari. -->
+      <p v-if="fallback" class="ts__bars" data-testid="touch-bars">
+        {{ t('tests.touch.hideBars') }}
+      </p>
+
+      <div v-if="penActive" class="ts__pen" data-testid="touch-pen">
         <span class="ts__pen-row">
           <span class="ts__pen-label">{{ t('tests.touch.penPressureLabel') }}</span>
           <KitMeter
@@ -97,6 +146,7 @@ import KitTabs from '@/ui/kit/KitTabs.vue'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitMeter from '@/ui/kit/KitMeter.vue'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import type { NormalizedPoint } from './logic'
 import { GRID_COLUMNS, GRID_ROWS, pointerColour } from './logic'
 
@@ -126,6 +176,8 @@ const props = defineProps<{
   hitTargets: ReadonlySet<number>
   activeCount: number
   resetToken: number
+  /** D3: the tester pressed Done, so never-painted cells are now dead zones. */
+  finished: boolean
 }>()
 
 const emit = defineEmits<{
@@ -152,10 +204,16 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { reduced } = useReducedMotion()
 
+// D3: the profile decides the driving mode; never UA-sniff in here.
+const { profile } = useDeviceProfile()
+const touchMode = computed(() => profile.value !== 'desktop')
+
 const wrapEl = ref<HTMLElement | null>(null)
 const surfaceEl = ref<HTMLElement | null>(null)
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 const isFullscreen = ref(false)
+// D3: the touch sweep is a full-viewport stage; ✕ collapses it back to the page.
+const stageOpen = ref(true)
 const penActive = ref(false)
 const penPressure = ref(0)
 const tiltX = ref(0)
@@ -164,13 +222,24 @@ const twist = ref(0)
 
 const pointers = new Map<number, PointerState>()
 
+// D3: the pen tab appears only once a pen has actually been seen. The other
+// tabs are the same on every profile — the precision targets are how a phone
+// proves its digitiser is accurate, so they stay.
 const tabs = computed(() => {
   const list = [
     { value: 'coverage', label: t('tests.touch.tabCoverage') },
     { value: 'multi', label: t('tests.touch.tabMulti') },
     { value: 'precision', label: t('tests.touch.tabPrecision') },
   ]
-  if (penActive.value) list.push({ value: 'pen', label: t('tests.touch.tabPen') })
+  // D3: a tablet is offered an optional pen step whether or not a pen has been
+  // seen yet — the prompt is the invitation. A desktop keeps the old rule, where
+  // the tab appears only once a pen pointer actually arrives.
+  if (touchMode.value || penActive.value) {
+    list.push({
+      value: 'pen',
+      label: touchMode.value ? t('tests.touch.tabPenOptional') : t('tests.touch.tabPen'),
+    })
+  }
   return list
 })
 
@@ -181,10 +250,19 @@ const hint = computed(() => {
     case 'precision':
       return t('tests.touch.precisionHint')
     case 'pen':
-      return t('tests.touch.penHint')
+      // The optional step has its own invitation; it never affects the verdict.
+      return touchMode.value ? t('tests.touch.penOptionalHint') : t('tests.touch.penHint')
     default:
       return t('tests.touch.coverageHint')
   }
+})
+
+const coverageText = computed(() => {
+  const total = props.covered.length
+  if (total === 0) return '—'
+  const painted = props.covered.reduce((sum, cell) => sum + (cell ? 1 : 0), 0)
+  // Floor, never round: 94/96 must not read 98% while the 98% pass rule fails it.
+  return `${Math.floor((painted / total) * 100)}%`
 })
 
 const tiltText = computed(() => `${format(tiltX.value, 0)}° / ${format(tiltY.value, 0)}°`)
@@ -299,7 +377,10 @@ function onMove(event: PointerEvent): void {
 }
 
 function onUp(event: PointerEvent): void {
-  if (!pointers.has(event.pointerId)) return
+  // The up is always forwarded, even for a pointer this component never saw:
+  // pointerleave/cancel can arrive for a pointer another handler already
+  // released, and a swallowed up leaves the live count stuck (audit r1). The
+  // reducer ignores ids it does not know, so this cannot invent a pointer.
   pointers.delete(event.pointerId)
   emit('point', {
     type: 'up',
@@ -315,18 +396,42 @@ function onUp(event: PointerEvent): void {
   dirty = true
 }
 
+function onContextMenu(event: MouseEvent): void {
+  // Round-1 item 4: a long press during a drag must not open the browser
+  // context menu (Android Chrome, iOS Safari) over the surface mid-sweep.
+  // The display runner already does this on its stage; the touch surface
+  // paints with held fingers, so it needs the same guard on every profile.
+  event.preventDefault()
+}
+
+// D3: iPhone Safari has no element fullscreen, so the surface covers the
+// viewport with a fixed overlay instead and says how to hide the browser bars.
+const fallback = ref(false)
+
 async function toggleFullscreen(): Promise<void> {
   const el = wrapEl.value
   if (!el) return
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await el.requestFullscreen()
-  } catch {
+  if (fallback.value) {
+    fallback.value = false
     isFullscreen.value = false
+    return
+  }
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+      isFullscreen.value = false
+      return
+    }
+    await el.requestFullscreen()
+    isFullscreen.value = true
+  } catch {
+    fallback.value = true
+    isFullscreen.value = true
   }
 }
 
 function onFullscreenChange(): void {
+  if (fallback.value) return
   isFullscreen.value = document.fullscreenElement === wrapEl.value
 }
 
@@ -517,11 +622,74 @@ onUnmounted(() => {
   gap: var(--sp-3);
   width: 100%;
 }
+/* D3: the verdict dock is fixed to the bottom of a phone viewport. Shorten the
+   grid a little and pad the page so the last row can always be scrolled clear of
+   it — a dead zone the tester cannot see is a dead zone they cannot report. */
+/* D3: on a phone the whole viewport is the sweep. The grid fills it and the
+   controls live in a slim bar above it, so no chip ever covers a cell and the
+   last row can never sit under the fixed verdict dock. */
+.ts--touch {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--color-bg);
+  margin-bottom: 0;
+}
+
+.ts--touch .ts__bar {
+  flex: 0 0 auto;
+}
+
+.ts__chips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* In the bar the chips are laid out, not pinned over the grid. */
+.ts--touch .ts__coverage,
+.ts--touch .ts__counter {
+  position: static;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.ts--touch .ts__counter-value {
+  font-size: var(--fs-lg);
+}
+
+.ts--touch .ts__surface {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.ts--touch .ts__hint {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
 .ts--full {
   background: var(--color-bg);
   padding: var(--sp-4);
   height: 100%;
   box-sizing: border-box;
+}
+
+/* D3: no element fullscreen (iPhone Safari) — cover the viewport anyway. */
+.ts--fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
 }
 .ts__bar {
   display: flex;
@@ -549,6 +717,11 @@ onUnmounted(() => {
   overflow: hidden;
   /* Only this surface opts out of browser gesture handling. */
   touch-action: none;
+  /* Round-1 item 4: a held finger during a drag must not start a text
+     selection or the iOS long-press callout over the painted area. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: crosshair;
 }
 .ts__surface--pen {
@@ -579,6 +752,52 @@ onUnmounted(() => {
 .ts__cell--painted {
   border-color: transparent;
   background: color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+/* D3: after Done, the cells a finger never reached are the finding. */
+.ts__cell--dead {
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+}
+
+/* D3: the readout must sit above the canvas and the cell grid, which are both
+   absolutely positioned over the whole surface — in flow it was painted under
+   them and never appeared. */
+.ts__coverage {
+  position: absolute;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+.ts__coverage-value {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ts__coverage-label {
+  font-size: var(--fs-2xs);
+  color: var(--color-text-2);
+}
+
+.ts__bars {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font-size: var(--fs-2xs);
+  text-align: center;
 }
 .ts__targets {
   position: absolute;

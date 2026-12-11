@@ -361,6 +361,40 @@ export function evaluateVerdict(input: VerdictInput): Verdict | null {
   return null
 }
 
+/**
+ * D3: the phone/tablet pass rule. A finger is a blunt instrument and the edge
+ * cells are the hardest to reach, so a phone sweep passes at 98% coverage with
+ * at least two simultaneous touches; the pen is optional and never required.
+ *
+ * Desktop keeps `evaluateVerdict` (every cell, no threshold) unchanged.
+ */
+export const PHONE_COVERAGE_THRESHOLD = 0.98
+
+export function evaluatePhoneVerdict(input: VerdictInput): Verdict | null {
+  if (!input.finished) return null
+  const total = input.total
+  const covered = Math.min(input.covered, total)
+  if (total === 0) return null
+  const ratio = covered / total
+  if (ratio + 1e-9 < PHONE_COVERAGE_THRESHOLD) {
+    return {
+      verdict: 'fail',
+      reasonKey: 'tests.touch.verdict.deadZones',
+      params: { count: total - covered },
+    }
+  }
+  if (input.maxTouches >= 2) {
+    return {
+      verdict: 'pass',
+      // Not "responds everywhere": at 98% a cell may still be dead, and the
+      // sentence has to say what was actually measured.
+      reasonKey: 'tests.touch.verdict.passPhone',
+      params: { coverage: Math.floor(ratio * 100) },
+    }
+  }
+  return null
+}
+
 /** Pointer-ring colour for a pointerId, cycling the data-series tokens. */
 export function pointerColour(pointerId: number): string {
   const palette = [
