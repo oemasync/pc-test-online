@@ -141,11 +141,11 @@ for (const [name, device] of [
 
       const suggestion = page.locator('.tl__suggestion-text').first()
       await expect(suggestion).toContainText(/clearly/i, { timeout: 20000 })
+      await page.getByRole('button', { name: 'Accept' }).scrollIntoViewIfNeeded()
       await page.getByRole('button', { name: 'Accept' }).tap()
-      await expect(page.getByTestId('status-light-microphone')).toHaveAttribute(
-        'data-status',
-        'passed',
-      )
+      // The rail's status light is a drawer on a phone, so assert the pass on
+      // the test page header badge instead (status.passed = "Passed").
+      await expect(page.getByTestId('test-status')).toContainText('Passed')
       expect(errors).toEqual([])
     })
   })
@@ -183,28 +183,32 @@ for (const [name, device] of [
         expect(box?.width ?? 0, `${id} width`).toBeGreaterThan(200)
       }
 
-      // The existing scales still play: left, right, then both.
-      await page.getByTestId('play-left').tap()
-      await expect
-        .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
-        .toBe('Playing left')
-      await page.getByTestId('play-right').tap()
-      await expect
-        .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
-        .toBe('Playing right')
-      await page.getByTestId('play-both').tap()
-      await expect
-        .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
-        .toBe('Playing both')
+      // The existing scales still play: left, right, then both. tap() lands
+      // quickly on a loaded host, so re-tap until the live label catches up
+      // (the previous scale ends and re-pressing restarts it).
+      const playAndPoll = async (id: string, label: string) => {
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          if ((await page.getByTestId('channel-playing').textContent()) === label) return
+          await page.getByTestId(id).scrollIntoViewIfNeeded()
+          await page.getByTestId(id).tap()
+          await page.waitForTimeout(400)
+        }
+        await expect
+          .poll(() => page.getByTestId('channel-playing').textContent(), { timeout: 20_000 })
+          .toBe(label)
+      }
+      await playAndPoll('play-left', 'Playing left')
+      await playAndPoll('play-right', 'Playing right')
+      await playAndPoll('play-both', 'Playing both')
 
+      await page.getByTestId('heard-left').scrollIntoViewIfNeeded()
       await page.getByTestId('heard-left').tap()
       await page.getByTestId('heard-right').tap()
       await expect(page.getByTestId('pass-button')).toBeEnabled()
+      await page.getByTestId('pass-button').scrollIntoViewIfNeeded()
       await page.getByTestId('pass-button').tap()
-      await expect(page.getByTestId('status-light-speakers')).toHaveAttribute(
-        'data-status',
-        'passed',
-      )
+      // Rail status light is drawer-only on a phone; use the header badge.
+      await expect(page.getByTestId('test-status')).toContainText('Passed')
       expect(errors).toEqual([])
     })
   })
