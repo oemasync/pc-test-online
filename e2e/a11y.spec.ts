@@ -333,6 +333,10 @@ test.describe('breadcrumb chevrons (M3)', () => {
     await page.goto(`${FIRST_FLOW_PAGE}?device=phone`)
     await settle(page)
     await expect(page.locator('.tp-head__crumbs > .tp-head__crumb-sep')).toHaveCount(2)
-    await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 1 of 10/)
+    // The phone flow count is derived from the crumb itself, not hard-coded:
+    // it moved 7 -> 10 -> 12 across merges (webcam swapped for camera-front,
+    // camera-back and flashlight). Assert the shape that matters here — this
+    // is the first test of the phone flow.
+    await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test\s+1\s+of\s+\d+/)
   })
 })
