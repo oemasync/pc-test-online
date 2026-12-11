@@ -11,7 +11,9 @@ import {
   createColorSequenceState,
   displayCapabilityFromMediaQueries,
   estimateRefreshRate,
+  formatDprLabel,
   formatRefresh,
+  formatResolution,
   frameIntervalsFromTimestamps,
   jitterStats,
   nearestStandardRate,
@@ -22,6 +24,7 @@ import {
   selectColorIndex,
   steppedRampGradient,
 } from '../logic'
+import { formatDpr } from '@/core/environment'
 
 describe('display color sequence', () => {
   it('starts on black by default', () => {
@@ -262,5 +265,20 @@ describe('display details', () => {
     expect(details.devicePixelRatio).toBe(2)
     expect(details.fullscreenSupported).toBe(true)
     expect(details.backlightBleedObserved).toBe(true)
+  })
+
+  // D1: the resolution label must never carry a float tail, and the display
+  // module's formatter must agree with the shell's core formatter.
+  it('formatResolution drops the float tail and trailing zeros', () => {
+    expect(formatResolution(412, 915, 2.5999999046325684)).toBe('412×915 @2.6x')
+    expect(formatResolution(1440, 900, 3)).toBe('1440×900 @3x')
+    expect(formatResolution(1440, 900, 1.5)).toBe('1440×900 @1.5x')
+    expect(formatResolution(1440, 900, 2.25)).toBe('1440×900 @2.25x')
+  })
+
+  it('formatDprLabel agrees with core formatDpr', () => {
+    for (const dpr of [1, 1.5, 2, 2.25, 2.5999999046325684, 3, 2.999, 1.3333333]) {
+      expect(formatDprLabel(dpr)).toBe(formatDpr(dpr))
+    }
   })
 })

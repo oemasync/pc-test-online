@@ -33,7 +33,8 @@
   "a11yAnnounceDone": "Coverage complete, {total} cells covered.",
   "verdict": {
     "pass": "Touchscreen responds everywhere",
-    "deadZones": "{count} dead zones left uncovered"
+    "deadZones": "{count} dead zones left uncovered",
+    "passPhone": "Touchscreen responds across {coverage}% of the surface"
   },
   "metrics": {
     "coverage": "Coverage",
@@ -45,5 +46,9 @@
   },
   "yes": "Yes",
   "no": "No",
-  "pxUnit": "px"
+  "pxUnit": "px",
+  "hideBars": "Scroll down a little to hide the browser bars.",
+  "exitStage": "Exit full-screen sweep",
+  "tabPenOptional": "Pen (optional)",
+  "penOptionalHint": "Draw with a stylus if you have one. Skipping does not change the result."
 }

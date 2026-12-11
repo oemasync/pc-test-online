@@ -160,7 +160,10 @@ export default defineConfig({
         'src/tests/keyboard/**': { statements: 82, branches: 69, functions: 87, lines: 83 },
         'src/tests/microphone/**': { statements: 82, branches: 66, functions: 80, lines: 85 },
         'src/tests/mouse/**': { statements: 76, branches: 71, functions: 77, lines: 77 },
-        'src/tests/sensors/**': { statements: 80, branches: 62, functions: 75, lines: 82 },
+        // M2-MOTION raised this to 93.83 / 85.55 / 96.59 / 94.79 measured;
+        // the audit fixes (gravityTilt, permission guard) measured
+        // 92.51 / 85.22 / 96.42 / 94.85, a few points under each.
+        'src/tests/sensors/**': { statements: 88, branches: 81, functions: 92, lines: 91 },
         'src/tests/speakers/**': { statements: 69, branches: 55, functions: 68, lines: 72 },
         'src/tests/system/**': { statements: 86, branches: 79, functions: 84, lines: 87 },
         'src/tests/touch/**': { statements: 76, branches: 71, functions: 87, lines: 78 },

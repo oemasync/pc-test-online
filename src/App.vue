@@ -152,7 +152,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { DeviceProfile } from '@/core/types'
-import { useDeviceProfile } from '@/ui/shell/useDeviceProfile'
+import { reportTitleKey, useDeviceProfile } from '@/ui/shell/useDeviceProfile'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { setLocale, type AppLocale } from '@/i18n'
@@ -333,7 +333,11 @@ const pageTitle = computed(() => {
     const mod = getTestModule(activeId.value)
     if (mod) return t(mod.titleKey)
   }
-  if (route.path === '/report') return t('report.title')
+  // M3: the tab title follows the active profile, like the report heading.
+  // A shared link opened in a different profile shows its own device in the
+  // heading while the tab names the viewer's device — there is no cross-
+  // component signal for the shared report's profile (see ReportPage).
+  if (route.path === '/report') return t(reportTitleKey(deviceProfile.value))
   if (route.path === '/kit') return t('kit.title')
   if (route.path === '/') return t('nav.overview')
   return t('notFound.title')

@@ -175,6 +175,11 @@
   },
   "report": {
     "title": "Informe de salud de tu PC",
+    "titlePhone": "Informe de salud de tu teléfono",
+    "titleTablet": "Informe de salud de tu tableta",
+    "exportTitle": "PC Test — informe de salud",
+    "exportTitlePhone": "PC Test — informe de salud del teléfono",
+    "exportTitleTablet": "PC Test — informe de salud de la tableta",
     "viewReport": "Ver informe",
     "download": "Descargar informe",
     "share": "Compartir enlace",

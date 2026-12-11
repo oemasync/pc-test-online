@@ -21,9 +21,14 @@ const module: TestModule = {
     phone: 'flow',
     tablet: 'flow',
   },
+  // M2: the phone/tablet flow order. The landed order is display 10,
+  // touch 20, microphone 30, speakers 40, webcam 50, vibration 60,
+  // location 70, battery 70, nfc 80. Sensors sits at 55: after the webcam
+  // (50) and before vibration (60), so it holds a unique slot with no
+  // tie-breaker deciding its place. (It previously tied the webcam at 50.)
   profileOrder: {
-    phone: 50,
-    tablet: 50,
+    phone: 55,
+    tablet: 55,
   },
   estimatedSeconds: 30,
 }

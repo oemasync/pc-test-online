@@ -17,6 +17,8 @@
   "tabPolarity": "Polaridad",
   "tabDevice": "Dispositivo de salida",
   "channelsHint": "Reproduce cada altavoz y marca los que realmente escuchaste.",
+  "channelsHintPhone": "En los teléfonos se describe como izquierdo y derecho, pero la separación puede ser débil. Reproduce cada lado y marca los que realmente escuchaste.",
+  "stereoWeakPhone": "La separación estéreo puede ser débil en los teléfonos: muchos tienen un solo altavoz o un auricular, así que izquierdo y derecho pueden sonar igual.",
   "playLeft": "Reproducir izquierdo",
   "playRight": "Reproducir derecho",
   "playBoth": "Reproducir ambos",

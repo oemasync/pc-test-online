@@ -128,4 +128,21 @@ function tickPosition(tick: number): number {
 .vu__tick:last-child {
   transform: translateX(-100%);
 }
+
+/* M2-audio: at 390px nine ticks crowd (the -6/0 pair overlaps the peak text
+   row). Keep the readout, drop the numeric scale; the zones still read. */
+@media (max-width: 480px) {
+  .vu__scale {
+    display: none;
+  }
+  .vu__head {
+    flex-wrap: wrap;
+  }
+  .vu__peak {
+    white-space: normal;
+  }
+  .vu__readout {
+    font-size: var(--fs-2xl);
+  }
+}
 </style>

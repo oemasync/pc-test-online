@@ -5,9 +5,12 @@
         <router-link to="/">
           {{ t('nav.overview') }}
         </router-link>
-        <ChevronRight :size="12" aria-hidden="true" />
+        <ChevronRight class="tp-head__crumb-sep" :size="12" aria-hidden="true" />
         <span class="tp-head__crumb-category">{{ categoryLabel }}</span>
-        <ChevronRight :size="12" aria-hidden="true" />
+        <!-- M3: the separator belongs to the position crumb after it. An
+             extra or hidden module has no position (idx < 0), so an
+             unconditional chevron here dangled with nothing after it. -->
+        <ChevronRight v-if="idx >= 0" class="tp-head__crumb-sep" :size="12" aria-hidden="true" />
         <!-- U4: an extra has no place in the flow, so it shows no
              "Test N of N" and no guided step. -->
         <span v-if="idx >= 0" class="tp-head__crumb-current">{{
@@ -385,6 +388,9 @@ function skipModule(): void {
 .tp-head__crumb-current {
   font-family: var(--font-mono);
   color: var(--color-text-2);
+}
+.tp-head__crumb-sep {
+  flex-shrink: 0;
 }
 .tp-head__guided {
   display: inline-flex;

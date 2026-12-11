@@ -137,6 +137,7 @@ import KitCard from '@/ui/kit/KitCard.vue'
 import KitEmptyState from '@/ui/kit/KitEmptyState.vue'
 import { Copy, Cpu } from 'lucide-vue-next'
 import { showToast } from '@/ui/toast'
+import { formatDpr } from '@/core/environment'
 import { suggest, setLive } from '@/core/results'
 import {
   parseUserAgent,
@@ -294,6 +295,7 @@ const groups = computed<Group[]>(() => [
           dpr.value,
         ).toLocaleString(),
       },
+      { label: t('tests.system.devicePixelRatioLabel'), value: formatDpr(dpr.value) },
       { label: t('tests.system.colorDepthLabel'), value: `${colorDepth.value}-bit` },
       { label: t('tests.system.colorGamutLabel'), value: colorGamut.value },
       { label: t('tests.system.dynamicRangeLabel'), value: dynamicRange.value },
