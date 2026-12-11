@@ -1,0 +1,27 @@
+{
+  "title": "Vibration Test",
+  "description": "Check the vibration motor with a few patterns you can feel.",
+  "instructions": "Tap a pattern, feel it, then confirm. Feel at least two different patterns to pass.",
+  "unsupportedTitle": "No vibration motor here",
+  "unsupportedMessage": "iPhone browsers don't allow vibration. Open this test in Chrome on Android, or use a phone that has a vibration motor.",
+  "play": "Play",
+  "playing": "Playing…",
+  "confirm": "I felt it",
+  "confirmed": "Felt",
+  "progress": "{count} of {total} patterns felt",
+  "doneTitle": "Vibration works",
+  "doneBody": "You felt {count} different patterns. The motor and its driver respond.",
+  "patterns": {
+    "short": "Short buzz",
+    "long": "Long buzz",
+    "heartbeat": "Heartbeat",
+    "sos": "SOS"
+  },
+  "metrics": {
+    "confirmed": "Patterns felt",
+    "required": "Needed to pass"
+  },
+  "suggestOk": "The vibration motor responded",
+  "suggestPending": "Feel at least two patterns first",
+  "noEffect": "The browser reported no vibration. Check that silent mode is off and try again."
+}

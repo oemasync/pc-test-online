@@ -127,9 +127,10 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'benchmark',
   ],
   // M2: phone/tablet hide webcam; camera-front, camera-back and flashlight
-  // join the flow. Order is by profileOrder: display(10), touch(20),
-  // camera-front(30), camera-back(35), flashlight(37), microphone(40),
-  // speakers(45), sensors(50), battery(90).
+  // join the flow (merged with main's vibration/location/nfc modules).
+  // Order is by profileOrder: display(10), touch(20), camera-front(30),
+  // camera-back(35), flashlight(37), microphone(40), speakers(45),
+  // sensors(50), vibration(60), location(70), nfc(80), battery(90).
   phone: [
     'display',
     'touch',
@@ -139,6 +140,9 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'microphone',
     'speakers',
     'sensors',
+    'vibration',
+    'location',
+    'nfc',
     'battery',
   ],
   tablet: [
@@ -150,6 +154,9 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'microphone',
     'speakers',
     'sensors',
+    'vibration',
+    'location',
+    'nfc',
     'battery',
   ],
 }
@@ -208,8 +215,8 @@ describe('per-profile flows (M1)', () => {
     expect(phone.map((m) => m.id)).not.toContain('gamepad')
     // webcam is desktop-only now; the phone shows the front/back cameras.
     expect(phone.map((m) => m.id)).not.toContain('webcam')
-    // 11 modules shown on a phone: 9 in the flow and 2 extras
-    expect(phone).toHaveLength(11)
+    // 14 modules shown on a phone: 12 in the flow and 2 extras
+    expect(phone).toHaveLength(14)
   })
 
   it('keeps the desktop profile exactly as it was before M1', () => {

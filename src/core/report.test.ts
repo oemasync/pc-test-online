@@ -70,12 +70,15 @@ describe('report per profile', () => {
       'microphone',
       'speakers',
       'sensors',
+      'vibration',
+      'location',
+      'nfc',
       'battery',
     ])
-    // the phone flow is its own denominator: 9 flow modules (webcam is
-    // desktop-only; camera-front/back/flashlight take its place), which
-    // happens to equal the desktop flow's 9.
-    expect(phone.score.total).toBe(9)
+    // the phone flow is its own denominator: 12 flow modules (webcam is
+    // desktop-only; camera-front/back/flashlight take its place, merged with
+    // main's vibration/location/nfc).
+    expect(phone.score.total).toBe(12)
     expect(phone.score.total).toBe(
       getTestModules('phone').filter((m) => m.profiles.phone === 'flow').length,
     )

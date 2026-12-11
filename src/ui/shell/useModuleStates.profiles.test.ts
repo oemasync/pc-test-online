@@ -44,9 +44,10 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'benchmark',
   ],
   // M2: on phone/tablet the webcam is hidden and the front/back cameras plus
-  // the flashlight take its place. Order is by profileOrder: display(10),
-  // touch(20), camera-front(30), camera-back(35), flashlight(37),
-  // microphone(40), speakers(45), sensors(50), battery(90) = 9 tests.
+  // the flashlight take its place (merged with main's vibration/location/nfc).
+  // Order is by profileOrder: display(10), touch(20), camera-front(30),
+  // camera-back(35), flashlight(37), microphone(40), speakers(45),
+  // sensors(50), vibration(60), location(70), nfc(80), battery(90) = 12 tests.
   phone: [
     'display',
     'touch',
@@ -56,6 +57,9 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'microphone',
     'speakers',
     'sensors',
+    'vibration',
+    'location',
+    'nfc',
     'battery',
   ],
   tablet: [
@@ -67,6 +71,9 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'microphone',
     'speakers',
     'sensors',
+    'vibration',
+    'location',
+    'nfc',
     'battery',
   ],
 }
@@ -133,7 +140,10 @@ describe('useModuleStates under a profile', () => {
       ['flashlight', 'microphone'],
       ['microphone', 'speakers'],
       ['speakers', 'sensors'],
-      ['sensors', 'battery'],
+      ['sensors', 'vibration'],
+      ['vibration', 'location'],
+      ['location', 'nfc'],
+      ['nfc', 'battery'],
       // battery is the last phone flow test, so it advances to the report
       ['battery', undefined],
       // an extra still has no successor
@@ -167,13 +177,13 @@ describe('useModuleStates under a profile', () => {
     pass('display')
     const { counts, prog } = useModuleStates()
     await nextTick()
-    expect(counts.value.total).toBe(9)
-    expect(prog.value.total).toBe(9)
+    expect(counts.value.total).toBe(12)
+    expect(prog.value.total).toBe(12)
     expect(prog.value.done).toBe(1)
     // a desktop-only module passing does not count towards the phone check
     pass('keyboard')
     await nextTick()
-    expect(counts.value.total).toBe(9)
+    expect(counts.value.total).toBe(12)
     expect(counts.value.done).toBe(1)
   })
 
@@ -184,7 +194,7 @@ describe('useModuleStates under a profile', () => {
     expect(states.flow.value).toHaveLength(9)
     useDeviceProfile().setProfile('phone')
     await nextTick()
-    expect(states.flow.value).toHaveLength(9)
+    expect(states.flow.value).toHaveLength(12)
     expect(states.modules.value.map((m) => m.id)).not.toContain('keyboard')
     useDeviceProfile().setProfile(null)
     await nextTick()

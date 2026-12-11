@@ -38,7 +38,9 @@ const BASE = process.env.E2E_BASE_PATH ?? '/'
 // Audit M1 r1 #10: the exact order, not just contains / not-contains. These are
 // flowFor() per profile; a change in either direction must fail here.
 // M2: webcam is desktop-only; camera-front (30), camera-back (35) and
-// flashlight (37) join the phone/tablet flow, so it is 9 tests, not 7.
+// flashlight (37) join the phone/tablet flow. M2-NEWMODS adds vibration (60),
+// location (70) and nfc (80). On the merged branch every profileOrder is
+// distinct (battery moved to 90), so this list is the exact sequence by rank.
 const PHONE_FLOW = [
   'display',
   'touch',
@@ -48,6 +50,9 @@ const PHONE_FLOW = [
   'microphone',
   'speakers',
   'sensors',
+  'vibration',
+  'location',
+  'nfc',
   'battery',
 ]
 const TABLET_FLOW = PHONE_FLOW
@@ -135,7 +140,7 @@ test.describe('iPhone 15', () => {
         links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')),
       )
     expect(extras).toEqual(PHONE_EXTRAS)
-    // 9 flow tests + 2 extras, and the hero count is the flow
+    // the flow tests plus the extras, and the hero count is the flow
     await expect(page.locator('.hero__facts')).toContainText(`${PHONE_COUNT} tests`)
     await expect(page.locator('[data-testid="profile-auto"]')).toHaveAttribute(
       'aria-pressed',
@@ -166,12 +171,23 @@ test.describe('iPhone 15', () => {
     expect(texts.some((t) => /Display|Screen/i.test(t))).toBe(true)
   })
 
-  test('Pass on the last phone flow test goes to the report', async ({ page }) => {
+  test('the last phone flow test is last of all, and a pass goes to the report', async ({
+    page,
+  }) => {
     await openHome(page)
+    // battery is the last flow test on both branches; main's test also
+    // confirms nfc sits at position 11 of 12.
     await page.goto(`${BASE}test/${PHONE_LAST}`)
     await expect(page.locator('.tp-head__crumb-current')).toHaveText(
       new RegExp(`Test ${PHONE_COUNT} of ${PHONE_COUNT}`),
     )
+    if (PHONE_LAST !== 'nfc') {
+      await page.goto(`${BASE}test/nfc`)
+      await expect(page.locator('.tp-head__crumb-current')).toHaveText(
+        new RegExp(`Test ${PHONE_FLOW.indexOf('nfc') + 1} of ${PHONE_COUNT}`),
+      )
+      await page.goto(`${BASE}test/${PHONE_LAST}`)
+    }
     const pass = page.locator('[data-testid="pass-button"]').first()
     await pass.click()
     await expect(page).toHaveURL(/\/report$/)
@@ -243,7 +259,9 @@ test.describe('iPad Pro 11', () => {
     await expect(page.locator('[data-testid="profile-auto"]')).toContainText('Tablet')
   })
 
-  test('the crumb counts 9 and the keyboard is an extra with no position', async ({ page }) => {
+  test('the crumb counts the flow and the keyboard is an extra with no position', async ({
+    page,
+  }) => {
     await openHome(page)
     await page.goto(`${BASE}test/display`)
     await expect(page.locator('.tp-head__crumb-current')).toHaveText(
