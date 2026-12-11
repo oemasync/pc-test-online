@@ -221,3 +221,118 @@ test('route change moves focus to the incoming h1', async ({ page }) => {
   const text = await page.evaluate(() => document.activeElement?.textContent ?? '')
   expect(text.toLowerCase()).toContain('report')
 })
+
+/* ---------------------------------------------------------------------------
+   M3: device emulation. The scans above run at one viewport with the desktop
+   profile; a phone or tablet renders a different flow, a drawer rail and a
+   different report, so axe has to see those too. The descriptors are spelled
+   out rather than spread from `devices[...]` (that carries defaultBrowserType,
+   which test.use refuses inside a describe) — the same pattern as
+   e2e/profiles.spec.ts. `?device=` pins the profile the emulation detects, so
+   the scan never depends on which detection rule fired.
+   --------------------------------------------------------------------------- */
+
+const IPHONE_15 = {
+  viewport: { width: 393, height: 852 },
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+  hasTouch: true,
+  isMobile: true,
+  deviceScaleFactor: 3,
+}
+const IPAD_PRO_11 = {
+  viewport: { width: 834, height: 1194 },
+  userAgent:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15',
+  hasTouch: true,
+  deviceScaleFactor: 2,
+}
+
+// The first test of the phone/tablet flow (flowFor order, see profiles.spec).
+const FIRST_FLOW_PAGE = '/test/display'
+
+async function scanPaths(page: Page, paths: string[]): Promise<void> {
+  for (const path of paths) {
+    await page.goto(path)
+    await settle(page)
+    const v = await runAxe(page)
+    expect(v, `${path}: ${JSON.stringify(v, null, 2)}`).toEqual([])
+  }
+}
+
+test.describe('a11y device emulation', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    test.describe(`iPhone 15 ${scheme}`, () => {
+      test.use(IPHONE_15)
+
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme })
+      })
+
+      test('axe is clean on /, /report and the first phone test', async ({ page }) => {
+        await scanPaths(page, [
+          '/?device=phone',
+          '/report?device=phone',
+          `${FIRST_FLOW_PAGE}?device=phone`,
+        ])
+      })
+
+      test('the report title names the phone', async ({ page }) => {
+        await page.goto('/report?device=phone')
+        // settle() first: on a loaded host the report chunk lands well after
+        // goto(), and the locator alone measures the pre-render page.
+        await settle(page)
+        await expect(page.locator('.report-page__title')).toHaveText('Your phone health report')
+      })
+    })
+
+    test.describe(`iPad Pro 11 ${scheme}`, () => {
+      test.use(IPAD_PRO_11)
+
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme })
+      })
+
+      test('axe is clean on /, /report and the first tablet test', async ({ page }) => {
+        await scanPaths(page, [
+          '/?device=tablet',
+          '/report?device=tablet',
+          `${FIRST_FLOW_PAGE}?device=tablet`,
+        ])
+      })
+
+      test('the report title names the tablet', async ({ page }) => {
+        await page.goto('/report?device=tablet')
+        await settle(page)
+        await expect(page.locator('.report-page__title')).toHaveText('Your tablet health report')
+      })
+    })
+  }
+})
+
+/* M3 Task 1 e2e: the breadcrumb separator belongs to the position crumb, so
+   a page with no position (extra, or hidden in this profile) shows exactly
+   one chevron and a flow page shows two. */
+test.describe('breadcrumb chevrons (M3)', () => {
+  test('an extra module shows no dangling chevron', async ({ page }) => {
+    await page.goto('/test/gamepad')
+    await settle(page)
+    await expect(page.locator('.tp-head__crumbs > .tp-head__crumb-sep')).toHaveCount(1)
+    await expect(page.locator('.tp-head__crumb-current')).toHaveCount(0)
+  })
+
+  test('a module hidden on a phone shows no dangling chevron', async ({ page }) => {
+    await page.goto('/test/keyboard?device=phone')
+    await settle(page)
+    await expect(page.locator('[data-testid="hidden-module-note"]')).toBeVisible()
+    await expect(page.locator('.tp-head__crumbs > .tp-head__crumb-sep')).toHaveCount(1)
+    await expect(page.locator('.tp-head__crumb-current')).toHaveCount(0)
+  })
+
+  test('a flow module keeps both chevrons', async ({ page }) => {
+    await page.goto(`${FIRST_FLOW_PAGE}?device=phone`)
+    await settle(page)
+    await expect(page.locator('.tp-head__crumbs > .tp-head__crumb-sep')).toHaveCount(2)
+    await expect(page.locator('.tp-head__crumb-current')).toHaveText(/Test 1 of 10/)
+  })
+})
