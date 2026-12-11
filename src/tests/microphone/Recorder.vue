@@ -1,22 +1,34 @@
 <template>
-  <div class="recorder">
+  <div class="recorder" :class="{ 'recorder--touch': touchFirst }">
+    <p v-if="touchFirst && !recording && !audioUrl" class="recorder__touch-hint">
+      {{ t('tests.microphone.recordHintPhone') }}
+    </p>
+    <p v-if="touchFirst && audioUrl && !recording" class="recorder__touch-hint">
+      {{ t('tests.microphone.recordDonePhone') }}
+    </p>
     <div class="recorder__actions">
       <KitButton
         v-if="!recording"
         variant="primary"
-        size="sm"
+        :size="touchFirst ? 'lg' : 'sm'"
         data-testid="record-button"
         :disabled="!stream"
         @click="startRecording"
       >
         <template #leading>
-          <Circle :size="14" />
+          <Circle :size="touchFirst ? 18 : 14" />
         </template>
         {{ t('tests.microphone.recordLabel') }}
       </KitButton>
-      <KitButton v-else variant="danger" size="sm" data-testid="stop-button" @click="stopRecording">
+      <KitButton
+        v-else
+        variant="danger"
+        :size="touchFirst ? 'lg' : 'sm'"
+        data-testid="stop-button"
+        @click="stopRecording"
+      >
         <template #leading>
-          <Square :size="14" />
+          <Square :size="touchFirst ? 18 : 14" />
         </template>
         {{ t('tests.microphone.stopRecordLabel') }}
       </KitButton>
@@ -27,13 +39,13 @@
 
       <KitButton
         variant="secondary"
-        size="sm"
+        :size="touchFirst ? 'lg' : 'sm'"
         data-testid="play-button"
         :disabled="!audioUrl"
         @click="togglePlay"
       >
         <template #leading>
-          <component :is="playing ? Pause : Play" :size="14" />
+          <component :is="playing ? Pause : Play" :size="touchFirst ? 18 : 14" />
         </template>
         {{ playing ? t('tests.microphone.pauseLabel') : t('tests.microphone.playLabel') }}
       </KitButton>
@@ -80,6 +92,8 @@ const MAX_SECONDS = 10
 
 const props = defineProps<{
   stream: MediaStream | null
+  /** M2-audio: phone/tablet profiles get a touch-first record→playback flow. */
+  touchFirst?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -107,9 +121,13 @@ let tickId = 0
 let rafId = 0
 let liveWave: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(0))
 let liveAnalyser: AnalyserNode | null = null
+let liveSource: MediaStreamAudioSourceNode | null = null
 // One context per recording would exhaust Chromium's ~6-context page cap, so the
 // context is kept for the whole take and closed on stop and on unmount.
 let liveContext: AudioContext | null = null
+// M2-audio: once unmounted, a late MediaRecorder onstop must not resurrect a
+// take (object URL + emit) into a dead component.
+let discarded = false
 
 const elapsedText = computed(() => {
   const total = Math.max(0, Math.floor(elapsedMs.value / 1000))
@@ -176,6 +194,23 @@ function drawLiveWave(): void {
 }
 
 function detachLiveAnalyser(): void {
+  // M2-audio: disconnect the owned graph before closing its owned context, so
+  // the stream source does not linger against a closed context.
+  try {
+    liveSource?.disconnect()
+  } catch (err) {
+    if (!(err instanceof DOMException) || err.name !== 'InvalidStateError') {
+      console.debug('recorder: live source disconnect failed', err)
+    }
+  }
+  liveSource = null
+  try {
+    liveAnalyser?.disconnect()
+  } catch (err) {
+    if (!(err instanceof DOMException) || err.name !== 'InvalidStateError') {
+      console.debug('recorder: live analyser disconnect failed', err)
+    }
+  }
   liveAnalyser = null
   const ctx = liveContext
   liveContext = null
@@ -196,6 +231,7 @@ function attachLiveAnalyser(stream: MediaStream): void {
     source.connect(analyser)
     liveContext = ctx
     liveAnalyser = analyser
+    liveSource = source
   } catch {
     detachLiveAnalyser()
   }
@@ -230,6 +266,10 @@ function startRecording(): void {
     if (event.data && event.data.size > 0) chunks.push(event.data)
   }
   recorder.onstop = () => {
+    if (discarded) {
+      recorder = null
+      return
+    }
     recording.value = false
     if (tickId) window.clearTimeout(tickId)
     tickId = 0
@@ -304,6 +344,10 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  // M2-audio: stop the recorder first, then discard — stop() fires onstop
+  // asynchronously, and the discard guard keeps that late callback from
+  // minting an object URL into the unmounted component.
+  discarded = true
   if (recorder && recorder.state !== 'inactive') recorder.stop()
   if (tickId) window.clearTimeout(tickId)
   if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId)
@@ -326,6 +370,22 @@ defineExpose({ reset, playing, audioUrl })
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
+}
+/* M2-audio: phone/tablet record → play back is one column of big targets. */
+.recorder--touch .recorder__actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+.recorder--touch .recorder__actions :deep(.kit-button) {
+  width: 100%;
+  min-height: 3.25rem;
+  justify-content: center;
+}
+.recorder__touch-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-2);
+  line-height: var(--lh-normal);
 }
 .recorder__timer {
   font-family: var(--font-mono);

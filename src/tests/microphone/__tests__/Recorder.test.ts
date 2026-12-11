@@ -126,4 +126,68 @@ describe('Recorder', () => {
     expect(close).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
+
+  // M2-audio: unmount while recording must stop the recorder, disconnect the
+  // live graph and close its owned context — and the late onstop must not
+  // mint a take into the dead component.
+  it('disconnects the live graph and creates no take when unmounted mid-recording', async () => {
+    const sourceDisconnect = vi.fn()
+    const analyserDisconnect = vi.fn()
+    class TrackingContext extends FakeAudioContext {
+      override createAnalyser() {
+        return {
+          fftSize: 1024,
+          connect: vi.fn(),
+          disconnect: analyserDisconnect,
+          getByteTimeDomainData(arr: Uint8Array) {
+            arr.fill(128)
+          },
+        }
+      }
+      override createMediaStreamSource() {
+        return { connect: vi.fn(), disconnect: sourceDisconnect }
+      }
+    }
+    vi.stubGlobal('AudioContext', TrackingContext)
+    const createUrl = vi.fn(() => 'blob:late')
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      writable: true,
+      value: createUrl,
+    })
+
+    const wrapper = mountWithPlugins(Recorder, { props: { stream: fakeStream() } })
+    await wrapper.get('[data-testid="record-button"]').trigger('click')
+    wrapper.unmount()
+    await new Promise((r) => setTimeout(r, 20))
+
+    expect(sourceDisconnect).toHaveBeenCalled()
+    expect(analyserDisconnect).toHaveBeenCalled()
+    expect(close).toHaveBeenCalledTimes(1)
+    expect(createUrl).not.toHaveBeenCalled()
+  })
+
+  // M2-audio (touchFirst): the phone record→play-back flow is one column of
+  // large targets with the tap-hint copy; without the prop it is the desktop row.
+  it('touchFirst renders the phone column with hints and lg targets', async () => {
+    const wrapper = mountWithPlugins(Recorder, {
+      props: { stream: fakeStream(), touchFirst: true },
+    })
+    expect(wrapper.get('.recorder__touch-hint').text()).toContain('Tap Record')
+    expect(wrapper.find('[data-testid="record-button"]').classes()).toContain('kit-button--lg')
+
+    await wrapper.get('[data-testid="record-button"]').trigger('click')
+    await wrapper.get('[data-testid="stop-button"]').trigger('click')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(wrapper.find('[data-testid="play-button"]').classes()).toContain('kit-button--lg')
+    expect(wrapper.get('.recorder__touch-hint').text()).toContain('Tap Play to listen back')
+    wrapper.unmount()
+  })
+
+  it('without touchFirst the recorder is the desktop row', async () => {
+    const wrapper = mountWithPlugins(Recorder, { props: { stream: fakeStream() } })
+    expect(wrapper.find('.recorder__touch-hint').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="record-button"]').classes()).toContain('kit-button--sm')
+    wrapper.unmount()
+  })
 })

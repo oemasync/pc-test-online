@@ -77,6 +77,24 @@ constraints.
 - `mimeType`: string
 - `recorded`: boolean
 
+## Phone profile (M2-audio)
+
+- Profile comes from `useDeviceProfile()` (`src/ui/shell/useDeviceProfile.ts`); no user-agent check
+  in this module. `phone` is the touch-first layout; tablet keeps the desktop control set; desktop
+  is unchanged.
+- Permission: access is only ever requested from the Enable-microphone button tap (a user gesture,
+  as iOS requires); the phone utility copy names the tap. The live `?device=`/shell switch can move
+  the layout between profiles without a reload.
+- On a phone the controls are one column of large targets (52px record/play-back buttons, 48px
+  switches), the record → stop → play-back hints read as a sequence, and the visualisation picker is
+  hidden (spectrogram stays the default view; the recorded `view` detail still reflects the mode).
+- The level meter drops its numeric tick scale under 480px so the readout stays readable at 390px;
+  the readout/clamped-value agreement is unchanged.
+- Cleanup: stream tracks stop on unmount and on every restart; the recorder disconnects its live
+  source/analyser and closes its OWN AudioContext on stop and unmount (the shared context from
+  `src/lib/audio.ts` is never closed), revokes object URLs, and a late MediaRecorder `onstop` after
+  unmount creates no take.
+
 ## Implementation notes
 
 - Level meter samples come from `AnalyserNode.getFloatTimeDomainData` into a `Float32Array`;
