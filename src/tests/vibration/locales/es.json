@@ -1,0 +1,27 @@
+{
+  "title": "Prueba de vibración",
+  "description": "Comprueba el motor de vibración con unos patrones que puedas sentir.",
+  "instructions": "Toca un patrón, siéntelo y confirma. Siente al menos dos patrones distintos para aprobar.",
+  "unsupportedTitle": "Aquí no hay motor de vibración",
+  "unsupportedMessage": "Los navegadores de iPhone no permiten la vibración. Abre esta prueba en Chrome con Android, o usa un teléfono que tenga motor de vibración.",
+  "play": "Reproducir",
+  "playing": "Vibrando…",
+  "confirm": "Lo sentí",
+  "confirmed": "Sentido",
+  "progress": "{count} de {total} patrones sentidos",
+  "doneTitle": "La vibración funciona",
+  "doneBody": "Sentiste {count} patrones distintos. El motor y su controlador responden.",
+  "patterns": {
+    "short": "Vibración corta",
+    "long": "Vibración larga",
+    "heartbeat": "Latido",
+    "sos": "SOS"
+  },
+  "metrics": {
+    "confirmed": "Patrones sentidos",
+    "required": "Necesarios para aprobar"
+  },
+  "suggestOk": "El motor de vibración respondió",
+  "suggestPending": "Siente al menos dos patrones primero",
+  "noEffect": "El navegador no reportó vibración. Comprueba que el modo silencioso esté desactivado e inténtalo de nuevo."
+}

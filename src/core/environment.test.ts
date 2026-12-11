@@ -107,7 +107,8 @@ describe('environment', () => {
 
   it('detectCapabilities returns all', async () => {
     const all = await detectCapabilities()
-    expect(Object.keys(all).length).toBe(15)
+    // 15 + the two M2-NEWMODS phone/tablet capabilities.
+    expect(Object.keys(all).length).toBe(17)
   })
 
   it('capabilityMessageKey mapping', () => {

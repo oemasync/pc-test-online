@@ -67,8 +67,11 @@ describe('report per profile', () => {
       'microphone',
       'speakers',
       'webcam',
+      'vibration',
       'sensors',
+      'location',
       'battery',
+      'nfc',
     ])
     expect(phone.score.total).not.toBe(desktop.score.total)
     // the phone flow is a different denominator: its own module count

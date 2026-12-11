@@ -162,6 +162,12 @@ export default defineConfig({
         'src/tests/system/**': { statements: 86, branches: 79, functions: 84, lines: 87 },
         'src/tests/touch/**': { statements: 76, branches: 71, functions: 87, lines: 78 },
         'src/tests/webcam/**': { statements: 87, branches: 83, functions: 88, lines: 89 },
+        // M2 additions, measured (stmts / branch / funcs / lines):
+        // vibration 96.47 / 89.79 / 93.33 / 97.26, location 94.93 / 92 / 95.55 /
+        // 95.55, nfc 91.01 / 84 / 92.85 / 94.87. Floors sit a few points under.
+        'src/tests/vibration/**': { statements: 92, branches: 85, functions: 89, lines: 93 },
+        'src/tests/location/**': { statements: 91, branches: 88, functions: 91, lines: 91 },
+        'src/tests/nfc/**': { statements: 87, branches: 80, functions: 88, lines: 90 },
       },
     },
   },

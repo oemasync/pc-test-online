@@ -126,8 +126,30 @@ const FLOW: Record<DeviceProfile, string[]> = {
     'battery',
     'benchmark',
   ],
-  phone: ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery'],
-  tablet: ['display', 'touch', 'microphone', 'speakers', 'webcam', 'sensors', 'battery'],
+  phone: [
+    'display',
+    'touch',
+    'microphone',
+    'speakers',
+    'webcam',
+    'vibration',
+    'sensors',
+    'location',
+    'battery',
+    'nfc',
+  ],
+  tablet: [
+    'display',
+    'touch',
+    'microphone',
+    'speakers',
+    'webcam',
+    'vibration',
+    'sensors',
+    'location',
+    'battery',
+    'nfc',
+  ],
 }
 
 const EXTRAS: Record<DeviceProfile, string[]> = {
@@ -182,8 +204,8 @@ describe('per-profile flows (M1)', () => {
     expect(phone.map((m) => m.id)).not.toContain('keyboard')
     expect(phone.map((m) => m.id)).not.toContain('mouse')
     expect(phone.map((m) => m.id)).not.toContain('gamepad')
-    // 9 modules shown on a phone: 7 in the flow and 2 extras
-    expect(phone).toHaveLength(9)
+    // 12 modules shown on a phone: 10 in the flow and 2 extras
+    expect(phone).toHaveLength(12)
   })
 
   it('keeps the desktop profile exactly as it was before M1', () => {

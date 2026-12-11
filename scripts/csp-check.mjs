@@ -152,6 +152,32 @@ if (shipped !== EXPECTED_CSP) {
   console.error('  shipped :', shipped ?? '(missing)')
   failed = true
 }
+// The exact directives the current app needs, in order. A feature the app does
+// not use must not appear (an unrecognised name is silently dropped by the
+// browser and reverts to its default), and a feature the app does use must not
+// be missing (the deployed app would be blocked by policy rather than by the
+// browser). geolocation is here for src/tests/location; vibration and Web NFC
+// have no Permissions-Policy feature at all — MDN lists `vibrate` as removed
+// from the policy (the Vibration API is not policy-controlled) and Web NFC is
+// gated by the "nfc" Permissions API permission, not by a policy directive.
+const EXPECTED_PERMISSIONS_POLICY = [
+  'camera=(self)',
+  'microphone=(self)',
+  'gamepad=(self)',
+  'fullscreen=(self)',
+  'accelerometer=(self)',
+  'gyroscope=(self)',
+  'magnetometer=(self)',
+  'geolocation=(self)',
+].join(', ')
+
+if (headers['Permissions-Policy'] !== EXPECTED_PERMISSIONS_POLICY) {
+  console.error('FAIL: Permissions-Policy is not the expected feature list.')
+  console.error('  expected:', EXPECTED_PERMISSIONS_POLICY)
+  console.error('  shipped :', headers['Permissions-Policy'] ?? '(missing)')
+  failed = true
+}
+
 if (!headers['X-Content-Type-Options'] || headers['X-Content-Type-Options'] !== 'nosniff') {
   console.error('FAIL: X-Content-Type-Options nosniff missing from security-headers.conf')
   failed = true
