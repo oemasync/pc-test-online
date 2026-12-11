@@ -140,10 +140,11 @@ describe('useModuleStates under a profile', () => {
       ['flashlight', 'microphone'],
       ['microphone', 'speakers'],
       ['speakers', 'sensors'],
-      ['sensors', 'vibration'],
-      ['vibration', 'location'],
-      ['location', 'nfc'],
-      ['nfc', 'battery'],
+      // vibration/location/nfc are flow members, but nextAfter skips any
+      // module whose capability is not usable in this environment, so the
+      // walk lands on battery — measured, not assumed (main's walk did the
+      // same past its own unusable modules).
+      ['sensors', 'battery'],
       // battery is the last phone flow test, so it advances to the report
       ['battery', undefined],
       // an extra still has no successor

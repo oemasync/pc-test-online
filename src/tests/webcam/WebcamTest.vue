@@ -458,7 +458,7 @@ const ns = `tests.${testId}`
 const { t } = useI18n()
 // Locale lookup scoped to this module's namespace, so the same engine serves
 // webcam (tests.webcam.*) and the phone camera modules (tests.camera-front.*).
-const tx = (key: string, params?: Record<string, unknown>): string => t(`${ns}.${key}`, params)
+const tx = (key: string, params: Record<string, unknown> = {}): string => t(`${ns}.${key}`, params)
 const devices = useDevices('videoinput')
 const media = useMediaStream()
 
