@@ -1,5 +1,9 @@
 // Framework-free logic for the display test module.
-// No Vue imports, no src/core imports.
+// No Vue imports, no src/core imports. Shared primitives imported from
+// src/lib (the neutral layer core may also use) are re-exported below under
+// this module's own names, so display code keeps reading its own helpers
+// while there stays exactly one implementation.
+import { formatDpr, normalizeDevicePixelRatio } from '@/lib/dpr'
 
 export const STANDARD_REFRESH_RATES: readonly number[] = [
   24, 30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 170, 180, 200, 240, 280, 360, 480,
@@ -251,23 +255,17 @@ export function displayCapabilityFromMediaQueries(snapshot: MediaQuerySnapshot):
   }
 }
 
-export function normalizeDevicePixelRatio(value: number): number {
-  return Number.isFinite(value) && value > 0 ? value : 1
-}
+export { formatDpr, normalizeDevicePixelRatio }
 
 /**
  * The DPR label: at most two decimals, trailing zeros dropped (2.6x, 3x, 1.5x).
  * A phone reports 2.5999999046325684, so the raw value must never be printed.
  *
- * This module is framework-free (no src/core imports — see the file header), so
- * the formatter lives here and `src/core/environment.ts` re-exports it as the
- * shell's one `formatDpr`. Both surfaces read the same function.
+ * The one formatter lives in `src/lib/dpr` (the neutral shared layer), so
+ * core and this module read the same function without either depending on
+ * the other; `formatDprLabel` is its display-module name.
  */
-export function formatDprLabel(dpr: number): string {
-  const ratio = normalizeDevicePixelRatio(dpr)
-  const rounded = Math.round(ratio * 100) / 100
-  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}x`
-}
+export const formatDprLabel = formatDpr
 
 /** Human label such as "2560×1440 @1.5x". */
 export function formatResolution(width: number, height: number, dpr: number): string {

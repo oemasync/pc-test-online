@@ -103,15 +103,14 @@ export function formatDeviceMemory(
 }
 
 /**
- * The ONE device-pixel-ratio formatter. A phone reports 2.5999999046325684, not
- * 2.6, so printing the raw value puts a float tail in the UI. Round to at most
- * two decimals and drop trailing zeros: 3 → "3x", 2.5 → "2.5x", 2.6 → "2.6x".
- * The implementation lives in the display module (`formatDprLabel`), whose
- * logic.ts is framework-free and imports no src/core; the home "Your device"
- * card and the system test's Display section read it from here, so they can
- * never disagree.
+ * The ONE device-pixel-ratio formatter, re-exported from the neutral shared
+ * helper in `src/lib/dpr`: a phone reports 2.5999999046325684, not 2.6, so
+ * the raw value must never be printed. The home "Your device" card and the
+ * system test's Display section read it from here; the display module reads
+ * the same implementation from `src/lib`, so the surfaces can never disagree.
+ * Core must not depend on a test module's (lazily loaded) logic to get it.
  */
-export { formatDprLabel as formatDpr } from '@/tests/display/logic'
+export { formatDpr } from '@/lib/dpr'
 
 export async function getEnvironment(): Promise<EnvironmentInfo> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
