@@ -6,6 +6,9 @@ export type MetricValue = string | number | boolean | null
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
 
+/** The leaf values a `TestResult.details` map may hold. */
+export type DetailLeaf = string | number | boolean
+
 export interface Metric {
   key: string
   labelKey: string

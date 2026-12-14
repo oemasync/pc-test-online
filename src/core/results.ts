@@ -1,6 +1,5 @@
 import { computed, readonly, ref } from 'vue'
-import type { Metric, Suggestion, TestResult, TestStatus } from './types'
-import type { Tone } from './types'
+import type { DetailLeaf, Metric, Suggestion, TestResult, TestStatus, Tone } from './types'
 
 const STORAGE_KEY = 'pc-test-online:results'
 const validStatuses: readonly TestStatus[] = ['pending', 'running', 'passed', 'failed', 'skipped']
@@ -40,26 +39,38 @@ function isSuggestion(value: unknown): value is Suggestion {
   return true
 }
 
+function isDetailLeaf(value: unknown): value is DetailLeaf {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+}
+
+function hasValidDetails(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  return Object.values(value as Record<string, unknown>).every(isDetailLeaf)
+}
+
+function hasValidMetrics(value: unknown): boolean {
+  if (value === undefined) return true
+  return Array.isArray(value) && value.every(isMetric)
+}
+
+function hasValidSuggestion(value: unknown): value is Suggestion | undefined {
+  return value === undefined || isSuggestion(value)
+}
+
 function isResult(value: unknown): value is TestResult {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const v = value as Record<string, unknown>
   if (typeof v.id !== 'string') return false
   if (typeof v.status !== 'string' || !validStatuses.includes(v.status as TestStatus)) return false
   if (typeof v.durationMs !== 'number') return false
-  if (!v.details || typeof v.details !== 'object' || Array.isArray(v.details)) return false
-  const details = v.details as Record<string, unknown>
-  for (const d of Object.values(details)) {
-    if (typeof d !== 'string' && typeof d !== 'number' && typeof d !== 'boolean') return false
-  }
+  if (!hasValidDetails(v.details)) return false
   if (v.startedAt !== undefined && typeof v.startedAt !== 'number') return false
   if (v.finishedAt !== undefined && typeof v.finishedAt !== 'number') return false
   if (v.note !== undefined && typeof v.note !== 'string') return false
   if (v.activeMs !== undefined && typeof v.activeMs !== 'number') return false
   if (v.visits !== undefined && typeof v.visits !== 'number') return false
-  if (v.metrics !== undefined) {
-    if (!Array.isArray(v.metrics) || !v.metrics.every(isMetric)) return false
-  }
-  if (v.suggestion !== undefined && !isSuggestion(v.suggestion)) return false
+  if (!hasValidMetrics(v.metrics)) return false
+  if (!hasValidSuggestion(v.suggestion)) return false
   return true
 }
 
@@ -243,14 +254,14 @@ export function start(id: string): void {
 function finish(
   id: string,
   statusValue: TestStatus,
-  details?: Record<string, string | number | boolean>,
+  details?: Record<string, DetailLeaf>,
   note?: string,
   metrics?: Metric[],
 ): void {
   const r = ensure(id)
   const at = activeTime(id)
   const updated: TestResult = { ...r }
-  if (updated.startedAt === undefined) updated.startedAt = Date.now()
+  updated.startedAt ??= Date.now()
   updated.status = statusValue
   updated.finishedAt = Date.now()
   updated.durationMs = at
@@ -263,7 +274,7 @@ function finish(
 
 export function pass(
   id: string,
-  details?: Record<string, string | number | boolean>,
+  details?: Record<string, DetailLeaf>,
   opts?: { metrics?: Metric[] },
 ): void {
   finish(id, 'passed', details, undefined, opts?.metrics)
@@ -271,7 +282,7 @@ export function pass(
 
 export function fail(
   id: string,
-  details?: Record<string, string | number | boolean>,
+  details?: Record<string, DetailLeaf>,
   note?: string,
   opts?: { metrics?: Metric[] },
 ): void {
@@ -280,7 +291,7 @@ export function fail(
 
 export function skip(
   id: string,
-  details?: Record<string, string | number | boolean>,
+  details?: Record<string, DetailLeaf>,
   opts?: { metrics?: Metric[] },
 ): void {
   finish(id, 'skipped', details, undefined, opts?.metrics)

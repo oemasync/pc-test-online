@@ -41,7 +41,7 @@ export function announce(text: string): void {
   }
   // Latest message wins: a queued verdict is stale once a newer one exists.
   pending = text
-  if (timer === null) timer = setTimeout(flush, wait)
+  timer ??= setTimeout(flush, wait)
 }
 
 /** Test seam: forget the rate-limit window and the queued message. */

@@ -3,7 +3,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 const CHUNK_RELOAD_KEY = 'pc-test-online:chunk-reload'
 
 export function isChunkLoadError(err: unknown): boolean {
-  const message = err instanceof Error ? err.message : typeof err === 'string' ? err : ''
+  let message = ''
+  if (err instanceof Error) message = err.message
+  else if (typeof err === 'string') message = err
   return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError/i.test(
     message,
   )

@@ -1,7 +1,6 @@
 import type { EnvironmentInfo } from './environment'
 import type { HealthScore } from './score'
-import type { DeviceProfile, TestResult } from './types'
-import type { MetricValue } from './types'
+import type { DeviceProfile, MetricValue, TestResult } from './types'
 import type { ReportV2 } from './report'
 
 const STORAGE_KEY = 'pc-test-online:history'
@@ -59,35 +58,46 @@ function readEntries(): HistoryEntry[] {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function hasValidScore(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  if (typeof value.score !== 'number' && value.score !== null) return false
+  if (!['A', 'B', 'C', 'D', 'F', null].includes(value.grade as string | null)) return false
+  return (
+    typeof value.passed === 'number' &&
+    typeof value.failed === 'number' &&
+    typeof value.skipped === 'number' &&
+    typeof value.untested === 'number' &&
+    typeof value.total === 'number'
+  )
+}
+
+function hasValidEnvironment(value: unknown): boolean {
+  if (value === null) return true
+  if (!isRecord(value)) return false
+  return isRecord(value.browser) && isRecord(value.os)
+}
+
+function hasValidResults(value: unknown): boolean {
+  if (!Array.isArray(value)) return false
+  return value.every((r) => {
+    if (!isRecord(r)) return false
+    if (typeof r.id !== 'string' || typeof r.status !== 'string') return false
+    return r.activeMs === undefined || typeof r.activeMs === 'number'
+  })
+}
+
 function isHistoryEntry(value: unknown): value is HistoryEntry {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
-  const v = value as Record<string, unknown>
-  if (typeof v.id !== 'string') return false
-  if (typeof v.savedAt !== 'string') return false
-  if (typeof v.score !== 'object' || v.score === null || Array.isArray(v.score)) return false
-  const sc = v.score as Record<string, unknown>
-  if (typeof sc.score !== 'number' && sc.score !== null) return false
-  if (!['A', 'B', 'C', 'D', 'F', null].includes(sc.grade as string | null)) return false
-  if (typeof sc.passed !== 'number') return false
-  if (typeof sc.failed !== 'number') return false
-  if (typeof sc.skipped !== 'number') return false
-  if (typeof sc.untested !== 'number') return false
-  if (typeof sc.total !== 'number') return false
-  if (v.environment !== null) {
-    if (typeof v.environment !== 'object' || Array.isArray(v.environment)) return false
-    const e = v.environment as Record<string, unknown>
-    if (typeof e.browser !== 'object' || e.browser === null) return false
-    if (typeof e.os !== 'object' || e.os === null) return false
-  }
-  if (!Array.isArray(v.results)) return false
-  for (const r of v.results) {
-    if (!r || typeof r !== 'object' || Array.isArray(r)) return false
-    const rr = r as Record<string, unknown>
-    if (typeof rr.id !== 'string') return false
-    if (typeof rr.status !== 'string') return false
-    if (rr.activeMs !== undefined && typeof rr.activeMs !== 'number') return false
-  }
-  return true
+  if (!isRecord(value)) return false
+  if (typeof value.id !== 'string' || typeof value.savedAt !== 'string') return false
+  return (
+    hasValidScore(value.score) &&
+    hasValidEnvironment(value.environment) &&
+    hasValidResults(value.results)
+  )
 }
 
 function writeEntries(entries: HistoryEntry[]): void {
@@ -141,32 +151,42 @@ export function clearHistory(): void {
   }
 }
 
-export function compareWithPrevious(
-  current: ReportV2,
-): Array<{ id: string; key: string; previous: MetricValue; current: MetricValue }> {
-  const out: Array<{ id: string; key: string; previous: MetricValue; current: MetricValue }> = []
-  const entries = readEntries()
-  if (entries.length === 0) return out
-  const prev = entries[0]!
+type MetricDelta = { id: string; key: string; previous: MetricValue; current: MetricValue }
+
+function metricMapOf(entry: HistoryEntry): Map<string, Map<string, MetricValue>> {
   const prevMap = new Map<string, Map<string, MetricValue>>()
-  for (const r of prev.results) {
+  for (const r of entry.results) {
     const m = new Map<string, MetricValue>()
     for (const metric of r.metrics ?? []) {
       m.set(metric.key, metric.value)
     }
     prevMap.set(r.id, m)
   }
+  return prevMap
+}
+
+function changedMetric(
+  id: string,
+  metric: { key: string; value: MetricValue },
+  prevMetrics: Map<string, MetricValue>,
+): MetricDelta | null {
+  if (typeof metric.value !== 'number') return null
+  const p = prevMetrics.get(metric.key)
+  if (typeof p !== 'number' || p === metric.value) return null
+  return { id, key: metric.key, previous: p, current: metric.value }
+}
+
+export function compareWithPrevious(current: ReportV2): MetricDelta[] {
+  const entries = readEntries()
+  if (entries.length === 0) return []
+  const prevMap = metricMapOf(entries[0]!)
+  const out: MetricDelta[] = []
   for (const r of current.results) {
     const prevMetrics = prevMap.get(r.id)
     if (!prevMetrics) continue
     for (const metric of r.metrics ?? []) {
-      if (typeof metric.value !== 'number') continue
-      const p = prevMetrics.get(metric.key)
-      if (p === undefined) continue
-      if (typeof p !== 'number') continue
-      if (p !== metric.value) {
-        out.push({ id: r.id, key: metric.key, previous: p, current: metric.value })
-      }
+      const delta = changedMetric(r.id, metric, prevMetrics)
+      if (delta) out.push(delta)
     }
   }
   return out

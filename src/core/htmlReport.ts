@@ -1,5 +1,8 @@
 export function escapeHtml(value: unknown): string {
-  const str = value === null || value === undefined ? '' : String(value)
+  // Objects have no meaningful text form here ("[object Object]") — render
+  // nothing rather than leaking that into an exported document.
+  const str =
+    value === null || value === undefined || typeof value === 'object' ? '' : String(value)
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

@@ -26,6 +26,18 @@ export function detailLabel(key: string, t?: (k: string) => string): string {
 }
 
 /** Compact value text for a details leaf. Booleans go through `t` (yes/no). */
+function fractionDigits(value: number): number {
+  if (Number.isInteger(value)) return 0
+  return Math.abs(value) < 10 ? 2 : 1
+}
+
+function booleanText(value: boolean, t?: (key: string) => string): string {
+  const key = value ? 'testLayout.yes' : 'testLayout.no'
+  const v = t ? t(key) : ''
+  if (v && v !== key) return v
+  return value ? 'Yes' : 'No'
+}
+
 export function detailValueText(
   value: string | number | boolean,
   locale: string,
@@ -33,13 +45,9 @@ export function detailValueText(
 ): string {
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) return '—'
-    const digits = Number.isInteger(value) ? 0 : Math.abs(value) < 10 ? 2 : 1
+    const digits = fractionDigits(value)
     return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
   }
-  if (typeof value === 'boolean') {
-    const key = value ? 'testLayout.yes' : 'testLayout.no'
-    const v = t ? t(key) : ''
-    return v && v !== key ? v : value ? 'Yes' : 'No'
-  }
+  if (typeof value === 'boolean') return booleanText(value, t)
   return value.trim() === '' ? '—' : value
 }

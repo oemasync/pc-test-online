@@ -16,20 +16,25 @@
  * 'self'.
  */
 ;(function () {
-  var KEY = 'pc-test-online:theme'
-  var mode = null
+  const KEY = 'pc-test-online:theme'
+  let mode = null
   try {
     mode = window.localStorage.getItem(KEY)
   } catch {
     /* storage unavailable: fall through to the OS preference */
   }
   if (mode !== 'dark' && mode !== 'light' && mode !== 'system') mode = null
-  var prefersDark
+  let prefersDark = false
   try {
     prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
   } catch {
     prefersDark = false
   }
-  var resolved = mode === 'dark' || mode === 'light' ? mode : prefersDark ? 'dark' : 'light'
+  let resolved
+  if (mode === 'dark' || mode === 'light') {
+    resolved = mode
+  } else {
+    resolved = prefersDark ? 'dark' : 'light'
+  }
   document.documentElement.setAttribute('data-theme', resolved)
 })()

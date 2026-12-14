@@ -35,7 +35,7 @@ function detectInitialLocale(): 'en' | 'es' {
     // localStorage may be unavailable (private mode); fall through to navigator detection.
   }
   const langs =
-    navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]
+    navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const lang of langs) {
     const code = (lang || '').toLowerCase().split('-')[0]
     if (code === 'es') return 'es'

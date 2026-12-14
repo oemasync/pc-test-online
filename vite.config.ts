@@ -47,10 +47,10 @@ function precacheManifestPlugin() {
       // Without this the font is discovered only after the CSS is parsed, the
       // first paint uses the fallback face, and the hero reflows when the web
       // font lands - measured as the entire CLS on / (0.054 at 1440x900).
-      const fonts = selectFirstViewportFonts(emitted).map(
-        (f) =>
-          `    <link rel="preload" href="${rootUrl(`assets/${f}`)}" as="font" type="font/woff2" crossorigin />`,
-      )
+      const fonts = selectFirstViewportFonts(emitted).map((f) => {
+        const href = rootUrl(['assets', f].join('/'))
+        return `    <link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin />`
+      })
       const fontCount = injectIntoHtml(htmlPath, '<!--FONT_PRELOADS-->', fonts)
       if (fontCount > 0) console.log(`html preloads: ${fontCount} fonts`)
 

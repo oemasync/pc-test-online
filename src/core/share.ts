@@ -1,5 +1,5 @@
 import { isDeviceProfile } from './deviceProfile'
-import type { DeviceProfile } from './types'
+import type { DetailLeaf, DeviceProfile } from './types'
 
 const STATUS_TO_LETTER: Record<string, string> = {
   pending: 'p',
@@ -18,7 +18,7 @@ const LETTER_TO_STATUS: Record<string, string> = {
 
 function base64UrlEncode(bytes: Uint8Array): string {
   let binary = ''
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!)
+  for (const byte of bytes) binary += String.fromCharCode(byte)
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
@@ -73,25 +73,16 @@ import { getTestModules } from './registry'
 
 const VALID_STATUSES: readonly TestStatus[] = ['pending', 'running', 'passed', 'failed', 'skipped']
 
-function validateEnvironment(value: unknown): EnvironmentInfo | null {
-  if (value === null) return null
-  if (typeof value !== 'object' || Array.isArray(value)) throw new Error('env')
-  const v = value as Record<string, unknown>
-  if (typeof v.browser !== 'object' || v.browser === null || Array.isArray(v.browser))
+function isStringRecord(
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & { name: string; version: string } {
+  return typeof value.name === 'string' && typeof value.version === 'string'
+}
+
+function validateScreen(value: unknown): EnvironmentInfo['screen'] {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new Error('env')
-  const b = v.browser as Record<string, unknown>
-  if (typeof b.name !== 'string' || typeof b.version !== 'string') throw new Error('env')
-  if (typeof v.os !== 'object' || v.os === null || Array.isArray(v.os)) throw new Error('env')
-  const o = v.os as Record<string, unknown>
-  if (typeof o.name !== 'string' || typeof o.version !== 'string') throw new Error('env')
-  if (typeof v.platform !== 'string') throw new Error('env')
-  if (typeof v.mobile !== 'boolean') throw new Error('env')
-  if (typeof v.secureContext !== 'boolean') throw new Error('env')
-  if (v.cores !== null && typeof v.cores !== 'number') throw new Error('env')
-  if (v.memoryGb !== null && typeof v.memoryGb !== 'number') throw new Error('env')
-  if (typeof v.screen !== 'object' || v.screen === null || Array.isArray(v.screen))
-    throw new Error('env')
-  const s = v.screen as Record<string, unknown>
+  const s = value as Record<string, unknown>
   if (
     typeof s.width !== 'number' ||
     typeof s.height !== 'number' ||
@@ -99,6 +90,26 @@ function validateEnvironment(value: unknown): EnvironmentInfo | null {
     typeof s.colorDepth !== 'number'
   )
     throw new Error('env')
+  return { width: s.width, height: s.height, dpr: s.dpr, colorDepth: s.colorDepth }
+}
+
+function validateEnvironment(value: unknown): EnvironmentInfo | null {
+  if (value === null) return null
+  if (typeof value !== 'object' || Array.isArray(value)) throw new Error('env')
+  const v = value as Record<string, unknown>
+  if (typeof v.browser !== 'object' || v.browser === null || Array.isArray(v.browser))
+    throw new Error('env')
+  const b = v.browser as Record<string, unknown>
+  if (!isStringRecord(b)) throw new Error('env')
+  if (typeof v.os !== 'object' || v.os === null || Array.isArray(v.os)) throw new Error('env')
+  const o = v.os as Record<string, unknown>
+  if (!isStringRecord(o)) throw new Error('env')
+  if (typeof v.platform !== 'string') throw new Error('env')
+  if (typeof v.mobile !== 'boolean') throw new Error('env')
+  if (typeof v.secureContext !== 'boolean') throw new Error('env')
+  if (v.cores !== null && typeof v.cores !== 'number') throw new Error('env')
+  if (v.memoryGb !== null && typeof v.memoryGb !== 'number') throw new Error('env')
+  const screen = validateScreen(v.screen)
   if (typeof v.touchPoints !== 'number') throw new Error('env')
   if (typeof v.timeZone !== 'string') throw new Error('env')
   return {
@@ -107,9 +118,9 @@ function validateEnvironment(value: unknown): EnvironmentInfo | null {
     platform: v.platform,
     mobile: v.mobile,
     secureContext: v.secureContext,
-    cores: v.cores as number | null,
-    memoryGb: v.memoryGb as number | null,
-    screen: { width: s.width, height: s.height, dpr: s.dpr, colorDepth: s.colorDepth },
+    cores: v.cores === null ? null : (v.cores as number),
+    memoryGb: v.memoryGb === null ? null : (v.memoryGb as number),
+    screen,
     touchPoints: v.touchPoints,
     languages: [],
     timeZone: v.timeZone,
@@ -128,7 +139,7 @@ function validateScore(value: unknown): HealthScore {
   if (typeof v.untested !== 'number') throw new Error('score')
   if (typeof v.total !== 'number') throw new Error('score')
   return {
-    score: v.score as number | null,
+    score: v.score === null ? null : (v.score as number),
     grade: v.grade as HealthScore['grade'],
     passed: v.passed,
     failed: v.failed,
@@ -180,11 +191,11 @@ const MAX_DETAIL_STRING_BYTES = 240
 const MAX_DETAIL_ENTRIES = 24
 const MAX_DETAIL_TOTAL_CHARS = 600
 
-function isLeaf(value: unknown): value is string | number | boolean {
+function isLeaf(value: unknown): value is DetailLeaf {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
 }
 
-function encodeDetailValue(value: string | number | boolean): string | number | boolean | null {
+function encodeDetailValue(value: DetailLeaf): DetailLeaf | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   if (typeof value === 'boolean') return value
   if (value.length > MAX_DETAIL_STRING) return null
@@ -193,9 +204,9 @@ function encodeDetailValue(value: string | number | boolean): string | number | 
 }
 
 /** Whitelist + bound one result's details for the share payload (null = drop). */
-function packDetails(details: unknown): Record<string, string | number | boolean> | null {
+function packDetails(details: unknown): Record<string, DetailLeaf> | null {
   if (details === null || typeof details !== 'object' || Array.isArray(details)) return null
-  const out: Record<string, string | number | boolean> = {}
+  const out: Record<string, DetailLeaf> = {}
   let total = 0
   let count = 0
   for (const [key, raw] of Object.entries(details as Record<string, unknown>)) {
@@ -212,23 +223,27 @@ function packDetails(details: unknown): Record<string, string | number | boolean
   return count > 0 ? out : null
 }
 
-function validateDetails(value: unknown): Record<string, string | number | boolean> {
+function assertValidLeaf(key: string, leaf: DetailLeaf): void {
+  if (!DETAIL_KEY_RE.test(key)) throw new Error('details')
+  if (typeof leaf === 'number' && !Number.isFinite(leaf)) throw new Error('details')
+  if (typeof leaf === 'string') {
+    if (leaf.length > MAX_DETAIL_STRING) throw new Error('details')
+    if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES)
+      throw new Error('details')
+  }
+}
+
+function validateDetails(value: unknown): Record<string, DetailLeaf> {
   if (value === undefined || value === null) return {}
   if (typeof value !== 'object' || Array.isArray(value)) throw new Error('details')
   const raw = value as Record<string, unknown>
-  const out: Record<string, string | number | boolean> = {}
+  const out: Record<string, DetailLeaf> = {}
   let total = 0
   let count = 0
   for (const [key, leaf] of Object.entries(raw)) {
     if (count >= MAX_DETAIL_ENTRIES) break
-    if (!DETAIL_KEY_RE.test(key)) throw new Error('details')
     if (!isLeaf(leaf)) throw new Error('details')
-    if (typeof leaf === 'number' && !Number.isFinite(leaf)) throw new Error('details')
-    if (typeof leaf === 'string') {
-      if (leaf.length > MAX_DETAIL_STRING) throw new Error('details')
-      if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES)
-        throw new Error('details')
-    }
+    assertValidLeaf(key, leaf)
     total += key.length + String(leaf).length
     if (total > MAX_DETAIL_TOTAL_CHARS) throw new Error('details')
     out[key] = leaf
@@ -251,7 +266,7 @@ export async function encodeShare(report: ReportV2): Promise<string> {
       return {
         id: r.id,
         s: STATUS_TO_LETTER[r.status] ?? 'p',
-        a: Math.round(((r.activeMs ?? 0) as number) / 100) * 100,
+        a: Math.round((r.activeMs ?? 0) / 100) * 100,
         m: (r.metrics ?? []).map((m) => [m.key, m.value, m.unit ?? null, m.tone ?? null]),
         ...(details ? { d: details } : {}),
       }
@@ -259,6 +274,52 @@ export async function encodeShare(report: ReportV2): Promise<string> {
   }
   const json = JSON.stringify(compact)
   return gzipString(json)
+}
+
+function knownModuleIds(): Set<string> {
+  return new Set(
+    (['desktop', 'phone', 'tablet'] as const).flatMap((profile) =>
+      getTestModules(profile).map((m) => m.id),
+    ),
+  )
+}
+
+function decodeResult(
+  item: unknown,
+  knownIds: Set<string>,
+): (TestResult & { titleKey: string }) | null {
+  if (typeof item !== 'object' || item === null || Array.isArray(item)) throw new Error('result')
+  const r = item as Record<string, unknown>
+  if (typeof r.id !== 'string') throw new Error('result')
+  if (typeof r.s !== 'string' || !(r.s in LETTER_TO_STATUS)) throw new Error('result')
+  if (typeof r.a !== 'number') throw new Error('result')
+  const status = LETTER_TO_STATUS[r.s] as TestStatus
+  if (!VALID_STATUSES.includes(status)) throw new Error('result')
+  if (!knownIds.has(r.id)) return null
+  const activeMs = r.a
+  const metricsRaw = r.m
+  if (metricsRaw !== undefined && !Array.isArray(metricsRaw)) throw new Error('result')
+  const id = r.id
+  const metrics = (metricsRaw as unknown[] | undefined)?.map((t) => {
+    const mt = validateMetricTuple(t, id)
+    return {
+      key: mt.key,
+      labelKey: mt.labelKey,
+      value: mt.value,
+      ...(mt.unit !== undefined ? { unit: mt.unit } : {}),
+      ...(mt.tone !== undefined ? { tone: mt.tone as Tone } : {}),
+    }
+  })
+  const out: TestResult & { titleKey: string } = {
+    id,
+    status,
+    durationMs: activeMs,
+    details: validateDetails(r.d),
+    activeMs,
+    titleKey: `tests.${id}.title`,
+  }
+  if (metrics) out.metrics = metrics
+  return out
 }
 
 export async function decodeShare(payload: string): Promise<ReportV2 | null> {
@@ -279,45 +340,11 @@ export async function decodeShare(payload: string): Promise<ReportV2 | null> {
     // corrupted payload must not conjure cards for tests that do not exist.
     // M1: a shared report may come from any profile, so every registered id is
     // known — the profile decides what the report shows, not the decoder.
-    const knownIds = new Set(
-      (['desktop', 'phone', 'tablet'] as const).flatMap((profile) =>
-        getTestModules(profile).map((m) => m.id),
-      ),
-    )
+    const knownIds = knownModuleIds()
     const results: Array<TestResult & { titleKey: string }> = []
     for (const item of p.results) {
-      if (typeof item !== 'object' || item === null || Array.isArray(item))
-        throw new Error('result')
-      const r = item as Record<string, unknown>
-      if (typeof r.id !== 'string') throw new Error('result')
-      if (typeof r.s !== 'string' || !(r.s in LETTER_TO_STATUS)) throw new Error('result')
-      if (typeof r.a !== 'number') throw new Error('result')
-      const status = LETTER_TO_STATUS[r.s] as TestStatus
-      if (!VALID_STATUSES.includes(status)) throw new Error('result')
-      if (!knownIds.has(r.id)) continue
-      const activeMs = r.a
-      const metricsRaw = r.m
-      if (metricsRaw !== undefined && !Array.isArray(metricsRaw)) throw new Error('result')
-      const metrics = (metricsRaw as unknown[] | undefined)?.map((t) => {
-        const mt = validateMetricTuple(t, r.id as string)
-        return {
-          key: mt.key,
-          labelKey: mt.labelKey,
-          value: mt.value,
-          ...(mt.unit !== undefined ? { unit: mt.unit } : {}),
-          ...(mt.tone !== undefined ? { tone: mt.tone as Tone } : {}),
-        }
-      })
-      const out: TestResult & { titleKey: string } = {
-        id: r.id,
-        status,
-        durationMs: activeMs,
-        details: validateDetails(r.d),
-        activeMs,
-        titleKey: `tests.${r.id as string}.title`,
-      }
-      if (metrics) out.metrics = metrics as TestResult['metrics']
-      results.push(out)
+      const out = decodeResult(item, knownIds)
+      if (out) results.push(out)
     }
     return {
       schema: 2,
