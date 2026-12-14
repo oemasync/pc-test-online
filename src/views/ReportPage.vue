@@ -131,7 +131,6 @@
           width="200"
           height="200"
           viewBox="0 0 200 200"
-          role="img"
           :aria-label="t('score.noScore')"
         >
           <circle
@@ -359,12 +358,11 @@
       data-export="omit"
       @click="closeResetDialog"
     />
-    <div
+    <dialog
       v-if="resetDialogOpen"
       ref="resetDialogRef"
       data-export="omit"
       class="reset-dialog surface"
-      role="dialog"
       aria-modal="true"
       :aria-label="t('home.startOverConfirmTitle')"
       @keydown="onResetDialogKeydown"
@@ -383,7 +381,7 @@
           {{ t('buttons.cancel') }}
         </KitButton>
       </div>
-    </div>
+    </dialog>
   </div>
 </template>
 
@@ -1322,6 +1320,10 @@ a.chip:hover {
   z-index: var(--z-overlay);
 }
 .reset-dialog {
+  /* native <dialog>: drop UA margins/padding/max-width, keep fixed centring */
+  margin: 0;
+  padding: 0;
+  max-width: none;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -1375,13 +1377,13 @@ a.chip:hover {
   }
   /* The header actions never wrap into ragged rows: the two primaries share the
      first row and More sizes to its label. */
+  /* The header actions never wrap into ragged rows: the two primaries share
+     the first row and More sizes to its label. R3: the buttons size to their
+     content so the full label and its padding fit; the row scrolls if a
+     locale needs more room than the viewport has. */
   .report-page__actions {
     flex-wrap: nowrap;
     width: 100%;
-  }
-  /* R3: the buttons size to their content so the full label and its padding
-     fit; the row scrolls if a locale needs more room than the viewport has. */
-  .report-page__actions {
     overflow-x: auto;
     scrollbar-width: none;
   }

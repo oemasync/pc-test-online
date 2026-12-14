@@ -5,7 +5,8 @@ import KitGauge from './KitGauge.vue'
 describe('KitGauge', () => {
   it('role meter', () => {
     const w = mount(KitGauge, { props: { value: 50, label: 'THD' } })
-    expect(w.find('svg').attributes('role')).toBe('meter')
+    expect(w.attributes('role')).toBe('meter')
+    expect(w.attributes('aria-valuenow')).toBe('50')
   })
   it('renders value', () => {
     const w = mount(KitGauge, { props: { value: 5, label: 'THD', decimals: 1 } })

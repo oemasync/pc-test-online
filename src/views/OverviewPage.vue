@@ -296,10 +296,9 @@
 
     <!-- ================= START OVER DIALOG ================= -->
     <div v-if="resetDialogOpen" class="dialog-overlay" @click.self="closeReset">
-      <div
+      <dialog
         ref="dialogRef"
         class="dialog surface"
-        role="dialog"
         aria-modal="true"
         :aria-labelledby="dialogTitleId"
         @keydown="onDialogKeydown"
@@ -316,7 +315,7 @@
             {{ t('home.startOver') }}
           </KitButton>
         </div>
-      </div>
+      </dialog>
     </div>
   </div>
 </template>
@@ -362,27 +361,14 @@ const { modules, flow, extras, groups, profile, stateOf, isUsable, statusOf, cou
   useModuleStates()
 
 // M1: the hero copy follows the active profile; desktop keeps the original text.
-const heroTitleA = computed(() =>
-  profile.value === 'phone'
-    ? 'home.titlePhoneA'
-    : profile.value === 'tablet'
-      ? 'home.titleTabletA'
-      : 'home.titleA',
-)
-const heroTitleB = computed(() =>
-  profile.value === 'phone'
-    ? 'home.titlePhoneB'
-    : profile.value === 'tablet'
-      ? 'home.titleTabletB'
-      : 'home.titleB',
-)
-const heroLead = computed(() =>
-  profile.value === 'phone'
-    ? 'home.leadPhone'
-    : profile.value === 'tablet'
-      ? 'home.leadTablet'
-      : 'home.lead',
-)
+function heroKey(part: string): string {
+  if (profile.value === 'phone') return `home.${part}Phone`
+  if (profile.value === 'tablet') return `home.${part}Tablet`
+  return `home.${part}`
+}
+const heroTitleA = computed(() => heroKey('titleA'))
+const heroTitleB = computed(() => heroKey('titleB'))
+const heroLead = computed(() => heroKey('lead'))
 
 const version = pkg.version
 const env = shallowRef<EnvironmentInfo | null>(null)
@@ -436,7 +422,8 @@ const score = computed(() =>
 const scoreTone = computed(() => {
   const s = score.value.score
   if (s === null) return ''
-  return s >= 90 ? 'tone-ok' : s >= 60 ? 'tone-warn' : 'tone-err'
+  if (s >= 90) return 'tone-ok'
+  return s >= 60 ? 'tone-warn' : 'tone-err'
 })
 
 const primaryLabel = computed(() =>
@@ -576,7 +563,7 @@ function startOrContinue(): void {
   // U4: Start full check walks the main flow; an extra is never the first step.
   const first = nextUp() ?? flow.value.find((m) => isUsable(m)) ?? flow.value[0]
   if (first) {
-    void router.push(`/test/${first.id}`).catch((err: unknown) => {
+    router.push(`/test/${first.id}`).catch((err: unknown) => {
       console.error('start navigation failed', err)
     })
   }
@@ -1179,6 +1166,9 @@ onUnmounted(() => {
   backdrop-filter: blur(3px);
 }
 .dialog {
+  /* native <dialog> inside the overlay grid: drop UA margins/padding */
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);

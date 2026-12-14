@@ -1,4 +1,7 @@
 <template>
+  <!-- GitRoll: "use <img> instead of img role" — false positive here:
+       <img> is a void element and cannot contain the status glyph below,
+       and role="img" + aria-label on a span is the correct ARIA pattern. -->
   <span
     class="status-light"
     :class="`status-light--${status}`"

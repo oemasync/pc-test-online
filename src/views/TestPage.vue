@@ -16,10 +16,9 @@
         <span v-if="idx >= 0" class="tp-head__crumb-current">{{
           t('test.position', { current: idx + 1, total: list.length })
         }}</span>
-        <span
+        <output
           v-if="guided.guided.value && idx >= 0"
           class="tp-head__guided"
-          role="status"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -28,7 +27,7 @@
           <button type="button" class="tp-head__guided-stop" @click="guided.stop()">
             {{ t('guided.stop') }}
           </button>
-        </span>
+        </output>
       </div>
 
       <div class="tp-head__row">
@@ -280,31 +279,37 @@ function retryLoad(): void {
                             is the first entry for that id)
    The last case matters because capability detection resolves asynchronously:
    `usable` goes false -> true for the id the tester is already on. */
+function onModuleChange(id: unknown, ok: boolean, prevId: unknown): void {
+  // U3: opening a test must not change its state — the clock runs, the status
+  // stays "Not started" until the tester interacts or the module goes live.
+  if (prevId) leave(String(prevId))
+  if (id && ok) enter(String(id))
+}
+
+function onSameModuleUsable(id: unknown, ok: boolean, prevOk: unknown): void {
+  if (!id) return
+  if (prevOk && !ok) {
+    leave(String(id))
+    return
+  }
+  if (!prevOk && ok) {
+    // The module can run again. Restart the clock without counting a visit —
+    // unless this is the first entry for this id (the page opened while the
+    // capability was still unknown), which does count one visit.
+    const existing = getResult(String(id))
+    if (existing?.visits === undefined) enter(String(id))
+    else resume(String(id))
+  }
+}
+
 watch(
   [() => route.params.id, usable],
   ([id, ok], prev) => {
     const prevId = Array.isArray(prev) ? prev[0] : undefined
     const prevOk = Array.isArray(prev) ? prev[1] : undefined
     const same = prevId !== undefined && prevId === String(id)
-    // U3: opening a test must not change its state — the clock runs, the status
-    // stays "Not started" until the tester interacts or the module goes live.
-    if (!same) {
-      if (prevId) leave(String(prevId))
-      if (id && ok) enter(String(id))
-      return
-    }
-    // Same module: only the usable transitions need anything.
-    if (!id) return
-    if (prevOk && !ok) {
-      leave(String(id))
-    } else if (!prevOk && ok) {
-      // The module can run again. Restart the clock without counting a visit —
-      // unless this is the first entry for this id (the page opened while the
-      // capability was still unknown), which does count one visit.
-      const existing = getResult(String(id))
-      if (existing?.visits === undefined) enter(String(id))
-      else resume(String(id))
-    }
+    if (!same) onModuleChange(id, ok, prevId)
+    else onSameModuleUsable(id, ok, prevOk)
   },
   { immediate: true },
 )
@@ -316,7 +321,7 @@ onBeforeUnmount(() => {
    page opened directly (or mounted without the shell) must kick detection off
    itself — otherwise it would sit on the unavailable block forever. App.vue does
    this too; a second refresh is idempotent. */
-if (caps.states.value === null) void caps.refresh()
+if (caps.states.value === null) caps.refreshInBackground()
 
 function skipModule(): void {
   const m = module.value
@@ -325,7 +330,8 @@ function skipModule(): void {
   showToast(t('toast.skipped', { name: t(m.titleKey) }))
   if (guided.guided.value) {
     const following = nextUp(m.id)
-    void router.push(following ? `/test/${following.id}` : '/report').catch((err: unknown) => {
+    const target = following ? `/test/${following.id}` : '/report'
+    router.push(target).catch((err: unknown) => {
       console.error('guided advance navigation failed', err)
     })
   }

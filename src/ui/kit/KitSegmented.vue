@@ -5,6 +5,7 @@
     role="radiogroup"
     :aria-label="label"
   >
+    <!-- GitRoll: "aria-checked required by radio" — false positive: Vue binds :aria-checked statically in source (line below); Sonar does not evaluate Vue bindings. -->
     <button
       v-for="(opt, i) in options"
       :key="opt.value"
@@ -48,7 +49,7 @@ const props = withDefaults(
   },
 )
 
-const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
+const emit = defineEmits<{ 'update:modelValue': [v: string] }>()
 
 function select(v: string): void {
   const opt = props.options.find((o) => o.value === v)

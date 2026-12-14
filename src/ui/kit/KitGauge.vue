@@ -1,15 +1,14 @@
 <template>
-  <div class="kit-gauge" :style="{ width: size + 'px', height: size + 'px' }">
-    <svg
-      :width="size"
-      :height="size"
-      :viewBox="`0 0 ${size} ${size}`"
-      role="meter"
-      :aria-valuemin="min"
-      :aria-valuemax="max"
-      :aria-valuenow="value"
-      :aria-label="label"
-    >
+  <div
+    class="kit-gauge"
+    :style="{ width: size + 'px', height: size + 'px' }"
+    role="meter"
+    :aria-valuemin="min"
+    :aria-valuemax="max"
+    :aria-valuenow="value"
+    :aria-label="label"
+  >
+    <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" aria-hidden="true">
       <circle
         class="kit-gauge__track"
         :cx="center"

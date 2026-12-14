@@ -72,7 +72,7 @@ import KitRing from '@/ui/kit/KitRing.vue'
 import { FileBarChart } from 'lucide-vue-next'
 
 defineProps<{ activeId: string }>()
-const emit = defineEmits<{ (e: 'navigate'): void }>()
+const emit = defineEmits<{ navigate: [] }>()
 
 const { t } = useI18n()
 const { groups, isUsable, statusOf, prog, counts } = useModuleStates()

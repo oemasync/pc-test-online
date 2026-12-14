@@ -1,13 +1,15 @@
 <template>
-  <div
+  <meter
     :class="['kit-meter', `kit-meter--${height}`]"
-    role="meter"
+    :min="min"
+    :max="max"
+    :value="value"
     :aria-valuemin="min"
     :aria-valuemax="max"
     :aria-valuenow="value"
     :aria-label="label"
   >
-    <div class="kit-meter__track">
+    <div class="kit-meter__track" aria-hidden="true">
       <template v-if="segments && segments > 1">
         <span
           v-for="i in segments"
@@ -34,7 +36,7 @@
     <div v-if="showValue" class="kit-meter__value">
       {{ formattedValue }}<span v-if="unit" class="kit-meter__unit">{{ unit }}</span>
     </div>
-  </div>
+  </meter>
 </template>
 
 <script setup lang="ts">
@@ -107,6 +109,11 @@ const formattedValue = computed(() => {
 
 <style scoped>
 .kit-meter {
+  /* native <meter>: reset UA appearance, keep flex stack */
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1-5);

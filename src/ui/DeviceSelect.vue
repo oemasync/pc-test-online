@@ -20,7 +20,7 @@ const props = defineProps<{
   modelValue: string
 }>()
 
-const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const options = computed(() =>
   props.devices.map((d) => ({ value: d.deviceId, label: d.label || d.deviceId })),

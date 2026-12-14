@@ -51,7 +51,7 @@
       </div>
 
       <div class="topbar__right">
-        <div class="counters" role="group" :aria-label="t('shell.progressGroup')">
+        <fieldset class="counters" :aria-label="t('shell.progressGroup')">
           <span class="counters__cell">
             <span class="counters__label">{{ t('shell.passed') }}</span>
             <span class="counters__num counters__num--ok">{{ counts.passed }}</span>
@@ -66,7 +66,7 @@
             <span class="counters__label">{{ t('shell.left') }}</span>
             <span class="counters__num">{{ counts.left }}</span>
           </span>
-        </div>
+        </fieldset>
 
         <label class="lang">
           <span class="visually-hidden">{{ t('header.language') }}</span>
@@ -122,12 +122,11 @@
       <div v-if="drawerOpen" class="drawer-overlay" @click="closeDrawer" />
     </Transition>
     <Transition name="drawer">
-      <div
+      <dialog
         v-if="drawerOpen"
         id="app-drawer"
         ref="drawerRef"
         class="drawer"
-        role="dialog"
         aria-modal="true"
         :aria-label="t('nav.tests')"
         @keydown="onDrawerKeydown"
@@ -144,7 +143,7 @@
           </button>
         </div>
         <TestRail :active-id="activeId" @navigate="closeDrawer" />
-      </div>
+      </dialog>
     </Transition>
   </div>
 </template>
@@ -202,8 +201,12 @@ function noop(): void {
 const theme = ref<ThemeMode>('system')
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
+function resolvedTheme(): 'dark' | 'light' {
+  if (theme.value === 'system') return darkQuery.matches ? 'dark' : 'light'
+  return theme.value
+}
 function applyTheme(): void {
-  const resolved = theme.value === 'system' ? (darkQuery.matches ? 'dark' : 'light') : theme.value
+  const resolved = resolvedTheme()
   document.documentElement.setAttribute('data-theme', resolved)
 }
 function onSchemeChange(): void {
@@ -213,9 +216,10 @@ function cycleTheme(): void {
   const order: ThemeMode[] = ['system', 'dark', 'light']
   theme.value = order[(order.indexOf(theme.value) + 1) % order.length] ?? 'system'
 }
-const themeIcon = computed(() =>
-  theme.value === 'system' ? MonitorIcon : theme.value === 'dark' ? Moon : Sun,
-)
+const themeIcon = computed(() => {
+  if (theme.value === 'system') return MonitorIcon
+  return theme.value === 'dark' ? Moon : Sun
+})
 watch(theme, () => {
   applyTheme()
   try {
@@ -354,7 +358,7 @@ watch(
 /* ---------- lifecycle ---------- */
 let stopVisibility: (() => void) | null = null
 function onWindowFocus(): void {
-  void caps.refresh()
+  caps.refreshInBackground()
 }
 
 onMounted(() => {
@@ -365,7 +369,7 @@ onMounted(() => {
   window.addEventListener('focus', onWindowFocus)
   stopVisibility = attachVisibilityTracking()
   setLocale(activeLocale.value)
-  void caps.refresh()
+  caps.refreshInBackground()
 })
 
 onUnmounted(() => {
@@ -474,6 +478,11 @@ onUnmounted(() => {
 
 /* Iris-style counter strip */
 .counters {
+  /* native <fieldset> (was role=group): reset UA border/padding/min-width */
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
   display: flex;
   align-items: stretch;
   height: 30px;
@@ -603,6 +612,10 @@ onUnmounted(() => {
   backdrop-filter: blur(2px);
 }
 .drawer {
+  /* native <dialog>: drop UA margins/padding/max-width, keep the fixed panel */
+  margin: 0;
+  padding: 0;
+  max-width: none;
   position: fixed;
   top: 0;
   bottom: 0;

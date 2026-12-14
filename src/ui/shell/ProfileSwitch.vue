@@ -1,7 +1,7 @@
 <template>
   <div class="profile-switch">
     <span class="profile-switch__label">{{ t('profile.label') }}:</span>
-    <div class="profile-switch__options" role="group" :aria-label="t('profile.label')">
+    <fieldset class="profile-switch__options" :aria-label="t('profile.label')">
       <button
         v-for="opt in options"
         :key="opt.key"
@@ -14,7 +14,7 @@
       >
         {{ opt.label }}
       </button>
-    </div>
+    </fieldset>
   </div>
 </template>
 
@@ -63,6 +63,10 @@ const options = computed<Option[]>(() => [
   color: var(--color-text-3);
 }
 .profile-switch__options {
+  /* native <fieldset> (was role=group): reset UA border/padding/margin */
+  border: 0;
+  padding: 0;
+  margin: 0;
   display: inline-flex;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);

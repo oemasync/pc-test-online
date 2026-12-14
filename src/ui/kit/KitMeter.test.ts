@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import KitMeter from './KitMeter.vue'
 
 describe('KitMeter', () => {
-  it('role meter and aria', () => {
+  it('native meter and aria', () => {
     const w = mount(KitMeter, { props: { value: 50, label: 'Level' } })
-    expect(w.attributes('role')).toBe('meter')
+    expect(w.element.tagName).toBe('METER')
     expect(w.attributes('aria-valuenow')).toBe('50')
   })
   it('showValue integer', () => {

@@ -123,8 +123,10 @@ describe('ReportPage', () => {
     const ring = wrapper.get('.score-hero__gauge')
     expect(ring.get('.score-hero__gauge-value').text()).toBe('—')
     expect(ring.find('circle').exists()).toBe(true)
-    // role=img, not meter: a meter would require aria-valuenow (axe)
-    expect(ring.get('svg').attributes('role')).toBe('img')
+    // labelled graphic, not meter: a meter would require aria-valuenow (axe);
+    // GitRoll S?: native <img> is impossible for an inline SVG ring, so the
+    // svg carries aria-label directly (implicit graphics-document semantics).
+    expect(ring.get('svg').attributes('aria-label')).toBeTruthy()
     expect(ring.get('svg').attributes('aria-label')).toBe(t('score.noScore'))
   })
 

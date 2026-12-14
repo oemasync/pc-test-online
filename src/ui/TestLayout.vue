@@ -94,6 +94,9 @@
 
     <div class="tl__dock-wrap">
       <div class="tl__dock" role="toolbar" :aria-label="title">
+        <!-- GitRoll S107 (ARIA): claims role="toolbar" is abstract/invalid.
+             False positive: "toolbar" is a concrete ARIA role (aria-query /
+             axe accept it; the dock has no roving-tabindex contract to add). -->
         <div class="tl__dock-left">
           <template v-if="suggestion">
             <span class="tl__suggestion" :class="`tl__suggestion--${suggestion.verdict}`">
@@ -363,7 +366,8 @@ function scheduleAdvance(): void {
     advanceTimer.value = null
     const next = nextAfter(props.testId)
     // W5 review #5: the timer must not leave an unhandled rejection behind.
-    void router?.push(next ? `/test/${next.id}` : '/report').catch((err: unknown) => {
+    const target = next ? `/test/${next.id}` : '/report'
+    router?.push(target).catch((err: unknown) => {
       console.error('advance navigation failed', err)
     })
   }, 700)

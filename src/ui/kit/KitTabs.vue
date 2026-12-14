@@ -53,7 +53,7 @@ const props = defineProps<{
   label: string
 }>()
 
-const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
+const emit = defineEmits<{ 'update:modelValue': [v: string] }>()
 
 const listRef = ref<HTMLElement | null>(null)
 const scrollable = ref(false)
@@ -123,6 +123,7 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  position: relative;
 }
 .kit-tabs__list::-webkit-scrollbar {
   display: none;
@@ -162,9 +163,6 @@ function onKeydown(ev: KeyboardEvent, i: number): void {
    filter chips do the same). The fade is an overlay, not a mask, so it blends
    the clipped label into the surface in both themes. When the row fits,
    `is-scrollable` is false and no fade is painted. */
-.kit-tabs__list {
-  position: relative;
-}
 .kit-tabs__list.is-scrollable::after {
   content: '';
   position: sticky;

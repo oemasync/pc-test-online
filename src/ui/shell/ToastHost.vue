@@ -1,5 +1,5 @@
 <template>
-  <div class="toast-host" aria-live="polite" role="status">
+  <output class="toast-host" aria-live="polite">
     <TransitionGroup name="toast" tag="div" class="toast-host__list">
       <div
         v-for="item in toasts"
@@ -18,7 +18,7 @@
         </button>
       </div>
     </TransitionGroup>
-  </div>
+  </output>
 </template>
 
 <script setup lang="ts">
@@ -31,6 +31,8 @@ const toasts = useToasts()
 
 <style scoped>
 .toast-host {
+  /* native <output> (implicit role=status): reset UA inline display */
+  display: block;
   position: fixed;
   left: 50%;
   bottom: 5.5rem;

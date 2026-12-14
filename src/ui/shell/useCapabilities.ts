@@ -12,5 +12,11 @@ export function useCapabilities() {
       states.value = null
     }
   }
-  return { states: readonly(states), refresh }
+  /** Fire-and-forget refresh for event handlers (errors stay inside refresh). */
+  function refreshInBackground(): void {
+    refresh().catch(() => {
+      // refresh() already records failures in `states`; nothing else to do.
+    })
+  }
+  return { states: readonly(states), refresh, refreshInBackground }
 }

@@ -1,14 +1,12 @@
 <template>
-  <div
-    class="kit-ring"
-    :style="{ width: size + 'px', height: size + 'px' }"
-    role="progressbar"
-    :aria-valuemin="0"
-    :aria-valuemax="100"
-    :aria-valuenow="Math.round(progress * 100)"
-    :aria-label="label"
-  >
-    <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`">
+  <div class="kit-ring" :style="{ width: size + 'px', height: size + 'px' }">
+    <progress
+      class="kit-ring__native"
+      :value="Math.round(progress * 100)"
+      max="100"
+      :aria-label="label"
+    />
+    <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" aria-hidden="true">
       <circle
         class="kit-ring__track"
         :cx="center"
@@ -74,6 +72,15 @@ const fillColor = computed(() => toneColor[props.tone])
 .kit-ring {
   position: relative;
   display: inline-block;
+}
+.kit-ring__native {
+  /* the ring SVG is the visual; the native element carries the semantics */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
 .kit-ring svg {
   transform: rotate(-90deg);

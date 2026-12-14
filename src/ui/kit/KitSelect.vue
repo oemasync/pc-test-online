@@ -45,7 +45,7 @@ const props = withDefaults(
   },
 )
 
-const emit = defineEmits<{ (e: 'update:modelValue', v: string | number): void }>()
+const emit = defineEmits<{ 'update:modelValue': [v: string | number] }>()
 
 const generatedId = useId()
 const selectId = computed(() => props.id || `kit-select-${generatedId}`)

@@ -63,9 +63,13 @@ const props = withDefaults(
   },
 )
 
-const emit = defineEmits<{ (e: 'click', ev: MouseEvent): void }>()
+const emit = defineEmits<{ click: [ev: MouseEvent] }>()
 
-const iconSize = computed(() => (props.size === 'sm' ? 14 : props.size === 'lg' ? 20 : 16))
+const iconSize = computed(() => {
+  if (props.size === 'sm') return 14
+  if (props.size === 'lg') return 20
+  return 16
+})
 
 onMounted(() => {
   if (props.iconOnly && !props.ariaLabel) {
@@ -135,6 +139,9 @@ defineExpose({ onClick })
 }
 .kit-button--icon-only {
   padding: 0;
+  /* W5 visual #8: 24px WCAG 2.5.8 target floor for icon-only buttons */
+  min-inline-size: 24px;
+  min-block-size: 24px;
 }
 .kit-button--sm.kit-button--icon-only {
   width: var(--control-h-sm);
@@ -145,13 +152,6 @@ defineExpose({ onClick })
 .kit-button--lg.kit-button--icon-only {
   width: var(--control-h-lg);
 }
-/* W5 visual #8: a 14px icon in a 28px box left icon-only sm buttons 16px wide
-   (border-box), under the 24px WCAG 2.5.8 target floor. */
-.kit-button--icon-only {
-  min-inline-size: 24px;
-  min-block-size: 24px;
-}
-
 .kit-button--primary {
   background: var(--color-accent);
   color: var(--color-on-accent);

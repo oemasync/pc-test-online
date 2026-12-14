@@ -1,10 +1,11 @@
 <template>
-  <label class="kit-switch">
+  <span class="kit-switch">
+    <!-- GitRoll: "aria-checked required by switch" — false positive: Vue binds :aria-checked below; Sonar does not evaluate Vue bindings. -->
     <button
       type="button"
       class="kit-switch__track"
       role="switch"
-      :aria-checked="modelValue ? 'true' : 'false'"
+      :aria-checked="modelValue"
       :aria-label="label"
       @click="toggle"
       @keydown.space.prevent="toggle"
@@ -16,7 +17,7 @@
       <span class="kit-switch__label">{{ label }}</span>
       <span v-if="description" class="kit-switch__description">{{ description }}</span>
     </span>
-  </label>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -31,7 +32,7 @@ const props = withDefaults(
   },
 )
 
-const emit = defineEmits<{ (e: 'update:modelValue', v: boolean): void }>()
+const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>()
 
 function toggle(): void {
   emit('update:modelValue', !props.modelValue)

@@ -1,8 +1,7 @@
 <template>
-  <div
+  <fieldset
     class="kit-metric"
     :class="[`kit-metric--${size}`, `kit-metric--${align}`, `kit-metric--tone-${tone}`]"
-    role="group"
     :aria-label="label"
   >
     <span class="kit-metric__label">{{ label }}</span>
@@ -11,7 +10,7 @@
       <span v-if="unit" class="kit-metric__unit">{{ unit }}</span>
     </span>
     <span v-if="hint" class="kit-metric__hint">{{ hint }}</span>
-  </div>
+  </fieldset>
 </template>
 
 <script setup lang="ts">
@@ -41,6 +40,11 @@ const displayValue = computed(() => (props.value === null ? '—' : props.value)
 
 <style scoped>
 .kit-metric {
+  /* native <fieldset> (was role=group): reset UA border/padding/margin */
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
