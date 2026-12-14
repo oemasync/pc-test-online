@@ -34,13 +34,16 @@ async function bootstrap() {
   // mount tick, so the tab pills' first computed colour is the active one. Removing
   // the guard after one frame can land between the class being added and its style
   // being resolved, which animates the pill in on every page load.
-  void document.documentElement.offsetHeight
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => document.documentElement.classList.remove('theme-booting')),
-  )
+  // Reading the border box forces the style/layout commit the guard needs.
+  document.documentElement.getBoundingClientRect()
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove('theme-booting')
+    })
+  })
 }
 
-void bootstrap().catch(renderFallback)
+bootstrap().catch(renderFallback)
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

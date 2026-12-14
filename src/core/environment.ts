@@ -115,9 +115,7 @@ export function formatDeviceMemory(
  */
 export { formatDpr } from '@/lib/dpr'
 
-function pickLanguages(
-  nav: (Navigator & { language?: string }) | undefined,
-): string[] {
+function pickLanguages(nav: (Navigator & { language?: string }) | undefined): string[] {
   if (nav?.languages) return [...nav.languages]
   return nav?.language ? [nav.language] : []
 }
@@ -131,7 +129,10 @@ const PLATFORM_OS: ReadonlyArray<readonly [RegExp, string]> = [
   [/cros/i, 'ChromeOS'],
 ]
 
-function osFromPlatformVersion(platform: string, version: string): { name: string; version: string } {
+function osFromPlatformVersion(
+  platform: string,
+  version: string,
+): { name: string; version: string } {
   for (const [re, name] of PLATFORM_OS) {
     if (re.test(platform)) return { name, version }
   }
@@ -140,8 +141,18 @@ function osFromPlatformVersion(platform: string, version: string): { name: strin
 
 async function enrichFromUserAgentData(
   uaData: NavigatorUAData,
-  fallback: { browser: { name: string; version: string }; os: { name: string; version: string }; platform: string; mobile: boolean },
-): Promise<{ browser: { name: string; version: string }; os: { name: string; version: string }; platform: string; mobile: boolean }> {
+  fallback: {
+    browser: { name: string; version: string }
+    os: { name: string; version: string }
+    platform: string
+    mobile: boolean
+  },
+): Promise<{
+  browser: { name: string; version: string }
+  os: { name: string; version: string }
+  platform: string
+  mobile: boolean
+}> {
   try {
     const he = await uaData.getHighEntropyValues(['platformVersion', 'fullVersionList'])
     const brands = he.fullVersionList ?? uaData.brands
@@ -185,9 +196,7 @@ export async function getEnvironment(): Promise<EnvironmentInfo> {
   // `navigator.platform` is deprecated (S2972); read it through a structural
   // alias — the value is still the only pre-userAgentData platform signal.
   const navWithPlatform =
-    typeof navigator !== 'undefined'
-      ? (navigator as Navigator & { platform?: string })
-      : undefined
+    typeof navigator !== 'undefined' ? (navigator as Navigator & { platform?: string }) : undefined
   let platform = navWithPlatform?.platform || ''
   let mobile = false
 
@@ -232,15 +241,17 @@ function motionProbe(): SimpleProbe {
   return () => {
     if (!('DeviceMotionEvent' in window)) return 'unsupported'
     if (
-      typeof (DeviceMotionEvent as { requestPermission?: unknown }).requestPermission ===
-      'function'
+      typeof (DeviceMotionEvent as { requestPermission?: unknown }).requestPermission === 'function'
     )
       return 'needs-permission'
     return 'available'
   }
 }
 
-const SIMPLE_PROBES: Record<Exclude<CapabilityId, 'camera' | 'microphone'>, (secure: boolean) => SimpleProbe> = {
+const SIMPLE_PROBES: Record<
+  Exclude<CapabilityId, 'camera' | 'microphone'>,
+  (secure: boolean) => SimpleProbe
+> = {
   audioOutput: () => () => (typeof AudioContext !== 'undefined' ? 'available' : 'unsupported'),
   outputSelection: () => () =>
     'setSinkId' in HTMLMediaElement.prototype ? 'available' : 'unsupported',

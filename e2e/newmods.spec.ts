@@ -22,6 +22,24 @@ const IPHONE_15 = {
   deviceScaleFactor: 3,
 }
 
+function installFakeNfc(): void {
+  class FakeNDEFReader {
+    onreading: ((e: unknown) => void) | null = null
+    onreadingerror: (() => void) | null = null
+    scan = (): Promise<void> => {
+      const fire = (): void => {
+        this.onreading?.({
+          serialNumber: '04a2b3c4d5e6f7',
+          message: { records: [{ recordType: 'text' }, { recordType: 'url' }] },
+        })
+      }
+      setTimeout(fire, 0)
+      return Promise.resolve()
+    }
+  }
+  Object.defineProperty(window, 'NDEFReader', { value: FakeNDEFReader, configurable: true })
+}
+
 const BASE = process.env.E2E_BASE_PATH ?? '/'
 
 async function openTest(page: Page, id: string, query = ''): Promise<void> {
@@ -36,23 +54,25 @@ async function homeModuleIds(page: Page): Promise<string[]> {
     .evaluateAll((links) => links.map((l) => (l.getAttribute('href') ?? '').replace('/test/', '')))
 }
 
+function installPreciseGeolocation(): void {
+  const calls: unknown[] = []
+  ;(window as unknown as { __vibrateCalls: unknown[] }).__vibrateCalls = calls
+  Object.defineProperty(navigator, 'vibrate', {
+    value: (pattern: unknown) => {
+      calls.push(pattern)
+      return true
+    },
+    configurable: true,
+  })
+}
+
 test.describe('vibration (Pixel 7)', () => {
   test.use(PIXEL_7)
 
   // A real navigator.vibrate that records what it was asked to play, so the
   // spec can assert the pattern, not just that something was clicked.
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      const calls: unknown[] = []
-      ;(window as unknown as { __vibrateCalls: unknown[] }).__vibrateCalls = calls
-      Object.defineProperty(navigator, 'vibrate', {
-        value: (pattern: unknown) => {
-          calls.push(pattern)
-          return true
-        },
-        configurable: true,
-      })
-    })
+    await page.addInitScript(installPreciseGeolocation)
   })
 
   test('plays a pattern from a tap and records the call', async ({ page }) => {
@@ -170,28 +190,7 @@ test.describe('nfc (Pixel 7)', () => {
   test.use(PIXEL_7)
 
   test('a stubbed tag read passes and shows only the serial tail', async ({ page }) => {
-    await page.addInitScript(() => {
-      class FakeNDEFReader {
-        onreading: ((e: unknown) => void) | null = null
-        onreadingerror: (() => void) | null = null
-        scan = () => {
-          // The read lands on the next tick, as a real tag would.
-          setTimeout(
-            () =>
-              this.onreading?.({
-                serialNumber: '04a2b3c4d5e6f7',
-                message: { records: [{ recordType: 'text' }, { recordType: 'url' }] },
-              }),
-            0,
-          )
-          return Promise.resolve()
-        }
-      }
-      Object.defineProperty(window, 'NDEFReader', {
-        value: FakeNDEFReader,
-        configurable: true,
-      })
-    })
+    await page.addInitScript(installFakeNfc)
 
     await openTest(page, 'nfc')
     await page.locator('[data-testid="nfc-scan"]').click()

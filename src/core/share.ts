@@ -80,8 +80,7 @@ function isStringRecord(
 }
 
 function validateScreen(value: unknown): EnvironmentInfo['screen'] {
-  if (typeof value !== 'object' || value === null || Array.isArray(value))
-    throw new Error('env')
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('env')
   const s = value as Record<string, unknown>
   if (
     typeof s.width !== 'number' ||
@@ -228,8 +227,7 @@ function assertValidLeaf(key: string, leaf: DetailLeaf): void {
   if (typeof leaf === 'number' && !Number.isFinite(leaf)) throw new Error('details')
   if (typeof leaf === 'string') {
     if (leaf.length > MAX_DETAIL_STRING) throw new Error('details')
-    if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES)
-      throw new Error('details')
+    if (new TextEncoder().encode(leaf).length > MAX_DETAIL_STRING_BYTES) throw new Error('details')
   }
 }
 

@@ -58,6 +58,22 @@ test.setTimeout(120_000)
  *  a longer budget than Playwright's 5s default, but assertions stay strict. */
 const READY = { timeout: 30_000 }
 
+function motionOffenders(): string[] {
+  const offenders: string[] = []
+  const nodes = document.querySelectorAll('.topbar, .topbar *, .app__main, .app__main *')
+  nodes.forEach((node) => {
+    const cs = getComputedStyle(node)
+    const duration = (value: string): number =>
+      value
+        .split(',')
+        .map((part) => parseFloat(part))
+        .reduce((max, n) => (Number.isFinite(n) ? Math.max(max, n) : max), 0)
+    if (duration(cs.transitionDuration) > 0.05) offenders.push(`transition ${node.className}`)
+    if (duration(cs.animationDuration) > 0.05) offenders.push(`animation ${node.className}`)
+  })
+  return offenders
+}
+
 test.describe('keyboard navigation', () => {
   test('skip link is the first tab stop and moves focus to main', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -234,21 +250,7 @@ test.describe('keyboard navigation', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/test/display')
 
-    const motion = await page.evaluate(() => {
-      const offenders: string[] = []
-      const nodes = document.querySelectorAll('.topbar, .topbar *, .app__main, .app__main *')
-      nodes.forEach((node) => {
-        const cs = getComputedStyle(node)
-        const duration = (value: string): number =>
-          value
-            .split(',')
-            .map((part) => parseFloat(part))
-            .reduce((max, n) => (Number.isFinite(n) ? Math.max(max, n) : max), 0)
-        if (duration(cs.transitionDuration) > 0.05) offenders.push(`transition ${node.className}`)
-        if (duration(cs.animationDuration) > 0.05) offenders.push(`animation ${node.className}`)
-      })
-      return offenders
-    })
+    const motion = await page.evaluate(motionOffenders)
     expect(motion).toEqual([])
 
     await page.locator('.topbar__left .icon-btn').click()

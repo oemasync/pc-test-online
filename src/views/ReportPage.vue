@@ -463,10 +463,12 @@ const moreTrigger = ref<HTMLElement | null>(null)
 // returns to the trigger on close (Esc, Cancel, the overlay or Start over).
 watch(resetDialogOpen, (open) => {
   if (open) {
-    void nextTick(() => resetDialogRef.value?.querySelector<HTMLElement>('button')?.focus())
+    nextTick(() => resetDialogRef.value?.querySelector<HTMLElement>('button')?.focus()).catch(
+      () => undefined,
+    )
     return
   }
-  void nextTick(() => resetTrigger.value?.focus())
+  nextTick(() => resetTrigger.value?.focus()).catch(() => undefined)
 })
 const deltas = ref<Array<{ id: string; key: string; previous: number; current: number }>>([])
 
@@ -768,13 +770,15 @@ function toggleMore(): void {
   moreTrigger.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
   moreOpen.value = !moreOpen.value
   if (moreOpen.value) {
-    void nextTick(() => moreRef.value?.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
+    nextTick(() => moreRef.value?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()).catch(
+      () => undefined,
+    )
   }
 }
 function closeMore(restoreFocus = true): void {
   if (!moreOpen.value) return
   moreOpen.value = false
-  if (restoreFocus) void nextTick(() => moreTrigger.value?.focus())
+  if (restoreFocus) nextTick(() => moreTrigger.value?.focus()).catch(() => undefined)
 }
 /** Menu items run their action and close the menu (except the reset dialog). */
 function runFromMenu(fn: () => void | Promise<void>): void {

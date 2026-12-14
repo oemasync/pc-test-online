@@ -290,13 +290,13 @@ function onPass(): void {
 
 function onFail(): void {
   failing.value = true
-  void nextTick(() => noteRef.value?.focus())
+  nextTick(() => noteRef.value?.focus()).catch(() => undefined)
 }
 
 function cancelFail(): void {
   failing.value = false
   note.value = ''
-  void nextTick(focusFailButton)
+  nextTick(focusFailButton).catch(() => undefined)
 }
 
 function confirmFail(): void {
@@ -312,7 +312,7 @@ function confirmFail(): void {
   // The panel disappears with the confirm button inside it; without this the
   // keyboard user is dropped back to <body> when there is no next test to
   // advance to.
-  void nextTick(focusFailButton)
+  nextTick(focusFailButton).catch(() => undefined)
   scheduleAdvance()
 }
 

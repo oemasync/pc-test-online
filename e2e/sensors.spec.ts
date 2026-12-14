@@ -17,8 +17,14 @@ test('a refused permission shows the denied state', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>
     const deny = (): Promise<'denied'> => Promise.resolve('denied')
-    w.DeviceOrientationEvent = Object.assign(class {}, { requestPermission: deny })
-    w.DeviceMotionEvent = Object.assign(class {}, { requestPermission: deny })
+    class FakeOrientationEvent {
+      static requestPermission = deny
+    }
+    class FakeMotionEvent {
+      static requestPermission = deny
+    }
+    w.DeviceOrientationEvent = FakeOrientationEvent
+    w.DeviceMotionEvent = FakeMotionEvent
   })
 
   await page.goto('/test/sensors')

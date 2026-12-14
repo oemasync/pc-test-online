@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { waitTwoFrames } from './scroll'
 
 type PadButton = { pressed: boolean; touched: boolean; value: number }
 
@@ -77,6 +78,154 @@ async function waitForReading(page: Page, read: () => Promise<boolean>): Promise
     await page.waitForTimeout(120)
   }
   throw new Error('reading never reached the expected state')
+}
+
+function faceButtonsReport(): {
+  faceTrigger: number
+  insidePoints: number
+  clickInside: number
+  arrows: number
+  arrowsOnTiles: number
+} {
+  const svg = document.querySelector('svg.cv__svg') as unknown as SVGSVGElement
+  const scale = svg.getBoundingClientRect().width / 640
+  const box = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    return {
+      left: r.left / scale,
+      right: r.right / scale,
+      top: r.top / scale,
+      bottom: r.bottom / scale,
+    }
+  }
+  const gap = (
+    a: { left: number; right: number; top: number; bottom: number },
+    b: { left: number; right: number; top: number; bottom: number },
+  ) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)
+
+  const faces = [...svg.querySelectorAll('.cv__face circle')].map(box)
+  const triggers = [...svg.querySelectorAll('.cv__trigger-track')].map(box)
+  let faceTrigger = Infinity
+  for (const face of faces) {
+    for (const trigger of triggers) {
+      faceTrigger = Math.min(faceTrigger, gap(face, trigger))
+    }
+  }
+
+  // The shell is one path; a face button is inside it only if a ring
+  // 8px outside its own radius is still filled.
+  const shell = svg.querySelector('path.cv__shell') as unknown as SVGGeometryElement
+  const faceCircles = [...svg.querySelectorAll('.cv__face circle')] as unknown as SVGCircleElement[]
+  const ringHits = (circle: SVGCircleElement) => {
+    const cx = Number(circle.getAttribute('cx'))
+    const cy = Number(circle.getAttribute('cy'))
+    const r = Number(circle.getAttribute('r'))
+    const probe = (angle: number) => {
+      const point = svg.createSVGPoint()
+      point.x = cx + Math.cos(angle) * (r + 8)
+      point.y = cy + Math.sin(angle) * (r + 8)
+      const inside: number = shell.isPointInFill(point) ? 1 : 0
+      return inside
+    }
+    let total = 0
+    for (let i = 0; i < 16; i += 1) total += probe((i / 16) * Math.PI * 2)
+    return total
+  }
+  const margin = Math.min(...faceCircles.map(ringHits))
+  // (1a) the right stick click (button 17) is a small disc that must
+  // also sit wholly inside the silhouette, not on its edge.
+  const click = svg.querySelector('[data-stick-click]') as unknown as SVGCircleElement
+  const clickInside = ringHits(click)
+
+  // Each D-pad arm tile must carry a glyph whose box centre sits on it.
+  const tiles = [...svg.querySelectorAll('.cv__dpad rect')].map(box)
+  const arrows = [...svg.querySelectorAll('.cv__dpad path')].map(box)
+  const onExactlyOneTile = (arrow: {
+    left: number
+    right: number
+    top: number
+    bottom: number
+  }): boolean => {
+    const cx = (arrow.left + arrow.right) / 2
+    const cy = (arrow.top + arrow.bottom) / 2
+    let hits = 0
+    for (const tile of tiles) {
+      if (cx >= tile.left && cx <= tile.right && cy >= tile.top && cy <= tile.bottom) hits += 1
+    }
+    return hits === 1
+  }
+  const arrowsOnTiles = arrows.filter(onExactlyOneTile).length
+
+  return {
+    faceTrigger,
+    insidePoints: margin,
+    clickInside,
+    arrows: arrows.length,
+    arrowsOnTiles,
+  }
+}
+
+function labelBoxesReport(): {
+  count: number
+  worst: { label: string; gap: number; contrast: number }[]
+} {
+  const labels = [...document.querySelectorAll<HTMLElement>('.cv__label')]
+  // every drawn control box: face buttons, bumpers, triggers, sticks, dpad
+  const controls = [
+    ...document.querySelectorAll('.cv__tile'),
+    ...document.querySelectorAll('.cv__trigger-track'),
+    ...document.querySelectorAll('.cv__well'),
+    ...document.querySelectorAll('.cv__cap'),
+  ]
+  const boxes = controls
+    .map((el) => el.getBoundingClientRect())
+    .filter((b) => b.width > 0 && b.height > 0)
+  const gap = (a: DOMRect, b: DOMRect) =>
+    Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)
+  const parse = (value: string): [number, number, number, number] | null => {
+    const m = value.match(/rgba?\(([^)]+)\)/)
+    if (!m) return null
+    const parts = m[1]!
+      .split(/[,\s/]+/)
+      .filter(Boolean)
+      .map(Number)
+    return [parts[0]!, parts[1]!, parts[2]!, parts[3] ?? 1]
+  }
+  const luminance = ([r, g, b]: number[]) => {
+    const channel = (v: number) => {
+      const s = v / 255
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+  }
+  // What is actually behind the label: labels are pointer-events:none,
+  // so elementFromPoint lands on the backdrop itself.
+  const backdrop = (x: number, y: number): number[] => {
+    let el = document.elementFromPoint(x, y) as HTMLElement | null
+    while (el) {
+      const p = parse(getComputedStyle(el).backgroundColor)
+      if (p && p[3] > 0.5) return p
+      el = el.parentElement
+    }
+    return [0, 0, 0]
+  }
+  const worst: { label: string; gap: number; contrast: number }[] = []
+  for (const label of labels) {
+    const r = label.getBoundingClientRect()
+    let min = Infinity
+    for (const b of boxes) min = Math.min(min, gap(r, b))
+    const fg = parse(getComputedStyle(label).color)!
+    const bg = backdrop(r.left + r.width / 2, r.top + r.height / 2)
+    const a = luminance(fg),
+      b2 = luminance(bg)
+    const contrast = (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05)
+    worst.push({
+      label: label.textContent ?? '',
+      gap: Math.round(min * 10) / 10,
+      contrast: Math.round(contrast * 100) / 100,
+    })
+  }
+  return { count: labels.length, worst }
 }
 
 test.describe('gamepad', () => {
@@ -184,75 +333,7 @@ test.describe('gamepad', () => {
     await expect(page.locator('svg.cv__svg')).toBeVisible()
 
     // Every face button against both trigger bars, in viewBox units.
-    const report = await page.evaluate(() => {
-      const svg = document.querySelector('svg.cv__svg')!
-      const scale = svg.getBoundingClientRect().width / 640
-      const box = (el: Element) => {
-        const r = el.getBoundingClientRect()
-        return {
-          left: r.left / scale,
-          right: r.right / scale,
-          top: r.top / scale,
-          bottom: r.bottom / scale,
-        }
-      }
-      const gap = (
-        a: { left: number; right: number; top: number; bottom: number },
-        b: { left: number; right: number; top: number; bottom: number },
-      ) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)
-
-      const faces = [...svg.querySelectorAll('.cv__face circle')].map(box)
-      const triggers = [...svg.querySelectorAll('.cv__trigger-track')].map(box)
-      const faceTrigger = Math.min(
-        ...faces.flatMap((face) => triggers.map((trigger) => gap(face, trigger))),
-      )
-
-      // The shell is one path; a face button is inside it only if a ring
-      // 8px outside its own radius is still filled.
-      const shell = svg.querySelector('path.cv__shell') as unknown as SVGGeometryElement
-      const faceCircles = [
-        ...svg.querySelectorAll('.cv__face circle'),
-      ] as unknown as SVGCircleElement[]
-      const ringHits = (circle: SVGCircleElement) => {
-        const cx = Number(circle.getAttribute('cx'))
-        const cy = Number(circle.getAttribute('cy'))
-        const r = Number(circle.getAttribute('r'))
-        const probe = (angle: number) => {
-          const point = svg.createSVGPoint()
-          point.x = cx + Math.cos(angle) * (r + 8)
-          point.y = cy + Math.sin(angle) * (r + 8)
-          return shell.isPointInFill(point) ? 1 : 0
-        }
-        const hits = Array.from({ length: 16 }, (_, i) => probe((i / 16) * Math.PI * 2))
-        return hits.reduce((sum, hit) => sum + hit, 0)
-      }
-      const margin = Math.min(...faceCircles.map(ringHits))
-      // (1a) the right stick click (button 17) is a small disc that must
-      // also sit wholly inside the silhouette, not on its edge.
-      const click = svg.querySelector('[data-stick-click]') as unknown as SVGCircleElement
-      const clickInside = ringHits(click)
-
-      // Each D-pad arm tile must carry a glyph whose box centre sits on it.
-      const tiles = [...svg.querySelectorAll('.cv__dpad rect')].map(box)
-      const arrows = [...svg.querySelectorAll('.cv__dpad path')].map(box)
-      const arrowsOnTiles = arrows.filter((arrow) => {
-        const cx = (arrow.left + arrow.right) / 2
-        const cy = (arrow.top + arrow.bottom) / 2
-        return (
-          tiles.filter(
-            (tile) => cx >= tile.left && cx <= tile.right && cy >= tile.top && cy <= tile.bottom,
-          ).length === 1
-        )
-      }).length
-
-      return {
-        faceTrigger,
-        insidePoints: margin,
-        clickInside,
-        arrows: arrows.length,
-        arrowsOnTiles,
-      }
-    })
+    const report = await page.evaluate(faceButtonsReport)
 
     // (f) every face button clears both trigger bars by 12px or more.
     expect(report.faceTrigger, 'closest face-button to trigger-bar gap').toBeGreaterThanOrEqual(12)
@@ -335,71 +416,8 @@ test.describe('gamepad', () => {
         (w) => Math.abs(document.documentElement.clientWidth - w) <= 1,
         width,
       )
-      await page.evaluate(
-        () =>
-          new Promise<void>((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-      )
-      const report = await page.evaluate(() => {
-        const labels = [...document.querySelectorAll<HTMLElement>('.cv__label')]
-        // every drawn control box: face buttons, bumpers, triggers, sticks, dpad
-        const controls = [
-          ...document.querySelectorAll('.cv__tile'),
-          ...document.querySelectorAll('.cv__trigger-track'),
-          ...document.querySelectorAll('.cv__well'),
-          ...document.querySelectorAll('.cv__cap'),
-        ]
-        const boxes = controls
-          .map((el) => el.getBoundingClientRect())
-          .filter((b) => b.width > 0 && b.height > 0)
-        const gap = (a: DOMRect, b: DOMRect) =>
-          Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom)
-        const parse = (value: string): [number, number, number, number] | null => {
-          const m = value.match(/rgba?\(([^)]+)\)/)
-          if (!m) return null
-          const parts = m[1]!
-            .split(/[,\s/]+/)
-            .filter(Boolean)
-            .map(Number)
-          return [parts[0]!, parts[1]!, parts[2]!, parts[3] ?? 1]
-        }
-        const luminance = ([r, g, b]: number[]) => {
-          const channel = (v: number) => {
-            const s = v / 255
-            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-          }
-          return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
-        }
-        // What is actually behind the label: labels are pointer-events:none,
-        // so elementFromPoint lands on the backdrop itself.
-        const backdrop = (x: number, y: number): number[] => {
-          let el = document.elementFromPoint(x, y) as HTMLElement | null
-          while (el) {
-            const p = parse(getComputedStyle(el).backgroundColor)
-            if (p && p[3] > 0.5) return p
-            el = el.parentElement
-          }
-          return [0, 0, 0]
-        }
-        const worst: { label: string; gap: number; contrast: number }[] = []
-        for (const label of labels) {
-          const r = label.getBoundingClientRect()
-          let min = Infinity
-          for (const b of boxes) min = Math.min(min, gap(r, b))
-          const fg = parse(getComputedStyle(label).color)!
-          const bg = backdrop(r.left + r.width / 2, r.top + r.height / 2)
-          const a = luminance(fg),
-            b2 = luminance(bg)
-          const contrast = (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05)
-          worst.push({
-            label: label.textContent ?? '',
-            gap: Math.round(min * 10) / 10,
-            contrast: Math.round(contrast * 100) / 100,
-          })
-        }
-        return { count: labels.length, worst }
-      })
+      await waitTwoFrames(page)
+      const report = await page.evaluate(labelBoxesReport)
       expect(report.count, `label count at ${width}px`).toBe(4)
       for (const entry of report.worst) {
         expect(entry.gap, `${entry.label} gap at ${width}px`).toBeGreaterThanOrEqual(4)

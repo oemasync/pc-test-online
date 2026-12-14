@@ -8,17 +8,37 @@ import type { Page } from '@playwright/test'
  * Each step waits two frames: one for the IntersectionObserver callback to
  * fire, one for Vue to render the section it unblocked.
  */
-export async function walkPage(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    const step = Math.max(1, Math.round(window.innerHeight * 0.75))
-    const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
-    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
-      window.scrollTo(0, y)
-      await frame()
-      await frame()
-    }
-    window.scrollTo(0, 0)
-    await frame()
-    await frame()
+function oneFrame(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
   })
+}
+
+async function walkInPage(): Promise<void> {
+  const step = Math.max(1, Math.round(window.innerHeight * 0.75))
+  for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+    window.scrollTo(0, y)
+    await oneFrame()
+    await oneFrame()
+  }
+  window.scrollTo(0, 0)
+  await oneFrame()
+  await oneFrame()
+}
+
+export async function walkPage(page: Page): Promise<void> {
+  await page.evaluate(walkInPage)
+}
+
+function twoFramesInPage(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
+/** Wait for two painted frames (the settle condition used by a11y/theme specs). */
+export async function waitTwoFrames(page: Page): Promise<void> {
+  await page.evaluate(twoFramesInPage)
 }

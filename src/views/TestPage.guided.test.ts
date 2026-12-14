@@ -63,7 +63,8 @@ describe('TestPage guided step indicator', () => {
     const wrapper = await openGuided('a')
     const guided = wrapper.find('.tp-head__guided')
     expect(guided.exists()).toBe(true)
-    expect(guided.attributes('role')).toBe('status')
+    // Native <output> carries implicit role=status (GitRoll: use <output>).
+    expect(guided.element.tagName).toBe('OUTPUT')
     expect(guided.attributes('aria-live')).toBe('polite')
     expect(guided.attributes('aria-atomic')).toBe('true')
     expect(guided.text()).toContain('Guided check')

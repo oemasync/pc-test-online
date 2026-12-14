@@ -612,12 +612,14 @@ watch(filterOptions, (opts) => {
 
 watch(resetDialogOpen, (open) => {
   if (open) {
-    void nextTick(() => dialogRef.value?.querySelector<HTMLElement>('button')?.focus())
+    nextTick(() => dialogRef.value?.querySelector<HTMLElement>('button')?.focus()).catch(
+      () => undefined,
+    )
     return
   }
   // closing drops the dialog (and the button inside it) out of the DOM: put
   // focus back on the control that opened it.
-  void nextTick(() => resetTrigger.value?.focus())
+  nextTick(() => resetTrigger.value?.focus()).catch(() => undefined)
 })
 
 onMounted(async () => {

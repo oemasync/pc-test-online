@@ -337,8 +337,8 @@ describe('SensorsTest motion play', () => {
     await wrapper.vm.$nextTick()
 
     const ring = wrapper.get('.kit-ring')
-    expect(Number(ring.attributes('aria-valuenow'))).toBeGreaterThan(0)
-    expect(Number(ring.attributes('aria-valuenow'))).toBeLessThan(100)
+    expect(Number(ring.get('progress').attributes('value'))).toBeGreaterThan(0)
+    expect(Number(ring.get('progress').attributes('value'))).toBeLessThan(100)
   })
 
   // Item 2: a wobble must not fill the ring.
@@ -358,7 +358,7 @@ describe('SensorsTest motion play', () => {
 
     // The wobble cancels instead of banking a turn: the ring never fills.
     const ring = wrapper.get('.kit-ring')
-    expect(Number(ring.attributes('aria-valuenow'))).toBeLessThan(10)
+    expect(Number(ring.get('progress').attributes('value'))).toBeLessThan(10)
   })
 
   // Item 2: the tilt game's wrist motion is not flat, so it must not count.
@@ -377,7 +377,7 @@ describe('SensorsTest motion play', () => {
     }
     await wrapper.vm.$nextTick()
 
-    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBe(0)
+    expect(Number(wrapper.get('.kit-ring').get('progress').attributes('value'))).toBe(0)
   })
 
   it('counts rotation only once the phone is flat', async () => {
@@ -395,7 +395,7 @@ describe('SensorsTest motion play', () => {
       motion(90)
     }
     await wrapper.vm.$nextTick()
-    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBe(0)
+    expect(Number(wrapper.get('.kit-ring').get('progress').attributes('value'))).toBe(0)
 
     // Flat on the table: the same rate now counts.
     for (let i = 0; i < 10; i += 1) {
@@ -403,7 +403,7 @@ describe('SensorsTest motion play', () => {
       motion(90)
     }
     await wrapper.vm.$nextTick()
-    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBeGreaterThan(0)
+    expect(Number(wrapper.get('.kit-ring').get('progress').attributes('value'))).toBeGreaterThan(0)
   })
 
   it('derives flatness from gravity when no orientation stream arrives', async () => {
@@ -417,13 +417,13 @@ describe('SensorsTest motion play', () => {
     // Gravity straight down the z axis: the phone is flat.
     for (let i = 0; i < 10; i += 1) motionGravity(0, 0, 9.81)
     await wrapper.vm.$nextTick()
-    const flat = Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))
+    const flat = Number(wrapper.get('.kit-ring').get('progress').attributes('value'))
     expect(flat).toBeGreaterThan(0)
 
     // Gravity along y: the phone is upright, so rotation stops counting.
     for (let i = 0; i < 10; i += 1) motionGravity(0, 9.81, 0)
     await wrapper.vm.$nextTick()
-    expect(Number(wrapper.get('.kit-ring').attributes('aria-valuenow'))).toBe(flat)
+    expect(Number(wrapper.get('.kit-ring').get('progress').attributes('value'))).toBe(flat)
   })
 
   // Item 12: Recentre re-zeroes the tray; it must not clear the targets the

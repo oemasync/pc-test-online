@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { waitTwoFrames } from './scroll'
 
 /**
  * Nothing may animate on load. Two things are asserted, because they fail for
@@ -89,10 +90,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
         // The app has mounted and the router has applied the active classes.
         await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 })
-        await page.evaluate(
-          () =>
-            new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
-        )
+        await waitTwoFrames(page)
 
         expect(await runningColourTransitions(page), `colour transitions on ${route}`).toEqual([])
       })
@@ -118,9 +116,7 @@ test.describe('theme boot with a stored mode', () => {
     expect(first.body).toBe(BODY.dark)
 
     await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 })
-    await page.evaluate(
-      () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
-    )
+    await waitTwoFrames(page)
     expect(await runningColourTransitions(page)).toEqual([])
   })
 })

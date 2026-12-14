@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { walkPage } from './scroll'
+import { walkPage, waitTwoFrames } from './scroll'
 
 const MODULES = [
   'benchmark',
@@ -36,9 +36,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
  */
 async function settle(page: Page): Promise<void> {
   await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') !== null)
-  await page.evaluate(
-    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
-  )
+  await waitTwoFrames(page)
   await page.waitForFunction(() => {
     const token = getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim()
     const hex = token.replace('#', '')
@@ -46,9 +44,7 @@ async function settle(page: Page): Promise<void> {
     const rgb = `rgb(${parseInt(hex.slice(0, 2), 16)}, ${parseInt(hex.slice(2, 4), 16)}, ${parseInt(hex.slice(4, 6), 16)})`
     return getComputedStyle(document.body).color === rgb
   })
-  await page.evaluate(
-    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
-  )
+  await waitTwoFrames(page)
 }
 
 async function runAxe(page: Page) {

@@ -266,12 +266,12 @@ function focusables(): HTMLElement[] {
 function openDrawer(): void {
   drawerTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
   drawerOpen.value = true
-  void nextTick(() => focusables()[0]?.focus())
+  nextTick(() => focusables()[0]?.focus()).catch(() => undefined)
 }
 function closeDrawer(): void {
   if (!drawerOpen.value) return
   drawerOpen.value = false
-  void nextTick(() => drawerTrigger?.focus())
+  nextTick(() => drawerTrigger?.focus()).catch(() => undefined)
 }
 function onDrawerKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
@@ -327,7 +327,7 @@ watch(
       // slowly must still win with its own h1, so main is never a shortcut.
       main?.focus({ preventScroll: true })
     }
-    void nextTick(attempt)
+    nextTick(attempt).catch(() => undefined)
   },
 )
 

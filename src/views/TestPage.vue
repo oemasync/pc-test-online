@@ -250,7 +250,7 @@ watch(
     component.value = null
     loadError.value = false
     if (!m || !ok) return
-    void loadModule(m, token)
+    loadModule(m, token).catch(() => undefined)
   },
   { immediate: true },
 )
@@ -262,7 +262,7 @@ function retryLoad(): void {
   const token = ++loadToken
   component.value = null
   loadError.value = false
-  void loadModule(m, token)
+  loadModule(m, token).catch(() => undefined)
 }
 
 /* Active-time bookkeeping. A module that is not usable (no camera, no gamepad…)

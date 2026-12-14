@@ -51,6 +51,12 @@ export async function requestMediaStream(
   }
 }
 
+export function refreshInBackground(run: () => Promise<void>): void {
+  run().catch((err: unknown) => {
+    console.debug('media: background refresh failed', err)
+  })
+}
+
 export function useDevices(kind: MediaDeviceKind) {
   const devices = ref<MediaDeviceInfo[]>([])
 
@@ -71,7 +77,7 @@ export function useDevices(kind: MediaDeviceKind) {
   }
 
   onMounted(() => {
-    void refresh()
+    refreshInBackground(refresh)
     navigator.mediaDevices?.addEventListener('devicechange', refresh)
   })
 
