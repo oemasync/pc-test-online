@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
 watch(
   () => props.tabs.map((tab) => tab.label).join('|'),
   () => {
-    void nextTick(updateScrollable)
+    nextTick(updateScrollable).catch(() => undefined)
   },
 )
 

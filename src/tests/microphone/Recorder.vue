@@ -216,7 +216,7 @@ function detachLiveAnalyser(): void {
   liveContext = null
   if (!ctx) return
   // close() rejects when the context is already closed; nothing to do then.
-  void ctx.close().catch(() => undefined)
+  ctx.close().catch(() => undefined)
 }
 
 function attachLiveAnalyser(stream: MediaStream): void {
@@ -306,7 +306,7 @@ function togglePlay(): void {
     playing.value = false
     return
   }
-  void el.play().then(
+  el.play().then(
     () => {
       playing.value = true
     },

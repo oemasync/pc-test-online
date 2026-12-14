@@ -16,7 +16,7 @@ const SCRIPT = readFileSync(resolve(__dirname, '../../../../public/theme-boot.js
 
 /** The key the boot script reads, out of its own source. */
 function bootKey(): string {
-  const match = SCRIPT.match(/var KEY = '([^']+)'/)
+  const match = SCRIPT.match(/(?:var|const|let) KEY = '([^']+)'/)
   const key = match?.[1]
   expect(key, 'the boot script still declares a KEY string').toBeTruthy()
   return key as string

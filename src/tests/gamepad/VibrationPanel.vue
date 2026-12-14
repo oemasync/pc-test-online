@@ -31,7 +31,7 @@ import { useI18n } from 'vue-i18n'
 import KitButton from '@/ui/kit/KitButton.vue'
 import KitCallout from '@/ui/kit/KitCallout.vue'
 
-const props = defineProps<{
+defineProps<{
   supported: boolean
   tested: boolean
   failed: boolean
@@ -48,8 +48,6 @@ const effects = computed(() => [
   { key: 'strong' as const, label: t('tests.gamepad.vibrationStrong') },
   { key: 'pulse' as const, label: t('tests.gamepad.vibrationPulse') },
 ])
-
-void props
 </script>
 
 <style scoped>

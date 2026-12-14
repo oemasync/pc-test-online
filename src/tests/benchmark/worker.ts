@@ -413,7 +413,7 @@ async function runBenchmark(config: BenchmarkConfig): Promise<void> {
 self.onmessage = (e: MessageEvent) => {
   const msg = e.data as { type: string; config?: BenchmarkConfig; repeats?: number }
   if (msg.type === 'run') {
-    if (msg.config) void runBenchmark(msg.config)
+    if (msg.config) runBenchmark(msg.config).catch(() => undefined)
   } else if (msg.type === 'abort') {
     aborted = true
   } else if (msg.type === 'cpu') {

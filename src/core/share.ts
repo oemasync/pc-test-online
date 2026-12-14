@@ -1,5 +1,4 @@
 import { isDeviceProfile } from './deviceProfile'
-import type { DetailLeaf, DeviceProfile } from './types'
 
 const STATUS_TO_LETTER: Record<string, string> = {
   pending: 'p',
@@ -67,7 +66,7 @@ function stripEnv(env: unknown): unknown {
 
 import type { EnvironmentInfo } from './environment'
 import type { HealthScore } from './score'
-import type { MetricValue, TestResult, TestStatus, Tone } from './types'
+import type { DetailLeaf, DeviceProfile, MetricValue, TestResult, TestStatus, Tone } from './types'
 import type { ReportV2 } from './report'
 import { getTestModules } from './registry'
 

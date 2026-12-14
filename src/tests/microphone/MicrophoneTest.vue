@@ -410,7 +410,7 @@ function buildGraph(s: MediaStream): void {
   const ctx = getAudioContext()
   audioContext.value = ctx
   if (!ctx) return
-  void resumeAudioContext()
+  resumeAudioContext().catch(() => undefined)
   latencyMs.value = readLatency(ctx)
   const node = ctx.createAnalyser()
   node.fftSize = 2048
@@ -485,7 +485,7 @@ async function requestAccess(): Promise<void> {
 function onDeviceChange(value: string | number): void {
   selectedDeviceId.value = String(value)
   recorderRef.value?.reset()
-  void startStream()
+  startStream().catch(() => undefined)
 }
 
 // M2-audio: the profile can switch live (?device= / the shell switch). On a
@@ -500,7 +500,7 @@ function onConstraintChange(which: 'echo' | 'noise' | 'agc', value: boolean): vo
   else if (which === 'noise') noiseSuppression.value = value
   else autoGainControl.value = value
   recorderRef.value?.reset()
-  void startStream()
+  startStream().catch(() => undefined)
 }
 
 function onRecorded(type: string): void {
